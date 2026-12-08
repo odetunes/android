@@ -47,6 +47,9 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     /** @return true if the song is now a favourite. */
     suspend fun toggleFavorite(song: Song): Boolean = repository.toggleFavorite(song.key)
 
+    /** By song key, for places that have the key but not the Song (the player). */
+    suspend fun toggleFavorite(songKey: String): Boolean = repository.toggleFavorite(songKey)
+
     /** @return the new playlist's id. */
     suspend fun create(name: String): Long = repository.create(name)
 

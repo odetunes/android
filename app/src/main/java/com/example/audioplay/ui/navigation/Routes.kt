@@ -50,3 +50,8 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
 @Serializable data object HiddenRoute : Route
 
 @Serializable data object SettingsRoute : Route
+
+/** The full player. */
+@Serializable data object NowPlayingRoute : Route
+
+@Serializable data object EqualizerRoute : Route

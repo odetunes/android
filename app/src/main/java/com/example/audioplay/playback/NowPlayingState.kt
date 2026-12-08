@@ -12,6 +12,8 @@ import com.example.audioplay.data.SongArt
 
 /** What is loaded in the player right now, in the shape the UI needs. */
 data class NowPlaying(
+    /** The song's key (our stable id), e.g. to mark it a favourite. */
+    val key: String,
     val title: String,
     val artist: String?,
     /** Null when the item didn't come from MediaStore (no artwork to load). */
@@ -48,6 +50,7 @@ fun rememberNowPlaying(player: Player): NowPlaying? {
 private fun MediaItem.toNowPlaying(): NowPlaying {
     val uri = requestMetadata.mediaUri
     return NowPlaying(
+        key = mediaId,
         title = mediaMetadata.title?.toString().orEmpty(),
         artist = mediaMetadata.artist?.toString(),
         art = if (mediaId.isNotEmpty() && uri != null) SongArt(mediaId, uri) else null,

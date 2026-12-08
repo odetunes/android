@@ -42,8 +42,10 @@ import com.example.audioplay.ui.library.PermissionPrompt
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.FavoritesRoute
+import com.example.audioplay.ui.navigation.EqualizerRoute
 import com.example.audioplay.ui.navigation.FolderRoute
 import com.example.audioplay.ui.navigation.HiddenRoute
+import com.example.audioplay.ui.navigation.NowPlayingRoute
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.QueueRoute
 import com.example.audioplay.ui.navigation.RecentRoute
@@ -54,6 +56,8 @@ import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TabRoute
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.player.MiniPlayer
+import com.example.audioplay.ui.player.PlayerScreen
+import com.example.audioplay.ui.equalizer.EqualizerScreen
 import com.example.audioplay.ui.playlists.PlaylistScreen
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.queue.QueueScreen
@@ -83,6 +87,8 @@ fun AppShell() {
     // Saved across the app being killed in the background (routes are @Serializable).
     val backStack = rememberNavBackStack(TabRoute(Tab.LIBRARY))
     val currentTab = (backStack.firstOrNull() as? TabRoute)?.tab ?: Tab.LIBRARY
+    // The full player covers the whole screen: no mini player or tabs under it.
+    val playerOpen = backStack.lastOrNull() is NowPlayingRoute
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -134,13 +140,14 @@ fun AppShell() {
                     themeDialogOpen = true
                 },
                 onSettings = { openFromDrawer(SettingsRoute) },
+                onEqualizer = { openFromDrawer(EqualizerRoute) },
             )
         },
     ) {
         Scaffold(
             bottomBar = {
-                Column {
-                    connection?.let { MiniPlayer(it.controller) }
+                if (!playerOpen) Column {
+                    connection?.let { MiniPlayer(it.controller, onOpen = { open(NowPlayingRoute) }) }
                     NavigationBar {
                         Tab.entries.forEach { tab ->
                             NavigationBarItem(
@@ -268,6 +275,21 @@ fun AppShell() {
                     entry<SearchRoute> {
                         val index by library.searchIndex.collectAsStateWithLifecycle()
                         SearchScreen(index, onBack = ::back, onOpen = ::open, onPlay = play, onOptions = openOptions)
+                    }
+                    entry<NowPlayingRoute> {
+                        val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
+                        PlayerScreen(
+                            player = connection?.controller,
+                            isFavorite = { it in favorites },
+                            onToggleFavorite = { key -> scope.launch { playlists.toggleFavorite(key) } },
+                            onClose = ::back,
+                            onQueue = { open(QueueRoute) },
+                            onEqualizer = { open(EqualizerRoute) },
+                            onSleep = { sleepDialogOpen = true },
+                        )
+                    }
+                    entry<EqualizerRoute> {
+                        EqualizerScreen(onBack = ::back)
                     }
                     entry<SettingsRoute> {
                         SettingsScreen(onBack = ::back)

@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 
 /**
- * The sidebar: quick shortcuts (Favorite, Queue, Hidden songs), then Theme
- * and Settings, then project links. The links are shown disabled until their
+ * The sidebar: quick shortcuts (Favorite, Queue, Hidden songs), then
+ * Equalizer, Theme and Settings, then project links. The links are shown disabled until their
  * pages exist.
  */
 @Composable
@@ -30,6 +30,7 @@ fun AppDrawer(
     onFavorites: () -> Unit,
     onQueue: () -> Unit,
     onHidden: () -> Unit,
+    onEqualizer: () -> Unit,
     onTheme: () -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -43,6 +44,7 @@ fun AppDrawer(
         DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
         DrawerItem("Hidden songs", R.drawable.ic_visibility_off, onHidden)
         HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+        DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
         DrawerItem("Theme", R.drawable.ic_brightness_6, onTheme)
         DrawerItem("Settings", R.drawable.ic_settings, onSettings)
         HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))

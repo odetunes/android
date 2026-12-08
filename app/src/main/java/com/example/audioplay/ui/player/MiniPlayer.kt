@@ -2,6 +2,7 @@ package com.example.audioplay.ui.player
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,15 +40,19 @@ import com.example.audioplay.playback.rememberNowPlaying
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MiniPlayer(player: Player, modifier: Modifier = Modifier) {
+fun MiniPlayer(player: Player, onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val nowPlaying = rememberNowPlaying(player) ?: return
     // Media3's state holder: decides play vs pause icon from the player's real
     // state (e.g. "ended" shows play), and does the right thing on click.
     val playPause = rememberPlayPauseButtonState(player)
 
+    // Tapping anywhere but the button opens the full player.
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            // The label tells TalkBack what a tap does ("double-tap to Open player").
+            .clickable(onClickLabel = "Open player", onClick = onOpen),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
