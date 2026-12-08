@@ -101,6 +101,20 @@ data class HiddenSongEntity(
     val hiddenAtMs: Long,
 )
 
+/**
+ * An equalizer preset the user saved. The built-in presets are in code
+ * (EqPresets), not here. [gainsDb] holds one value per band, in band order,
+ * comma-separated. Added in schema version 4.
+ */
+@Entity(tableName = "eq_presets")
+data class EqPresetEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val preampDb: Float,
+    val gainsDb: String,
+    val createdAtMs: Long,
+)
+
 /** One counted play (see PlayCounter for what counts). Feeds Recent and Top N. */
 @Entity(
     tableName = "play_history",

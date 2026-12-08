@@ -1,6 +1,7 @@
 package com.example.audioplay.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
@@ -11,7 +12,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -20,6 +24,7 @@ import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.db.PlaybackStateEntity
+import com.example.audioplay.playback.eq.EqualizerAudioProcessor
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +55,7 @@ class PlaybackService : MediaSessionService() {
     private lateinit var store: PlaybackStore
     private lateinit var playCounter: PlayCounter
     private lateinit var sleepTimer: SleepTimer
+    private val equalizer = EqualizerAudioProcessor()
 
     /** Timers and delays that belong to this service; cancelled when it stops. */
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -70,7 +76,21 @@ class PlaybackService : MediaSessionService() {
             onCounted = { songKey -> app.appScope.launch { store.recordPlay(songKey) } },
         )
 
-        val player = ExoPlayer.Builder(this)
+        // Our equalizer goes into the audio sink, the part of ExoPlayer that
+        // feeds the phone's audio output; everything played passes through it.
+        val renderers = object : DefaultRenderersFactory(this) {
+            override fun buildAudioSink(
+                context: Context,
+                enableFloatOutput: Boolean,
+                enableAudioOutputPlaybackParams: Boolean,
+            ): AudioSink = DefaultAudioSink.Builder(context)
+                // Float output would skip audio processors, the equalizer included.
+                .setEnableFloatOutput(false)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                .setAudioProcessors(arrayOf(equalizer))
+                .build()
+        }
+        val player = ExoPlayer.Builder(this, renderers)
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -104,6 +124,9 @@ class PlaybackService : MediaSessionService() {
 
         serviceScope.launch { restore(player) }
         serviceScope.launch { dropMissingSongs(player) }
+        // Follow the equalizer for the current output: a change, or a switch
+        // to other headphones, is heard within milliseconds.
+        serviceScope.launch { app.equalizerRepository.current.collect { (_, eq) -> equalizer.settings = eq.settings } }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -212,6 +235,9 @@ class PlaybackService : MediaSessionService() {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             val player = player ?: return
             playCounter.onIsPlayingChanged(isPlaying)
+            // The user may have switched outputs in the system's output
+            // switcher, which Android doesn't announce to apps.
+            if (isPlaying) app.audioOutputs.refresh()
             if (isPlaying) {
                 startTicking(player)
             } else {

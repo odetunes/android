@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.audioplay.playback.eq.EqSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -32,5 +33,27 @@ class Settings(context: Context) {
         store.edit { it[sortKey(list)] = order.encode() }
     }
 
+    /**
+     * The equalizer for one output (see AudioOutputs). An output never tuned
+     * uses the phone speaker's settings; [OutputEq.own] says which it is.
+     */
+    fun equalizer(outputKey: String): Flow<OutputEq> =
+        store.data.map { prefs ->
+            val own = prefs[eqKey(outputKey)]
+            OutputEq(
+                settings = EqSettings.decode(own ?: prefs[eqKey(AudioOutput.SPEAKER.key)]),
+                own = own != null || outputKey == AudioOutput.SPEAKER.key,
+            )
+        }.distinctUntilChanged()
+
+    suspend fun setEqualizer(outputKey: String, settings: EqSettings) {
+        store.edit { it[eqKey(outputKey)] = settings.encode() }
+    }
+
     private fun sortKey(list: String) = stringPreferencesKey("sort.$list")
+
+    private fun eqKey(outputKey: String) = stringPreferencesKey("equalizer.$outputKey")
 }
+
+/** An output's equalizer; [own] = false while it still borrows the speaker's. */
+data class OutputEq(val settings: EqSettings, val own: Boolean)

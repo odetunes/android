@@ -1,0 +1,121 @@
+package com.example.audioplay.ui.equalizer
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.audioplay.AudioPlayApp
+import com.example.audioplay.data.AudioOutput
+import com.example.audioplay.data.EqualizerRepository
+import com.example.audioplay.playback.eq.EqPreset
+import com.example.audioplay.playback.eq.EqPresets
+import com.example.audioplay.playback.eq.EqSettings
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** What the equalizer screen shows. */
+data class EqualizerState(
+    /** The output being tuned: wherever sound is going now. */
+    val output: AudioOutput,
+    /** false while this output still uses the phone speaker's settings (never tuned). */
+    val ownSettings: Boolean,
+    val settings: EqSettings,
+    /** Built-in first, then the user's. */
+    val presets: List<EqPreset>,
+    /** The preset the sliders match, or null for "Custom". */
+    val active: EqPreset?,
+)
+
+/**
+ * The equalizer screen's logic, ready for whatever layout the screen gets.
+ *
+ * It always tunes the current output. Each output keeps its own settings and
+ * the player switches with the output; an output never tuned borrows the
+ * speaker's until the first change, which then saves under its own name.
+ *
+ * Dragging a slider fires many changes a second. Each one updates [state] at
+ * once (the slider follows the finger), while saving is "latest wins": if a
+ * save is still running, only the newest value is saved after it. The
+ * playback service follows the saved value, so the sound follows within
+ * milliseconds without one disk write per frame.
+ */
+class EqualizerViewModel(private val repository: EqualizerRepository) : ViewModel() {
+
+    /** A change not yet saved, and the output it belongs to. */
+    private data class Draft(val output: AudioOutput, val settings: EqSettings)
+
+    /** Shown in preference to the saved value, while it's for the current output. */
+    private val draft = MutableStateFlow<Draft?>(null)
+
+    val state: StateFlow<EqualizerState> =
+        combine(repository.current, draft, repository.allPresets) { (output, saved), unsaved, presets ->
+            val pending = unsaved?.takeIf { it.output == output }
+            val shown = pending?.settings ?: saved.settings
+            EqualizerState(output, pending != null || saved.own, shown, presets, EqPresets.matching(shown, presets))
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            EqualizerState(repository.output.value, true, EqSettings.FLAT, EqPresets.BUILT_IN, null),
+        )
+
+    init {
+        viewModelScope.launch {
+            draft.filterNotNull().conflate().collect { value ->
+                // Saved to the output it was made for, even if the output
+                // changed in the meantime.
+                repository.replace(value.output, value.settings)
+                // Saved: the saved value now shows the same thing. A newer
+                // draft (the finger kept moving) stays until it's saved too.
+                draft.compareAndSet(value, null)
+            }
+        }
+    }
+
+    private fun edit(change: (EqSettings) -> EqSettings) {
+        val now = state.value
+        val base = draft.value?.takeIf { it.output == now.output }?.settings ?: now.settings
+        draft.value = Draft(now.output, change(base))
+    }
+
+    fun setEnabled(enabled: Boolean) = edit { it.copy(enabled = enabled) }
+
+    fun setPreamp(db: Float) = edit { it.copy(preampDb = db.inRange()) }
+
+    fun setBand(index: Int, db: Float) = edit { s ->
+        s.copy(bands = s.bands.mapIndexed { i, band -> if (i == index) band.copy(gainDb = db.inRange()) else band })
+    }
+
+    /** Applying a preset also turns the equalizer on: choosing one means wanting to hear it. */
+    fun apply(preset: EqPreset) = edit { EqPresets.apply(it, preset).copy(enabled = true) }
+
+    /** Saves the current sliders as a new preset of the user's. */
+    fun saveAs(name: String) {
+        val current = state.value.settings
+        viewModelScope.launch { repository.saveAs(name, current) }
+    }
+
+    fun rename(preset: EqPreset, name: String) {
+        viewModelScope.launch { repository.rename(preset, name) }
+    }
+
+    fun delete(preset: EqPreset) {
+        viewModelScope.launch { repository.delete(preset) }
+    }
+
+    private fun Float.inRange() = coerceIn(-EqSettings.MAX_GAIN_DB, EqSettings.MAX_GAIN_DB)
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                EqualizerViewModel((this[APPLICATION_KEY] as AudioPlayApp).equalizerRepository)
+            }
+        }
+    }
+}

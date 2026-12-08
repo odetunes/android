@@ -287,3 +287,19 @@ abstract class HiddenDao {
     @Query("DELETE FROM hidden_songs WHERE songKey = :songKey")
     abstract suspend fun unhide(songKey: String)
 }
+
+@Dao
+abstract class EqPresetDao {
+
+    @Query("SELECT * FROM eq_presets ORDER BY name COLLATE NOCASE")
+    abstract fun observeAll(): Flow<List<EqPresetEntity>>
+
+    @Insert
+    abstract suspend fun insert(preset: EqPresetEntity): Long
+
+    @Query("UPDATE eq_presets SET name = :name WHERE id = :id")
+    abstract suspend fun rename(id: Long, name: String)
+
+    @Query("DELETE FROM eq_presets WHERE id = :id")
+    abstract suspend fun delete(id: Long)
+}
