@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
 sealed interface LibraryState {
@@ -41,9 +40,11 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
             when (granted) {
                 null -> flowOf(LibraryState.Loading)
                 false -> flowOf(LibraryState.NeedsPermission)
-                true -> repository.songs()
-                    .map<List<Song>, LibraryState> { LibraryState.Ready(it) }
-                    .onStart { emit(LibraryState.Loading) }
+                // No "Loading" here: when this stream restarts (returning to the
+                // app after 5s), the current list stays on screen until the
+                // fresh query replaces it. Before the first result, the state is
+                // still the initial Loading below.
+                true -> repository.songs().map { LibraryState.Ready(it) }
             }
         }
         // Keep the stream alive 5s after the screen stops listening, so a

@@ -3,6 +3,7 @@ package com.example.audioplay.data
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.Build
 import android.util.Size
 import coil3.ImageLoader
@@ -17,8 +18,14 @@ import coil3.size.pxOrElse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Request type for a song's artwork, so Coil routes it to [SongArtFetcher]. */
-data class SongArt(val song: Song)
+/**
+ * Request type for a song's artwork, so Coil routes it to [SongArtFetcher].
+ * Holds only what loading needs, so the library list and the player (which
+ * knows a MediaItem, not a [Song]) can both ask for artwork.
+ */
+data class SongArt(val id: Long, val uri: Uri) {
+    constructor(song: Song) : this(song.id, song.uri)
+}
 
 /**
  * Teaches Coil (the image loader) how to get artwork for a song.
@@ -46,11 +53,11 @@ class SongArtFetcher(
         val context = options.context
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // Throws if the file has no artwork; runCatching above turns that into null.
-            return context.contentResolver.loadThumbnail(data.song.uri, Size(px, px), null)
+            return context.contentResolver.loadThumbnail(data.uri, Size(px, px), null)
         }
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(context, data.song.uri)
+            retriever.setDataSource(context, data.uri)
             val bytes = retriever.embeddedPicture ?: return null
             // Decode at a reduced size: full-size covers can be several MB each.
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -73,7 +80,7 @@ class SongArtFetcher(
 
     /** Memory-cache key. Without a key, Coil can't cache custom request types. */
     class Key : Keyer<SongArt> {
-        override fun key(data: SongArt, options: Options): String = "song-art:${data.song.id}"
+        override fun key(data: SongArt, options: Options): String = "song-art:${data.id}"
     }
 
     private companion object {

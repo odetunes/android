@@ -10,6 +10,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,7 +61,12 @@ private val AUDIO_PERMISSION =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)) {
+fun LibraryScreen(
+    /** Play [songs] as the queue, starting at [index]. */
+    onPlay: (songs: List<Song>, index: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory),
+) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -74,6 +80,7 @@ fun LibraryScreen(viewModel: LibraryViewModel = viewModel(factory = LibraryViewM
     }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopAppBar(
                 title = {
@@ -92,7 +99,7 @@ fun LibraryScreen(viewModel: LibraryViewModel = viewModel(factory = LibraryViewM
                         Text("No music found on this device.", textAlign = TextAlign.Center)
                     }
                 } else {
-                    SongList(s.songs, innerPadding)
+                    SongList(s.songs, innerPadding, onPlay)
                 }
         }
     }
@@ -142,17 +149,24 @@ private fun PermissionPrompt(padding: PaddingValues, onResult: (Boolean) -> Unit
 }
 
 @Composable
-private fun SongList(songs: List<Song>, padding: PaddingValues) {
+private fun SongList(
+    songs: List<Song>,
+    padding: PaddingValues,
+    onPlay: (songs: List<Song>, index: Int) -> Unit,
+) {
     LazyColumn(contentPadding = padding) {
         // key: lets Compose keep each row's state attached to the right song when
         // the list changes, instead of re-creating every row (like React keys).
-        items(songs, key = { it.id }) { song -> SongRow(song) }
+        itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
+            SongRow(song, onClick = { onPlay(songs, index) })
+        }
     }
 }
 
 @Composable
-private fun SongRow(song: Song) {
+private fun SongRow(song: Song, onClick: () -> Unit) {
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Text(
