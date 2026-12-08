@@ -21,11 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 
 /**
- * The sidebar: quick shortcuts (Favorite, Queue), then project links. The
- * links are shown disabled until their pages exist.
+ * The sidebar: quick shortcuts (Favorite, Queue, Hidden songs), then project
+ * links. The links are shown disabled until their pages exist.
  */
 @Composable
-fun AppDrawer(onFavorites: () -> Unit, onQueue: () -> Unit) {
+fun AppDrawer(onFavorites: () -> Unit, onQueue: () -> Unit, onHidden: () -> Unit) {
     ModalDrawerSheet {
         Text(
             "Player",
@@ -34,6 +34,7 @@ fun AppDrawer(onFavorites: () -> Unit, onQueue: () -> Unit) {
         )
         DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
         DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
+        DrawerItem("Hidden songs", R.drawable.ic_visibility_off, onHidden)
         HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
         DisabledDrawerItem("GitHub", R.drawable.ic_code)
         DisabledDrawerItem("Support Us", R.drawable.ic_volunteer_activism)

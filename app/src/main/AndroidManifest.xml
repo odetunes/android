@@ -9,6 +9,12 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
 
+    <!-- Deleting a song's file on Android 9 and earlier. From Android 10 the
+         system asks the user per file instead, so no permission is needed. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <!-- Playback keeps running with the screen off: a foreground service of the
          media-playback type (required since Android 14), and a wake lock so the
          CPU doesn't sleep mid-song. -->

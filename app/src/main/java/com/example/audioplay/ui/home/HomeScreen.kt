@@ -2,6 +2,14 @@ package com.example.audioplay.ui.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.painterResource
+import com.example.audioplay.ui.common.NameDialog
+import com.example.audioplay.ui.songs.SongOptionsRequest
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -75,6 +83,7 @@ fun HomeScreen(
     onOpenDrawer: () -> Unit,
     onOpen: (Route) -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
+    onOptions: (SongOptionsRequest) -> Unit,
     onRefresh: () -> Unit,
     onSleep: () -> Unit,
 ) {
@@ -100,7 +109,7 @@ fun HomeScreen(
             when (tab) {
                 Tab.LIBRARY -> {
                     val songs by library.sortedSongs.collectAsStateWithLifecycle()
-                    SongList(songs, onPlay, modifier, empty = "No music found on this device.")
+                    SongList(songs, onPlay, onOptions = { onOptions(SongOptionsRequest(it)) }, modifier, empty = "No music found on this device.")
                 }
                 Tab.PLAYLISTS -> PlaylistsTab(playlists, sort, onOpen, padding)
                 Tab.ARTISTS -> {
@@ -188,6 +197,8 @@ private fun PlaylistsTab(
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
+    var creating by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     val sorted = remember(playlists, sort) {
         playlists.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
     }
@@ -208,15 +219,29 @@ private fun PlaylistsTab(
             )
         }
         item(key = "header") {
-            Text(
-                "Your playlists",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp),
+            ) {
+                Text(
+                    "Your playlists",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { creating = true }) {
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Text("New playlist")
+                }
+            }
         }
         if (sorted.isEmpty()) {
-            item(key = "empty") { CenteredMessage("Playlists you make will show here.", Modifier.padding(vertical = 8.dp)) }
+            item(key = "empty") {
+                CenteredMessage(
+                    "Make a playlist here, or long-press any song and choose Add to playlist.",
+                    Modifier.padding(vertical = 8.dp),
+                )
+            }
         }
         items(sorted, key = { "playlist:${it.playlist.id}" }) { summary ->
             GroupRow(
@@ -226,5 +251,20 @@ private fun PlaylistsTab(
                 onClick = { onOpen(PlaylistRoute(summary.playlist.id, summary.playlist.name)) },
             )
         }
+    }
+
+    if (creating) {
+        NameDialog(
+            title = "New playlist",
+            confirmLabel = "Create",
+            onConfirm = { name ->
+                creating = false
+                scope.launch {
+                    val id = viewModel.create(name)
+                    onOpen(PlaylistRoute(id, name))
+                }
+            },
+            onDismiss = { creating = false },
+        )
     }
 }

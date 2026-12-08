@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.media3.common.C
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -33,7 +32,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.audioplay.data.Song
 import com.example.audioplay.playback.SleepState
 import com.example.audioplay.playback.rememberPlaybackConnection
-import com.example.audioplay.playback.toMediaItem
+import com.example.audioplay.playback.playNow
 import com.example.audioplay.ui.common.SleepDialog
 import com.example.audioplay.ui.home.HomeScreen
 import com.example.audioplay.ui.library.AudioPermissionEffect
@@ -44,6 +43,7 @@ import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.FavoritesRoute
 import com.example.audioplay.ui.navigation.FolderRoute
+import com.example.audioplay.ui.navigation.HiddenRoute
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.QueueRoute
 import com.example.audioplay.ui.navigation.RecentRoute
@@ -53,10 +53,13 @@ import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TabRoute
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.player.MiniPlayer
+import com.example.audioplay.ui.playlists.PlaylistScreen
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.queue.QueueScreen
 import com.example.audioplay.ui.search.SearchScreen
-import kotlinx.coroutines.flow.map
+import com.example.audioplay.ui.songs.SongOptionsHost
+import com.example.audioplay.ui.songs.SongOptionsRequest
+import com.example.audioplay.ui.songs.SongPlace
 import kotlinx.coroutines.launch
 
 /**
@@ -82,6 +85,9 @@ fun AppShell() {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
+    // The song whose options are open (any screen can open them).
+    var songOptions by remember { mutableStateOf<SongOptionsRequest?>(null) }
+    val openOptions: (SongOptionsRequest) -> Unit = { songOptions = it }
 
     fun open(route: Route) {
         backStack.add(route)
@@ -98,13 +104,7 @@ fun AppShell() {
         open(route)
     }
 
-    val play: (List<Song>, Int) -> Unit = { songs, index ->
-        connection?.controller?.run {
-            setMediaItems(songs.map { it.toMediaItem() }, index, C.TIME_UNSET)
-            prepare()
-            play()
-        }
-    }
+    val play: (List<Song>, Int) -> Unit = { songs, index -> connection?.controller?.playNow(songs, index) }
     val refresh: () -> Unit = {
         scope.launch {
             val changed = library.refresh()
@@ -124,6 +124,7 @@ fun AppShell() {
             AppDrawer(
                 onFavorites = { openFromDrawer(FavoritesRoute) },
                 onQueue = { openFromDrawer(QueueRoute) },
+                onHidden = { openFromDrawer(HiddenRoute) },
             )
         },
     ) {
@@ -171,6 +172,7 @@ fun AppShell() {
                             onOpenDrawer = { scope.launch { drawerState.open() } },
                             onOpen = ::open,
                             onPlay = play,
+                            onOptions = openOptions,
                             onRefresh = refresh,
                             onSleep = { sleepDialogOpen = true },
                         )
@@ -181,6 +183,7 @@ fun AppShell() {
                             songs = remember(route) { library.artistSongs(route.name) },
                             onBack = ::back,
                             onPlay = play,
+                            onOptions = openOptions,
                         )
                     }
                     entry<AlbumRoute> { route ->
@@ -189,6 +192,7 @@ fun AppShell() {
                             songs = remember(route) { library.albumSongs(route.albumId) },
                             onBack = ::back,
                             onPlay = play,
+                            onOptions = openOptions,
                         )
                     }
                     entry<FolderRoute> { route ->
@@ -197,6 +201,7 @@ fun AppShell() {
                             songs = remember(route) { library.folderSongs(route.path) },
                             onBack = ::back,
                             onPlay = play,
+                            onOptions = openOptions,
                             detail = route.path,
                         )
                     }
@@ -206,6 +211,7 @@ fun AppShell() {
                             songs = remember { playlists.favorites() },
                             onBack = ::back,
                             onPlay = play,
+                            onOptions = openOptions,
                             empty = "Songs you mark as favorite will show here.",
                         )
                     }
@@ -215,6 +221,7 @@ fun AppShell() {
                             songs = remember { playlists.recent() },
                             onBack = ::back,
                             onPlay = play,
+                            onOptions = openOptions,
                             empty = "Songs you play will show here.",
                         )
                     }
@@ -224,21 +231,34 @@ fun AppShell() {
                             songs = remember { playlists.top() },
                             onBack = ::back,
                             onPlay = play,
+                            onOptions = openOptions,
                             empty = "Your most played songs will show here.",
                         )
                     }
                     entry<PlaylistRoute> { route ->
-                        SongsScreen(
-                            title = route.name,
-                            songs = remember(route) { playlists.playlistSongs(route.playlistId).map { items -> items.map { it.song } } },
+                        PlaylistScreen(
+                            playlistId = route.playlistId,
+                            initialName = route.name,
+                            viewModel = playlists,
                             onBack = ::back,
                             onPlay = play,
-                            empty = "This playlist is empty.",
+                            onOptions = openOptions,
+                        )
+                    }
+                    entry<HiddenRoute> {
+                        SongsScreen(
+                            title = "Hidden songs",
+                            songs = remember { library.hiddenSongs() },
+                            onBack = ::back,
+                            onPlay = play,
+                            onOptions = openOptions,
+                            place = SongPlace.Hidden,
+                            empty = "Songs you hide will show here. Long-press one to bring it back.",
                         )
                     }
                     entry<SearchRoute> {
                         val index by library.searchIndex.collectAsStateWithLifecycle()
-                        SearchScreen(index, onBack = ::back, onOpen = ::open, onPlay = play)
+                        SearchScreen(index, onBack = ::back, onOpen = ::open, onPlay = play, onOptions = openOptions)
                     }
                     entry<QueueRoute> {
                         QueueScreen(connection?.controller, onBack = ::back)
@@ -247,6 +267,15 @@ fun AppShell() {
             )
         }
     }
+
+    SongOptionsHost(
+        request = songOptions,
+        onDismiss = { songOptions = null },
+        player = connection?.controller,
+        library = library,
+        playlists = playlists,
+        snackbar = snackbar,
+    )
 
     if (sleepDialogOpen && connection != null) {
         SleepDialog(

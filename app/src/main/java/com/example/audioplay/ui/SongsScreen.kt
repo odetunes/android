@@ -10,15 +10,19 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.songCount
+import com.example.audioplay.ui.songs.SongOptionsRequest
+import com.example.audioplay.ui.songs.SongPlace
 import kotlinx.coroutines.flow.Flow
 
-/** A screen listing some songs: an artist, album, folder or playlist. */
+/** A screen listing some songs: an artist, album or folder, Favorite, Recent, Top, Hidden. */
 @Composable
 fun SongsScreen(
     title: String,
     songs: Flow<List<Song>>,
     onBack: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
+    onOptions: (SongOptionsRequest) -> Unit,
+    place: SongPlace = SongPlace.Library,
     detail: String? = null,
     empty: String = "No songs here.",
 ) {
@@ -28,6 +32,6 @@ fun SongsScreen(
             DetailTopBar(title, listOfNotNull(songCount(list.size), detail).joinToString(" · "), onBack)
         },
     ) { padding ->
-        SongList(list, onPlay, Modifier.padding(padding), empty = empty)
+        SongList(list, onPlay, onOptions = { onOptions(SongOptionsRequest(it, place)) }, Modifier.padding(padding), empty = empty)
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,11 +33,15 @@ import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 
-/** A list of songs; tapping one plays the whole list from that song. */
+/**
+ * A list of songs; tapping one plays the whole list from that song, a long
+ * press opens its options.
+ */
 @Composable
 fun SongList(
     songs: List<Song>,
     onPlay: (songs: List<Song>, index: Int) -> Unit,
+    onOptions: (Song) -> Unit,
     modifier: Modifier = Modifier,
     empty: String = "No songs here.",
 ) {
@@ -48,21 +53,31 @@ fun SongList(
         // key: keeps each row attached to its song when the list changes
         // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
         itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
-            SongRow(song, onClick = { onPlay(songs, index) })
+            SongRow(song, onClick = { onPlay(songs, index) }, onLongClick = { onOptions(song) })
         }
     }
 }
 
 @Composable
-fun SongRow(song: Song, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SongRow(
+    song: Song,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: @Composable (() -> Unit)? = null,
+) {
     ListItem(
         onClick = onClick,
+        // The label names the long press for TalkBack ("double-tap and hold
+        // to Song options"), so the options are reachable without seeing them.
+        onLongClick = onLongClick,
+        onLongClickLabel = "Song options",
         modifier = modifier,
         supportingContent = {
             OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { "Unknown artist" })
         },
         leadingContent = { Artwork(SongArt(song)) },
-        trailingContent = { Text(formatDuration(song.durationMs)) },
+        trailingContent = trailing ?: { Text(formatDuration(song.durationMs)) },
     ) { OneLine(song.title) }
 }
 
@@ -111,8 +126,14 @@ fun Artwork(art: SongArt?, modifier: Modifier = Modifier, size: Dp? = 48.dp) {
 /** Top bar for a screen opened from a tab: back, title, and a subtitle (e.g. a count). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailTopBar(title: String, subtitle: String?, onBack: () -> Unit) {
+fun DetailTopBar(
+    title: String,
+    subtitle: String?,
+    onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     TopAppBar(
+        actions = actions,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")

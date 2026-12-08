@@ -2,6 +2,7 @@ package com.example.audioplay.data.db
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
@@ -11,6 +12,10 @@ import com.example.audioplay.data.ScannedFile
 import kotlinx.coroutines.flow.Flow
 
 /*
+ * Hidden songs (hidden_songs) are left out of every list the user browses;
+ * each such query says so with `NOT IN (SELECT songKey FROM hidden_songs)`.
+ * They still count as present for playback (the queue keeps them).
+ *
  * Room turns each annotated function into real database code at build time
  * and checks every SQL string against the tables then: a wrong column name is
  * a build error, not a crash on someone's phone.
@@ -23,8 +28,19 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 abstract class SongDao {
 
-    @Query("SELECT * FROM songs WHERE removedAtMs IS NULL ORDER BY title COLLATE NOCASE")
-    abstract fun observePresent(): Flow<List<SongEntity>>
+    /** The library: songs on the device, minus hidden ones. */
+    @Query(
+        """
+        SELECT * FROM songs
+        WHERE removedAtMs IS NULL AND key NOT IN (SELECT songKey FROM hidden_songs)
+        ORDER BY title COLLATE NOCASE
+        """,
+    )
+    abstract fun observeVisible(): Flow<List<SongEntity>>
+
+    /** Keys of every song whose file is on the device (hidden ones included). */
+    @Query("SELECT key FROM songs WHERE removedAtMs IS NULL")
+    abstract fun observePresentKeys(): Flow<List<String>>
 
     @Query("SELECT * FROM songs")
     protected abstract suspend fun all(): List<SongEntity>
@@ -56,6 +72,7 @@ abstract class PlaylistDao {
         FROM playlists p
         LEFT JOIN playlist_entries e ON e.playlistId = p.id
         LEFT JOIN songs s ON s.key = e.songKey AND s.removedAtMs IS NULL
+            AND s.key NOT IN (SELECT songKey FROM hidden_songs)
         GROUP BY p.id
         ORDER BY p.name COLLATE NOCASE
         """,
@@ -69,6 +86,7 @@ abstract class PlaylistDao {
         FROM playlist_entries e
         JOIN songs s ON s.key = e.songKey
         WHERE e.playlistId = :playlistId AND s.removedAtMs IS NULL
+          AND s.key NOT IN (SELECT songKey FROM hidden_songs)
         ORDER BY e.position, e.id
         """,
     )
@@ -96,6 +114,9 @@ abstract class PlaylistDao {
 
     @Query("UPDATE playlist_entries SET position = :position WHERE id = :entryId")
     abstract suspend fun setPosition(entryId: Long, position: String)
+
+    @Query("SELECT * FROM playlist_entries WHERE id = :entryId")
+    abstract suspend fun entry(entryId: Long): PlaylistEntryEntity?
 
     @Query("DELETE FROM playlist_entries WHERE id = :entryId")
     abstract suspend fun deleteEntry(entryId: Long)
@@ -156,7 +177,7 @@ abstract class FavoriteDao {
     @Query(
         """
         SELECT s.* FROM favorites f JOIN songs s ON s.key = f.songKey
-        WHERE s.removedAtMs IS NULL
+        WHERE s.removedAtMs IS NULL AND s.key NOT IN (SELECT songKey FROM hidden_songs)
         ORDER BY f.addedAtMs DESC
         """,
     )
@@ -189,7 +210,7 @@ abstract class HistoryDao {
         SELECT s.* FROM songs s
         JOIN (SELECT songKey, MAX(playedAtMs) AS lastPlayed FROM play_history GROUP BY songKey) h
           ON h.songKey = s.key
-        WHERE s.removedAtMs IS NULL
+        WHERE s.removedAtMs IS NULL AND s.key NOT IN (SELECT songKey FROM hidden_songs)
         ORDER BY h.lastPlayed DESC
         LIMIT :limit
         """,
@@ -203,7 +224,7 @@ abstract class HistoryDao {
         JOIN (SELECT songKey, COUNT(*) AS plays, MAX(playedAtMs) AS lastPlayed
               FROM play_history GROUP BY songKey) h
           ON h.songKey = s.key
-        WHERE s.removedAtMs IS NULL
+        WHERE s.removedAtMs IS NULL AND s.key NOT IN (SELECT songKey FROM hidden_songs)
         ORDER BY h.plays DESC, h.lastPlayed DESC
         LIMIT :limit
         """,
@@ -244,4 +265,25 @@ abstract class QueueDao {
 
     @Query("SELECT * FROM playback_state WHERE id = 0")
     abstract suspend fun loadState(): PlaybackStateEntity?
+}
+
+@Dao
+abstract class HiddenDao {
+
+    /** Hidden songs whose file is still on the device, most recently hidden first. */
+    @Query(
+        """
+        SELECT s.* FROM hidden_songs h JOIN songs s ON s.key = h.songKey
+        WHERE s.removedAtMs IS NULL
+        ORDER BY h.hiddenAtMs DESC
+        """,
+    )
+    abstract fun observeSongs(): Flow<List<SongEntity>>
+
+    /** IGNORE: hiding an already hidden song keeps its original time. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun hide(song: HiddenSongEntity)
+
+    @Query("DELETE FROM hidden_songs WHERE songKey = :songKey")
+    abstract suspend fun unhide(songKey: String)
 }

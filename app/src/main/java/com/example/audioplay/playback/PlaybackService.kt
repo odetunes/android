@@ -59,6 +59,8 @@ class PlaybackService : MediaSessionService() {
     /** The queue as last saved, so an unchanged queue isn't rewritten. */
     private var savedQueueKeys: List<String>? = null
 
+    // setShuffleOrder is @UnstableApi.
+    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
         app = application as AudioPlayApp
@@ -79,6 +81,8 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true) // pause when headphones are unplugged
             .setWakeMode(C.WAKE_MODE_LOCAL) // keep the CPU awake while playing, screen off
             .build()
+        // Our own shuffle rules (see QueueShuffleOrder); the queue is empty now.
+        player.setShuffleOrder(QueueShuffleOrder())
         player.addListener(PlayerEvents())
         sleepTimer = SleepTimer(serviceScope, player) { state ->
             // Publish to every connected controller (our UI reads it from there).
@@ -99,6 +103,7 @@ class PlaybackService : MediaSessionService() {
             .build()
 
         serviceScope.launch { restore(player) }
+        serviceScope.launch { dropMissingSongs(player) }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -125,6 +130,21 @@ class PlaybackService : MediaSessionService() {
         player.shuffleModeEnabled = saved.shuffle
         player.repeatMode = saved.repeatMode
         player.prepare()
+    }
+
+    /**
+     * Takes songs whose file is gone (deleted here or elsewhere, or on a
+     * removed SD card) out of the queue, so playback never stops on a missing
+     * file. Follows the library in the database; hidden songs stay.
+     */
+    private suspend fun dropMissingSongs(player: Player) {
+        app.database.songs().observePresentKeys().collect { keys ->
+            val present = keys.toHashSet()
+            // From the end, so earlier indices stay valid while removing.
+            for (i in player.mediaItemCount - 1 downTo 0) {
+                if (player.getMediaItemAt(i).mediaId !in present) player.removeMediaItem(i)
+            }
+        }
     }
 
     // Saving. Player state is read here on the main thread; the database write
@@ -205,8 +225,15 @@ class PlaybackService : MediaSessionService() {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) scheduleQueueSave(player)
         }
 
+        @OptIn(UnstableApi::class)
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-            player?.let(::saveState)
+            val player = session?.player as? ExoPlayer ?: return
+            // Shuffle turned on mid-queue: a fresh shuffle starting from the
+            // current song, so every other song still gets played.
+            if (shuffleModeEnabled && player.mediaItemCount > 0) {
+                player.setShuffleOrder(QueueShuffleOrder.shuffled(player.mediaItemCount, player.currentMediaItemIndex))
+            }
+            saveState(player)
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {

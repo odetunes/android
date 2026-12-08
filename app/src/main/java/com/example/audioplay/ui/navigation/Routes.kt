@@ -46,3 +46,5 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
 @Serializable data object QueueRoute : Route
 
 @Serializable data object SearchRoute : Route
+
+@Serializable data object HiddenRoute : Route

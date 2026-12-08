@@ -9,12 +9,14 @@ import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.PlaylistItem
 import com.example.audioplay.data.PlaylistRepository
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.db.PlaylistEntryEntity
 import com.example.audioplay.data.db.PlaylistSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** The Playlists tab: Favourite, Recent, Top [TOP_N], and the user's playlists. */
 class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel() {
@@ -22,7 +24,11 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     val playlists: StateFlow<List<PlaylistSummary>> =
         repository.playlists().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val favoriteCount: StateFlow<Int> = repository.favoriteKeys().map { it.size }
+    /** Eagerly: the song options sheet reads it the moment it opens. */
+    val favoriteKeys: StateFlow<Set<String>> =
+        repository.favoriteKeys().stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    val favoriteCount: StateFlow<Int> = favoriteKeys.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     fun favorites(): Flow<List<Song>> = repository.favoriteSongs()
@@ -32,6 +38,36 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     fun top(): Flow<List<Song>> = repository.top(TOP_N)
 
     fun playlistSongs(playlistId: Long): Flow<List<PlaylistItem>> = repository.songs(playlistId)
+
+    // Changes. The lists above update themselves from the database.
+    // Suspending ones return something the caller follows up on (Undo, a
+    // message); the others run in viewModelScope, so they finish even if the
+    // screen that asked closes straight away (deleting a playlist goes back).
+
+    /** @return true if the song is now a favourite. */
+    suspend fun toggleFavorite(song: Song): Boolean = repository.toggleFavorite(song.key)
+
+    /** @return the new playlist's id. */
+    suspend fun create(name: String): Long = repository.create(name)
+
+    fun rename(playlistId: Long, name: String) {
+        viewModelScope.launch { repository.rename(playlistId, name) }
+    }
+
+    fun delete(playlistId: Long) {
+        viewModelScope.launch { repository.delete(playlistId) }
+    }
+
+    suspend fun add(playlistId: Long, songs: List<Song>) = repository.add(playlistId, songs.map { it.key })
+
+    suspend fun remove(entryId: Long): PlaylistEntryEntity? = repository.remove(entryId)
+
+    suspend fun restore(entry: PlaylistEntryEntity) = repository.restore(entry)
+
+    /** Moves an entry to just after [afterEntryId] (null = to the top). */
+    fun move(playlistId: Long, entryId: Long, afterEntryId: Long?) {
+        viewModelScope.launch { repository.move(playlistId, entryId, afterEntryId) }
+    }
 
     companion object {
         const val TOP_N = 50

@@ -2,6 +2,7 @@ package com.example.audioplay.data
 
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.PlaylistEntity
+import com.example.audioplay.data.db.PlaylistEntryEntity
 import com.example.audioplay.data.db.PlaylistSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -40,7 +41,12 @@ class PlaylistRepository(db: AppDatabase) {
     suspend fun move(playlistId: Long, entryId: Long, afterEntryId: Long?) =
         playlists.move(playlistId, entryId, afterEntryId)
 
-    suspend fun remove(entryId: Long) = playlists.deleteEntry(entryId)
+    /** Removes one entry. @return it, so an Undo can put it back exactly where it was. */
+    suspend fun remove(entryId: Long): PlaylistEntryEntity? =
+        playlists.entry(entryId)?.also { playlists.deleteEntry(entryId) }
+
+    /** Puts back an entry returned by [remove]: same id, same position. */
+    suspend fun restore(entry: PlaylistEntryEntity) = playlists.insertEntries(listOf(entry))
 
     // Favourites
 

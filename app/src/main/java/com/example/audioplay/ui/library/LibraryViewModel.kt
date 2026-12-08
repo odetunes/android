@@ -1,5 +1,8 @@
 package com.example.audioplay.ui.library
 
+import android.app.PendingIntent
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
@@ -121,6 +124,19 @@ class LibraryViewModel(
 
     /** A folder's songs, in the Library tab's sort. */
     fun folderSongs(path: String): Flow<List<Song>> = sortedSongs.map { list -> list.filter { it.folder == path } }
+
+    // Hiding and deleting. Suspending, so the caller can follow up (Undo, a message).
+
+    fun hiddenSongs(): Flow<List<Song>> = repository.hiddenSongs()
+
+    suspend fun hide(song: Song) = repository.hide(song.key)
+
+    suspend fun unhide(song: Song) = repository.unhide(song.key)
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun trashRequest(song: Song): PendingIntent = repository.trashRequest(listOf(song))
+
+    suspend fun deleteFile(song: Song): Boolean = repository.deleteFile(song)
 
     /** Re-reads MediaStore now. @return songs changed, or null if refused. */
     suspend fun refresh(): Int? = repository.refresh()

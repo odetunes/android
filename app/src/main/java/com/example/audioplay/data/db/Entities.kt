@@ -87,6 +87,20 @@ data class FavoriteEntity(
     val addedAtMs: Long,
 )
 
+/**
+ * A song the user hid. Hiding is this app's choice only: the file stays, and
+ * the song's playlist places, favourite and play counts are kept, so unhiding
+ * brings everything back. Added in schema version 3.
+ */
+@Entity(
+    tableName = "hidden_songs",
+    foreignKeys = [ForeignKey(entity = SongEntity::class, parentColumns = ["key"], childColumns = ["songKey"])],
+)
+data class HiddenSongEntity(
+    @PrimaryKey val songKey: String,
+    val hiddenAtMs: Long,
+)
+
 /** One counted play (see PlayCounter for what counts). Feeds Recent and Top N. */
 @Entity(
     tableName = "play_history",

@@ -23,13 +23,15 @@ import androidx.room.RoomDatabase
         PlayEntity::class,
         QueueItemEntity::class,
         PlaybackStateEntity::class,
+        HiddenSongEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
-    // migration itself. Version 2 only adds nullable columns, which it can do
-    // safely: existing rows get null, and the next library scan fills them in.
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    // migration itself, when the change is unambiguous:
+    // 1 → 2 adds nullable columns (existing rows get null; the next scan fills them),
+    // 2 → 3 adds a new table (hidden_songs).
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun songs(): SongDao
@@ -37,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun favorites(): FavoriteDao
     abstract fun history(): HistoryDao
     abstract fun queue(): QueueDao
+    abstract fun hidden(): HiddenDao
 
     companion object {
         fun build(context: Context): AppDatabase =

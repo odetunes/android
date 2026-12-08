@@ -59,6 +59,9 @@ fun QueueScreen(player: Player?, onBack: () -> Unit) {
     // once, when the drag ends. Any change from the player replaces it.
     var items by remember(queue) { mutableStateOf(queue.items) }
     var dragFrom by remember { mutableStateOf<Int?>(null) }
+    // The drop handler reads the list as it is at the drop, not as it was
+    // when this row was last drawn.
+    val latestItems by rememberUpdatedState(items)
 
     val listState = rememberLazyListState()
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
@@ -104,7 +107,7 @@ fun QueueScreen(player: Player?, onBack: () -> Unit) {
                                 onDragStarted = { dragFrom = item.index },
                                 onDragStopped = {
                                     val from = dragFrom
-                                    val to = items.indexOfFirst { it.key == item.key }
+                                    val to = latestItems.indexOfFirst { it.key == item.key }
                                     dragFrom = null
                                     // Unshuffled, list position == queue position.
                                     if (from != null && to >= 0 && from != to) player.moveMediaItem(from, to)

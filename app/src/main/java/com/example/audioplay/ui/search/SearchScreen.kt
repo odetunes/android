@@ -44,6 +44,7 @@ import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.Route
+import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -55,6 +56,7 @@ fun SearchScreen(
     onBack: () -> Unit,
     onOpen: (Route) -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
+    onOptions: (SongOptionsRequest) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     // Matching runs off the main thread; typing stays smooth on large libraries.
@@ -125,7 +127,7 @@ fun SearchScreen(
                 }
                 section("Songs", results.songs.isNotEmpty())
                 itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
-                    SongRow(song, onClick = { onPlay(results.songs, i) })
+                    SongRow(song, onClick = { onPlay(results.songs, i) }, onLongClick = { onOptions(SongOptionsRequest(song)) })
                 }
             }
         }

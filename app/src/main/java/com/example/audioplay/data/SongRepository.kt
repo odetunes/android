@@ -1,5 +1,6 @@
 package com.example.audioplay.data
 
+import android.app.PendingIntent
 import android.content.Context
 import android.database.ContentObserver
 import android.os.Build
@@ -7,7 +8,9 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.example.audioplay.data.db.AppDatabase
+import com.example.audioplay.data.db.HiddenSongEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -33,6 +37,7 @@ class SongRepository(context: Context, db: AppDatabase) {
 
     private val resolver = context.applicationContext.contentResolver
     private val dao = db.songs()
+    private val hidden = db.hidden()
 
     /**
      * The songs on the device, kept current. While collected, it also rescans
@@ -49,7 +54,7 @@ class SongRepository(context: Context, db: AppDatabase) {
                 scannedOnce.value = true
             }
         }
-        dao.observePresent()
+        dao.observeVisible()
             // On the very first launch the database is empty until the first
             // scan finishes; don't show "no music" before then.
             .combine(scannedOnce) { rows, scanned -> rows.takeIf { it.isNotEmpty() || scanned } }
@@ -76,6 +81,41 @@ class SongRepository(context: Context, db: AppDatabase) {
      * @return how many songs changed, or null if the scan was refused.
      */
     suspend fun refresh(): Int? = sync()
+
+    // Hiding: this app's choice only; the file is not touched.
+
+    /** Hidden songs, most recently hidden first. */
+    fun hiddenSongs(): Flow<List<Song>> =
+        hidden.observeSongs().map { rows -> rows.map { it.toSong() } }.flowOn(Dispatchers.Default)
+
+    suspend fun hide(songKey: String) = hidden.hide(HiddenSongEntity(songKey, System.currentTimeMillis()))
+
+    suspend fun unhide(songKey: String) = hidden.unhide(songKey)
+
+    // Deleting the file itself. Since Android 10 an app may only change files
+    // it created; for anyone else's, the user must agree in a system dialog.
+
+    /**
+     * Android 11+: a request to move the files to the system trash. Launching
+     * it shows the system's own confirmation; the files can be restored from
+     * the trash for 30 days. The library updates itself once MediaStore
+     * reports the change.
+     */
+    @RequiresApi(Build.VERSION_CODES.R)
+    fun trashRequest(songs: List<Song>): PendingIntent =
+        MediaStore.createTrashRequest(resolver, songs.map { it.uri }, true)
+
+    /**
+     * Android 10 and earlier: deletes the file. On Android 10 this throws
+     * RecoverableSecurityException for another app's file; its action asks
+     * the user, after which this is called again. Android 9 and earlier need
+     * the storage write permission first.
+     *
+     * @return true if the file was deleted.
+     */
+    suspend fun deleteFile(song: Song): Boolean = withContext(Dispatchers.IO) {
+        resolver.delete(song.uri, null, null) > 0
+    }
 
     /** Scans MediaStore and applies the result to the database. @return rows changed, or null if refused. */
     private suspend fun sync(): Int? {
