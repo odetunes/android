@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.common
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -30,7 +31,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The tabs' top bar: ☰ (opens the sidebar), the app name, Search, and the
- * ⋯ menu with Sort, Refresh and Sleep.
+ * ⋯ menu with Sort, Refresh and Sleep. [extraActions] go before Search (e.g.
+ * the Library tab's Play all / Shuffle once scrolled away).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +45,7 @@ fun MainTopBar(
     onRefresh: () -> Unit,
     onSleep: () -> Unit,
     sleep: SleepState,
+    extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         navigationIcon = {
@@ -59,10 +62,11 @@ fun MainTopBar(
                     modifier = Modifier.size(28.dp),
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(title)
+                OneLine(title)
             }
         },
         actions = {
+            extraActions()
             IconButton(onClick = onSearch) {
                 Icon(painterResource(R.drawable.ic_search), contentDescription = "Search")
             }

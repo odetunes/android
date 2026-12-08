@@ -1,5 +1,9 @@
 package com.example.audioplay.ui.home
 
+import com.example.audioplay.ui.common.rememberButtonsScrolledAway
+import com.example.audioplay.ui.common.PlayAllButtons
+import com.example.audioplay.ui.common.PlayAllActions
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,6 +101,7 @@ fun HomeScreen(
     onOpenDrawer: () -> Unit,
     onOpen: (Route) -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
+    onPlayAll: (List<Song>, shuffle: Boolean) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
     refresh: LibraryRefresh,
     onFolderAction: (FolderGroup, FolderAction) -> Unit,
@@ -118,6 +123,13 @@ fun HomeScreen(
         snapshotFlow { pager.settledPage }.collect { onTabChange(Tab.entries[it]) }
     }
 
+    // The Library tab's list, here rather than in its page: the shared top
+    // bar shows its Play all / Shuffle once they scroll away (see PlayAll.kt).
+    val songs by library.sortedSongs.collectAsStateWithLifecycle()
+    val libraryList = rememberLazyListState()
+    val buttonsAway by rememberButtonsScrolledAway(libraryList)
+    val playAll = { shuffle: Boolean -> onPlayAll(songs, shuffle) }
+
     Scaffold(
         topBar = {
             MainTopBar(
@@ -128,7 +140,9 @@ fun HomeScreen(
                 onRefresh = refresh.onRefresh,
                 onSleep = onSleep,
                 sleep = sleep,
-            )
+            ) {
+                PlayAllActions(visible = tab == Tab.LIBRARY && buttonsAway && songs.isNotEmpty(), onPlayAll = playAll)
+            }
         },
     ) { padding ->
         if (loading) {
@@ -137,10 +151,14 @@ fun HomeScreen(
             HorizontalPager(pager, key = { Tab.entries[it] }) { page ->
                 val pageTab = Tab.entries[page]
                 when (pageTab) {
-                    Tab.LIBRARY -> {
-                        val songs by library.sortedSongs.collectAsStateWithLifecycle()
-                        SongList(songs, onPlay, onOptions = { onOptions(SongOptionsRequest(it)) }, empty = "No music found on this device.")
-                    }
+                    Tab.LIBRARY -> SongList(
+                        songs,
+                        onPlay,
+                        onOptions = { onOptions(SongOptionsRequest(it)) },
+                        empty = "No music found on this device.",
+                        state = libraryList,
+                        header = { PlayAllButtons(playAll) },
+                    )
                     Tab.PLAYLISTS -> {
                         // This page's own sort: during a swipe it isn't the shown tab.
                         val playlistSort by library.sorts.getValue(Tab.PLAYLISTS).collectAsStateWithLifecycle()

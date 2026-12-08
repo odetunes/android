@@ -252,6 +252,7 @@ fun AppShell() {
                                 onOpenDrawer = { scope.launch { drawerState.open() } },
                                 onOpen = ::open,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                                 onFolderAction = { folder, action ->
