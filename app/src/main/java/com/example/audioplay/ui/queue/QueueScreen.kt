@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.queue
 
+import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import com.example.audioplay.R
 import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.playback.rememberQueue
@@ -47,6 +50,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
  * off: a drag there would move the song in the original order, not where the
  * user dropped it.
  */
+@OptIn(UnstableApi::class) // Util.handlePlayButtonAction
 @Composable
 fun QueueScreen(player: Player?, onBack: () -> Unit) {
     if (player == null) {
@@ -100,7 +104,9 @@ fun QueueScreen(player: Player?, onBack: () -> Unit) {
                             reorderable = !queue.shuffled,
                             onClick = {
                                 player.seekToDefaultPosition(item.index)
-                                player.play()
+                                // Also prepares a stopped player (e.g. after ✕ in
+                                // the system's media controls); play() alone wouldn't.
+                                Util.handlePlayButtonAction(player)
                             },
                             onRemove = { player.removeMediaItem(item.index) },
                             handle = Modifier.draggableHandle(

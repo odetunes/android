@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.DraggableAnchors
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -32,6 +35,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
@@ -47,7 +53,8 @@ internal val ISLAND_CORNER = 8.dp
 private val ISLAND_SIDE_MARGIN = 8.dp
 private val ISLAND_GAP = (MINI_PLAYER_HEIGHT - ISLAND_HEIGHT) / 2
 
-enum class PlayerSheetValue { Collapsed, Expanded }
+/** Where the sheet rests: the mini player, the full player, or slid away below the mini player's spot. */
+enum class PlayerSheetValue { Collapsed, Expanded, Closed }
 
 /**
  * Where the player sheet is: collapsed to the mini player above the tabs,
@@ -66,11 +73,15 @@ class PlayerSheetState(internal val drag: AnchoredDraggableState<PlayerSheetValu
     val fraction: Float
         get() = drag.progress(PlayerSheetValue.Collapsed, PlayerSheetValue.Expanded)
             .takeUnless { it.isNaN() || drag.offset.isNaN() }
+            ?.coerceIn(0f, 1f) // below the mini player's spot (closing) counts as collapsed
             ?: if (drag.currentValue == PlayerSheetValue.Expanded) 1f else 0f
 
     suspend fun expand() = drag.animateTo(PlayerSheetValue.Expanded)
 
     suspend fun collapse() = drag.animateTo(PlayerSheetValue.Collapsed)
+
+    /** Back to the mini player's spot without animating (e.g. once closed and gone). */
+    suspend fun reset() = drag.snapTo(PlayerSheetValue.Collapsed)
 }
 
 /** Remembered across rotation and the app being killed in the background. */
@@ -88,7 +99,8 @@ fun rememberPlayerSheetState(): PlayerSheetState {
  * (or tap it) and it grows into the full player over everything; drag it
  * down to shrink it back. On the way the island's margins and corners shrink
  * to nothing and its colour turns into the page's; the mini player fades out
- * and the full player fades in.
+ * and the full player fades in. Dragged further down, the mini player slides
+ * away behind the bottom bar: that asks to close the player ([onClose]).
  *
  * Laid out at full screen size always, so the full player is never
  * re-measured while dragging; only the visible part (from the sheet's top to
@@ -97,30 +109,42 @@ fun rememberPlayerSheetState(): PlayerSheetState {
  *
  * @param bottomBarHeight the bottom bar's height in px: the collapsed sheet
  *   stops above it.
+ * @param onClose called when the sheet is swiped away (it then rests at
+ *   [PlayerSheetValue.Closed]), or when accessibility services ask to close.
+ *   The caller closes the player, or calls [PlayerSheetState.collapse] to
+ *   bring the mini player back.
  */
 @Composable
 fun PlayerSheet(
     state: PlayerSheetState,
     screenHeight: Int,
     bottomBarHeight: Int,
+    onClose: () -> Unit,
     mini: @Composable () -> Unit,
     full: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val drag = state.drag
+    val currentOnClose by rememberUpdatedState(onClose)
     val miniHeight = with(LocalDensity.current) { MINI_PLAYER_HEIGHT.roundToPx() }
     val collapsedTop = (screenHeight - bottomBarHeight - miniHeight).toFloat()
 
-    // The two places the sheet rests. Recomputed when the screen or the
-    // bottom bar changes size (rotation); the sheet stays where it was.
-    LaunchedEffect(collapsedTop) {
+    // The places the sheet rests. Recomputed when the screen or the bottom
+    // bar changes size (rotation); the sheet stays where it was.
+    LaunchedEffect(collapsedTop, miniHeight) {
         drag.updateAnchors(
             DraggableAnchors {
-                PlayerSheetValue.Collapsed at collapsedTop
                 PlayerSheetValue.Expanded at 0f
+                PlayerSheetValue.Collapsed at collapsedTop
+                // Fully behind the bottom bar: nothing of it shows.
+                PlayerSheetValue.Closed at collapsedTop + miniHeight
             },
             drag.targetValue,
         )
+    }
+    // Swiped away: ask to close.
+    LaunchedEffect(drag) {
+        snapshotFlow { drag.settledValue }.collect { if (it == PlayerSheetValue.Closed) currentOnClose() }
     }
 
     // Only compose what can be seen: the full player only once the sheet has
@@ -186,7 +210,12 @@ fun PlayerSheet(
             Box(
                 Modifier
                     .padding(horizontal = ISLAND_SIDE_MARGIN, vertical = ISLAND_GAP)
-                    .graphicsLayer { alpha = (1f - state.fraction * 3f).coerceIn(0f, 1f) },
+                    .graphicsLayer { alpha = (1f - state.fraction * 3f).coerceIn(0f, 1f) }
+                    // Swiping isn't available to everyone (e.g. TalkBack): the
+                    // same close, as an action on the mini player.
+                    .semantics {
+                        customActions = listOf(CustomAccessibilityAction("Close player") { currentOnClose(); true })
+                    },
             ) { mini() }
         }
     }

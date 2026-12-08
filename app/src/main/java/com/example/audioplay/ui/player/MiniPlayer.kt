@@ -36,6 +36,8 @@ import com.example.audioplay.ui.common.formatDuration
 /**
  * The bar above the bottom tabs showing the current song: the collapsed
  * PlayerSheet. Shows nothing until something is loaded in the player.
+ * Its ✕ ([onClose]) does the same as swiping it down. Always shown, so the
+ * buttons never jump when playback pauses or resumes.
  *
  * Uses Media3's Compose button state, which Media3 marks unstable (its API may
  * change in a future Media3 release; we pin the version, so it can't change
@@ -43,7 +45,7 @@ import com.example.audioplay.ui.common.formatDuration
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MiniPlayer(player: Player, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val nowPlaying = rememberNowPlaying(player) ?: return
     // Media3's state holder: decides play vs pause icon from the player's real
     // state (e.g. "ended" shows play), and does the right thing on click.
@@ -79,7 +81,7 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, modifier: Modifier = Modifier
                 )
                 Subtitle(player, nowPlaying.artist)
             }
-            // Own row so the three buttons sit close together, not 12 dp apart.
+            // Own row so the buttons sit close together, not 12 dp apart.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = previous::onClick, enabled = previous.isEnabled) {
                     Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous")
@@ -92,6 +94,9 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, modifier: Modifier = Modifier
                 }
                 IconButton(onClick = next::onClick, enabled = next.isEnabled) {
                     Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next")
+                }
+                IconButton(onClick = onClose) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
                 }
             }
         }

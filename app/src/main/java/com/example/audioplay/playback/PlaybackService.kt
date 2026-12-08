@@ -146,7 +146,15 @@ class PlaybackService : MediaSessionService() {
                 }
             }
             playCounter.check()
-            saveState(player)
+            // A queue change still waiting for its delayed save (e.g. the
+            // queue was just cleared) is written now, or it would be lost
+            // and the old queue would come back next time.
+            if (queueSaveJob?.isActive == true) {
+                queueSaveJob?.cancel()
+                saveQueue(player)
+            } else {
+                saveState(player)
+            }
             player.release()
             release()
         }
@@ -228,14 +236,19 @@ class PlaybackService : MediaSessionService() {
         queueSaveJob?.cancel()
         queueSaveJob = serviceScope.launch {
             delay(QUEUE_SAVE_DELAY_MS)
-            val keys = List(player.mediaItemCount) { player.getMediaItemAt(it).mediaId }
-            val state = state(player)
-            if (keys == savedQueueKeys) {
-                app.appScope.launch { store.saveState(state) }
-            } else {
-                savedQueueKeys = keys
-                app.appScope.launch { store.saveQueue(keys, state) }
-            }
+            saveQueue(player)
+        }
+    }
+
+    /** Saves the queue now (only the position if the songs are unchanged). An empty queue saves as nothing to resume. */
+    private fun saveQueue(player: Player) {
+        val keys = List(player.mediaItemCount) { player.getMediaItemAt(it).mediaId }
+        val state = state(player)
+        if (keys == savedQueueKeys) {
+            app.appScope.launch { store.saveState(state) }
+        } else {
+            savedQueueKeys = keys
+            app.appScope.launch { store.saveQueue(keys, state) }
         }
     }
 

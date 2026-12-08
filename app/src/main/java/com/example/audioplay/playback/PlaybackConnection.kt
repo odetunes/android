@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,20 +44,35 @@ class PlaybackConnection internal constructor(
  *
  * Disconnecting on stop matters: a connected controller keeps the service
  * bound, and a bound service is never stopped, even after playback ends.
+ *
+ * If the link drops while the screen is up (the service shut down, e.g.
+ * after ✕ in the system's media controls), it connects again at once, so
+ * the UI never keeps a dead controller that ignores every tap.
  */
 @Composable
 fun rememberPlaybackConnection(): PlaybackConnection? {
     val context = LocalContext.current
     var connection by remember { mutableStateOf<PlaybackConnection?>(null) }
     val sleepState = remember { mutableStateOf<SleepState>(SleepState.Off) }
+    // Bumped when the link drops by itself: restarts the effect, which connects anew.
+    var attempt by remember { mutableIntStateOf(0) }
 
-    LifecycleStartEffect(Unit) {
+    LifecycleStartEffect(attempt) {
+        // Set when we let go ourselves (screen stopped), so that isn't taken for a drop.
+        var releasing = false
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future = MediaController.Builder(context, token)
             .setListener(object : MediaController.Listener {
                 // The service publishes the sleep timer in the session's extras.
                 override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
                     sleepState.value = SleepProtocol.fromExtras(extras)
+                }
+
+                // Also called after our own release(); only a drop reconnects.
+                override fun onDisconnected(controller: MediaController) {
+                    if (releasing) return
+                    connection = null
+                    attempt++
                 }
             })
             .buildAsync()
@@ -71,6 +87,7 @@ fun rememberPlaybackConnection(): PlaybackConnection? {
             ContextCompat.getMainExecutor(context),
         )
         onStopOrDispose {
+            releasing = true
             connection = null
             MediaController.releaseFuture(future)
         }

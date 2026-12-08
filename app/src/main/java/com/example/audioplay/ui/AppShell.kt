@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalNavigationDrawer
@@ -17,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +46,7 @@ import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.playback.rememberPlaybackConnection
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.SleepDialog
+import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.equalizer.EqualizerScreen
 import com.example.audioplay.ui.home.FolderAction
 import com.example.audioplay.ui.home.HomeScreen
@@ -144,6 +147,19 @@ fun AppShell() {
         playerCoveredAt = backStack.size
     }
     val showPlayer = nowPlaying != null && player != null && !playerCovered
+    // Closing the player (swiping the mini player down): stops playback and
+    // clears the queue. With more than one song queued it asks first.
+    var closeConfirmOpen by rememberSaveable { mutableStateOf(false) }
+    fun closePlayer() {
+        val p = player ?: return
+        p.stop()
+        p.clearMediaItems()
+        // The sheet is gone now; next time it appears as the mini player again.
+        scope.launch { playerSheet.reset() }
+    }
+    fun requestClosePlayer() {
+        if ((player?.mediaItemCount ?: 0) > 1) closeConfirmOpen = true else closePlayer()
+    }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
 
     val play: (List<Song>, Int) -> Unit = { songs, index -> connection?.controller?.playNow(songs, index) }
@@ -360,7 +376,14 @@ fun AppShell() {
                     state = playerSheet,
                     screenHeight = constraints.maxHeight,
                     bottomBarHeight = bottomBarHeight,
-                    mini = { MiniPlayer(player, onOpen = { scope.launch { playerSheet.expand() } }) },
+                    onClose = ::requestClosePlayer,
+                    mini = {
+                        MiniPlayer(
+                            player,
+                            onOpen = { scope.launch { playerSheet.expand() } },
+                            onClose = ::requestClosePlayer,
+                        )
+                    },
                     full = {
                         val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
                         PlayerScreen(
@@ -396,6 +419,26 @@ fun AppShell() {
             onEndOfSong = { connection.sleepAtEndOfSong(); sleepDialogOpen = false },
             onCancelTimer = { connection.cancelSleep(); sleepDialogOpen = false },
             onDismiss = { sleepDialogOpen = false },
+        )
+    }
+
+    if (closeConfirmOpen) {
+        // Kept or cancelled: the mini player slides back up.
+        val keep = {
+            closeConfirmOpen = false
+            scope.launch { playerSheet.collapse() }
+        }
+        AlertDialog(
+            onDismissRequest = { keep() },
+            title = { Text("Close the player?") },
+            text = { Text("This stops playback and clears the queue (${songCount(player?.mediaItemCount ?: 0)}).") },
+            confirmButton = {
+                TextButton(onClick = {
+                    closeConfirmOpen = false
+                    closePlayer()
+                }) { Text("Close") }
+            },
+            dismissButton = { TextButton(onClick = { keep() }) { Text("Cancel") } },
         )
     }
 
