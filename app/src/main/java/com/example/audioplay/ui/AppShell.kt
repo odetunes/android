@@ -49,6 +49,7 @@ import com.example.audioplay.ui.navigation.QueueRoute
 import com.example.audioplay.ui.navigation.RecentRoute
 import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.navigation.SearchRoute
+import com.example.audioplay.ui.navigation.SettingsRoute
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TabRoute
 import com.example.audioplay.ui.navigation.TopRoute
@@ -57,6 +58,8 @@ import com.example.audioplay.ui.playlists.PlaylistScreen
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.queue.QueueScreen
 import com.example.audioplay.ui.search.SearchScreen
+import com.example.audioplay.ui.settings.SettingsScreen
+import com.example.audioplay.ui.settings.ThemeDialog
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
@@ -85,6 +88,7 @@ fun AppShell() {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
+    var themeDialogOpen by rememberSaveable { mutableStateOf(false) }
     // The song whose options are open (any screen can open them).
     var songOptions by remember { mutableStateOf<SongOptionsRequest?>(null) }
     val openOptions: (SongOptionsRequest) -> Unit = { songOptions = it }
@@ -125,6 +129,11 @@ fun AppShell() {
                 onFavorites = { openFromDrawer(FavoritesRoute) },
                 onQueue = { openFromDrawer(QueueRoute) },
                 onHidden = { openFromDrawer(HiddenRoute) },
+                onTheme = {
+                    scope.launch { drawerState.close() }
+                    themeDialogOpen = true
+                },
+                onSettings = { openFromDrawer(SettingsRoute) },
             )
         },
     ) {
@@ -260,6 +269,9 @@ fun AppShell() {
                         val index by library.searchIndex.collectAsStateWithLifecycle()
                         SearchScreen(index, onBack = ::back, onOpen = ::open, onPlay = play, onOptions = openOptions)
                     }
+                    entry<SettingsRoute> {
+                        SettingsScreen(onBack = ::back)
+                    }
                     entry<QueueRoute> {
                         QueueScreen(connection?.controller, onBack = ::back)
                     }
@@ -276,6 +288,8 @@ fun AppShell() {
         playlists = playlists,
         snackbar = snackbar,
     )
+
+    if (themeDialogOpen) ThemeDialog(onDismiss = { themeDialogOpen = false })
 
     if (sleepDialogOpen && connection != null) {
         SleepDialog(

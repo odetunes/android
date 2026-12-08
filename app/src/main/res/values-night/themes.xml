@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: the window shown while the app starts (before Compose
+         draws) is dark too, instead of flashing white. -->
+    <style name="Theme.AudioPlay" parent="android:Theme.Material.NoActionBar" />
+</resources>
