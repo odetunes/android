@@ -127,7 +127,7 @@ fun SearchScreen(
                 }
                 section("Songs", results.songs.isNotEmpty())
                 itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
-                    SongRow(song, onClick = { onPlay(results.songs, i) }, onLongClick = { onOptions(SongOptionsRequest(song)) })
+                    SongRow(song, onClick = { onPlay(results.songs, i) }, onOptions = { onOptions(SongOptionsRequest(song)) })
                 }
             }
         }

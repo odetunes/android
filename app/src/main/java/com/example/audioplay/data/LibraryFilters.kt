@@ -1,0 +1,51 @@
+package com.example.audioplay.data
+
+import com.example.audioplay.data.db.AppDatabase
+import com.example.audioplay.data.db.FolderRuleEntity
+import com.example.audioplay.data.db.LibraryOptionsEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+
+/** A folder rule as the app uses it: [include] = only-these, else skip. */
+data class FolderRule(val folder: String, val include: Boolean)
+
+/**
+ * Which part of the device is the library: folders to include or skip, and
+ * the shortest length to list. Stored in the database because the song
+ * queries apply them (see LISTED_SONG); every list follows a change at once.
+ */
+class LibraryFilters(db: AppDatabase) {
+
+    private val dao = db.libraryFilters()
+
+    val rules: Flow<List<FolderRule>> =
+        dao.observeRules().map { rows -> rows.map { FolderRule(it.folder, it.include) } }
+
+    /** 0 = off. */
+    val minDurationMs: Flow<Long> = dao.observeMinDurationMs().map { it ?: 0L }.distinctUntilChanged()
+
+    /** Every folder holding audio on the device, whatever the rules say. */
+    val folderTree: Flow<FolderTree> = dao.observeSongFolders()
+        .map { rows -> FolderTree(rows.map { songFolder(it.folder, it.path) }) }
+        .flowOn(Dispatchers.Default)
+
+    /** Adds or changes [folder]'s rule. */
+    suspend fun setRule(folder: String, include: Boolean) =
+        dao.upsert(FolderRuleEntity(folder, include, System.currentTimeMillis()))
+
+    suspend fun removeRule(folder: String) = dao.delete(folder)
+
+    /** Shows only [folder]: it becomes the one include rule; skipped folders stay skipped. */
+    suspend fun includeOnly(folder: String) =
+        dao.includeOnly(FolderRuleEntity(folder, include = true, addedAtMs = System.currentTimeMillis()))
+
+    /** The rules as they are now, to put back with [restore] (Undo). */
+    suspend fun snapshot(): List<FolderRuleEntity> = dao.rules()
+
+    suspend fun restore(snapshot: List<FolderRuleEntity>) = dao.replaceAll(snapshot)
+
+    suspend fun setMinDurationMs(ms: Long) = dao.setOptions(LibraryOptionsEntity(minDurationMs = ms))
+}

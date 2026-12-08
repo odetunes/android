@@ -1,0 +1,255 @@
+package com.example.audioplay.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.audioplay.R
+import com.example.audioplay.data.FolderRule
+import com.example.audioplay.data.FolderTree
+import com.example.audioplay.data.Song
+import com.example.audioplay.ui.common.ChoiceDialog
+import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.SongRow
+import com.example.audioplay.ui.common.songCount
+import com.example.audioplay.ui.library.LibraryViewModel
+import com.example.audioplay.ui.songs.SongOptionsRequest
+import com.example.audioplay.ui.songs.SongPlace
+
+/** The lengths offered for "Skip audio shorter than"; 0 = off. */
+private val MIN_DURATION_CHOICES_MS = listOf(0L, 15_000L, 30_000L, 60_000L)
+
+fun minDurationLabel(ms: Long): String = if (ms <= 0) "Off" else "Shorter than ${ms / 1000} s"
+
+/**
+ * What the library is made of: folders to show only, what to leave out
+ * (folders and single songs), and the shortest length to list. Changes apply
+ * at once to every list.
+ */
+@Composable
+fun IncludeExcludeScreen(
+    library: LibraryViewModel,
+    onBack: () -> Unit,
+    onPlay: (List<Song>, Int) -> Unit,
+    onOptions: (SongOptionsRequest) -> Unit,
+) {
+    val rules by library.folderRules.collectAsStateWithLifecycle()
+    val minDurationMs by library.minDurationMs.collectAsStateWithLifecycle()
+    val hidden by remember { library.hiddenSongs() }.collectAsStateWithLifecycle(emptyList())
+    // Which list "Add folder" adds to: true = include, false = exclude, null = picker closed.
+    var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var durationOpen by rememberSaveable { mutableStateOf(false) }
+
+    val includes = rules.filter { it.include }
+    val excludes = rules.filterNot { it.include }
+
+    Scaffold(topBar = { DetailTopBar("Include & exclude", null, onBack) }) { padding ->
+        LazyColumn(Modifier.padding(padding)) {
+            section(
+                title = "Only these folders",
+                caption = "Show only songs inside these folders and their subfolders.",
+            )
+            if (includes.isEmpty()) item(key = "all") { EmptyRow("All folders") }
+            rules(includes, library::removeFolderRule)
+            item(key = "add-include") { AddFolderRow { picking = true } }
+
+            item(key = "divider-1") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+
+            section(
+                title = "Exclude",
+                caption = "Left out of every list. A folder's subfolders are left out too.",
+            )
+            if (excludes.isEmpty() && hidden.isEmpty()) item(key = "none") { EmptyRow("None") }
+            rules(excludes, library::removeFolderRule)
+            item(key = "add-exclude") { AddFolderRow { picking = false } }
+            // Single songs, excluded from a song's ⋯ menu (stored as hidden
+            // songs). ⋯ here offers Include again.
+            items(hidden, key = { "song:${it.key}" }) { song ->
+                SongRow(
+                    song,
+                    onClick = { onPlay(hidden, hidden.indexOf(song)) },
+                    onOptions = { onOptions(SongOptionsRequest(song, SongPlace.Hidden)) },
+                )
+            }
+
+            item(key = "divider-2") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+
+            item(key = "duration") {
+                ListItem(
+                    onClick = { durationOpen = true },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_timer), contentDescription = null) },
+                    supportingContent = { Text(minDurationLabel(minDurationMs)) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                ) { Text("Skip short audio") }
+            }
+        }
+    }
+
+    picking?.let { include ->
+        val tree by library.folderTree.collectAsStateWithLifecycle()
+        FolderPickerSheet(
+            title = if (include) "Show only a folder" else "Exclude a folder",
+            tree = tree,
+            onPick = { folder ->
+                picking = null
+                library.setFolderRule(folder, include)
+            },
+            onDismiss = { picking = null },
+        )
+    }
+
+    if (durationOpen) {
+        ChoiceDialog(
+            title = "Skip audio shorter than",
+            options = MIN_DURATION_CHOICES_MS,
+            selected = minDurationMs,
+            label = { if (it <= 0) "Off" else "${it / 1000} seconds" },
+            onSelect = library::setMinDurationMs,
+            onDismiss = { durationOpen = false },
+        )
+    }
+}
+
+private fun LazyListScope.section(title: String, caption: String) {
+    item(key = "title:$title") {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun LazyListScope.rules(rules: List<FolderRule>, onRemove: (String) -> Unit) {
+    items(rules, key = { "rule:${it.folder}" }) { rule ->
+        val name = FolderTree.nameOf(rule.folder)
+        ListItem(
+            leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
+            supportingContent = { OneLine(rule.folder) },
+            trailingContent = {
+                IconButton(onClick = { onRemove(rule.folder) }) {
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = "Remove $name")
+                }
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        ) { OneLine(name) }
+    }
+}
+
+@Composable
+private fun EmptyRow(text: String) {
+    ListItem(
+        colors = ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+            headlineColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+    ) { Text(text) }
+}
+
+@Composable
+private fun AddFolderRow(onClick: () -> Unit) {
+    ListItem(
+        onClick = onClick,
+        leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    ) { Text("Add folder") }
+}
+
+/**
+ * Browse the folders that hold audio and choose one. Starts at the top
+ * level; tap a folder to go into it, then choose it with the button. A
+ * folder shows how many songs it holds, subfolders included.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+    var current by rememberSaveable { mutableStateOf<String?>(null) }
+    val sheet = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        Column(Modifier.navigationBarsPadding()) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
+                val at = current
+                if (at != null) {
+                    IconButton(onClick = { current = FolderTree.parentOf(at) }) {
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Up one folder")
+                    }
+                }
+                Column(Modifier.padding(start = if (at == null) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    if (at != null) {
+                        OneLine(at)
+                    }
+                }
+            }
+            HorizontalDivider()
+
+            val children = tree?.childrenOf(current).orEmpty()
+            when {
+                tree == null -> Unit // first read still running
+                children.isEmpty() && current == null -> EmptyRow("No folders with audio on this device.")
+                else -> LazyColumn(Modifier.weight(1f, fill = false)) {
+                    if (children.isEmpty()) item { EmptyRow("No folders inside") }
+                    items(children, key = { it.path }) { node ->
+                        ListItem(
+                            onClick = { current = node.path },
+                            leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
+                            supportingContent = { Text(songCount(node.songCount)) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        ) { OneLine(node.name) }
+                    }
+                }
+            }
+
+            current?.let { at ->
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                ) {
+                    Button(onClick = { onPick(at) }) { OneLine("Choose “${FolderTree.nameOf(at)}”") }
+                }
+            }
+        }
+    }
+}

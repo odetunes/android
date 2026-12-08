@@ -1,8 +1,11 @@
 package com.example.audioplay.ui
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 
 /**
- * The sidebar: quick shortcuts (Favorite, Queue, Hidden songs), then
+ * The sidebar: quick shortcuts (Favorite, Queue), then
  * Equalizer, Theme and Settings, then project links. The links are shown disabled until their
  * pages exist.
  */
@@ -29,20 +32,27 @@ import com.example.audioplay.R
 fun AppDrawer(
     onFavorites: () -> Unit,
     onQueue: () -> Unit,
-    onHidden: () -> Unit,
     onEqualizer: () -> Unit,
     onTheme: () -> Unit,
     onSettings: () -> Unit,
 ) {
     ModalDrawerSheet {
-        Text(
-            "Player",
-            style = MaterialTheme.typography.titleLarge,
+        // The app's logo and name.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 20.dp),
-        )
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_logo),
+                contentDescription = null, // the name next to it says it
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text("AudioPlay", style = MaterialTheme.typography.titleLarge)
+        }
         DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
         DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
-        DrawerItem("Hidden songs", R.drawable.ic_visibility_off, onHidden)
         HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
         DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
         DrawerItem("Theme", R.drawable.ic_brightness_6, onTheme)

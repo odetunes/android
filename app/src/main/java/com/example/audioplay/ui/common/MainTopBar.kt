@@ -1,6 +1,10 @@
 package com.example.audioplay.ui.common
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -15,7 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.playback.SleepState
 import kotlinx.coroutines.delay
@@ -27,6 +34,8 @@ import kotlinx.coroutines.delay
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainTopBar(
+    /** The current tab's name, shown after the logo. */
+    title: String,
     onOpenDrawer: () -> Unit,
     onSearch: () -> Unit,
     onSort: (() -> Unit)?,
@@ -40,7 +49,18 @@ fun MainTopBar(
                 Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
             }
         },
-        title = { Text("Player") },
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painterResource(R.drawable.ic_logo),
+                    contentDescription = "AudioPlay",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(title)
+            }
+        },
         actions = {
             IconButton(onClick = onSearch) {
                 Icon(painterResource(R.drawable.ic_search), contentDescription = "Search")

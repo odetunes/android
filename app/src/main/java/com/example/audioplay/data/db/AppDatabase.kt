@@ -25,17 +25,21 @@ import androidx.room.RoomDatabase
         PlaybackStateEntity::class,
         HiddenSongEntity::class,
         EqPresetEntity::class,
+        FolderRuleEntity::class,
+        LibraryOptionsEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
     // 1 → 2 adds nullable columns (existing rows get null; the next scan fills them),
-    // 2 → 3 adds a new table (hidden_songs), 3 → 4 another (eq_presets).
+    // 2 → 3 adds a new table (hidden_songs), 3 → 4 another (eq_presets),
+    // 4 → 5 two more (folder_rules, library_options).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -46,6 +50,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun queue(): QueueDao
     abstract fun hidden(): HiddenDao
     abstract fun eqPresets(): EqPresetDao
+    abstract fun libraryFilters(): LibraryFilterDao
 
     companion object {
         fun build(context: Context): AppDatabase =

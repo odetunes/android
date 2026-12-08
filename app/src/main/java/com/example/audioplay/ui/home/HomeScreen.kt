@@ -2,16 +2,9 @@ package com.example.audioplay.ui.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Icon
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.painterResource
-import com.example.audioplay.ui.common.NameDialog
-import com.example.audioplay.ui.songs.SongOptionsRequest
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,22 +14,34 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
 import com.example.audioplay.data.AlbumGroup
+import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.data.SortField
@@ -47,8 +52,11 @@ import com.example.audioplay.playback.SleepState
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.GroupRow
+import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.MainTopBar
+import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.SortSheet
 import com.example.audioplay.ui.common.songCount
@@ -64,6 +72,8 @@ import com.example.audioplay.ui.navigation.SearchRoute
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
+import com.example.audioplay.ui.songs.SongOptionsRequest
+import kotlinx.coroutines.launch
 
 /** Which sort options make sense for each tab. */
 private fun Tab.sortFields(): List<SortField> = when (this) {
@@ -72,10 +82,14 @@ private fun Tab.sortFields(): List<SortField> = when (this) {
     Tab.ARTISTS, Tab.FOLDERS, Tab.PLAYLISTS -> listOf(SortField.DATE_ADDED, SortField.ALPHABETICAL)
 }
 
-/** One bottom tab: the shared top bar, then that tab's list. */
+/**
+ * The five tabs under one shared top bar, side by side in a pager: swipe left
+ * or right to change tab, or tap one in the bottom bar.
+ */
 @Composable
 fun HomeScreen(
     tab: Tab,
+    onTabChange: (Tab) -> Unit,
     library: LibraryViewModel,
     playlists: PlaylistsViewModel,
     loading: Boolean,
@@ -84,69 +98,85 @@ fun HomeScreen(
     onOpen: (Route) -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
-    onRefresh: () -> Unit,
+    refresh: LibraryRefresh,
+    onFolderAction: (FolderGroup, FolderAction) -> Unit,
     onSleep: () -> Unit,
 ) {
     var sortOpen by rememberSaveable { mutableStateOf(false) }
     val sort by library.sorts.getValue(tab).collectAsStateWithLifecycle()
 
+    // The pager and [tab] follow each other. A bottom-bar tap changes [tab],
+    // so the pager slides there; a swipe moves the pager, and once it comes
+    // to rest the tab is reported. "At rest" (settledPage), not the page under
+    // the finger: a tap from Library to Folder slides past the tabs between,
+    // and reporting those would restart the slide each time.
+    val pager = rememberPagerState(initialPage = tab.ordinal) { Tab.entries.size }
+    LaunchedEffect(tab) {
+        if (pager.settledPage != tab.ordinal) pager.animateScrollToPage(tab.ordinal)
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { onTabChange(Tab.entries[it]) }
+    }
+
     Scaffold(
         topBar = {
             MainTopBar(
+                title = tab.label,
                 onOpenDrawer = onOpenDrawer,
                 onSearch = { onOpen(SearchRoute) },
                 onSort = { sortOpen = true },
-                onRefresh = onRefresh,
+                onRefresh = refresh.onRefresh,
                 onSleep = onSleep,
                 sleep = sleep,
             )
         },
     ) { padding ->
-        val modifier = Modifier.padding(padding)
         if (loading) {
-            Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        } else {
-            when (tab) {
-                Tab.LIBRARY -> {
-                    val songs by library.sortedSongs.collectAsStateWithLifecycle()
-                    SongList(songs, onPlay, onOptions = { onOptions(SongOptionsRequest(it)) }, modifier, empty = "No music found on this device.")
-                }
-                Tab.PLAYLISTS -> PlaylistsTab(playlists, sort, onOpen, padding)
-                Tab.ARTISTS -> {
-                    val artists by library.artists.collectAsStateWithLifecycle()
-                    LazyColumn(modifier.fillMaxSize()) {
-                        items(artists, key = { "artist:${it.name}" }) { artist ->
-                            GroupRow(
-                                title = artist.name ?: "Unknown artist",
-                                subtitle = songCount(artist.songCount),
-                                art = SongArt(artist.cover),
-                                onClick = { onOpen(ArtistRoute(artist.name)) },
-                            )
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        } else RefreshBox(refresh, Modifier.padding(padding)) {
+            HorizontalPager(pager, key = { Tab.entries[it] }) { page ->
+                val pageTab = Tab.entries[page]
+                when (pageTab) {
+                    Tab.LIBRARY -> {
+                        val songs by library.sortedSongs.collectAsStateWithLifecycle()
+                        SongList(songs, onPlay, onOptions = { onOptions(SongOptionsRequest(it)) }, empty = "No music found on this device.")
+                    }
+                    Tab.PLAYLISTS -> {
+                        // This page's own sort: during a swipe it isn't the shown tab.
+                        val playlistSort by library.sorts.getValue(Tab.PLAYLISTS).collectAsStateWithLifecycle()
+                        PlaylistsTab(playlists, playlistSort, onOpen)
+                    }
+                    Tab.ARTISTS -> {
+                        val artists by library.artists.collectAsStateWithLifecycle()
+                        LazyColumn(Modifier.fillMaxSize()) {
+                            items(artists, key = { "artist:${it.name}" }) { artist ->
+                                GroupRow(
+                                    title = artist.name ?: "Unknown artist",
+                                    subtitle = songCount(artist.songCount),
+                                    art = SongArt(artist.cover),
+                                    onClick = { onOpen(ArtistRoute(artist.name)) },
+                                )
+                            }
                         }
                     }
-                }
-                Tab.ALBUMS -> {
-                    val albums by library.albums.collectAsStateWithLifecycle()
-                    LazyVerticalGrid(
-                        columns = GridCells.Adaptive(minSize = 150.dp),
-                        modifier = modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(8.dp),
-                    ) {
-                        items(albums, key = { it.albumId }) { album ->
-                            AlbumCard(album, onClick = { onOpen(AlbumRoute(album.albumId, album.title)) })
+                    Tab.ALBUMS -> {
+                        val albums by library.albums.collectAsStateWithLifecycle()
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 150.dp),
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(8.dp),
+                        ) {
+                            items(albums, key = { it.albumId }) { album ->
+                                AlbumCard(album, onClick = { onOpen(AlbumRoute(album.albumId, album.title)) })
+                            }
                         }
                     }
-                }
-                Tab.FOLDERS -> {
-                    val folders by library.folders.collectAsStateWithLifecycle()
-                    LazyColumn(modifier.fillMaxSize()) {
-                        items(folders, key = { it.path }) { folder ->
-                            GroupRow(
-                                title = folder.name,
-                                subtitle = "${songCount(folder.songCount)} · ${folder.path}",
-                                icon = R.drawable.ic_folder,
-                                onClick = { onOpen(FolderRoute(folder.path)) },
-                            )
+                    Tab.FOLDERS -> {
+                        val folders by library.folders.collectAsStateWithLifecycle()
+                        LazyColumn(Modifier.fillMaxSize()) {
+                            items(folders, key = { it.path }) { folder ->
+                                FolderRow(folder, onOpen = { onOpen(FolderRoute(folder.path)) }, onAction = { onFolderAction(folder, it) })
+                            }
                         }
                     }
                 }
@@ -193,7 +223,6 @@ private fun PlaylistsTab(
     viewModel: PlaylistsViewModel,
     sort: SortOrder,
     onOpen: (Route) -> Unit,
-    padding: PaddingValues,
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
@@ -203,7 +232,7 @@ private fun PlaylistsTab(
         playlists.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+    LazyColumn(Modifier.fillMaxSize()) {
         item(key = "favorite") {
             GroupRow("Favorite", songCount(favoriteCount), icon = R.drawable.ic_favorite, onClick = { onOpen(FavoritesRoute) })
         }
@@ -238,7 +267,7 @@ private fun PlaylistsTab(
         if (sorted.isEmpty()) {
             item(key = "empty") {
                 CenteredMessage(
-                    "Make a playlist here, or long-press any song and choose Add to playlist.",
+                    "Make a playlist here, or tap ⋯ on any song and choose Add to playlist.",
                     Modifier.padding(vertical = 8.dp),
                 )
             }
@@ -267,4 +296,39 @@ private fun PlaylistsTab(
             onDismiss = { creating = false },
         )
     }
+}
+
+/** What the Folder tab's ⋯ menu does to a folder. */
+enum class FolderAction { SHOW_ONLY, EXCLUDE }
+
+/** A folder in the Folder tab: tap to open; ⋯ or long-press for Show only / Exclude. */
+@Composable
+private fun FolderRow(folder: FolderGroup, onOpen: () -> Unit, onAction: (FolderAction) -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    GroupRow(
+        title = folder.name,
+        subtitle = "${songCount(folder.songCount)} · ${folder.path}",
+        icon = R.drawable.ic_folder,
+        onClick = onOpen,
+        onLongClick = { menuOpen = true },
+        trailing = {
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Options for ${folder.name}")
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Show only this folder") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_visibility), contentDescription = null) },
+                        onClick = { menuOpen = false; onAction(FolderAction.SHOW_ONLY) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Exclude folder") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_visibility_off), contentDescription = null) },
+                        onClick = { menuOpen = false; onAction(FolderAction.EXCLUDE) },
+                    )
+                }
+            }
+        },
+    )
 }

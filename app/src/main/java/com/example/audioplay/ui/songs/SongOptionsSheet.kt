@@ -30,7 +30,7 @@ sealed interface SongPlace {
     /** Any library list: a tab, an artist, album or folder, search, Favorite, Recent, Top. */
     data object Library : SongPlace
 
-    /** The Hidden songs screen: offers Unhide instead of Hide. */
+    /** An excluded song (Settings → Include & exclude): offers Include again instead of Exclude. */
     data object Hidden : SongPlace
 
     /** One entry of a playlist: also offers Remove from playlist. */
@@ -87,9 +87,9 @@ fun SongOptionsSheet(
                 Option("Remove from ${place.name}", R.drawable.ic_playlist_remove) { onAction(SongAction.REMOVE_FROM_PLAYLIST) }
             }
             if (place == SongPlace.Hidden) {
-                Option("Unhide", R.drawable.ic_visibility) { onAction(SongAction.UNHIDE) }
+                Option("Include again", R.drawable.ic_visibility) { onAction(SongAction.UNHIDE) }
             } else {
-                Option("Hide", R.drawable.ic_visibility_off) { onAction(SongAction.HIDE) }
+                Option("Exclude", R.drawable.ic_visibility_off) { onAction(SongAction.HIDE) }
             }
             Option("Delete from device", R.drawable.ic_delete, destructive = true) { onAction(SongAction.DELETE) }
         }

@@ -55,7 +55,14 @@ fun SongEntity.toSong() = Song(
     albumId = albumId,
     durationMs = durationMs,
     dateAddedSec = dateAddedSec,
-    folder = folder ?: path.substringBeforeLast('/', "") + "/",
+    folder = songFolder(folder, path),
     year = year,
     track = track,
 )
+
+/**
+ * A song's folder as the app shows and filters it: MediaStore's relative
+ * folder on Android 10+, else the directory of the absolute path.
+ */
+fun songFolder(folder: String?, path: String): String =
+    folder ?: (path.substringBeforeLast('/', "") + "/")

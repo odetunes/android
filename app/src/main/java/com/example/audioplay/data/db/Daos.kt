@@ -11,11 +11,36 @@ import com.example.audioplay.data.OrderKeys
 import com.example.audioplay.data.ScannedFile
 import kotlinx.coroutines.flow.Flow
 
-/*
- * Hidden songs (hidden_songs) are left out of every list the user browses;
- * each such query says so with `NOT IN (SELECT songKey FROM hidden_songs)`.
- * They still count as present for playback (the queue keeps them).
+/**
+ * Whether song `s` is listed: what every list the user browses shows (tabs,
+ * playlists, Favorite, Recent, Top). One rule, written once, so no list can
+ * forget a part of it. A song is listed when:
+ * - its file is on the device;
+ * - it isn't hidden (hidden_songs);
+ * - it's inside an included folder, or no folder is included;
+ * - it isn't inside an excluded folder;
+ * - it isn't shorter than the minimum length (unknown lengths are kept).
  *
+ * "Inside" compares the start of the song's folder with the rule's folder, so
+ * a rule covers subfolders ("Music/" covers "Music/Live/"). Before Android 10
+ * the folder column is null and the absolute path starts with the folder.
+ * substr, not LIKE: LIKE treats _ and % in folder names as wildcards.
+ *
+ * Songs that aren't listed still count as present for playback (the queue
+ * keeps them). Room reads every table named here, so a change to the rules
+ * or options re-runs each live query that uses this.
+ */
+const val LISTED_SONG = """s.removedAtMs IS NULL
+    AND s.key NOT IN (SELECT songKey FROM hidden_songs)
+    AND (NOT EXISTS (SELECT 1 FROM folder_rules r WHERE r.include = 1)
+        OR EXISTS (SELECT 1 FROM folder_rules r WHERE r.include = 1
+            AND substr(COALESCE(s.folder, s.path), 1, length(r.folder)) = r.folder))
+    AND NOT EXISTS (SELECT 1 FROM folder_rules r WHERE r.include = 0
+        AND substr(COALESCE(s.folder, s.path), 1, length(r.folder)) = r.folder)
+    AND (s.durationMs <= 0
+        OR s.durationMs >= COALESCE((SELECT minDurationMs FROM library_options WHERE id = 0), 0))"""
+
+/*
  * Room turns each annotated function into real database code at build time
  * and checks every SQL string against the tables then: a wrong column name is
  * a build error, not a crash on someone's phone.
@@ -31,9 +56,9 @@ abstract class SongDao {
     /** The library: songs on the device, minus hidden ones. */
     @Query(
         """
-        SELECT * FROM songs
-        WHERE removedAtMs IS NULL AND key NOT IN (SELECT songKey FROM hidden_songs)
-        ORDER BY title COLLATE NOCASE
+        SELECT * FROM songs s
+        WHERE $LISTED_SONG
+        ORDER BY s.title COLLATE NOCASE
         """,
     )
     abstract fun observeVisible(): Flow<List<SongEntity>>
@@ -71,8 +96,7 @@ abstract class PlaylistDao {
         SELECT p.*, COUNT(s.key) AS songCount
         FROM playlists p
         LEFT JOIN playlist_entries e ON e.playlistId = p.id
-        LEFT JOIN songs s ON s.key = e.songKey AND s.removedAtMs IS NULL
-            AND s.key NOT IN (SELECT songKey FROM hidden_songs)
+        LEFT JOIN songs s ON s.key = e.songKey AND $LISTED_SONG
         GROUP BY p.id
         ORDER BY p.name COLLATE NOCASE
         """,
@@ -85,8 +109,7 @@ abstract class PlaylistDao {
         SELECT e.id AS entryId, e.position AS position, s.*
         FROM playlist_entries e
         JOIN songs s ON s.key = e.songKey
-        WHERE e.playlistId = :playlistId AND s.removedAtMs IS NULL
-          AND s.key NOT IN (SELECT songKey FROM hidden_songs)
+        WHERE e.playlistId = :playlistId AND $LISTED_SONG
         ORDER BY e.position, e.id
         """,
     )
@@ -177,7 +200,7 @@ abstract class FavoriteDao {
     @Query(
         """
         SELECT s.* FROM favorites f JOIN songs s ON s.key = f.songKey
-        WHERE s.removedAtMs IS NULL AND s.key NOT IN (SELECT songKey FROM hidden_songs)
+        WHERE $LISTED_SONG
         ORDER BY f.addedAtMs DESC
         """,
     )
@@ -210,7 +233,7 @@ abstract class HistoryDao {
         SELECT s.* FROM songs s
         JOIN (SELECT songKey, MAX(playedAtMs) AS lastPlayed FROM play_history GROUP BY songKey) h
           ON h.songKey = s.key
-        WHERE s.removedAtMs IS NULL AND s.key NOT IN (SELECT songKey FROM hidden_songs)
+        WHERE $LISTED_SONG
         ORDER BY h.lastPlayed DESC
         LIMIT :limit
         """,
@@ -224,7 +247,7 @@ abstract class HistoryDao {
         JOIN (SELECT songKey, COUNT(*) AS plays, MAX(playedAtMs) AS lastPlayed
               FROM play_history GROUP BY songKey) h
           ON h.songKey = s.key
-        WHERE s.removedAtMs IS NULL AND s.key NOT IN (SELECT songKey FROM hidden_songs)
+        WHERE $LISTED_SONG
         ORDER BY h.plays DESC, h.lastPlayed DESC
         LIMIT :limit
         """,
@@ -302,4 +325,56 @@ abstract class EqPresetDao {
 
     @Query("DELETE FROM eq_presets WHERE id = :id")
     abstract suspend fun delete(id: Long)
+}
+
+/** A song's folder columns, to build the folder tree (see FolderTree). */
+data class SongFolderColumns(val folder: String?, val path: String)
+
+@Dao
+abstract class LibraryFilterDao {
+
+    @Query("SELECT * FROM folder_rules ORDER BY folder")
+    abstract fun observeRules(): Flow<List<FolderRuleEntity>>
+
+    @Query("SELECT * FROM folder_rules")
+    abstract suspend fun rules(): List<FolderRuleEntity>
+
+    @Upsert
+    abstract suspend fun upsert(rule: FolderRuleEntity)
+
+    @Query("DELETE FROM folder_rules WHERE folder = :folder")
+    abstract suspend fun delete(folder: String)
+
+    @Query("DELETE FROM folder_rules")
+    protected abstract suspend fun deleteAll()
+
+    @Insert
+    protected abstract suspend fun insertAll(rules: List<FolderRuleEntity>)
+
+    /** Swaps every rule for [rules] at once (Undo puts back an earlier set). */
+    @Transaction
+    open suspend fun replaceAll(rules: List<FolderRuleEntity>) {
+        deleteAll()
+        insertAll(rules)
+    }
+
+    /** Includes only [rule]'s folder: the other include rules go, exclude rules stay. */
+    @Transaction
+    open suspend fun includeOnly(rule: FolderRuleEntity) {
+        deleteIncludes()
+        upsert(rule)
+    }
+
+    @Query("DELETE FROM folder_rules WHERE include = 1")
+    protected abstract suspend fun deleteIncludes()
+
+    /** Every present song's folder, listed or not: the picker offers them all. */
+    @Query("SELECT folder, path FROM songs WHERE removedAtMs IS NULL")
+    abstract fun observeSongFolders(): Flow<List<SongFolderColumns>>
+
+    @Query("SELECT minDurationMs FROM library_options WHERE id = 0")
+    abstract fun observeMinDurationMs(): Flow<Long?>
+
+    @Upsert
+    abstract suspend fun setOptions(options: LibraryOptionsEntity)
 }

@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Route : NavKey
 
-/** The five bottom tabs. Always the first entry of the back stack. */
+/** The five bottom tabs, side by side in one pager on [HomeRoute]. */
 @Serializable
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
     LIBRARY("Library", R.drawable.ic_library_music),
@@ -26,7 +26,12 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
     FOLDERS("Folder", R.drawable.ic_folder),
 }
 
-@Serializable data class TabRoute(val tab: Tab) : Route
+/**
+ * The home screen with the five tabs. Always the first entry of the back
+ * stack. Which tab shows isn't part of the route: switching tabs (tap or
+ * swipe) isn't navigation history, so it isn't in the back stack.
+ */
+@Serializable data object HomeRoute : Route
 
 /** [name] null = songs with no artist tag. */
 @Serializable data class ArtistRoute(val name: String?) : Route
@@ -47,11 +52,9 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
 
 @Serializable data object SearchRoute : Route
 
-@Serializable data object HiddenRoute : Route
+/** Settings → Include & exclude (folders, hidden songs, short audio). */
+@Serializable data object IncludeExcludeRoute : Route
 
 @Serializable data object SettingsRoute : Route
-
-/** The full player. */
-@Serializable data object NowPlayingRoute : Route
 
 @Serializable data object EqualizerRoute : Route

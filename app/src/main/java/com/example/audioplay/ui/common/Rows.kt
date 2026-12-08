@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -46,38 +47,54 @@ fun SongList(
     empty: String = "No songs here.",
 ) {
     if (songs.isEmpty()) {
-        CenteredMessage(empty, modifier)
+        // In a list, not on its own: so a pull-to-refresh around it still
+        // gets the pull (nothing to pull in a plain message).
+        LazyColumn(modifier.fillMaxSize()) {
+            item { CenteredMessage(empty, Modifier.fillParentMaxSize()) }
+        }
         return
     }
     LazyColumn(modifier.fillMaxSize()) {
         // key: keeps each row attached to its song when the list changes
         // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
         itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
-            SongRow(song, onClick = { onPlay(songs, index) }, onLongClick = { onOptions(song) })
+            SongRow(song, onClick = { onPlay(songs, index) }, onOptions = { onOptions(song) })
         }
     }
 }
 
+/**
+ * One song. Its options open from the ⋯ button or a long press (the same
+ * sheet). [trailing] replaces the duration, e.g. a playlist's drag handle;
+ * the ⋯ button always stays.
+ */
 @Composable
 fun SongRow(
     song: Song,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    onOptions: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         onClick = onClick,
-        // The label names the long press for TalkBack ("double-tap and hold
-        // to Song options"), so the options are reachable without seeing them.
-        onLongClick = onLongClick,
+        // A shortcut for the ⋯ button. The label names it for TalkBack
+        // ("double-tap and hold to Song options").
+        onLongClick = onOptions,
         onLongClickLabel = "Song options",
         modifier = modifier,
         supportingContent = {
             OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { "Unknown artist" })
         },
         leadingContent = { Artwork(SongArt(song)) },
-        trailingContent = trailing ?: { Text(formatDuration(song.durationMs)) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (trailing != null) trailing() else Text(formatDuration(song.durationMs))
+                IconButton(onClick = onOptions) {
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Options for ${song.title}")
+                }
+            }
+        },
     ) { OneLine(song.title) }
 }
 
@@ -89,9 +106,14 @@ fun GroupRow(
     onClick: () -> Unit,
     art: SongArt? = null,
     icon: Int? = null,
+    onLongClick: (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
 ) {
     ListItem(
         onClick = onClick,
+        onLongClick = onLongClick,
+        onLongClickLabel = if (onLongClick != null) "Options" else null,
+        trailingContent = trailing,
         supportingContent = subtitle?.let { { OneLine(it) } },
         leadingContent = {
             when {
@@ -110,17 +132,30 @@ fun GroupRow(
 
 /** Cover art; the plain background shows when a song has none. */
 @Composable
-fun Artwork(art: SongArt?, modifier: Modifier = Modifier, size: Dp? = 48.dp) {
-    AsyncImage(
-        model = art,
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
+fun Artwork(art: SongArt?, modifier: Modifier = Modifier, size: Dp? = 48.dp, corner: Dp = 6.dp) {
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = modifier
             // null size: the caller's modifier decides (e.g. a full-width album cover).
             .then(if (size != null) Modifier.size(size) else Modifier)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(corner))
             .background(MaterialTheme.colorScheme.surfaceVariant),
-    )
+    ) {
+        // A music note under the cover: what shows while the cover loads, and
+        // for a song that has none. A loaded cover covers it.
+        Icon(
+            painterResource(R.drawable.ic_library_music),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxSize(0.45f),
+        )
+        AsyncImage(
+            model = art,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
 /** Top bar for a screen opened from a tab: back, title, and a subtitle (e.g. a count). */

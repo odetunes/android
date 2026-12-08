@@ -18,9 +18,9 @@ import com.example.audioplay.R
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.theme.ThemePreference
 
-/** App settings. For now: the theme. */
+/** App settings: the theme, and what the library includes. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onIncludeExclude: () -> Unit, includeExcludeSummary: String) {
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -31,6 +31,11 @@ fun SettingsScreen(onBack: () -> Unit) {
                 leadingContent = { Icon(painterResource(R.drawable.ic_brightness_6), contentDescription = null) },
                 supportingContent = { activity?.let { Text(ThemePreference.get(it).label) } },
             ) { Text("Theme") }
+            ListItem(
+                onClick = onIncludeExclude,
+                leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
+                supportingContent = { Text(includeExcludeSummary) },
+            ) { Text("Include & exclude") }
         }
     }
 

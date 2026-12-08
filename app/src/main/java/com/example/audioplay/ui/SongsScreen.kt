@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.LibraryRefresh
+import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -22,6 +24,7 @@ fun SongsScreen(
     onBack: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    refresh: LibraryRefresh,
     place: SongPlace = SongPlace.Library,
     detail: String? = null,
     empty: String = "No songs here.",
@@ -32,6 +35,8 @@ fun SongsScreen(
             DetailTopBar(title, listOfNotNull(songCount(list.size), detail).joinToString(" · "), onBack)
         },
     ) { padding ->
-        SongList(list, onPlay, onOptions = { onOptions(SongOptionsRequest(it, place)) }, Modifier.padding(padding), empty = empty)
+        RefreshBox(refresh, Modifier.padding(padding)) {
+            SongList(list, onPlay, onOptions = { onOptions(SongOptionsRequest(it, place)) }, empty = empty)
+        }
     }
 }

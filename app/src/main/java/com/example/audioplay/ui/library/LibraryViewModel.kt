@@ -12,6 +12,10 @@ import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.AlbumGroup
 import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.FolderGroup
+import com.example.audioplay.data.FolderRule
+import com.example.audioplay.data.FolderTree
+import com.example.audioplay.data.LibraryFilters
+import com.example.audioplay.data.db.FolderRuleEntity
 import com.example.audioplay.data.SearchIndex
 import com.example.audioplay.data.Settings
 import com.example.audioplay.data.Song
@@ -56,6 +60,7 @@ sealed interface LibraryState {
 class LibraryViewModel(
     private val repository: SongRepository,
     private val settings: Settings,
+    private val filters: LibraryFilters,
 ) : ViewModel() {
 
     /** null = not checked yet. The UI reports the real value on every resume. */
@@ -138,6 +143,39 @@ class LibraryViewModel(
 
     suspend fun deleteFile(song: Song): Boolean = repository.deleteFile(song)
 
+    // Which folders and lengths make up the library (Settings → Folders, the
+    // Folder tab's ⋯ menu). Every list follows a change by itself.
+
+    val folderRules: StateFlow<List<FolderRule>> = filters.rules.derived(emptyList())
+
+    /** 0 = off. */
+    val minDurationMs: StateFlow<Long> = filters.minDurationMs.derived(0L)
+
+    /** null until first read. */
+    val folderTree: StateFlow<FolderTree?> = filters.folderTree.derived(null)
+
+    fun setFolderRule(folder: String, include: Boolean) {
+        viewModelScope.launch { filters.setRule(folder, include) }
+    }
+
+    fun removeFolderRule(folder: String) {
+        viewModelScope.launch { filters.removeRule(folder) }
+    }
+
+    fun setMinDurationMs(ms: Long) {
+        viewModelScope.launch { filters.setMinDurationMs(ms) }
+    }
+
+    /** Skips [folder]. @return the rules before, for [restoreFolderRules] (Undo). */
+    suspend fun excludeFolder(folder: String): List<FolderRuleEntity> =
+        filters.snapshot().also { filters.setRule(folder, include = false) }
+
+    /** Shows only [folder]. @return the rules before, for [restoreFolderRules] (Undo). */
+    suspend fun showOnlyFolder(folder: String): List<FolderRuleEntity> =
+        filters.snapshot().also { filters.includeOnly(folder) }
+
+    suspend fun restoreFolderRules(snapshot: List<FolderRuleEntity>) = filters.restore(snapshot)
+
     /** Re-reads MediaStore now. @return songs changed, or null if refused. */
     suspend fun refresh(): Int? = repository.refresh()
 
@@ -148,7 +186,7 @@ class LibraryViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as AudioPlayApp
-                LibraryViewModel(app.songRepository, app.settings)
+                LibraryViewModel(app.songRepository, app.settings, app.libraryFilters)
             }
         }
     }

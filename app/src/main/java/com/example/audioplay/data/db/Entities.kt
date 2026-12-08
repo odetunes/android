@@ -167,3 +167,28 @@ data class PlaylistSong(
     val position: String,
     @Embedded val song: SongEntity,
 )
+
+/**
+ * A folder the user limits the library to (include) or leaves out of it
+ * (exclude). Each covers the folder's subfolders too. With no include rules
+ * the whole device is included. [folder] is in Song.folder's form
+ * ("Music/Live/" on Android 10+, an absolute directory before that), so one
+ * folder has at most one rule.
+ */
+@Entity(tableName = "folder_rules")
+data class FolderRuleEntity(
+    @PrimaryKey val folder: String,
+    val include: Boolean,
+    val addedAtMs: Long,
+)
+
+/**
+ * Library-wide options that SQL queries need to read, so they live in the
+ * database rather than in DataStore. One row (id 0); no row = defaults.
+ */
+@Entity(tableName = "library_options")
+data class LibraryOptionsEntity(
+    @PrimaryKey val id: Int = 0,
+    /** Songs shorter than this are left out; 0 = off. */
+    val minDurationMs: Long,
+)

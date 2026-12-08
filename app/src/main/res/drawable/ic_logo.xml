@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The AudioPlay logo on its own (no background), for use inside the app.
+  The same shapes as the launcher icon (ic_launcher_foreground), cropped to
+  the logo: its 108 grid is shifted so the logo's box (21..87) fills the
+  viewport. Single colour; the caller tints it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="66"
+    android:viewportHeight="66">
+    <group
+        android:translateX="-21"
+        android:translateY="-21">
+        <!-- Scaled up from its centre so it fills the icon like before; strokes scale too. -->
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="1.35"
+            android:scaleY="1.35">
+            <!-- Headband: flat top and two long, steep arms. -->
+            <path
+                android:pathData="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="4"
+                android:strokeLineJoin="round"
+                android:strokeLineCap="round" />
+            <!-- Ear cups, mirrored. Each outer side is one straight line from the
+                 headband's corner to the cup's outer corner. Filled, and stroked in
+                 the same colour so the corners round. -->
+            <path
+                android:pathData="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z"
+                android:fillColor="#FF000000"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="4"
+                android:strokeLineJoin="round" />
+            <path
+                android:pathData="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z"
+                android:fillColor="#FF000000"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="4"
+                android:strokeLineJoin="round" />
+        </group>
+    </group>
+</vector>

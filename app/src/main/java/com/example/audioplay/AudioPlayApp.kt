@@ -6,6 +6,7 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.example.audioplay.data.AudioOutputs
 import com.example.audioplay.data.EqualizerRepository
+import com.example.audioplay.data.LibraryFilters
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.Settings
 import com.example.audioplay.data.PlaylistRepository
@@ -27,6 +28,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
 
     val database by lazy { AppDatabase.build(this) }
     val songRepository by lazy { SongRepository(this, database) }
+    val libraryFilters by lazy { LibraryFilters(database) }
     val playlistRepository by lazy { PlaylistRepository(database) }
     val playbackStore by lazy { PlaybackStore(database) }
     val settings by lazy { Settings(this) }

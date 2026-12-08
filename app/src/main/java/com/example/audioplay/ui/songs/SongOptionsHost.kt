@@ -87,7 +87,7 @@ fun SongOptionsHost(
                     SongAction.HIDE -> {
                         scope.launch {
                             library.hide(song)
-                            tell("Hidden. Find it under Hidden songs in the menu.") { library.unhide(song) }
+                            tell("Excluded. Find it in Settings → Include & exclude.") { library.unhide(song) }
                         }
                         onDismiss()
                     }

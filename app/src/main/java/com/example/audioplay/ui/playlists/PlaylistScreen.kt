@@ -28,7 +28,9 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.NameDialog
+import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SongRow
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -37,7 +39,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
- * One playlist: tap to play from a song, long-press for its options, drag the
+ * One playlist: tap to play from a song, ⋯ or long-press for its options, drag the
  * handle to reorder. The ⋯ menu renames or deletes the playlist.
  */
 @Composable
@@ -48,6 +50,7 @@ fun PlaylistScreen(
     onBack: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    refresh: LibraryRefresh,
 ) {
     val saved by remember(playlistId) { viewModel.playlistSongs(playlistId) }.collectAsStateWithLifecycle(null)
     val all by viewModel.playlists.collectAsStateWithLifecycle()
@@ -92,32 +95,39 @@ fun PlaylistScreen(
             }
         },
     ) { padding ->
-        when {
-            saved == null -> Unit // first read still running: nothing, rather than a flash of "empty"
-            items.isEmpty() -> CenteredMessage(
-                "This playlist is empty. Long-press any song and choose Add to playlist.",
-                Modifier.padding(padding),
-            )
-            else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = padding) {
-                itemsIndexed(items, key = { _, item -> item.entryId }) { index, item ->
-                    ReorderableItem(reorderState, key = item.entryId) {
-                        SongRow(
-                            song = item.song,
-                            onClick = { onPlay(items.map { it.song }, index) },
-                            onLongClick = {
-                                onOptions(SongOptionsRequest(item.song, SongPlace.Playlist(playlistId, name, item.entryId)))
-                            },
-                            trailing = {
-                                IconButton(
-                                    onClick = {},
-                                    modifier = Modifier.draggableHandle(
-                                        onDragStopped = { commitMove(viewModel, playlistId, saved.orEmpty(), latestItems, item) },
-                                    ),
-                                ) {
-                                    Icon(painterResource(R.drawable.ic_drag_handle), contentDescription = "Drag to reorder")
-                                }
-                            },
+        RefreshBox(refresh, Modifier.padding(padding)) {
+            when {
+                saved == null -> Unit // first read still running: nothing, rather than a flash of "empty"
+                // In a list so the pull-to-refresh still gets the pull.
+                items.isEmpty() -> LazyColumn(Modifier.fillMaxSize()) {
+                    item {
+                        CenteredMessage(
+                            "This playlist is empty. Tap ⋯ on any song and choose Add to playlist.",
+                            Modifier.fillParentMaxSize(),
                         )
+                    }
+                }
+                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                    itemsIndexed(items, key = { _, item -> item.entryId }) { index, item ->
+                        ReorderableItem(reorderState, key = item.entryId) {
+                            SongRow(
+                                song = item.song,
+                                onClick = { onPlay(items.map { it.song }, index) },
+                                onOptions = {
+                                    onOptions(SongOptionsRequest(item.song, SongPlace.Playlist(playlistId, name, item.entryId)))
+                                },
+                                trailing = {
+                                    IconButton(
+                                        onClick = {},
+                                        modifier = Modifier.draggableHandle(
+                                            onDragStopped = { commitMove(viewModel, playlistId, saved.orEmpty(), latestItems, item) },
+                                        ),
+                                    ) {
+                                        Icon(painterResource(R.drawable.ic_drag_handle), contentDescription = "Drag to reorder")
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
