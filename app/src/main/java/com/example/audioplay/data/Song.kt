@@ -1,16 +1,23 @@
 package com.example.audioplay.data
 
+import android.content.ContentUris
 import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import com.example.audioplay.data.db.SongEntity
 
-/**
- * One audio file from the device's MediaStore.
- *
- * [id] is MediaStore's row id. It is fine for showing a list, but it is NOT a
- * stable identity: it can change when a file is moved or the media database is
- * rebuilt. Anything we persist (playlists, play counts) will need our own key.
- */
+/** MediaStore's table of audio files (all storage volumes). */
+internal val AUDIO_COLLECTION: Uri =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+    } else {
+        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+    }
+
+/** One song on the device, as the app uses it. */
 data class Song(
-    val id: Long,
+    /** Our stable identity (see LibraryMatcher). Playlists etc. point at this. */
+    val key: String,
     /** content:// address used to play the file and load its artwork. */
     val uri: Uri,
     val title: String,
@@ -20,6 +27,18 @@ data class Song(
     val durationMs: Long,
     /** Seconds since 1970, as MediaStore stores it. */
     val dateAddedSec: Long,
-    /** Folder relative to the storage root, e.g. "Music/Live/". Null before Android 10. */
+    /** Folder relative to the storage root, e.g. "Music/Live/". */
     val folder: String?,
+)
+
+fun SongEntity.toSong() = Song(
+    key = key,
+    uri = ContentUris.withAppendedId(AUDIO_COLLECTION, mediaStoreId),
+    title = title,
+    artist = artist,
+    album = album,
+    albumId = albumId,
+    durationMs = durationMs,
+    dateAddedSec = dateAddedSec,
+    folder = folder,
 )

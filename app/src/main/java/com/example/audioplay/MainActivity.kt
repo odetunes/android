@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.media3.common.C
-import coil3.ImageLoader
-import coil3.compose.setSingletonImageLoaderFactory
-import com.example.audioplay.data.SongArtFetcher
 import com.example.audioplay.playback.rememberMediaController
 import com.example.audioplay.playback.toMediaItem
 import com.example.audioplay.ui.library.LibraryScreen
@@ -23,15 +20,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            // One app-wide image loader that knows how to load song artwork.
-            setSingletonImageLoaderFactory { context ->
-                ImageLoader.Builder(context)
-                    .components {
-                        add(SongArtFetcher.Factory())
-                        add(SongArtFetcher.Key())
-                    }
-                    .build()
-            }
             AudioPlayTheme {
                 val controller = rememberMediaController()
 

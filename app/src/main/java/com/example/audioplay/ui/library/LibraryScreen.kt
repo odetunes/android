@@ -157,7 +157,7 @@ private fun SongList(
     LazyColumn(contentPadding = padding) {
         // key: lets Compose keep each row's state attached to the right song when
         // the list changes, instead of re-creating every row (like React keys).
-        itemsIndexed(songs, key = { _, song -> song.id }) { index, song ->
+        itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
             SongRow(song, onClick = { onPlay(songs, index) })
         }
     }

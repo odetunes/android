@@ -1,0 +1,44 @@
+package com.example.audioplay
+
+import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import com.example.audioplay.data.PlaybackStore
+import com.example.audioplay.data.PlaylistRepository
+import com.example.audioplay.data.SongArtFetcher
+import com.example.audioplay.data.SongRepository
+import com.example.audioplay.data.db.AppDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+/**
+ * Created once per process, before any screen or service. Holds the app-wide
+ * objects (a small hand-written dependency container): the screens and the
+ * playback service share one database and one set of repositories.
+ *
+ * `by lazy` builds each on first use, so launching doesn't pay for all of them.
+ */
+class AudioPlayApp : Application(), SingletonImageLoader.Factory {
+
+    val database by lazy { AppDatabase.build(this) }
+    val songRepository by lazy { SongRepository(this, database) }
+    val playlistRepository by lazy { PlaylistRepository(database) }
+    val playbackStore by lazy { PlaybackStore(database) }
+
+    /**
+     * For work that must finish even if the screen or service that started it
+     * goes away, such as saving the playback position as the service stops.
+     */
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** The app-wide image loader (Coil asks for it on first use). */
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        ImageLoader.Builder(context)
+            .components {
+                add(SongArtFetcher.Factory())
+                add(SongArtFetcher.Key())
+            }
+            .build()
+}

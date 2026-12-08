@@ -1,59 +1,88 @@
 package com.example.audioplay.data
 
-import android.content.ContentUris
 import android.content.Context
 import android.database.ContentObserver
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import android.util.Log
+import com.example.audioplay.data.db.AppDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.UUID
 
 /**
- * Reads the device's music library from MediaStore.
+ * The music library. The UI reads it from our database (instant on launch);
+ * MediaStore is scanned in the background and only the differences are
+ * written back, which re-emits the list.
  *
- * Callers must already hold the audio read permission.
+ * Scanning needs the audio read permission.
  */
-class SongRepository(context: Context) {
+class SongRepository(context: Context, db: AppDatabase) {
 
     private val resolver = context.applicationContext.contentResolver
-
-    private val collection =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
-        } else {
-            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        }
+    private val dao = db.songs()
 
     /**
-     * The library as a live stream: emits once on collection, then again
-     * whenever MediaStore reports a change (files added, removed, rescanned).
+     * The songs on the device, kept current. While collected, it also rescans
+     * MediaStore whenever MediaStore reports a change.
      */
-    fun songs(): Flow<List<Song>> =
-        callbackFlow {
-            val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) {
-                    trySend(Unit)
-                }
+    fun library(): Flow<List<Song>> = channelFlow {
+        val scannedOnce = MutableStateFlow(false)
+        launch {
+            // A media scan fires many notifications in a burst. While a sync is
+            // running, conflate keeps only the latest signal: one more sync
+            // afterwards, not one per notification.
+            mediaStoreChanges().conflate().collect {
+                sync()
+                scannedOnce.value = true
             }
-            resolver.registerContentObserver(collection, true, observer)
-            send(Unit) // initial load
-            awaitClose { resolver.unregisterContentObserver(observer) }
         }
-            // A media scan fires many change notifications in a burst. While a
-            // query is running, conflate keeps only the latest signal, so we
-            // re-query once afterwards instead of once per notification.
-            .conflate()
-            .map { querySongs() }
-            .flowOn(Dispatchers.IO)
+        dao.observePresent()
+            // On the very first launch the database is empty until the first
+            // scan finishes; don't show "no music" before then.
+            .combine(scannedOnce) { rows, scanned -> rows.takeIf { it.isNotEmpty() || scanned } }
+            .filterNotNull()
+            .collect { rows -> send(rows.map { it.toSong() }) }
+    }.flowOn(Dispatchers.Default) // mapping thousands of rows stays off the main thread
 
-    private fun querySongs(): List<Song> {
+    /** Emits once now, then on every MediaStore change to audio files. */
+    private fun mediaStoreChanges(): Flow<Unit> = callbackFlow {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                trySend(Unit)
+            }
+        }
+        resolver.registerContentObserver(AUDIO_COLLECTION, true, observer)
+        send(Unit)
+        awaitClose { resolver.unregisterContentObserver(observer) }
+    }
+
+    /** Scans MediaStore and applies the result to the database. */
+    private suspend fun sync() {
+        val scanned = try {
+            withContext(Dispatchers.IO) { scan() }
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Library scan refused: audio permission was revoked", e)
+            return
+        }
+        val changed = dao.applyScan(scanned, System.currentTimeMillis()) { UUID.randomUUID().toString() }
+        Log.d(TAG, "Scanned ${scanned.size} files, $changed rows changed")
+    }
+
+    private fun scan(): List<ScannedFile> {
+        val q = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         val projection = buildList {
             add(MediaStore.Audio.Media._ID)
             add(MediaStore.Audio.Media.TITLE)
@@ -61,43 +90,62 @@ class SongRepository(context: Context) {
             add(MediaStore.Audio.Media.ALBUM)
             add(MediaStore.Audio.Media.ALBUM_ID)
             add(MediaStore.Audio.Media.DURATION)
+            add(MediaStore.Audio.Media.SIZE)
             add(MediaStore.Audio.Media.DATE_ADDED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (q) {
+                add(MediaStore.Audio.Media.VOLUME_NAME)
                 add(MediaStore.Audio.Media.RELATIVE_PATH)
+                add(MediaStore.Audio.Media.DISPLAY_NAME)
+            } else {
+                @Suppress("DEPRECATION") add(MediaStore.Audio.Media.DATA) // absolute path before Android 10
             }
         }.toTypedArray()
 
         // IS_MUSIC excludes ringtones, alarms and notification sounds.
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
-        val sortOrder = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
 
-        val songs = mutableListOf<Song>()
-        resolver.query(collection, projection, selection, null, sortOrder)?.use { c ->
+        val files = mutableListOf<ScannedFile>()
+        resolver.query(AUDIO_COLLECTION, projection, selection, null, null)?.use { c ->
             // Look up column positions once, not once per row.
-            val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-            val titleCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-            val artistCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-            val albumCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-            val albumIdCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-            val durationCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
-            val dateAddedCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
-            val folderCol = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH) // -1 before Q
+            val id = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+            val title = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+            val artist = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+            val album = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+            val albumId = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+            val duration = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            val size = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
+            val dateAdded = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val volume = c.getColumnIndex(MediaStore.Audio.Media.VOLUME_NAME)
+            val relativePath = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+            val displayName = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+            @Suppress("DEPRECATION") val data = c.getColumnIndex(MediaStore.Audio.Media.DATA)
 
             while (c.moveToNext()) {
-                val id = c.getLong(idCol)
-                songs += Song(
-                    id = id,
-                    uri = ContentUris.withAppendedId(collection, id),
-                    title = c.getString(titleCol) ?: "",
-                    artist = c.getString(artistCol)?.takeUnless { it == MediaStore.UNKNOWN_STRING },
-                    album = c.getString(albumCol),
-                    albumId = c.getLong(albumIdCol),
-                    durationMs = c.getLong(durationCol),
-                    dateAddedSec = c.getLong(dateAddedCol),
-                    folder = if (folderCol >= 0) c.getString(folderCol) else null,
+                val folder = if (q) c.getString(relativePath) else null
+                files += ScannedFile(
+                    mediaStoreId = c.getLong(id),
+                    // The volume is part of the path: an SD card can have the
+                    // same folders as internal storage.
+                    path = if (q) {
+                        "${c.getString(volume)}/${folder.orEmpty()}${c.getString(displayName)}"
+                    } else {
+                        c.getString(data)
+                    },
+                    title = c.getString(title) ?: "",
+                    artist = c.getString(artist)?.takeUnless { it == MediaStore.UNKNOWN_STRING },
+                    album = c.getString(album),
+                    albumId = c.getLong(albumId),
+                    durationMs = c.getLong(duration),
+                    sizeBytes = c.getLong(size),
+                    dateAddedSec = c.getLong(dateAdded),
+                    folder = folder,
                 )
             }
         }
-        return songs
+        return files
+    }
+
+    private companion object {
+        const val TAG = "SongRepository"
     }
 }

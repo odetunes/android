@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,7 +45,7 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
                 // app after 5s), the current list stays on screen until the
                 // fresh query replaces it. Before the first result, the state is
                 // still the initial Loading below.
-                true -> repository.songs().map { LibraryState.Ready(it) }
+                true -> repository.library().map { LibraryState.Ready(it) }
             }
         }
         // Keep the stream alive 5s after the screen stops listening, so a
@@ -54,7 +55,7 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                LibraryViewModel(SongRepository(this[APPLICATION_KEY]!!))
+                LibraryViewModel((this[APPLICATION_KEY] as AudioPlayApp).songRepository)
             }
         }
     }

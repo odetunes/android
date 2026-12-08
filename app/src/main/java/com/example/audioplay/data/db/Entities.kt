@@ -1,0 +1,137 @@
+package com.example.audioplay.data.db
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/**
+ * One audio file we have seen, keyed by OUR stable [key] (not MediaStore's id,
+ * which can change). Everything the user creates (playlists, favourites,
+ * history, the queue) points at [key].
+ *
+ * Rows are never deleted: when a file disappears, [removedAtMs] is set. If it
+ * comes back (an SD card re-inserted, a file restored), the matcher finds the
+ * row again and the user's playlists and counts are intact.
+ */
+@Entity(
+    tableName = "songs",
+    indices = [Index("mediaStoreId"), Index("path")],
+)
+data class SongEntity(
+    @PrimaryKey val key: String,
+    val mediaStoreId: Long,
+    /** "<volume>/<relative path><file name>", e.g. "external_primary/Music/Live/a.mp3". */
+    val path: String,
+    val title: String,
+    val artist: String?,
+    val album: String?,
+    val albumId: Long,
+    val durationMs: Long,
+    val sizeBytes: Long,
+    val dateAddedSec: Long,
+    /** Folder relative to the storage root, e.g. "Music/Live/". */
+    val folder: String?,
+    /** null = the file is on the device now. */
+    val removedAtMs: Long?,
+)
+
+@Entity(tableName = "playlists")
+data class PlaylistEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val createdAtMs: Long,
+)
+
+/**
+ * A song's place in a playlist. Has its own [id] because a playlist may hold
+ * the same song twice. [position] is a fractional order key (see OrderKeys):
+ * moving an entry rewrites only that entry's position.
+ */
+@Entity(
+    tableName = "playlist_entries",
+    foreignKeys = [
+        ForeignKey(
+            entity = PlaylistEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["playlistId"],
+            onDelete = ForeignKey.CASCADE, // deleting a playlist deletes its entries
+        ),
+        ForeignKey(
+            entity = SongEntity::class,
+            parentColumns = ["key"],
+            childColumns = ["songKey"],
+        ),
+    ],
+    indices = [Index("playlistId", "position"), Index("songKey")],
+)
+data class PlaylistEntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val playlistId: Long,
+    val songKey: String,
+    val position: String,
+)
+
+@Entity(
+    tableName = "favorites",
+    foreignKeys = [ForeignKey(entity = SongEntity::class, parentColumns = ["key"], childColumns = ["songKey"])],
+)
+data class FavoriteEntity(
+    @PrimaryKey val songKey: String,
+    val addedAtMs: Long,
+)
+
+/** One counted play (see PlayCounter for what counts). Feeds Recent and Top N. */
+@Entity(
+    tableName = "play_history",
+    foreignKeys = [ForeignKey(entity = SongEntity::class, parentColumns = ["key"], childColumns = ["songKey"])],
+    indices = [Index("songKey"), Index("playedAtMs")],
+)
+data class PlayEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val songKey: String,
+    val playedAtMs: Long,
+)
+
+/** The saved play queue, in queue order. */
+@Entity(tableName = "queue")
+data class QueueItemEntity(
+    @PrimaryKey @ColumnInfo(name = "idx") val index: Int,
+    val songKey: String,
+)
+
+/** Where playback was: a single row (id 0). */
+@Entity(tableName = "playback_state")
+data class PlaybackStateEntity(
+    @PrimaryKey val id: Int = 0,
+    /** Index into the saved queue. */
+    val currentIndex: Int,
+    val positionMs: Long,
+    val shuffle: Boolean,
+    /** Player.REPEAT_MODE_OFF / ONE / ALL. */
+    val repeatMode: Int,
+)
+
+/** A queue row joined with its song. */
+data class QueuedSong(
+    val idx: Int,
+    @Embedded val song: SongEntity,
+)
+
+/** A playlist with how many songs it holds. */
+data class PlaylistSummary(
+    @Embedded val playlist: PlaylistEntity,
+    val songCount: Int,
+)
+
+/** An entry's place in its playlist. */
+data class EntryPosition(val id: Long, val position: String)
+
+/** A playlist entry joined with its song. */
+data class PlaylistSong(
+    val entryId: Long,
+    val position: String,
+    @Embedded val song: SongEntity,
+)

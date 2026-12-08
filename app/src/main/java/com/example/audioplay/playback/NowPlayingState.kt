@@ -46,11 +46,10 @@ fun rememberNowPlaying(player: Player): NowPlaying? {
 }
 
 private fun MediaItem.toNowPlaying(): NowPlaying {
-    val id = mediaId.toLongOrNull()
     val uri = requestMetadata.mediaUri
     return NowPlaying(
         title = mediaMetadata.title?.toString().orEmpty(),
         artist = mediaMetadata.artist?.toString(),
-        art = if (id != null && uri != null) SongArt(id, uri) else null,
+        art = if (mediaId.isNotEmpty() && uri != null) SongArt(mediaId, uri) else null,
     )
 }

@@ -23,8 +23,12 @@ import kotlinx.coroutines.withContext
  * Holds only what loading needs, so the library list and the player (which
  * knows a MediaItem, not a [Song]) can both ask for artwork.
  */
-data class SongArt(val id: Long, val uri: Uri) {
-    constructor(song: Song) : this(song.id, song.uri)
+data class SongArt(
+    /** Identifies the song for the memory cache: the song's stable key. */
+    val cacheKey: String,
+    val uri: Uri,
+) {
+    constructor(song: Song) : this(song.key, song.uri)
 }
 
 /**
@@ -80,7 +84,7 @@ class SongArtFetcher(
 
     /** Memory-cache key. Without a key, Coil can't cache custom request types. */
     class Key : Keyer<SongArt> {
-        override fun key(data: SongArt, options: Options): String = "song-art:${data.id}"
+        override fun key(data: SongArt, options: Options): String = "song-art:${data.cacheKey}"
     }
 
     private companion object {

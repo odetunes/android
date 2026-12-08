@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.player
 
+import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import coil3.compose.AsyncImage
 import com.example.audioplay.R
@@ -33,7 +35,12 @@ import com.example.audioplay.playback.rememberNowPlaying
 /**
  * The bar above the bottom tabs showing the current song. Shows nothing until
  * something is loaded in the player.
+ *
+ * Uses Media3's Compose button state, which Media3 marks unstable (its API may
+ * change in a future Media3 release; we pin the version, so it can't change
+ * under us).
  */
+@OptIn(UnstableApi::class)
 @Composable
 fun MiniPlayer(player: Player, modifier: Modifier = Modifier) {
     val nowPlaying = rememberNowPlaying(player) ?: return
