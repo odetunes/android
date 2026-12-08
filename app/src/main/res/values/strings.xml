@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">AudioPlay</string>
+    <string name="widget_description">The song playing now, with play, pause, next and previous.</string>
 </resources>

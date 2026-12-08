@@ -25,8 +25,14 @@ import com.example.audioplay.MainActivity
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.playback.eq.EqualizerAudioProcessor
+import com.example.audioplay.widget.PlayerWidget
+import com.example.audioplay.widget.WidgetSong
+import com.example.audioplay.widget.WidgetState
+import androidx.glance.appwidget.updateAll
+import androidx.media3.common.util.Util
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -133,6 +139,12 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         session?.run {
+            // The widget must not keep showing "playing" once the service is gone.
+            WidgetState.read(this@PlaybackService)?.let { song ->
+                if (WidgetState.write(this@PlaybackService, song.copy(playing = false))) {
+                    app.appScope.launch { PlayerWidget().updateAll(this@PlaybackService) }
+                }
+            }
             playCounter.check()
             saveState(player)
             player.release()
@@ -141,6 +153,28 @@ class PlaybackService : MediaSessionService() {
         session = null
         serviceScope.cancel()
         super.onDestroy()
+    }
+
+    /**
+     * Tells the home-screen widget what's playing. It only redraws when
+     * something it shows changed (not on every position tick).
+     */
+    @OptIn(UnstableApi::class)
+    private fun updateWidget(player: Player) {
+        val item = player.currentMediaItem
+        val song = item?.let {
+            WidgetSong(
+                key = it.mediaId,
+                title = it.mediaMetadata.title?.toString().orEmpty(),
+                artist = it.mediaMetadata.artist?.toString(),
+                uri = it.requestMetadata.mediaUri,
+                // What the play/pause button would show: "ended" counts as not playing.
+                playing = !Util.shouldShowPlayButton(player),
+            )
+        }
+        if (WidgetState.write(this, song)) {
+            app.appScope.launch { PlayerWidget().updateAll(this@PlaybackService) }
+        }
     }
 
     /** Loads the saved queue, paused at the saved position. */
@@ -220,6 +254,19 @@ class PlaybackService : MediaSessionService() {
     private inner class PlayerEvents : Player.Listener {
         private val player get() = session?.player
 
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (events.containsAny(
+                    Player.EVENT_MEDIA_ITEM_TRANSITION,
+                    Player.EVENT_MEDIA_METADATA_CHANGED,
+                    Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                    Player.EVENT_PLAYBACK_STATE_CHANGED,
+                    Player.EVENT_TIMELINE_CHANGED,
+                )
+            ) {
+                updateWidget(player)
+            }
+        }
+
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val player = player ?: return
             // Also fires when a song repeats, which correctly counts as a new play.
@@ -292,6 +339,44 @@ class PlaybackService : MediaSessionService() {
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(commands)
                 .build()
+        }
+
+        /**
+         * Play was pressed with nothing loaded: a headset button or the
+         * widget while the app was closed, or the system's "resume" card
+         * after a reboot. Answers with the saved queue and position; Media3
+         * then loads it and (if [isForPlayback]) starts playing.
+         */
+        @OptIn(UnstableApi::class)
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val result = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            serviceScope.launch {
+                val saved = try {
+                    store.load()
+                } catch (e: Exception) {
+                    result.setException(e)
+                    return@launch
+                }
+                if (saved == null) {
+                    result.setException(UnsupportedOperationException("Nothing to resume"))
+                    return@launch
+                }
+                savedQueueKeys = saved.songs.map { it.key }
+                mediaSession.player.shuffleModeEnabled = saved.shuffle
+                mediaSession.player.repeatMode = saved.repeatMode
+                result.set(
+                    MediaSession.MediaItemsWithStartPosition(
+                        saved.songs.map { it.toMediaItem() },
+                        saved.index,
+                        saved.positionMs,
+                    ),
+                )
+            }
+            return result
         }
 
         override fun onCustomCommand(
