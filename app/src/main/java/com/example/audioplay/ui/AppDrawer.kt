@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -17,12 +18,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
+
+/** How much of the app stays visible beside the open sidebar (Material: 56dp). */
+private val VISIBLE_APP_STRIP = 56.dp
 
 /**
  * The sidebar: quick shortcuts (Favorite, Queue), then
@@ -37,7 +43,11 @@ fun AppDrawer(
     onTheme: () -> Unit,
     onSettings: () -> Unit,
 ) {
-    ModalDrawerSheet {
+    // Material's drawer is up to 360dp wide, but never the whole screen: a
+    // strip of the app stays visible beside it (tap it to close). On a
+    // 360dp-wide phone the drawer would otherwise cover everything.
+    val screenWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    ModalDrawerSheet(Modifier.widthIn(max = screenWidth - VISIBLE_APP_STRIP)) {
         // The app's logo and name.
         Row(
             verticalAlignment = Alignment.CenterVertically,

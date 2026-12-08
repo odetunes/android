@@ -42,7 +42,9 @@ fun SongsScreen(
     detail: String? = null,
     empty: String = "No songs here.",
 ) {
-    val list by songs.collectAsStateWithLifecycle(initialValue = emptyList())
+    // null until the first list arrives: see SongList.
+    val loaded by songs.collectAsStateWithLifecycle<List<Song>?>(initialValue = null)
+    val list = loaded.orEmpty()
     val listState = rememberLazyListState()
     val buttonsAway by rememberButtonsScrolledAway(listState)
     // Tints the top bar while the list is scrolled under it.
@@ -51,14 +53,14 @@ fun SongsScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            DetailTopBar(title, listOfNotNull(songCount(list.size), detail).joinToString(" · "), onBack, scrollBehavior) {
+            DetailTopBar(title, listOfNotNull(loaded?.let { songCount(it.size) }, detail).joinToString(" · "), onBack, scrollBehavior) {
                 PlayAllActions(visible = buttonsAway && list.isNotEmpty(), onPlayAll = playAll)
             }
         },
     ) { padding ->
         RefreshBox(refresh, Modifier.padding(padding)) {
             SongList(
-                list,
+                loaded,
                 onPlay,
                 onOptions = { onOptions(SongOptionsRequest(it, place)) },
                 empty = empty,

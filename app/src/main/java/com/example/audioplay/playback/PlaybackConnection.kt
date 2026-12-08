@@ -15,15 +15,41 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.example.audioplay.data.Song
 
 /** The UI's connection to [PlaybackService]: the controller plus the service's extra state. */
 @Stable
 class PlaybackConnection internal constructor(
     val controller: MediaController,
     private val sleepState: MutableState<SleepState>,
+    private val queueState: MutableState<Boolean>,
 ) {
     /** The sleep timer, as the service last reported it. */
     val sleep: SleepState by sleepState
+
+    /** Whether a queue is active (see QueueScope); the player's playlist is then the queue. */
+    val queueActive: Boolean by queueState
+
+    /** Plays [songs] right after the current song; the first add starts the queue (the service's rules). */
+    fun playNext(songs: List<Song>) {
+        val at = if (controller.mediaItemCount == 0) 0 else controller.currentMediaItemIndex + 1
+        controller.addMediaItems(at, songs.map { it.toMediaItem() })
+    }
+
+    /** Adds [songs] at the end of the queue; the first add starts it. */
+    fun addToQueue(songs: List<Song>) {
+        controller.addMediaItems(songs.map { it.toMediaItem() })
+    }
+
+    /** Ends the queue; the song playing plays on, and the list continues after it. */
+    fun clearQueue() {
+        controller.sendCustomCommand(QueueProtocol.CLEAR, Bundle.EMPTY)
+    }
+
+    /** Stops playback and empties the player (the queue too). */
+    fun close() {
+        controller.sendCustomCommand(MediaButtons.CLOSE, Bundle.EMPTY)
+    }
 
     fun sleepAfter(minutes: Int) {
         controller.sendCustomCommand(SleepProtocol.SET, Bundle().apply { putInt(SleepProtocol.ARG_MINUTES, minutes) })
@@ -54,6 +80,7 @@ fun rememberPlaybackConnection(): PlaybackConnection? {
     val context = LocalContext.current
     var connection by remember { mutableStateOf<PlaybackConnection?>(null) }
     val sleepState = remember { mutableStateOf<SleepState>(SleepState.Off) }
+    val queueState = remember { mutableStateOf(false) }
     // Bumped when the link drops by itself: restarts the effect, which connects anew.
     var attempt by remember { mutableIntStateOf(0) }
 
@@ -63,9 +90,10 @@ fun rememberPlaybackConnection(): PlaybackConnection? {
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
         val future = MediaController.Builder(context, token)
             .setListener(object : MediaController.Listener {
-                // The service publishes the sleep timer in the session's extras.
+                // The service publishes the sleep timer and the queue in the session's extras.
                 override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
                     sleepState.value = SleepProtocol.fromExtras(extras)
+                    queueState.value = QueueProtocol.isActive(extras)
                 }
 
                 // Also called after our own release(); only a drop reconnects.
@@ -82,7 +110,8 @@ fun rememberPlaybackConnection(): PlaybackConnection? {
                 if (future.isCancelled) return@addListener
                 val controller = runCatching { future.get() }.getOrNull() ?: return@addListener
                 sleepState.value = SleepProtocol.fromExtras(controller.sessionExtras)
-                connection = PlaybackConnection(controller, sleepState)
+                queueState.value = QueueProtocol.isActive(controller.sessionExtras)
+                connection = PlaybackConnection(controller, sleepState, queueState)
             },
             ContextCompat.getMainExecutor(context),
         )

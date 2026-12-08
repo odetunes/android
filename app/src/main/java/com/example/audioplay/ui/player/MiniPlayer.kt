@@ -1,5 +1,18 @@
 package com.example.audioplay.ui.player
 
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.media3.ui.compose.state.rememberProgressStateWithTickCount
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.annotation.OptIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,10 +79,12 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier
             // The label tells TalkBack what a tap does ("double-tap to Open player").
             .clickable(onClickLabel = "Open player", onClick = onOpen),
     ) {
+        Box(Modifier.fillMaxSize()) {
+        // Less on the right: the ✕ button's own space already pads that side.
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 2.dp),
         ) {
             Artwork(nowPlaying.art, size = 44.dp)
             Column(Modifier.weight(1f)) {
@@ -81,7 +96,10 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier
                 )
                 Subtitle(player, nowPlaying.artist)
             }
-            // Own row so the buttons sit close together, not 12 dp apart.
+            // Own row so the buttons sit close together, not 10 dp apart; and
+            // 40 dp each, not 48: closer still. Taps still land in 48 dp around
+            // each (Compose widens small touch targets).
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = previous::onClick, enabled = previous.isEnabled) {
                     Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous")
@@ -99,9 +117,43 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier
                     Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
                 }
             }
+            }
+        }
+        ProgressLine(player, Modifier.align(Alignment.BottomCenter))
         }
     }
 }
+
+/**
+ * How far into the song: a thin line along the bottom of the mini player,
+ * inset from its rounded corners. Media3's progress state, updated about once
+ * per pixel of the line's width (so it moves smoothly, never more often than
+ * it can show). Only a picture: the time is in the subtitle for TalkBack.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+private fun ProgressLine(player: Player, modifier: Modifier = Modifier) {
+    var widthPx by remember { mutableIntStateOf(0) }
+    val progress = rememberProgressStateWithTickCount(player, totalTickCount = widthPx.coerceAtLeast(1))
+    val track = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.15f)
+    val fill = MaterialTheme.colorScheme.primary
+    Box(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = ISLAND_CORNER)
+            .height(PROGRESS_HEIGHT)
+            .onSizeChanged { widthPx = it.width }
+            .drawBehind {
+                val y = size.height / 2
+                drawLine(track, Offset(0f, y), Offset(size.width, y), size.height, StrokeCap.Round)
+                val end = size.width * progress.currentPositionProgress.coerceIn(0f, 1f)
+                if (end > 0f) drawLine(fill, Offset(0f, y), Offset(end, y), size.height, StrokeCap.Round)
+            },
+    )
+}
+
+private val PROGRESS_HEIGHT = 2.dp
+private val BUTTON_SIZE = 40.dp
 
 /**
  * "0:42 | 3:15 · Artist". The time comes first so a long artist name is what

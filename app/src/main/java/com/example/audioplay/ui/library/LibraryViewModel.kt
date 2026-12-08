@@ -39,6 +39,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -88,7 +90,9 @@ class LibraryViewModel(
         // rotation (which recreates screens) doesn't restart it.
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState.Loading)
 
-    private val songs: Flow<List<Song>> = state.map { (it as? LibraryState.Ready)?.songs ?: emptyList() }
+    // Only once read: "no songs" must never stand in for "not read yet",
+    // or lists would show their empty message for a moment while loading.
+    private val songs: Flow<List<Song>> = state.mapNotNull { (it as? LibraryState.Ready)?.songs }
 
     /** Each tab's sort, as last chosen (saved across launches). */
     val sorts: Map<Tab, StateFlow<SortOrder>> = Tab.entries.associateWith { tab ->
@@ -100,9 +104,10 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setSortOrder(tab.name, order) }
     }
 
-    val sortedSongs: StateFlow<List<Song>> = songs.combine(sorts.getValue(Tab.LIBRARY)) { list, order ->
+    /** The Library tab's songs; null until the first sort is done (not the same as no songs). */
+    val sortedSongs: StateFlow<List<Song>?> = songs.combine(sorts.getValue(Tab.LIBRARY)) { list, order ->
         list.sortedBy(order, SortKeysFor.songs)
-    }.derived(emptyList())
+    }.derived(null)
 
     val artists: StateFlow<List<ArtistGroup>> = songs.combine(sorts.getValue(Tab.ARTISTS)) { list, order ->
         groupArtists(list).sortedBy(order, SortKeysFor.artists)
@@ -121,14 +126,14 @@ class LibraryViewModel(
     }.derived(null)
 
     /** An artist's songs, in the Library tab's sort. */
-    fun artistSongs(name: String?): Flow<List<Song>> = sortedSongs.map { list -> list.filter { it.artist == name } }
+    fun artistSongs(name: String?): Flow<List<Song>> = sortedSongs.filterNotNull().map { list -> list.filter { it.artist == name } }
 
     /** An album's songs, in disc and track order. */
     fun albumSongs(albumId: Long): Flow<List<Song>> =
         songs.map { list -> albumOrder(list.filter { it.albumId == albumId }) }.flowOn(Dispatchers.Default)
 
     /** A folder's songs, in the Library tab's sort. */
-    fun folderSongs(path: String): Flow<List<Song>> = sortedSongs.map { list -> list.filter { it.folder == path } }
+    fun folderSongs(path: String): Flow<List<Song>> = sortedSongs.filterNotNull().map { list -> list.filter { it.folder == path } }
 
     // Hiding and deleting. Suspending, so the caller can follow up (Undo, a message).
 

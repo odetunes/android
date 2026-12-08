@@ -36,6 +36,7 @@ fun SortSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        BlurBehind()
         Column(Modifier.padding(bottom = 24.dp)) {
             Row(
                 Modifier

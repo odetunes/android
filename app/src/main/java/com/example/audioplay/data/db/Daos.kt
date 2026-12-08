@@ -264,14 +264,25 @@ abstract class QueueDao {
     @Insert
     protected abstract suspend fun insertQueue(items: List<QueueItemEntity>)
 
+    @Query("DELETE FROM queue_list")
+    protected abstract suspend fun clearList()
+
+    @Insert
+    protected abstract suspend fun insertList(items: List<QueueListItemEntity>)
+
     @Upsert
     abstract suspend fun saveState(state: PlaybackStateEntity)
 
-    /** Replaces the saved queue and position together. */
+    /**
+     * Replaces the saved playlist, the list behind the queue (empty: no
+     * queue) and the position, together.
+     */
     @Transaction
-    open suspend fun save(songKeys: List<String>, state: PlaybackStateEntity) {
+    open suspend fun save(songKeys: List<String>, listKeys: List<String>, state: PlaybackStateEntity) {
         clearQueue()
         insertQueue(songKeys.mapIndexed { i, key -> QueueItemEntity(i, key) })
+        clearList()
+        insertList(listKeys.mapIndexed { i, key -> QueueListItemEntity(i, key) })
         saveState(state)
     }
 
@@ -285,6 +296,17 @@ abstract class QueueDao {
         """,
     )
     abstract suspend fun loadQueue(): List<QueuedSong>
+
+    /** The saved list behind the queue, skipping songs whose file is gone. */
+    @Query(
+        """
+        SELECT l.idx AS idx, s.* FROM queue_list l
+        JOIN songs s ON s.key = l.songKey
+        WHERE s.removedAtMs IS NULL
+        ORDER BY l.idx
+        """,
+    )
+    abstract suspend fun loadList(): List<QueuedSong>
 
     @Query("SELECT * FROM playback_state WHERE id = 0")
     abstract suspend fun loadState(): PlaybackStateEntity?

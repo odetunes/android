@@ -22,24 +22,28 @@ import androidx.room.RoomDatabase
         FavoriteEntity::class,
         PlayEntity::class,
         QueueItemEntity::class,
+        QueueListItemEntity::class,
         PlaybackStateEntity::class,
         HiddenSongEntity::class,
         EqPresetEntity::class,
         FolderRuleEntity::class,
         LibraryOptionsEntity::class,
     ],
-    version = 5,
+    version = 7,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
     // 1 → 2 adds nullable columns (existing rows get null; the next scan fills them),
     // 2 → 3 adds a new table (hidden_songs), 3 → 4 another (eq_presets),
-    // 4 → 5 two more (folder_rules, library_options).
+    // 4 → 5 two more (folder_rules, library_options),
+    // 5 → 6 one more (queue_list) and a nullable column (playback_state.queueAnchor).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

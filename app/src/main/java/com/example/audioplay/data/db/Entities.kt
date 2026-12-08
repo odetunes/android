@@ -127,9 +127,19 @@ data class PlayEntity(
     val playedAtMs: Long,
 )
 
-/** The saved play queue, in queue order. */
+/** The saved player playlist (the current scope: a list, or the queue), in order. */
 @Entity(tableName = "queue")
 data class QueueItemEntity(
+    @PrimaryKey @ColumnInfo(name = "idx") val index: Int,
+    val songKey: String,
+)
+
+/**
+ * The list behind an active queue, in list order (see playback/QueueScope).
+ * Empty when no queue is active. Added in schema version 6.
+ */
+@Entity(tableName = "queue_list")
+data class QueueListItemEntity(
     @PrimaryKey @ColumnInfo(name = "idx") val index: Int,
     val songKey: String,
 )
@@ -144,9 +154,21 @@ data class PlaybackStateEntity(
     val shuffle: Boolean,
     /** Player.REPEAT_MODE_OFF / ONE / ALL. */
     val repeatMode: Int,
+    /**
+     * null = no queue: the saved songs are a list. Otherwise the saved songs
+     * are the queue, and this is the index in queue_list where it started
+     * (-1: nothing was playing then). Added in schema version 6.
+     */
+    val queueAnchor: Int? = null,
+    /**
+     * Playback speed (1 = normal), kept like shuffle and repeat. Added in
+     * schema version 7; existing rows get 1.
+     */
+    @ColumnInfo(defaultValue = "1")
+    val speed: Float = 1f,
 )
 
-/** A queue row joined with its song. */
+/** A queue (or queue_list) row joined with its song. */
 data class QueuedSong(
     val idx: Int,
     @Embedded val song: SongEntity,

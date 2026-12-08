@@ -31,7 +31,7 @@ fun <T> ChoiceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { BlurBehind(); Text(title) },
         text = {
             // selectableGroup + Role.RadioButton: TalkBack reads "1 of 3, selected".
             Column(Modifier.selectableGroup()) {

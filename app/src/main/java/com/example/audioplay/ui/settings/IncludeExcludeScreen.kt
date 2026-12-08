@@ -1,6 +1,7 @@
 package com.example.audioplay.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -206,6 +207,7 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        BlurBehind()
         Column(Modifier.navigationBarsPadding()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                 val at = current

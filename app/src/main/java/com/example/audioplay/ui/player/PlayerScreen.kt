@@ -1,9 +1,26 @@
 package com.example.audioplay.ui.player
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.TextButton
+import androidx.media3.ui.compose.state.rememberPlaybackSpeedState
+import kotlin.math.abs
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.animation.core.Animatable
 import androidx.annotation.OptIn
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +28,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -22,6 +40,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -72,6 +92,8 @@ fun PlayerScreen(
     player: Player?,
     isFavorite: (String) -> Boolean,
     onToggleFavorite: (String) -> Unit,
+    queueActive: Boolean,
+    onClearQueue: () -> Unit,
     onClose: () -> Unit,
     onQueue: () -> Unit,
     onEqualizer: () -> Unit,
@@ -81,6 +103,11 @@ fun PlayerScreen(
     Scaffold(
         // See-through: PlayerSheet paints the background (it grows from the island).
         containerColor = Color.Transparent,
+        // The text colour for that background (the page colour it grows into).
+        // A see-through Scaffold can't work it out itself: it falls back to
+        // the colour from above, and the sheet sits outside any Surface, so
+        // that was black (the title and times were black on dark).
+        contentColor = MaterialTheme.colorScheme.onSurface,
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
@@ -110,28 +137,29 @@ fun PlayerScreen(
             CenteredMessage("Nothing is playing. Pick a song from your library.", Modifier.padding(padding))
             return@Scaffold
         }
-        // Scrolls only when the screen is too short (landscape, large text).
+        // At least the screen's height, so the spare space can go above the
+        // seek bar and the controls sit at the bottom. Scrolls only when the
+        // screen is too short (landscape, large text).
+        BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .heightIn(min = maxHeight)
+                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         ) {
-            Artwork(
-                nowPlaying.art,
-                size = null,
-                corner = 16.dp,
-                modifier = Modifier
+            SwipeableArtwork(
+                player,
+                nowPlaying.key,
+                Modifier
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
                     .aspectRatio(1f),
-            )
+            ) { Artwork(nowPlaying.art, size = null, corner = 16.dp, modifier = Modifier.fillMaxSize()) }
             Spacer(Modifier.height(24.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
+            Column(Modifier.fillMaxWidth()) {
                     // Long titles scroll sideways instead of being cut off.
                     Text(
                         nowPlaying.title,
@@ -146,24 +174,174 @@ fun PlayerScreen(
                         maxLines = 1,
                         modifier = Modifier.basicMarquee(),
                     )
-                }
-                val favorite = isFavorite(nowPlaying.key)
-                IconButton(onClick = { onToggleFavorite(nowPlaying.key) }) {
-                    Icon(
-                        painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
-                        contentDescription = if (favorite) "Remove from Favorite" else "Add to Favorite",
-                        tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
             Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.weight(1f))
+
+            ExtraControls(
+                player,
+                favorite = isFavorite(nowPlaying.key),
+                onToggleFavorite = { onToggleFavorite(nowPlaying.key) },
+                queueActive = queueActive,
+                onClearQueue = onClearQueue,
+            )
+            Spacer(Modifier.height(8.dp))
 
             SeekBar(player)
             Spacer(Modifier.height(8.dp))
             Controls(player)
         }
+        }
     }
 }
+
+/**
+ * The row above the seek bar: playback speed on the left, Clear queue in the
+ * middle (only while a queue is active, so it also shows that one is), the
+ * favourite toggle on the right.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+private fun ExtraControls(
+    player: Player,
+    favorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    queueActive: Boolean,
+    onClearQueue: () -> Unit,
+) {
+    Box(Modifier.fillMaxWidth()) {
+        SpeedButton(player, Modifier.align(Alignment.CenterStart))
+        if (queueActive) {
+            TextButton(onClick = onClearQueue, modifier = Modifier.align(Alignment.Center)) {
+                Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Clear queue")
+            }
+        }
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.align(Alignment.CenterEnd)) {
+            Icon(
+                painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
+                contentDescription = if (favorite) "Remove from Favorite" else "Add to Favorite",
+                tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * The current speed ("1×"); tapped, a menu of speeds. Media3's speed state:
+ * follows the player's speed, from here or anywhere else. ExoPlayer keeps the
+ * pitch at any speed (voices don't go squeaky or deep).
+ */
+@OptIn(UnstableApi::class)
+@Composable
+private fun SpeedButton(player: Player, modifier: Modifier = Modifier) {
+    val speed = rememberPlaybackSpeedState(player)
+    var open by remember { mutableStateOf(false) }
+    Box(modifier) {
+        TextButton(
+            onClick = { open = true },
+            enabled = speed.isEnabled,
+            modifier = Modifier.semantics { contentDescription = "Playback speed ${speedLabel(speed.playbackSpeed)}" },
+        ) { Text(speedLabel(speed.playbackSpeed)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SPEEDS.forEach { s ->
+                val current = s == speed.playbackSpeed
+                DropdownMenuItem(
+                    // The menu names normal speed; the button stays short ("1×").
+                    text = {
+                        Text(
+                            if (s == 1f) "${speedLabel(s)} (Normal)" else speedLabel(s),
+                            color = if (current) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                        )
+                    },
+                    trailingIcon = if (current) {
+                        { Icon(painterResource(R.drawable.ic_check), contentDescription = "Current") }
+                    } else null,
+                    onClick = {
+                        speed.updatePlaybackSpeed(s)
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+
+/** 1 → "1×", 1.25 → "1.25×", 0.5 → "0.5×". */
+private fun speedLabel(speed: Float): String =
+    "%.2f".format(java.util.Locale.ROOT, speed).trimEnd('0').trimEnd('.') + "×"
+
+/**
+ * The cover, swiped sideways to skip: left for the next song, right for the
+ * previous one, the same as the Next / Previous buttons (so the queue's and
+ * repeat's rules apply). It follows the finger; let go past [SKIP_FRACTION]
+ * of its width and it slides out, then the new song's cover slides in from
+ * the other side. Less than that, or no song that way (the drag resists), and
+ * it springs back. The buttons do the same for TalkBack users.
+ */
+@Composable
+private fun SwipeableArtwork(
+    player: Player,
+    songKey: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val offset = remember { Animatable(0f) }
+    var widthPx by remember { mutableIntStateOf(0) }
+    val currentKey by rememberUpdatedState(songKey)
+
+    fun canGo(towardsNext: Boolean) = player.isCommandAvailable(
+        if (towardsNext) Player.COMMAND_SEEK_TO_NEXT else Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+    )
+
+    // Out one side, then (once the player has moved on) in from the other.
+    suspend fun skip(towardsNext: Boolean) {
+        val w = widthPx.toFloat()
+        val from = currentKey
+        offset.animateTo(if (towardsNext) -w else w)
+        if (towardsNext) player.seekToNext() else player.seekToPreviousMediaItem()
+        withTimeoutOrNull(SKIP_WAIT_MS) { snapshotFlow { currentKey }.first { it != from } }
+        offset.snapTo(if (towardsNext) w else -w)
+        offset.animateTo(0f)
+    }
+
+    Box(
+        modifier
+            .onSizeChanged { widthPx = it.width }
+            .graphicsLayer {
+                translationX = offset.value
+                alpha = 1f - 0.5f * (abs(offset.value) / size.width.coerceAtLeast(1f)).coerceIn(0f, 1f)
+            }
+            .pointerInput(player) {
+                detectHorizontalDragGestures(
+                    onDragEnd = {
+                        scope.launch {
+                            val moved = offset.value / widthPx.coerceAtLeast(1)
+                            val towardsNext = moved < 0
+                            if (abs(moved) > SKIP_FRACTION && canGo(towardsNext)) skip(towardsNext)
+                            else offset.animateTo(0f)
+                        }
+                    },
+                    onDragCancel = { scope.launch { offset.animateTo(0f) } },
+                ) { change, dx ->
+                    change.consume()
+                    val next = offset.value + dx
+                    // No song that way: it moves a little, then springs back.
+                    val resist = next != 0f && !canGo(towardsNext = next < 0)
+                    scope.launch { offset.snapTo(offset.value + if (resist) dx * RESISTANCE else dx) }
+                }
+            },
+    ) { content() }
+}
+
+private const val SKIP_FRACTION = 0.3f
+private const val RESISTANCE = 0.25f
+/** How long the cover waits off-screen for the player to change songs. */
+private const val SKIP_WAIT_MS = 600L
 
 /**
  * Position slider with elapsed and total time. While the finger is down the
@@ -235,7 +413,7 @@ private fun Controls(player: Player) {
         IconButton(onClick = next::onClick, enabled = next.isEnabled, modifier = Modifier.size(56.dp)) {
             Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next", modifier = Modifier.size(36.dp))
         }
-        // Off → all → one → off.
+        // Off → one → all → off (Media3's order).
         val repeatMode = repeat.repeatModeState
         ToggleButton(
             icon = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
@@ -251,21 +429,27 @@ private fun Controls(player: Player) {
     }
 }
 
-/** A control that is on or off: coloured when on, and announced as on/off. */
+/**
+ * A control that is on or off: bright when on, dimmed when off, so the two
+ * are easy to tell apart. Announced as a switch, on or off.
+ */
 @Composable
 private fun ToggleButton(icon: Int, label: String, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
+    IconToggleButton(
+        checked = on,
+        onCheckedChange = { onClick() },
         enabled = enabled,
-        modifier = Modifier.semantics { stateDescription = if (on) "On" else "Off" },
+        colors = IconButtonDefaults.iconToggleButtonColors(
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = OFF_ALPHA),
+            checkedContentColor = MaterialTheme.colorScheme.primary,
+        ),
     ) {
-        Icon(
-            painterResource(icon),
-            contentDescription = label,
-            tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Icon(painterResource(icon), contentDescription = label)
     }
 }
+
+/** How faint a control that is off is. */
+private const val OFF_ALPHA = 0.45f
 
 @Composable
 private fun MenuItem(label: String, icon: Int, onClick: () -> Unit) {

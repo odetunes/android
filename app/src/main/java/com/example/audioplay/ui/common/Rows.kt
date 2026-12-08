@@ -1,5 +1,9 @@
 package com.example.audioplay.ui.common
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +27,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -40,38 +48,56 @@ import com.example.audioplay.data.SongArt
 /**
  * A list of songs; tapping one plays the whole list from that song, a long
  * press opens its options. [header] is the list's first item (e.g. Play all
- * / Shuffle); left out while there are no songs.
+ * / Shuffle); left out while there are no songs. [songs] null = not read
+ * yet: shows nothing, rather than the [empty] message for a moment.
+ * Long lists get a fast scroller; [sectionLabel] (see SortOrder.sectionLabel)
+ * gives its bubble, e.g. the letter of an A–Z list.
  */
 @Composable
 fun SongList(
-    songs: List<Song>,
+    songs: List<Song>?,
     onPlay: (songs: List<Song>, index: Int) -> Unit,
     onOptions: (Song) -> Unit,
     modifier: Modifier = Modifier,
     empty: String = "No songs here.",
     state: LazyListState = rememberLazyListState(),
     header: (@Composable () -> Unit)? = null,
+    sectionLabel: ((Song) -> String)? = null,
 ) {
-    if (songs.isEmpty()) {
+    if (songs.isNullOrEmpty()) {
         // In a list, not on its own: so a pull-to-refresh around it still
         // gets the pull (nothing to pull in a plain message).
         LazyColumn(modifier.fillMaxSize()) {
-            item { CenteredMessage(empty, Modifier.fillParentMaxSize()) }
+            if (songs != null) item { CenteredMessage(empty, Modifier.fillParentMaxSize()) }
         }
         return
     }
-    LazyColumn(modifier.fillMaxSize(), state = state) {
-        if (header != null) item(key = "header") { header() }
-        // key: keeps each row attached to its song when the list changes
-        // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
-        itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
-            SongRow(song, onClick = { onPlay(songs, index) }, onOptions = { onOptions(song) })
+    Box(modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = state) {
+            if (header != null) item(key = "header") { header() }
+            // key: keeps each row attached to its song when the list changes
+            // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
+            itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
+                SongRow(song, onClick = { onPlay(songs, index) }, onOptions = { onOptions(song) })
+            }
+        }
+        val headerCount = if (header != null) 1 else 0
+        FastScroller(rememberFastScrollTarget(state)) { index ->
+            songs.getOrNull((index - headerCount).coerceAtLeast(0))?.let { sectionLabel?.invoke(it) }
         }
     }
 }
 
 /**
- * One song. Its options open from the ⋯ button or a long press (the same
+ * The key of the song loaded in the player (playing or paused), or null:
+ * provided once at the app's top (AppShell) so every song row can mark it
+ * without each screen passing it down.
+ */
+val LocalPlayingSongKey = compositionLocalOf<String?> { null }
+
+/**
+ * One song; marked when it's the one in the player (see LocalPlayingSongKey):
+ * an accent-coloured title and sound bars on its artwork. Its options open from the ⋯ button or a long press (the same
  * sheet). [trailing] replaces the duration, e.g. a playlist's drag handle;
  * the ⋯ button always stays.
  */
@@ -83,17 +109,19 @@ fun SongRow(
     modifier: Modifier = Modifier,
     trailing: @Composable (() -> Unit)? = null,
 ) {
+    val playing = LocalPlayingSongKey.current == song.key
     ListItem(
         onClick = onClick,
         // A shortcut for the ⋯ button. The label names it for TalkBack
         // ("double-tap and hold to Song options").
         onLongClick = onOptions,
         onLongClickLabel = "Song options",
-        modifier = modifier,
+        modifier = modifier.semantics { if (playing) stateDescription = "Now playing" },
+        contentPadding = trailingButtonPadding(),
         supportingContent = {
             OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { "Unknown artist" })
         },
-        leadingContent = { Artwork(SongArt(song)) },
+        leadingContent = { Artwork(SongArt(song), playing = playing) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (trailing != null) trailing() else Text(formatDuration(song.durationMs))
@@ -102,10 +130,37 @@ fun SongRow(
                 }
             }
         },
-    ) { OneLine(song.title) }
+    ) {
+        Text(
+            song.title,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = if (playing) MaterialTheme.colorScheme.primary else Color.Unspecified,
+        )
+    }
 }
 
-/** A row for an artist, album, folder or playlist. */
+/**
+ * A list row's usual padding, but little on the right: a row that ends in an
+ * icon button (⋯) gets that side's space from the button itself.
+ */
+@Composable
+fun trailingButtonPadding(): PaddingValues {
+    val usual = ListItemDefaults.ContentPadding
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = usual.calculateStartPadding(direction),
+        top = usual.calculateTopPadding(),
+        end = 4.dp,
+        bottom = usual.calculateBottomPadding(),
+    )
+}
+
+/**
+ * A row for an artist, album, folder or playlist. [trailing] is an icon button
+ * (e.g. a folder's ⋯): the row then has little padding on the right, as the
+ * button's own space pads that side.
+ */
 @Composable
 fun GroupRow(
     title: String,
@@ -121,6 +176,7 @@ fun GroupRow(
         onLongClick = onLongClick,
         onLongClickLabel = if (onLongClick != null) "Options" else null,
         trailingContent = trailing,
+        contentPadding = if (trailing != null) trailingButtonPadding() else ListItemDefaults.ContentPadding,
         supportingContent = subtitle?.let { { OneLine(it) } },
         leadingContent = {
             when {
@@ -137,9 +193,19 @@ fun GroupRow(
     ) { OneLine(title) }
 }
 
-/** Cover art; the plain background shows when a song has none. */
+/**
+ * Cover art; the plain background shows when a song has none. [playing]:
+ * sound bars on it, in place of the music note (over the cover, dimmed so
+ * they show on any picture).
+ */
 @Composable
-fun Artwork(art: SongArt?, modifier: Modifier = Modifier, size: Dp? = 48.dp, corner: Dp = 6.dp) {
+fun Artwork(
+    art: SongArt?,
+    modifier: Modifier = Modifier,
+    size: Dp? = 48.dp,
+    corner: Dp = 6.dp,
+    playing: Boolean = false,
+) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -150,18 +216,29 @@ fun Artwork(art: SongArt?, modifier: Modifier = Modifier, size: Dp? = 48.dp, cor
     ) {
         // A music note under the cover: what shows while the cover loads, and
         // for a song that has none. A loaded cover covers it.
-        Icon(
-            painterResource(R.drawable.ic_library_music),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxSize(0.45f),
-        )
+        if (!playing) {
+            Icon(
+                painterResource(R.drawable.ic_library_music),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxSize(0.45f),
+            )
+        }
         AsyncImage(
             model = art,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
         )
+        if (playing) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)))
+            Icon(
+                painterResource(R.drawable.ic_equalizer),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxSize(0.5f),
+            )
+        }
     }
 }
 

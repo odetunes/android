@@ -41,7 +41,7 @@ fun NameDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { BlurBehind(); Text(title) },
         text = {
             OutlinedTextField(
                 value = value,
@@ -69,7 +69,7 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { BlurBehind(); Text(title) },
         text = { Text(text) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }

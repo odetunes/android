@@ -1,5 +1,6 @@
 package com.example.audioplay.playback
 
+import androidx.media3.common.PlaybackParameters
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -23,6 +24,7 @@ import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
 import com.example.audioplay.data.PlaybackStore
+import com.example.audioplay.data.SavedPlayback
 import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.playback.eq.EqualizerAudioProcessor
 import com.example.audioplay.widget.PlayerWidget
@@ -50,12 +52,32 @@ import kotlinx.coroutines.launch
  * Media3 promotes this to a foreground service with a media notification while
  * playing, and demotes it when paused so the system can reclaim it.
  *
- * It also remembers the queue and position across restarts, and counts plays
- * for Recent / Top N.
+ * It owns the queue (see QueueScope): the player's playlist is always the
+ * current scope, the list or the queue, and [list] is the list behind an
+ * active queue. Everything outside sees the player through [scoped], which
+ * adds the one thing ExoPlayer can't do: Next from the queue's last song back
+ * into the list.
+ *
+ * It also remembers the playlist, the list behind the queue and the position
+ * across restarts, and counts plays for Recent / Top N.
  */
 class PlaybackService : MediaSessionService() {
 
     private var session: MediaSession? = null
+    private lateinit var exo: ExoPlayer
+    private lateinit var scoped: ScopedPlayer
+
+    /** The list behind the queue; null = no queue (the playlist is the list). */
+    private var list: ListContext<MediaItem>? = null
+
+    /**
+     * After Clear, the queued song still playing sits in the list only until
+     * playback moves off it: its index then, null if there's none.
+     */
+    private var guestIndex: Int? = null
+
+    /** The sleep timer's state, published with the queue's in the session extras. */
+    private var sleep: SleepState = SleepState.Off
 
     private lateinit var app: AudioPlayApp
     private lateinit var store: PlaybackStore
@@ -68,8 +90,10 @@ class PlaybackService : MediaSessionService() {
     private var queueSaveJob: Job? = null
     private var tickJob: Job? = null
 
-    /** The queue as last saved, so an unchanged queue isn't rewritten. */
+    /** The playlist, list and anchor as last saved, so unchanged ones aren't rewritten. */
     private var savedQueueKeys: List<String>? = null
+    private var savedListKeys: List<String>? = null
+    private var savedAnchor: Int? = null
 
     // setShuffleOrder is @UnstableApi.
     @OptIn(UnstableApi::class)
@@ -107,12 +131,19 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true) // pause when headphones are unplugged
             .setWakeMode(C.WAKE_MODE_LOCAL) // keep the CPU awake while playing, screen off
             .build()
+        exo = player
         // Our own shuffle rules (see QueueShuffleOrder); the queue is empty now.
         player.setShuffleOrder(QueueShuffleOrder())
         player.addListener(PlayerEvents())
+        scoped = ScopedPlayer(
+            player,
+            canLeaveQueue = ::canLeaveQueue,
+            leaveQueue = { finishQueue(play = exo.playWhenReady) },
+            addItems = ::enqueue,
+        )
         sleepTimer = SleepTimer(serviceScope, player) { state ->
-            // Publish to every connected controller (our UI reads it from there).
-            session?.setSessionExtras(SleepProtocol.toExtras(state))
+            sleep = state
+            publishExtras()
         }
 
         // Tapping the notification opens the app (singleTop: reuses the open screen).
@@ -123,10 +154,12 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        session = MediaSession.Builder(this, player)
+        session = MediaSession.Builder(this, scoped)
             .setCallback(SessionCallback())
             .setSessionActivity(openApp)
+            .setMediaButtonPreferences(MediaButtons.preferences(player.shuffleModeEnabled))
             .build()
+        publishExtras()
 
         serviceScope.launch { restore(player) }
         serviceScope.launch { dropMissingSongs(player) }
@@ -151,11 +184,11 @@ class PlaybackService : MediaSessionService() {
             // and the old queue would come back next time.
             if (queueSaveJob?.isActive == true) {
                 queueSaveJob?.cancel()
-                saveQueue(player)
+                saveQueue(exo)
             } else {
-                saveState(player)
+                saveState(exo)
             }
-            player.release()
+            player.release() // the scoped player: releases ExoPlayer too
             release()
         }
         session = null
@@ -185,16 +218,141 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
-    /** Loads the saved queue, paused at the saved position. */
+    /** Loads the saved playlist (and queue), paused at the saved position. */
     private suspend fun restore(player: Player) {
+        store.loadSpeed()?.let(player::setPlaybackSpeed)
         val saved = store.load() ?: return
         // The user may have started something while we were reading.
         if (player.mediaItemCount > 0) return
-        savedQueueKeys = saved.songs.map { it.key }
+        adopt(saved)
         player.setMediaItems(saved.songs.map { it.toMediaItem() }, saved.index, saved.positionMs)
         player.shuffleModeEnabled = saved.shuffle
         player.repeatMode = saved.repeatMode
         player.prepare()
+    }
+
+    /** Takes on a saved playback's queue state, before its songs are loaded into the player. */
+    private fun adopt(saved: SavedPlayback) {
+        savedQueueKeys = saved.songs.map { it.key }
+        savedListKeys = saved.list?.songs?.map { it.key }.orEmpty()
+        savedAnchor = saved.list?.anchor
+        list = saved.list?.map { it.toMediaItem() }
+        scoped.refresh()
+        publishExtras()
+    }
+
+    // The queue (see QueueScope). Each change goes through [setList], which
+    // tells everyone (Next's availability, the UI's "queue active") and saves.
+
+    private fun setList(new: ListContext<MediaItem>?) {
+        guestIndex = null
+        if (new == list) return
+        list = new
+        scoped.refresh()
+        publishExtras()
+        scheduleQueueSave(exo)
+    }
+
+    /** The extras every controller sees: the sleep timer and whether a queue is active. */
+    private fun publishExtras() {
+        val extras = Bundle(SleepProtocol.toExtras(sleep))
+        QueueProtocol.putActive(extras, list != null)
+        session?.setSessionExtras(extras)
+    }
+
+    /** On the queue's last song, with the list continuing after it. */
+    private fun canLeaveQueue(): Boolean =
+        list?.resumeIndex != null && exo.mediaItemCount > 0 && !exo.hasNextMediaItem()
+
+    /**
+     * Songs added at [index]: Play next (right after the current song) or Add
+     * to queue (at the end). The first add starts the queue: the list is kept
+     * behind it, and the playlist is cut down to the playing song (which
+     * plays on undisturbed), the new songs following it (where either kind of
+     * add lands then).
+     */
+    private fun enqueue(index: Int, items: List<MediaItem>) {
+        if (items.isEmpty()) return
+        if (list == null) {
+            val count = exo.mediaItemCount
+            if (count == 0) {
+                // Nothing loaded: a queue of just these, with no list behind it.
+                setList(ListContext(emptyList(), anchor = -1))
+                exo.setMediaItems(items)
+                exo.prepare()
+                exo.play()
+                return
+            }
+            val current = exo.currentMediaItemIndex
+            // Before trimming, so the playlist changes below are seen as the queue's.
+            setList(ListContext(List(count) { exo.getMediaItemAt(it) }, anchor = current))
+            if (current + 1 < count) exo.removeMediaItems(current + 1, count)
+            if (current > 0) exo.removeMediaItems(0, current)
+            exo.addMediaItems(items)
+            return
+        }
+        exo.addMediaItems(index.coerceIn(0, exo.mediaItemCount), items)
+    }
+
+    /**
+     * The queue is done (played out, emptied, or Next on its last song): the
+     * list comes back, from the song after the queue's first one. [play]:
+     * whether it goes on playing.
+     */
+    private fun finishQueue(play: Boolean) {
+        val context = list ?: return
+        setList(null)
+        val at = context.resumeIndex
+        when {
+            at != null -> {
+                exo.setMediaItems(context.songs, at, 0)
+                exo.prepare()
+                exo.playWhenReady = play
+            }
+            // The queue started at the list's last song: nothing follows.
+            // The list comes back, stopped at its end.
+            context.songs.isNotEmpty() -> {
+                exo.setMediaItems(context.songs, context.songs.lastIndex, 0)
+                exo.prepare()
+                exo.playWhenReady = false
+            }
+            // No list behind it: the queue's songs stay as the list.
+        }
+    }
+
+    /**
+     * Clear on the Queue screen: the song playing plays on, now within the
+     * list (in its own place if it's the queue's first song, else right
+     * after it); the list continues after it.
+     */
+    @OptIn(UnstableApi::class) // setShuffleOrder
+    private fun clearQueue() {
+        val context = list ?: return
+        setList(null)
+        val count = exo.mediaItemCount
+        if (count == 0) return
+        val current = exo.currentMediaItemIndex
+        val anchorId = context.songs.getOrNull(context.anchor)?.mediaId
+        val isAnchor = anchorId != null && anchorId == exo.currentMediaItem?.mediaId
+        val (before, after) = context.around(currentIsAnchor = isAnchor)
+        if (current + 1 < count) exo.removeMediaItems(current + 1, count)
+        if (current > 0) exo.removeMediaItems(0, current)
+        if (before.isNotEmpty()) exo.addMediaItems(0, before)
+        if (after.isNotEmpty()) exo.addMediaItems(after)
+        // A song queued from elsewhere isn't part of the list: it leaves once played.
+        guestIndex = exo.currentMediaItemIndex.takeIf { !isAnchor }
+        // A fresh shuffle of the list from here: the songs just put back
+        // would otherwise play in list order.
+        if (exo.shuffleModeEnabled) {
+            exo.setShuffleOrder(QueueShuffleOrder.shuffled(exo.mediaItemCount, exo.currentMediaItemIndex))
+        }
+    }
+
+    /** ✕ (mini player or system controls): stop, empty the player, drop the queue. */
+    private fun close() {
+        setList(null)
+        exo.stop()
+        exo.clearMediaItems()
     }
 
     /**
@@ -205,6 +363,8 @@ class PlaybackService : MediaSessionService() {
     private suspend fun dropMissingSongs(player: Player) {
         app.database.songs().observePresentKeys().collect { keys ->
             val present = keys.toHashSet()
+            list?.let { context -> setList(context.filter { it.mediaId in present }) }
+            guestIndex = null // indices may shift below
             // From the end, so earlier indices stay valid while removing.
             for (i in player.mediaItemCount - 1 downTo 0) {
                 if (player.getMediaItemAt(i).mediaId !in present) player.removeMediaItem(i)
@@ -220,6 +380,11 @@ class PlaybackService : MediaSessionService() {
         positionMs = player.currentPosition,
         shuffle = player.shuffleModeEnabled,
         repeatMode = player.repeatMode,
+        speed = player.playbackParameters.speed,
+        // As last saved with the lists (saveQueue): a position save between
+        // a queue change and its delayed save must not pair a new anchor
+        // with the old list.
+        queueAnchor = savedAnchor,
     )
 
     private fun saveState(player: Player) {
@@ -240,15 +405,23 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
-    /** Saves the queue now (only the position if the songs are unchanged). An empty queue saves as nothing to resume. */
+    /**
+     * Saves the playlist and the list behind the queue now (only the position
+     * if neither changed). An empty playlist saves as nothing to resume.
+     */
     private fun saveQueue(player: Player) {
         val keys = List(player.mediaItemCount) { player.getMediaItemAt(it).mediaId }
-        val state = state(player)
-        if (keys == savedQueueKeys) {
+        val listKeys = list?.songs?.map { it.mediaId }.orEmpty()
+        val anchor = list?.anchor
+        if (keys == savedQueueKeys && listKeys == savedListKeys && anchor == savedAnchor) {
+            val state = state(player)
             app.appScope.launch { store.saveState(state) }
         } else {
             savedQueueKeys = keys
-            app.appScope.launch { store.saveQueue(keys, state) }
+            savedListKeys = listKeys
+            savedAnchor = anchor
+            val state = state(player)
+            app.appScope.launch { store.saveQueue(keys, listKeys, state) }
         }
     }
 
@@ -265,7 +438,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     private inner class PlayerEvents : Player.Listener {
-        private val player get() = session?.player
+        private val player: Player? get() = if (session != null) exo else null
 
         override fun onEvents(player: Player, events: Player.Events) {
             if (events.containsAny(
@@ -282,6 +455,15 @@ class PlaybackService : MediaSessionService() {
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val player = player ?: return
+            // Moved off the song left over from a cleared queue: it leaves the list.
+            guestIndex?.let { guest ->
+                if (exo.currentMediaItemIndex != guest) {
+                    guestIndex = null
+                    serviceScope.launch(Dispatchers.Main) {
+                        if (guest < exo.mediaItemCount) exo.removeMediaItem(guest)
+                    }
+                }
+            }
             // Also fires when a song repeats, which correctly counts as a new play.
             playCounter.onItemStarted(mediaItem?.mediaId, player.duration.orZero(), player.isPlaying)
             saveState(player)
@@ -290,6 +472,11 @@ class PlaybackService : MediaSessionService() {
         override fun onPlaybackStateChanged(playbackState: Int) {
             val player = player ?: return
             if (playbackState == Player.STATE_READY) playCounter.onDurationKnown(player.duration.orZero())
+            // The queue played out (repeat off): the list continues. Posted,
+            // not changed from inside the player's own callback.
+            if (playbackState == Player.STATE_ENDED && list != null) {
+                serviceScope.launch(Dispatchers.Main) { if (exo.playbackState == Player.STATE_ENDED) finishQueue(play = exo.playWhenReady) }
+            }
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -308,21 +495,33 @@ class PlaybackService : MediaSessionService() {
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             val player = player ?: return
-            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) scheduleQueueSave(player)
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
+                scheduleQueueSave(player)
+                // Every song removed from the queue: done with it, like played out.
+                if (player.mediaItemCount == 0 && list != null) {
+                    serviceScope.launch(Dispatchers.Main) { if (exo.mediaItemCount == 0) finishQueue(play = exo.playWhenReady) }
+                }
+            }
         }
 
         @OptIn(UnstableApi::class)
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-            val player = session?.player as? ExoPlayer ?: return
+            val player = this.player as? ExoPlayer ?: return
             // Shuffle turned on mid-queue: a fresh shuffle starting from the
             // current song, so every other song still gets played.
             if (shuffleModeEnabled && player.mediaItemCount > 0) {
                 player.setShuffleOrder(QueueShuffleOrder.shuffled(player.mediaItemCount, player.currentMediaItemIndex))
             }
+            // The system controls' shuffle button shows the new state.
+            session?.setMediaButtonPreferences(MediaButtons.preferences(shuffleModeEnabled))
             saveState(player)
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {
+            player?.let(::saveState)
+        }
+
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
             player?.let(::saveState)
         }
 
@@ -335,7 +534,9 @@ class PlaybackService : MediaSessionService() {
 
         /**
          * Decides what each connecting controller may do. Our own app also
-         * gets the sleep-timer commands; other apps (Bluetooth, a car, a
+         * gets the sleep-timer commands and the system controls' extra
+         * buttons (the system's media controls connect through our own
+         * process, so they count as ours); other apps (Bluetooth, a car, a
          * watch) get the standard playback commands only.
          */
         // The per-controller builder and DEFAULT_SESSION_COMMANDS are @UnstableApi.
@@ -348,6 +549,8 @@ class PlaybackService : MediaSessionService() {
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                 .add(SleepProtocol.SET)
                 .add(SleepProtocol.CANCEL)
+                .apply { MediaButtons.commands.forEach(::add) }
+                .apply { QueueProtocol.commands.forEach(::add) }
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(commands)
@@ -378,7 +581,7 @@ class PlaybackService : MediaSessionService() {
                     result.setException(UnsupportedOperationException("Nothing to resume"))
                     return@launch
                 }
-                savedQueueKeys = saved.songs.map { it.key }
+                adopt(saved)
                 mediaSession.player.shuffleModeEnabled = saved.shuffle
                 mediaSession.player.repeatMode = saved.repeatMode
                 result.set(
@@ -406,6 +609,10 @@ class PlaybackService : MediaSessionService() {
                         sleepTimer.startMinutes(args.getInt(SleepProtocol.ARG_MINUTES).coerceAtLeast(1))
                     }
                 SleepProtocol.CANCEL.customAction -> sleepTimer.cancel()
+                MediaButtons.SHUFFLE_ON.customAction -> session.player.shuffleModeEnabled = true
+                MediaButtons.SHUFFLE_OFF.customAction -> session.player.shuffleModeEnabled = false
+                MediaButtons.CLOSE.customAction -> close()
+                QueueProtocol.CLEAR.customAction -> clearQueue()
                 else -> return super.onCustomCommand(session, controller, customCommand, args)
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -418,6 +625,22 @@ class PlaybackService : MediaSessionService() {
          * address travels in requestMetadata.mediaUri instead, and we restore it here.
          * Setting media items goes through this callback too.
          */
+        /**
+         * A controller loads a new list (a song tapped, Play all, Shuffle):
+         * that starts a new scope, so any queue is thrown away.
+         */
+        @OptIn(UnstableApi::class)
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            setList(null) // also forgets a leftover song from a cleared queue
+            return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+        }
+
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,

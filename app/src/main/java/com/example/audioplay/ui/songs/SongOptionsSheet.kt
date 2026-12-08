@@ -1,6 +1,7 @@
 package com.example.audioplay.ui.songs
 
 import androidx.compose.foundation.layout.navigationBarsPadding
+import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -61,6 +62,7 @@ fun SongOptionsSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+        BlurBehind()
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())

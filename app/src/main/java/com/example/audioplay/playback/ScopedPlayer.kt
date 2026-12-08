@@ -1,0 +1,100 @@
+package com.example.audioplay.playback
+
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.ForwardingSimpleBasePlayer
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+
+/**
+ * The player as everything outside the service sees it (our UI, the system's
+ * media controls, headphones, Bluetooth): ExoPlayer, plus the queue's rules
+ * (see QueueScope), which ExoPlayer doesn't know:
+ *
+ * - Adding songs (Play next, Add to queue, from any controller) goes to
+ *   [addItems], which starts the queue if there's none.
+ * - On the queue's last song (repeat off) ExoPlayer has no next song, but
+ *   ours does: the list behind the queue continues. So while
+ *   [canLeaveQueue], Next stays available, and pressing it calls [leaveQueue].
+ * - Repeat one repeats a song that ends by itself; Next and Previous still
+ *   move on. At the ends (in play order, shuffled or not) Media3 treats
+ *   repeat one as repeat off: no next song after the last, no previous
+ *   before the first. Ours wraps around, as repeat all does: Next on the
+ *   last song goes to the first; Previous on the first (in its first
+ *   seconds, when Previous goes back a song rather than restarting it) goes
+ *   to the last.
+ *
+ * Media3's ForwardingSimpleBasePlayer: it forwards everything else and
+ * re-reads [getState] whenever the wrapped player changes; call [refresh]
+ * when the queue changes without the player changing.
+ */
+@OptIn(UnstableApi::class)
+class ScopedPlayer(
+    player: Player,
+    private val canLeaveQueue: () -> Boolean,
+    private val leaveQueue: () -> Unit,
+    private val addItems: (index: Int, items: List<MediaItem>) -> Unit,
+) : ForwardingSimpleBasePlayer(player) {
+
+    override fun handleAddMediaItems(index: Int, mediaItems: List<MediaItem>): ListenableFuture<*> {
+        addItems(index, mediaItems)
+        return Futures.immediateVoidFuture()
+    }
+
+    override fun getState(): State {
+        val state = super.getState()
+        val wraps = wrapsAround(state.repeatMode, state.playlist.size)
+        if (!canLeaveQueue() && !wraps) return state
+        val commands = state.availableCommands.buildUpon()
+            .addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+            .apply { if (wraps) add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) }
+            .build()
+        return state.buildUpon().setAvailableCommands(commands).build()
+    }
+
+    override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
+        // Next with no next song in the playlist arrives as a seek to "no song".
+        val isNext = seekCommand == Player.COMMAND_SEEK_TO_NEXT || seekCommand == Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM
+        if (isNext && mediaItemIndex == C.INDEX_UNSET) {
+            if (canLeaveQueue()) {
+                leaveQueue()
+                return Futures.immediateVoidFuture()
+            }
+            if (wrapsAround(repeatMode, mediaItemCount)) {
+                return seekToSong(currentTimeline.getFirstWindowIndex(shuffleModeEnabled))
+            }
+        }
+        if (wrapsAround(repeatMode, mediaItemCount) && isPreviousWithNoneBefore(mediaItemIndex, seekCommand)) {
+            return seekToSong(currentTimeline.getLastWindowIndex(shuffleModeEnabled))
+        }
+        return super.handleSeek(mediaItemIndex, positionMs, seekCommand)
+    }
+
+    /**
+     * Previous on the first song, where Media3 finds no song before it.
+     * Previous (the button) then arrives as a restart of the current song, as
+     * it does past the first seconds; only within them is it a going back.
+     * Previous song (e.g. a swipe) arrives as a seek to "no song".
+     */
+    private fun isPreviousWithNoneBefore(mediaItemIndex: Int, seekCommand: Int) = when (seekCommand) {
+        Player.COMMAND_SEEK_TO_PREVIOUS ->
+            !hasPreviousMediaItem() && currentPosition <= maxSeekToPreviousPosition
+        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> mediaItemIndex == C.INDEX_UNSET
+        else -> false
+    }
+
+    /**
+     * As a seek to that song: passed on as Next or Previous, ExoPlayer would
+     * do its own Next or Previous, which finds none.
+     */
+    private fun seekToSong(index: Int) = super.handleSeek(index, C.TIME_UNSET, Player.COMMAND_SEEK_TO_MEDIA_ITEM)
+
+    private fun wrapsAround(repeatMode: Int, songCount: Int) =
+        repeatMode == Player.REPEAT_MODE_ONE && songCount > 0
+
+    /** The queue changed: re-read whether Next can leave it. */
+    fun refresh() = invalidateState()
+}

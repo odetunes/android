@@ -10,9 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.Player
-import com.example.audioplay.playback.addToQueue
-import com.example.audioplay.playback.playNext
+import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.library.LibraryViewModel
@@ -33,7 +31,7 @@ private enum class Stage { OPTIONS, PICK_PLAYLIST, NEW_PLAYLIST, DELETE }
 fun SongOptionsHost(
     request: SongOptionsRequest?,
     onDismiss: () -> Unit,
-    player: Player?,
+    connection: PlaybackConnection?,
     library: LibraryViewModel,
     playlists: PlaylistsViewModel,
     snackbar: SnackbarHostState,
@@ -55,16 +53,16 @@ fun SongOptionsHost(
             onAction = { action ->
                 when (action) {
                     SongAction.PLAY -> {
-                        player?.playNow(listOf(song))
+                        connection?.controller?.playNow(listOf(song))
                         onDismiss()
                     }
                     SongAction.PLAY_NEXT -> {
-                        player?.playNext(listOf(song))
+                        connection?.playNext(listOf(song))
                         tell("Playing next")
                         onDismiss()
                     }
                     SongAction.ADD_TO_QUEUE -> {
-                        player?.addToQueue(listOf(song))
+                        connection?.addToQueue(listOf(song))
                         tell("Added to queue")
                         onDismiss()
                     }

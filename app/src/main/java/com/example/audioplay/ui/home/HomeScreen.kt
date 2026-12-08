@@ -1,5 +1,10 @@
 package com.example.audioplay.ui.home
 
+import com.example.audioplay.ui.common.sectionLabel
+import com.example.audioplay.ui.common.rememberFastScrollTarget
+import com.example.audioplay.ui.common.FastScroller
+import com.example.audioplay.data.SortKeysFor
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import com.example.audioplay.ui.common.rememberButtonsScrolledAway
 import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.PlayAllActions
@@ -125,7 +130,8 @@ fun HomeScreen(
 
     // The Library tab's list, here rather than in its page: the shared top
     // bar shows its Play all / Shuffle once they scroll away (see PlayAll.kt).
-    val songs by library.sortedSongs.collectAsStateWithLifecycle()
+    val loadedSongs by library.sortedSongs.collectAsStateWithLifecycle()
+    val songs = loadedSongs.orEmpty()
     val libraryList = rememberLazyListState()
     val buttonsAway by rememberButtonsScrolledAway(libraryList)
     val playAll = { shuffle: Boolean -> onPlayAll(songs, shuffle) }
@@ -152,12 +158,15 @@ fun HomeScreen(
                 val pageTab = Tab.entries[page]
                 when (pageTab) {
                     Tab.LIBRARY -> SongList(
-                        songs,
+                        loadedSongs,
                         onPlay,
                         onOptions = { onOptions(SongOptionsRequest(it)) },
                         empty = "No music found on this device.",
                         state = libraryList,
                         header = { PlayAllButtons(playAll) },
+                        // This page's own sort: during a swipe it isn't the shown tab.
+                        sectionLabel = library.sorts.getValue(Tab.LIBRARY).collectAsStateWithLifecycle().value
+                            .sectionLabel(SortKeysFor.songs),
                     )
                     Tab.PLAYLISTS -> {
                         // This page's own sort: during a swipe it isn't the shown tab.
@@ -166,35 +175,54 @@ fun HomeScreen(
                     }
                     Tab.ARTISTS -> {
                         val artists by library.artists.collectAsStateWithLifecycle()
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            items(artists, key = { "artist:${it.name}" }) { artist ->
-                                GroupRow(
-                                    title = artist.name ?: "Unknown artist",
-                                    subtitle = songCount(artist.songCount),
-                                    art = SongArt(artist.cover),
-                                    onClick = { onOpen(ArtistRoute(artist.name)) },
-                                )
+                        val artistSort by library.sorts.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
+                        val label = artistSort.sectionLabel(SortKeysFor.artists)
+                        val list = rememberLazyListState()
+                        Box(Modifier.fillMaxSize()) {
+                            LazyColumn(Modifier.fillMaxSize(), state = list) {
+                                items(artists, key = { "artist:${it.name}" }) { artist ->
+                                    GroupRow(
+                                        title = artist.name ?: "Unknown artist",
+                                        subtitle = songCount(artist.songCount),
+                                        art = SongArt(artist.cover),
+                                        onClick = { onOpen(ArtistRoute(artist.name)) },
+                                    )
+                                }
                             }
+                            FastScroller(rememberFastScrollTarget(list)) { i -> artists.getOrNull(i)?.let { label?.invoke(it) } }
                         }
                     }
                     Tab.ALBUMS -> {
                         val albums by library.albums.collectAsStateWithLifecycle()
-                        LazyVerticalGrid(
-                            columns = GridCells.Adaptive(minSize = 150.dp),
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(8.dp),
-                        ) {
-                            items(albums, key = { it.albumId }) { album ->
-                                AlbumCard(album, onClick = { onOpen(AlbumRoute(album.albumId, album.title)) })
+                        val albumSort by library.sorts.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
+                        val label = albumSort.sectionLabel(SortKeysFor.albums)
+                        val grid = rememberLazyGridState()
+                        Box(Modifier.fillMaxSize()) {
+                            LazyVerticalGrid(
+                                columns = GridCells.Adaptive(minSize = 150.dp),
+                                state = grid,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(8.dp),
+                            ) {
+                                items(albums, key = { it.albumId }) { album ->
+                                    AlbumCard(album, onClick = { onOpen(AlbumRoute(album.albumId, album.title)) })
+                                }
                             }
+                            FastScroller(rememberFastScrollTarget(grid)) { i -> albums.getOrNull(i)?.let { label?.invoke(it) } }
                         }
                     }
                     Tab.FOLDERS -> {
                         val folders by library.folders.collectAsStateWithLifecycle()
-                        LazyColumn(Modifier.fillMaxSize()) {
-                            items(folders, key = { it.path }) { folder ->
-                                FolderRow(folder, onOpen = { onOpen(FolderRoute(folder.path)) }, onAction = { onFolderAction(folder, it) })
+                        val folderSort by library.sorts.getValue(Tab.FOLDERS).collectAsStateWithLifecycle()
+                        val label = folderSort.sectionLabel(SortKeysFor.folders)
+                        val list = rememberLazyListState()
+                        Box(Modifier.fillMaxSize()) {
+                            LazyColumn(Modifier.fillMaxSize(), state = list) {
+                                items(folders, key = { it.path }) { folder ->
+                                    FolderRow(folder, onOpen = { onOpen(FolderRoute(folder.path)) }, onAction = { onFolderAction(folder, it) })
+                                }
                             }
+                            FastScroller(rememberFastScrollTarget(list)) { i -> folders.getOrNull(i)?.let { label?.invoke(it) } }
                         }
                     }
                 }

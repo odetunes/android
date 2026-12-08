@@ -6,14 +6,13 @@ import com.example.audioplay.data.Song
 import kotlin.random.Random
 
 /*
- * What the song options do to the queue. Plain functions on Player, so the
- * same rules apply wherever they're called from (our controller here; the
- * service's own player would work the same way).
- *
- * With shuffle on, QueueShuffleOrder keeps these meaning what they say.
+ * Starting a list: plain functions on Player (our controller). Loading a list
+ * throws away any queue (the service sees it in onSetMediaItems). The queue's
+ * own actions (Play next, Add to queue, Clear) are commands to the service,
+ * which owns the queue: see PlaybackConnection.
  */
 
-/** Replaces the queue with [songs] and plays from [index]. */
+/** Plays the list [songs] from [index] (a new scope: any queue is thrown away). */
 fun Player.playNow(songs: List<Song>, index: Int = 0) {
     setMediaItems(songs.map { it.toMediaItem() }, index, C.TIME_UNSET)
     prepare()
@@ -30,16 +29,4 @@ fun Player.playAll(songs: List<Song>, shuffle: Boolean) {
     if (songs.isEmpty()) return
     shuffleModeEnabled = shuffle
     playNow(songs, if (shuffle) Random.nextInt(songs.size) else 0)
-}
-
-/** Inserts [songs] right after the current song. An empty queue just starts playing them. */
-fun Player.playNext(songs: List<Song>) {
-    if (mediaItemCount == 0) return playNow(songs)
-    addMediaItems(currentMediaItemIndex + 1, songs.map { it.toMediaItem() })
-}
-
-/** Adds [songs] at the end of the queue. An empty queue just starts playing them. */
-fun Player.addToQueue(songs: List<Song>) {
-    if (mediaItemCount == 0) return playNow(songs)
-    addMediaItems(songs.map { it.toMediaItem() })
 }

@@ -38,7 +38,7 @@ fun SleepDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sleep timer") },
+        title = { BlurBehind(); Text("Sleep timer") },
         text = {
             Column {
                 sleepLabel(current, ticking = true)?.let { Text("Now: $it") }

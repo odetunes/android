@@ -1,8 +1,11 @@
 package com.example.audioplay.ui.player
 
+import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
+import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.gestures.snapTo
@@ -160,6 +163,10 @@ fun PlayerSheet(
         return screenHeight - top - bottomBarHeight * (1f - state.fraction)
     }
 
+    // One fling for both ways in: a drag on the sheet itself, and a fling the
+    // full player's scrolling hands over (see sheetNestedScroll).
+    val fling = AnchoredDraggableDefaults.flingBehavior(drag)
+
     val showFull by remember { derivedStateOf { state.fraction > 0f } }
     val showMini by remember { derivedStateOf { state.fraction < 1f } }
 
@@ -176,8 +183,8 @@ fun PlayerSheet(
             }
             // A drag that the full player's own scrolling leaves over (pulling
             // down at its top) moves the sheet, as in Material's bottom sheets.
-            .nestedScroll(remember(drag) { sheetNestedScroll(drag) })
-            .anchoredDraggable(drag, Orientation.Vertical)
+            .nestedScroll(remember(drag, fling) { sheetNestedScroll(drag, fling) })
+            .anchoredDraggable(drag, Orientation.Vertical, flingBehavior = fling)
             // The background: the island, growing into the full screen.
             .drawBehind {
                 val f = state.fraction
@@ -226,7 +233,10 @@ fun PlayerSheet(
  * content is at its top closes the sheet; pulling up while the sheet is part
  * open opens it before the content scrolls.
  */
-private fun sheetNestedScroll(drag: AnchoredDraggableState<PlayerSheetValue>) = object : NestedScrollConnection {
+private fun sheetNestedScroll(
+    drag: AnchoredDraggableState<PlayerSheetValue>,
+    fling: FlingBehavior,
+) = object : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset =
         if (available.y < 0 && source == NestedScrollSource.UserInput) Offset(0f, drag.dispatchRawDelta(available.y)) else Offset.Zero
 
@@ -236,7 +246,7 @@ private fun sheetNestedScroll(drag: AnchoredDraggableState<PlayerSheetValue>) = 
     override suspend fun onPreFling(available: Velocity): Velocity {
         val expandedTop = drag.anchors.positionOf(PlayerSheetValue.Expanded)
         return if (available.y < 0 && drag.offset > expandedTop) {
-            drag.settle(available.y)
+            drag.fling(fling, available.y)
             available
         } else {
             Velocity.Zero
@@ -244,7 +254,26 @@ private fun sheetNestedScroll(drag: AnchoredDraggableState<PlayerSheetValue>) = 
     }
 
     override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-        drag.settle(available.y)
+        drag.fling(fling, available.y)
         return available
+    }
+}
+
+/**
+ * Settles the sheet at the anchor a fling of [velocity] picks (the next one
+ * that way if fast enough, else the nearest), as Modifier.anchoredDraggable
+ * does with its own flings.
+ */
+private suspend fun <T> AnchoredDraggableState<T>.fling(fling: FlingBehavior, velocity: Float) {
+    anchoredDrag {
+        val scroll = object : ScrollScope {
+            override fun scrollBy(pixels: Float): Float {
+                val target = (offset + pixels).coerceIn(anchors.minPosition(), anchors.maxPosition())
+                val moved = target - offset
+                dragTo(target)
+                return moved
+            }
+        }
+        with(fling) { scroll.performFling(velocity) }
     }
 }

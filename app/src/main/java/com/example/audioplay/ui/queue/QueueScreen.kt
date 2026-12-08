@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import com.example.audioplay.R
+import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.playback.rememberQueue
 import com.example.audioplay.ui.common.Artwork
@@ -44,7 +45,9 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
- * The current queue: tap to jump, swipe to remove, drag the handle to reorder.
+ * The queue (see QueueScope): tap to jump, swipe to remove, drag the handle
+ * to reorder, Clear to end it. Only the queue: while a list plays without
+ * one, it says how to start one.
  *
  * With shuffle on, the list shows the shuffled play order and reordering is
  * off: a drag there would move the song in the original order, not where the
@@ -52,11 +55,18 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
  */
 @OptIn(UnstableApi::class) // Util.handlePlayButtonAction
 @Composable
-fun QueueScreen(player: Player?, onBack: () -> Unit) {
-    if (player == null) {
+fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
+    if (connection == null) {
         Scaffold(topBar = { DetailTopBar("Queue", null, onBack) }) { CenteredMessage("Connecting…", Modifier.padding(it)) }
         return
     }
+    if (!connection.queueActive) {
+        Scaffold(topBar = { DetailTopBar("Queue", null, onBack) }) {
+            CenteredMessage("Nothing queued. Use Play next or Add to queue on any song.", Modifier.padding(it))
+        }
+        return
+    }
+    val player = connection.controller
     val queue = rememberQueue(player)
 
     // A local copy that follows the finger during a drag; the player is told
@@ -79,11 +89,14 @@ fun QueueScreen(player: Player?, onBack: () -> Unit) {
 
     Scaffold(
         topBar = {
-            DetailTopBar("Queue", songCount(items.size) + if (queue.shuffled) " · shuffled" else "", onBack)
+            DetailTopBar("Queue", songCount(items.size) + if (queue.shuffled) " · shuffled" else "", onBack) {
+                // The song playing plays on; the list continues after it.
+                TextButton(onClick = connection::clearQueue) { Text("Clear") }
+            }
         },
     ) { padding ->
         if (items.isEmpty()) {
-            CenteredMessage("The queue is empty. Play something from your library.", Modifier.padding(padding))
+            CenteredMessage("Nothing queued. Use Play next or Add to queue on any song.", Modifier.padding(padding))
             return@Scaffold
         }
         Column(Modifier.padding(padding)) {
