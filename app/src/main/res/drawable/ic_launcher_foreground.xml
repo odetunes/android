@@ -1,43 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The AudioPlay logo: a flat-topped headband whose long arms drop into two
-  ear cups, mirrored left and right, about as tall as it is wide.
-  Drawn inside the adaptive icon's 66dp safe zone (the launcher may cut the
-  outer part to a circle, squircle or square). Also the monochrome layer
-  (Android 13 themed icons), which the system recolours.
+  ear cups, mirrored left and right, about as tall as it is wide. Dark grey
+  (#161616) on the background's white; the part over the background's dark
+  top is white instead, so the logo shows whole.
+  Kept inside the adaptive icon's 66dp safe zone (the launcher may cut the
+  outer part to a circle, squircle or square).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Scaled from its centre to sit well inside the 66dp safe zone; strokes scale too. -->
+    <!-- The logo, dark. Scaled from its centre; strokes scale too. -->
     <group
         android:pivotX="54"
         android:pivotY="54"
         android:scaleX="1.05"
         android:scaleY="1.05">
-        <!-- Headband: flat top and two long, steep arms. -->
         <path
             android:pathData="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99"
-            android:strokeColor="#FF000000"
+            android:strokeColor="#FF161616"
             android:strokeWidth="4"
             android:strokeLineJoin="round"
             android:strokeLineCap="round" />
-        <!-- Ear cups, mirrored. Each outer side is one straight line from the
-             headband's corner to the cup's outer corner. Filled, and stroked in
-             the same colour so the corners round. -->
         <path
             android:pathData="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z"
-            android:fillColor="#FF000000"
-            android:strokeColor="#FF000000"
+            android:fillColor="#FF161616"
+            android:strokeColor="#FF161616"
             android:strokeWidth="4"
             android:strokeLineJoin="round" />
         <path
             android:pathData="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z"
-            android:fillColor="#FF000000"
-            android:strokeColor="#FF000000"
+            android:fillColor="#FF161616"
+            android:strokeColor="#FF161616"
             android:strokeWidth="4"
             android:strokeLineJoin="round" />
+    </group>
+    <!-- The same logo in white, drawn only over the dark top (the same shape
+         as in ic_launcher_background). -->
+    <group>
+        <clip-path android:pathData="M0,0 H108 V20 H90 A36,29 0 0,1 18,20 H0 Z" />
+        <group
+            android:pivotX="54"
+            android:pivotY="54"
+            android:scaleX="1.05"
+            android:scaleY="1.05">
+            <path
+                android:pathData="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="4"
+                android:strokeLineJoin="round"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z"
+                android:fillColor="#FFFFFFFF"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="4"
+                android:strokeLineJoin="round" />
+            <path
+                android:pathData="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z"
+                android:fillColor="#FFFFFFFF"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="4"
+                android:strokeLineJoin="round" />
+        </group>
     </group>
 </vector>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The themed-icon (Android 13+) layer: the AudioPlay logo in one colour,
+  which the system recolours. Same shape and size as the foreground.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Scaled from its centre to sit well inside the 66dp safe zone; strokes scale too. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.05"
+        android:scaleY="1.05">
+        <!-- Headband: flat top and two long, steep arms. -->
+        <path
+            android:pathData="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="4"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round" />
+        <!-- Ear cups, mirrored. Each outer side is one straight line from the
+             headband's corner to the cup's outer corner. Filled, and stroked in
+             the same colour so the corners round. -->
+        <path
+            android:pathData="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z"
+            android:fillColor="#FF000000"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="4"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z"
+            android:fillColor="#FF000000"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="4"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
