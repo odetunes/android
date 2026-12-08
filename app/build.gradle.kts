@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.audioplay"
+        applicationId = "io.github.jkrishna31.odetunes"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

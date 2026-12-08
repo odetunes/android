@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- IN USE: white, with a #161616 bowl across the top; the logo #161616, white where it crosses the bowl.
+     On the adaptive icon's 108 x 108 grid; this file shows the full layer
+     (the launcher shows the middle 72 x 72, cut to its shape). The logo is
+     the same in every version: res/drawable/ic_launcher_monochrome.xml. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+  <rect width="108" height="108" fill="#fff"/>
+  <path d="M0,0 H108 V20 H90 A36,29 0 0 1 18,20 H0 Z" fill="#161616"/>
+  <g fill="#161616" stroke="#161616" transform="translate(54,54) scale(1.05) translate(-54,-54)">
+    <path d="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <clipPath id="bowl"><path d="M0,0 H108 V20 H90 A36,29 0 0 1 18,20 H0 Z"/></clipPath>
+  <g clip-path="url(#bowl)">
+  <g fill="#fff" stroke="#fff" transform="translate(54,54) scale(1.05) translate(-54,-54)">
+    <path d="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  </g>
+</svg>

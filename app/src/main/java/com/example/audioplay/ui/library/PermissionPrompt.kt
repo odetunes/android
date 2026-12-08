@@ -25,11 +25,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.example.audioplay.R
 
 /** Android 13 split storage access per media type; older versions use one permission. */
 private val AUDIO_PERMISSION =
@@ -75,7 +77,7 @@ fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier)
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("AudioPlay needs access to the music on this device to show and play it.", textAlign = TextAlign.Center)
+            Text("${stringResource(R.string.app_name)} needs access to the music on this device to show and play it.", textAlign = TextAlign.Center)
             if (blocked) {
                 Text(
                     "Access was turned off. Allow it under Permissions → Music and audio.",

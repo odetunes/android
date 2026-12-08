@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -49,7 +50,7 @@ fun AppDrawer(
                 modifier = Modifier.size(32.dp),
             )
             Spacer(Modifier.width(12.dp))
-            Text("AudioPlay", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
         }
         DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
         DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)

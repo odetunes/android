@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ALTERNATIVE "glow, mirrored logo": dark #161616 with a soft white light from the top; the logo fades the opposite way (dark in the light, white outside it), so nothing has a sharp edge.
+     On the adaptive icon's 108 x 108 grid; this file shows the full layer
+     (the launcher shows the middle 72 x 72, cut to its shape). The logo is
+     the same in every version: res/drawable/ic_launcher_monochrome.xml. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
+  <defs>
+    <radialGradient id="light" gradientUnits="userSpaceOnUse" cx="54" cy="14" r="46"><stop offset="0" stop-color="#ffffff"/><stop offset="0.56" stop-color="#ffffff"/><stop offset="0.72" stop-color="#575757"/><stop offset="1" stop-color="#161616"/></radialGradient>
+    <radialGradient id="logo" gradientUnits="userSpaceOnUse" cx="54" cy="14" r="46"><stop offset="0" stop-color="#161616"/><stop offset="0.56" stop-color="#161616"/><stop offset="0.72" stop-color="#bebebe"/><stop offset="1" stop-color="#ffffff"/></radialGradient>
+  </defs>
+  <rect width="108" height="108" fill="url(#light)"/>
+  <g fill="url(#logo)" stroke="url(#logo)" transform="translate(54,54) scale(1.05) translate(-54,-54)">
+    <path d="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+</svg>

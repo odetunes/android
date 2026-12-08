@@ -105,7 +105,7 @@ class PlayerWidget : GlanceAppWidget() {
                     style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                 )
                 Text(
-                    song?.artist ?: if (song == null) "Tap to open AudioPlay" else "Unknown artist",
+                    song?.artist ?: if (song == null) "Tap to open ${context.getString(R.string.app_name)}" else "Unknown artist",
                     maxLines = 1,
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
                 )
