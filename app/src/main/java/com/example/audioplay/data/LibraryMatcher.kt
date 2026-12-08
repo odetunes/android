@@ -15,6 +15,8 @@ data class ScannedFile(
     val sizeBytes: Long,
     val dateAddedSec: Long,
     val folder: String?,
+    val year: Int?,
+    val track: Int?,
 )
 
 /**
@@ -96,6 +98,8 @@ object LibraryMatcher {
         sizeBytes = sizeBytes,
         dateAddedSec = dateAddedSec,
         folder = folder,
+        year = year,
+        track = track,
         removedAtMs = null,
     )
 }

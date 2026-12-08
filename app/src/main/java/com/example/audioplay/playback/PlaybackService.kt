@@ -2,15 +2,20 @@ package com.example.audioplay.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Bundle
 import android.os.SystemClock
+import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
 import com.example.audioplay.data.PlaybackStore
@@ -44,6 +49,7 @@ class PlaybackService : MediaSessionService() {
     private lateinit var app: AudioPlayApp
     private lateinit var store: PlaybackStore
     private lateinit var playCounter: PlayCounter
+    private lateinit var sleepTimer: SleepTimer
 
     /** Timers and delays that belong to this service; cancelled when it stops. */
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -74,6 +80,10 @@ class PlaybackService : MediaSessionService() {
             .setWakeMode(C.WAKE_MODE_LOCAL) // keep the CPU awake while playing, screen off
             .build()
         player.addListener(PlayerEvents())
+        sleepTimer = SleepTimer(serviceScope, player) { state ->
+            // Publish to every connected controller (our UI reads it from there).
+            session?.setSessionExtras(SleepProtocol.toExtras(state))
+        }
 
         // Tapping the notification opens the app (singleTop: reuses the open screen).
         val openApp = PendingIntent.getActivity(
@@ -84,7 +94,7 @@ class PlaybackService : MediaSessionService() {
         )
 
         session = MediaSession.Builder(this, player)
-            .setCallback(SessionCallback)
+            .setCallback(SessionCallback())
             .setSessionActivity(openApp)
             .build()
 
@@ -202,9 +212,54 @@ class PlaybackService : MediaSessionService() {
         override fun onRepeatModeChanged(repeatMode: Int) {
             player?.let(::saveState)
         }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            sleepTimer.onPlayWhenReadyChanged(playWhenReady, reason)
+        }
     }
 
-    private object SessionCallback : MediaSession.Callback {
+    private inner class SessionCallback : MediaSession.Callback {
+
+        /**
+         * Decides what each connecting controller may do. Our own app also
+         * gets the sleep-timer commands; other apps (Bluetooth, a car, a
+         * watch) get the standard playback commands only.
+         */
+        // The per-controller builder and DEFAULT_SESSION_COMMANDS are @UnstableApi.
+        @OptIn(UnstableApi::class)
+        override fun onConnect(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ): MediaSession.ConnectionResult {
+            if (controller.packageName != packageName) return super.onConnect(session, controller)
+            val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+                .add(SleepProtocol.SET)
+                .add(SleepProtocol.CANCEL)
+                .build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
+                .setAvailableSessionCommands(commands)
+                .build()
+        }
+
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            when (customCommand.customAction) {
+                SleepProtocol.SET.customAction ->
+                    if (args.getBoolean(SleepProtocol.ARG_END_OF_SONG)) {
+                        sleepTimer.startEndOfSong()
+                    } else {
+                        sleepTimer.startMinutes(args.getInt(SleepProtocol.ARG_MINUTES).coerceAtLeast(1))
+                    }
+                SleepProtocol.CANCEL.customAction -> sleepTimer.cancel()
+                else -> return super.onCustomCommand(session, controller, customCommand, args)
+            }
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
+
         /**
          * Items arriving from a controller may lack their playable address: a
          * MediaItem's local URI isn't guaranteed to survive the trip to the

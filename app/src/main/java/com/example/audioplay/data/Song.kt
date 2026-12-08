@@ -18,8 +18,8 @@ internal val AUDIO_COLLECTION: Uri =
 data class Song(
     /** Our stable identity (see LibraryMatcher). Playlists etc. point at this. */
     val key: String,
-    /** content:// address used to play the file and load its artwork. */
-    val uri: Uri,
+    /** MediaStore's current id for the file (changes; never stored by us). */
+    val mediaStoreId: Long,
     val title: String,
     val artist: String?,
     val album: String?,
@@ -27,18 +27,35 @@ data class Song(
     val durationMs: Long,
     /** Seconds since 1970, as MediaStore stores it. */
     val dateAddedSec: Long,
-    /** Folder relative to the storage root, e.g. "Music/Live/". */
-    val folder: String?,
-)
+    /**
+     * Folder the file is in: relative to the storage root ("Music/Live/") on
+     * Android 10+, the absolute directory before that.
+     */
+    val folder: String,
+    val year: Int?,
+    /** disc * 1000 + track, so it sorts in album order across discs. */
+    val track: Int?,
+) {
+    /**
+     * content:// address used to play the file and load its artwork. Worked
+     * out on first use, so code that never plays (sorting, search) and unit
+     * tests running without Android never touch it.
+     */
+    val uri: Uri by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        ContentUris.withAppendedId(AUDIO_COLLECTION, mediaStoreId)
+    }
+}
 
 fun SongEntity.toSong() = Song(
     key = key,
-    uri = ContentUris.withAppendedId(AUDIO_COLLECTION, mediaStoreId),
+    mediaStoreId = mediaStoreId,
     title = title,
     artist = artist,
     album = album,
     albumId = albumId,
     durationMs = durationMs,
     dateAddedSec = dateAddedSec,
-    folder = folder,
+    folder = folder ?: path.substringBeforeLast('/', "") + "/",
+    year = year,
+    track = track,
 )

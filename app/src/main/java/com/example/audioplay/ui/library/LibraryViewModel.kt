@@ -6,27 +6,56 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
+import com.example.audioplay.data.AlbumGroup
+import com.example.audioplay.data.ArtistGroup
+import com.example.audioplay.data.FolderGroup
+import com.example.audioplay.data.SearchIndex
+import com.example.audioplay.data.Settings
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongRepository
+import com.example.audioplay.data.SortKeysFor
+import com.example.audioplay.data.SortOrder
+import com.example.audioplay.data.albumOrder
+import com.example.audioplay.data.groupAlbums
+import com.example.audioplay.data.groupArtists
+import com.example.audioplay.data.groupFolders
+import com.example.audioplay.data.sortedBy
+import com.example.audioplay.ui.navigation.Tab
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 sealed interface LibraryState {
-    /** Permission not checked yet, or the first query is running. */
+    /** Permission not checked yet, or the first scan is running. */
     data object Loading : LibraryState
     data object NeedsPermission : LibraryState
     data class Ready(val songs: List<Song>) : LibraryState
 }
 
-class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
+/**
+ * The library and everything derived from it: the sorted song list, the
+ * Artist / Album / Folder groupings, each tab's sort, and the search index.
+ * One instance for the whole app, so every tab reads the same library.
+ *
+ * Derived lists are computed off the main thread and only while some screen
+ * shows them (WhileSubscribed).
+ */
+class LibraryViewModel(
+    private val repository: SongRepository,
+    private val settings: Settings,
+) : ViewModel() {
 
-    /** null = not checked yet. The screen reports the real value on every resume. */
+    /** null = not checked yet. The UI reports the real value on every resume. */
     private val permissionGranted = MutableStateFlow<Boolean?>(null)
 
     fun onPermissionChecked(granted: Boolean) {
@@ -43,19 +72,67 @@ class LibraryViewModel(private val repository: SongRepository) : ViewModel() {
                 false -> flowOf(LibraryState.NeedsPermission)
                 // No "Loading" here: when this stream restarts (returning to the
                 // app after 5s), the current list stays on screen until the
-                // fresh query replaces it. Before the first result, the state is
-                // still the initial Loading below.
+                // fresh result replaces it.
                 true -> repository.library().map { LibraryState.Ready(it) }
             }
         }
-        // Keep the stream alive 5s after the screen stops listening, so a
-        // rotation (which recreates the screen) doesn't re-query the library.
+        // Keep the stream alive 5s after the last screen stops listening, so a
+        // rotation (which recreates screens) doesn't restart it.
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState.Loading)
+
+    private val songs: Flow<List<Song>> = state.map { (it as? LibraryState.Ready)?.songs ?: emptyList() }
+
+    /** Each tab's sort, as last chosen (saved across launches). */
+    val sorts: Map<Tab, StateFlow<SortOrder>> = Tab.entries.associateWith { tab ->
+        settings.sortOrder(tab.name, SortOrder.DEFAULT)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, SortOrder.DEFAULT)
+    }
+
+    fun setSort(tab: Tab, order: SortOrder) {
+        viewModelScope.launch { settings.setSortOrder(tab.name, order) }
+    }
+
+    val sortedSongs: StateFlow<List<Song>> = songs.combine(sorts.getValue(Tab.LIBRARY)) { list, order ->
+        list.sortedBy(order, SortKeysFor.songs)
+    }.derived(emptyList())
+
+    val artists: StateFlow<List<ArtistGroup>> = songs.combine(sorts.getValue(Tab.ARTISTS)) { list, order ->
+        groupArtists(list).sortedBy(order, SortKeysFor.artists)
+    }.derived(emptyList())
+
+    val albums: StateFlow<List<AlbumGroup>> = songs.combine(sorts.getValue(Tab.ALBUMS)) { list, order ->
+        groupAlbums(list).sortedBy(order, SortKeysFor.albums)
+    }.derived(emptyList())
+
+    val folders: StateFlow<List<FolderGroup>> = songs.combine(sorts.getValue(Tab.FOLDERS)) { list, order ->
+        groupFolders(list).sortedBy(order, SortKeysFor.folders)
+    }.derived(emptyList())
+
+    val searchIndex: StateFlow<SearchIndex?> = songs.map { list ->
+        SearchIndex(list, groupAlbums(list), groupArtists(list))
+    }.derived(null)
+
+    /** An artist's songs, in the Library tab's sort. */
+    fun artistSongs(name: String?): Flow<List<Song>> = sortedSongs.map { list -> list.filter { it.artist == name } }
+
+    /** An album's songs, in disc and track order. */
+    fun albumSongs(albumId: Long): Flow<List<Song>> =
+        songs.map { list -> albumOrder(list.filter { it.albumId == albumId }) }.flowOn(Dispatchers.Default)
+
+    /** A folder's songs, in the Library tab's sort. */
+    fun folderSongs(path: String): Flow<List<Song>> = sortedSongs.map { list -> list.filter { it.folder == path } }
+
+    /** Re-reads MediaStore now. @return songs changed, or null if refused. */
+    suspend fun refresh(): Int? = repository.refresh()
+
+    private fun <T> Flow<T>.derived(initial: T): StateFlow<T> =
+        flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                LibraryViewModel((this[APPLICATION_KEY] as AudioPlayApp).songRepository)
+                val app = this[APPLICATION_KEY] as AudioPlayApp
+                LibraryViewModel(app.songRepository, app.settings)
             }
         }
     }

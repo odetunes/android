@@ -34,6 +34,10 @@ data class SongEntity(
     val dateAddedSec: Long,
     /** Folder relative to the storage root, e.g. "Music/Live/". */
     val folder: String?,
+    /** Release year from the tags; null if unknown. Added in schema version 2. */
+    val year: Int?,
+    /** Track number from the tags, as disc * 1000 + track; null if unknown. Added in version 2. */
+    val track: Int?,
     /** null = the file is on the device now. */
     val removedAtMs: Long?,
 )

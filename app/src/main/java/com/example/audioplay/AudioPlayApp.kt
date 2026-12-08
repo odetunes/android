@@ -5,6 +5,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.example.audioplay.data.PlaybackStore
+import com.example.audioplay.data.Settings
 import com.example.audioplay.data.PlaylistRepository
 import com.example.audioplay.data.SongArtFetcher
 import com.example.audioplay.data.SongRepository
@@ -26,6 +27,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
     val songRepository by lazy { SongRepository(this, database) }
     val playlistRepository by lazy { PlaylistRepository(database) }
     val playbackStore by lazy { PlaybackStore(database) }
+    val settings by lazy { Settings(this) }
 
     /**
      * For work that must finish even if the screen or service that started it

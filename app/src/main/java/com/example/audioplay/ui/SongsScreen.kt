@@ -1,0 +1,33 @@
+package com.example.audioplay.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.audioplay.data.Song
+import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.SongList
+import com.example.audioplay.ui.common.songCount
+import kotlinx.coroutines.flow.Flow
+
+/** A screen listing some songs: an artist, album, folder or playlist. */
+@Composable
+fun SongsScreen(
+    title: String,
+    songs: Flow<List<Song>>,
+    onBack: () -> Unit,
+    onPlay: (List<Song>, Int) -> Unit,
+    detail: String? = null,
+    empty: String = "No songs here.",
+) {
+    val list by songs.collectAsStateWithLifecycle(initialValue = emptyList())
+    Scaffold(
+        topBar = {
+            DetailTopBar(title, listOfNotNull(songCount(list.size), detail).joinToString(" · "), onBack)
+        },
+    ) { padding ->
+        SongList(list, onPlay, Modifier.padding(padding), empty = empty)
+    }
+}

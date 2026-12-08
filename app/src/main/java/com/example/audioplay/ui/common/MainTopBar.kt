@@ -1,0 +1,93 @@
+package com.example.audioplay.ui.common
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.painterResource
+import com.example.audioplay.R
+import com.example.audioplay.playback.SleepState
+import kotlinx.coroutines.delay
+
+/**
+ * The tabs' top bar: ☰ (opens the sidebar), the app name, Search, and the
+ * ⋯ menu with Sort, Refresh and Sleep.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainTopBar(
+    onOpenDrawer: () -> Unit,
+    onSearch: () -> Unit,
+    onSort: (() -> Unit)?,
+    onRefresh: () -> Unit,
+    onSleep: () -> Unit,
+    sleep: SleepState,
+) {
+    TopAppBar(
+        navigationIcon = {
+            IconButton(onClick = onOpenDrawer) {
+                Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
+            }
+        },
+        title = { Text("Player") },
+        actions = {
+            IconButton(onClick = onSearch) {
+                Icon(painterResource(R.drawable.ic_search), contentDescription = "Search")
+            }
+            var menuOpen by rememberSaveable { mutableStateOf(false) }
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "More options")
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    if (onSort != null) {
+                        DropdownMenuItem(text = { Text("Sort") }, onClick = { menuOpen = false; onSort() })
+                    }
+                    DropdownMenuItem(text = { Text("Refresh") }, onClick = { menuOpen = false; onRefresh() })
+                    DropdownMenuItem(
+                        text = { Text("Sleep") },
+                        trailingIcon = {
+                            sleepLabel(sleep, ticking = menuOpen)?.let {
+                                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            }
+                        },
+                        onClick = { menuOpen = false; onSleep() },
+                    )
+                }
+            }
+        },
+    )
+}
+
+/**
+ * "23 min left" / "End of song" / null when off. The clock is read in a
+ * ticking effect, not during rendering, and only while the menu is open.
+ */
+@Composable
+fun sleepLabel(sleep: SleepState, ticking: Boolean): String? {
+    val now by produceState(System.currentTimeMillis(), sleep, ticking) {
+        while (ticking) {
+            value = System.currentTimeMillis()
+            delay(15_000)
+        }
+    }
+    return when (sleep) {
+        SleepState.Off -> null
+        SleepState.EndOfSong -> "End of song"
+        is SleepState.At -> {
+            val minutes = ((sleep.endsAtMs - now + 59_999) / 60_000).coerceAtLeast(1)
+            "$minutes min left"
+        }
+    }
+}

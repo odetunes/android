@@ -1,0 +1,70 @@
+package com.example.audioplay.ui
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.example.audioplay.R
+
+/**
+ * The sidebar: quick shortcuts (Favorite, Queue), then project links. The
+ * links are shown disabled until their pages exist.
+ */
+@Composable
+fun AppDrawer(onFavorites: () -> Unit, onQueue: () -> Unit) {
+    ModalDrawerSheet {
+        Text(
+            "Player",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(horizontal = 28.dp, vertical = 20.dp),
+        )
+        DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
+        DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
+        HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+        DisabledDrawerItem("GitHub", R.drawable.ic_code)
+        DisabledDrawerItem("Support Us", R.drawable.ic_volunteer_activism)
+        DisabledDrawerItem("Report Issue", R.drawable.ic_bug_report)
+    }
+}
+
+@Composable
+private fun DrawerItem(label: String, icon: Int, onClick: () -> Unit) {
+    NavigationDrawerItem(
+        label = { Text(label) },
+        icon = { Icon(painterResource(icon), contentDescription = null) },
+        selected = false,
+        onClick = onClick,
+        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+    )
+}
+
+/** Looks like a drawer item, greyed out; screen readers announce it as disabled. */
+@Composable
+private fun DisabledDrawerItem(label: String, icon: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(NavigationDrawerItemDefaults.ItemPadding)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
+            .alpha(0.38f)
+            .semantics(mergeDescendants = true) { disabled() },
+    ) {
+        Icon(painterResource(icon), contentDescription = null)
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
+    }
+}

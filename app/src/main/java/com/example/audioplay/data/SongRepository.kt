@@ -69,16 +69,25 @@ class SongRepository(context: Context, db: AppDatabase) {
         awaitClose { resolver.unregisterContentObserver(observer) }
     }
 
-    /** Scans MediaStore and applies the result to the database. */
-    private suspend fun sync() {
+    /**
+     * Re-reads MediaStore now (the Refresh menu item). Normally unnecessary:
+     * [library] already follows MediaStore's change notifications.
+     *
+     * @return how many songs changed, or null if the scan was refused.
+     */
+    suspend fun refresh(): Int? = sync()
+
+    /** Scans MediaStore and applies the result to the database. @return rows changed, or null if refused. */
+    private suspend fun sync(): Int? {
         val scanned = try {
             withContext(Dispatchers.IO) { scan() }
         } catch (e: SecurityException) {
             Log.w(TAG, "Library scan refused: audio permission was revoked", e)
-            return
+            return null
         }
         val changed = dao.applyScan(scanned, System.currentTimeMillis()) { UUID.randomUUID().toString() }
         Log.d(TAG, "Scanned ${scanned.size} files, $changed rows changed")
+        return changed
     }
 
     private fun scan(): List<ScannedFile> {
@@ -92,6 +101,8 @@ class SongRepository(context: Context, db: AppDatabase) {
             add(MediaStore.Audio.Media.DURATION)
             add(MediaStore.Audio.Media.SIZE)
             add(MediaStore.Audio.Media.DATE_ADDED)
+            add(MediaStore.Audio.Media.YEAR)
+            add(MediaStore.Audio.Media.TRACK)
             if (q) {
                 add(MediaStore.Audio.Media.VOLUME_NAME)
                 add(MediaStore.Audio.Media.RELATIVE_PATH)
@@ -115,6 +126,8 @@ class SongRepository(context: Context, db: AppDatabase) {
             val duration = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val size = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val dateAdded = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val year = c.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
+            val track = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val volume = c.getColumnIndex(MediaStore.Audio.Media.VOLUME_NAME)
             val relativePath = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
             val displayName = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
@@ -139,6 +152,9 @@ class SongRepository(context: Context, db: AppDatabase) {
                     sizeBytes = c.getLong(size),
                     dateAddedSec = c.getLong(dateAdded),
                     folder = folder,
+                    // MediaStore stores 0 for "unknown".
+                    year = c.getInt(year).takeIf { it > 0 },
+                    track = c.getInt(track).takeIf { it > 0 },
                 )
             }
         }

@@ -12,7 +12,7 @@ class LibraryMatcherTest {
 
     private fun file(id: Long, path: String, title: String = "Song $id", size: Long = 1000 + id) = ScannedFile(
         mediaStoreId = id, path = path, title = title, artist = "Artist", album = "Album", albumId = 1,
-        durationMs = 180_000, sizeBytes = size, dateAddedSec = 0, folder = "Music/",
+        durationMs = 180_000, sizeBytes = size, dateAddedSec = 0, folder = "Music/", year = null, track = null,
     )
 
     /** Runs a scan over [existing] and returns the full resulting table. */

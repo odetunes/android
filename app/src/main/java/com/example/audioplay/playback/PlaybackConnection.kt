@@ -1,0 +1,79 @@
+package com.example.audioplay.playback
+
+import android.content.ComponentName
+import android.os.Bundle
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+
+/** The UI's connection to [PlaybackService]: the controller plus the service's extra state. */
+@Stable
+class PlaybackConnection internal constructor(
+    val controller: MediaController,
+    private val sleepState: MutableState<SleepState>,
+) {
+    /** The sleep timer, as the service last reported it. */
+    val sleep: SleepState by sleepState
+
+    fun sleepAfter(minutes: Int) {
+        controller.sendCustomCommand(SleepProtocol.SET, Bundle().apply { putInt(SleepProtocol.ARG_MINUTES, minutes) })
+    }
+
+    fun sleepAtEndOfSong() {
+        controller.sendCustomCommand(SleepProtocol.SET, Bundle().apply { putBoolean(SleepProtocol.ARG_END_OF_SONG, true) })
+    }
+
+    fun cancelSleep() {
+        controller.sendCustomCommand(SleepProtocol.CANCEL, Bundle.EMPTY)
+    }
+}
+
+/**
+ * Connects to [PlaybackService] while the screen is started, and disconnects
+ * when it stops. Returns null until connected.
+ *
+ * Disconnecting on stop matters: a connected controller keeps the service
+ * bound, and a bound service is never stopped, even after playback ends.
+ */
+@Composable
+fun rememberPlaybackConnection(): PlaybackConnection? {
+    val context = LocalContext.current
+    var connection by remember { mutableStateOf<PlaybackConnection?>(null) }
+    val sleepState = remember { mutableStateOf<SleepState>(SleepState.Off) }
+
+    LifecycleStartEffect(Unit) {
+        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+        val future = MediaController.Builder(context, token)
+            .setListener(object : MediaController.Listener {
+                // The service publishes the sleep timer in the session's extras.
+                override fun onExtrasChanged(controller: MediaController, extras: Bundle) {
+                    sleepState.value = SleepProtocol.fromExtras(extras)
+                }
+            })
+            .buildAsync()
+        future.addListener(
+            {
+                // The future is cancelled if we stop before it connects.
+                if (future.isCancelled) return@addListener
+                val controller = runCatching { future.get() }.getOrNull() ?: return@addListener
+                sleepState.value = SleepProtocol.fromExtras(controller.sessionExtras)
+                connection = PlaybackConnection(controller, sleepState)
+            },
+            ContextCompat.getMainExecutor(context),
+        )
+        onStopOrDispose {
+            connection = null
+            MediaController.releaseFuture(future)
+        }
+    }
+    return connection
+}
