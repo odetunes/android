@@ -7,6 +7,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
+import com.example.audioplay.ui.common.rememberButtonsScrolledAway
+import com.example.audioplay.ui.common.PlayAllButtons
+import com.example.audioplay.ui.common.PlayAllActions
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,8 +46,10 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
  * One playlist: tap to play from a song, ⋯ or long-press for its options, drag the
- * handle to reorder. The ⋯ menu renames or deletes the playlist.
+ * handle to reorder. The ⋯ menu renames or deletes the playlist. Play all /
+ * Shuffle head the list, and move to the top bar once scrolled away.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaylistScreen(
     playlistId: Long,
@@ -49,6 +57,7 @@ fun PlaylistScreen(
     viewModel: PlaylistsViewModel,
     onBack: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
+    onPlayAll: (List<Song>, shuffle: Boolean) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
     refresh: LibraryRefresh,
 ) {
@@ -64,17 +73,30 @@ fun PlaylistScreen(
     // when this row was last drawn.
     val latestItems by rememberUpdatedState(items)
     val listState = rememberLazyListState()
+    // By key, not list position: the list's first item is the Play all /
+    // Shuffle buttons, so positions are one off from [items] (and the
+    // buttons are never a place to drop on).
     val reorderState = rememberReorderableLazyListState(listState) { from, to ->
-        items = items.toMutableList().apply { add(to.index, removeAt(from.index)) }
+        val fromIndex = items.indexOfFirst { it.entryId == from.key }
+        val toIndex = items.indexOfFirst { it.entryId == to.key }
+        if (fromIndex >= 0 && toIndex >= 0) {
+            items = items.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
+        }
     }
+    val buttonsAway by rememberButtonsScrolledAway(listState)
+    // Tints the top bar while the list is scrolled under it.
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val playAll = { shuffle: Boolean -> onPlayAll(items.map { it.song }, shuffle) }
 
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            DetailTopBar(name, songCount(items.size), onBack) {
+            DetailTopBar(name, songCount(items.size), onBack, scrollBehavior) {
+                PlayAllActions(visible = buttonsAway && items.isNotEmpty(), onPlayAll = playAll)
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Playlist options")
@@ -108,6 +130,7 @@ fun PlaylistScreen(
                     }
                 }
                 else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                    item(key = "header") { PlayAllButtons(playAll) }
                     itemsIndexed(items, key = { _, item -> item.entryId }) { index, item ->
                         ReorderableItem(reorderState, key = item.entryId) {
                             SongRow(

@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -19,6 +21,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +39,8 @@ import com.example.audioplay.data.SongArt
 
 /**
  * A list of songs; tapping one plays the whole list from that song, a long
- * press opens its options.
+ * press opens its options. [header] is the list's first item (e.g. Play all
+ * / Shuffle); left out while there are no songs.
  */
 @Composable
 fun SongList(
@@ -45,6 +49,8 @@ fun SongList(
     onOptions: (Song) -> Unit,
     modifier: Modifier = Modifier,
     empty: String = "No songs here.",
+    state: LazyListState = rememberLazyListState(),
+    header: (@Composable () -> Unit)? = null,
 ) {
     if (songs.isEmpty()) {
         // In a list, not on its own: so a pull-to-refresh around it still
@@ -54,7 +60,8 @@ fun SongList(
         }
         return
     }
-    LazyColumn(modifier.fillMaxSize()) {
+    LazyColumn(modifier.fillMaxSize(), state = state) {
+        if (header != null) item(key = "header") { header() }
         // key: keeps each row attached to its song when the list changes
         // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
         itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
@@ -165,10 +172,12 @@ fun DetailTopBar(
     title: String,
     subtitle: String?,
     onBack: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         actions = actions,
+        scrollBehavior = scrollBehavior,
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")

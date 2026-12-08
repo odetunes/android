@@ -41,6 +41,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.Song
 import com.example.audioplay.playback.SleepState
+import com.example.audioplay.playback.playAll
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.playback.rememberPlaybackConnection
@@ -163,6 +164,7 @@ fun AppShell() {
     var bottomBarHeight by remember { mutableIntStateOf(0) }
 
     val play: (List<Song>, Int) -> Unit = { songs, index -> connection?.controller?.playNow(songs, index) }
+    val playAll: (List<Song>, Boolean) -> Unit = { songs, shuffle -> connection?.controller?.playAll(songs, shuffle) }
     // Rescanning the device: the top bar's Refresh and pull-to-refresh on
     // every list. One at a time; the spinner shows while it runs.
     var refreshing by remember { mutableStateOf(false) }
@@ -276,6 +278,7 @@ fun AppShell() {
                                 songs = remember(route) { library.artistSongs(route.name) },
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                             )
@@ -286,6 +289,7 @@ fun AppShell() {
                                 songs = remember(route) { library.albumSongs(route.albumId) },
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                             )
@@ -296,6 +300,7 @@ fun AppShell() {
                                 songs = remember(route) { library.folderSongs(route.path) },
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                                 detail = route.path,
@@ -307,6 +312,7 @@ fun AppShell() {
                                 songs = remember { playlists.favorites() },
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                                 empty = "Songs you mark as favorite will show here.",
@@ -318,6 +324,7 @@ fun AppShell() {
                                 songs = remember { playlists.recent() },
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                                 empty = "Songs you play will show here.",
@@ -329,6 +336,7 @@ fun AppShell() {
                                 songs = remember { playlists.top() },
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                                 empty = "Your most played songs will show here.",
@@ -341,6 +349,7 @@ fun AppShell() {
                                 viewModel = playlists,
                                 onBack = ::back,
                                 onPlay = play,
+                                onPlayAll = playAll,
                                 onOptions = openOptions,
                                 refresh = refresh,
                             )

@@ -1,28 +1,41 @@
 package com.example.audioplay.ui
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LibraryRefresh
+import com.example.audioplay.ui.common.PlayAllActions
+import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SongList
+import com.example.audioplay.ui.common.rememberButtonsScrolledAway
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
 import kotlinx.coroutines.flow.Flow
 
-/** A screen listing some songs: an artist, album or folder, Favorite, Recent, Top, Hidden. */
+/**
+ * A screen listing some songs: an artist, album or folder, Favorite, Recent,
+ * Top. Play all / Shuffle head the list, and move to the top bar once
+ * scrolled away (see PlayAll.kt).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongsScreen(
     title: String,
     songs: Flow<List<Song>>,
     onBack: () -> Unit,
     onPlay: (List<Song>, Int) -> Unit,
+    onPlayAll: (List<Song>, shuffle: Boolean) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
     refresh: LibraryRefresh,
     place: SongPlace = SongPlace.Library,
@@ -30,13 +43,28 @@ fun SongsScreen(
     empty: String = "No songs here.",
 ) {
     val list by songs.collectAsStateWithLifecycle(initialValue = emptyList())
+    val listState = rememberLazyListState()
+    val buttonsAway by rememberButtonsScrolledAway(listState)
+    // Tints the top bar while the list is scrolled under it.
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val playAll = { shuffle: Boolean -> onPlayAll(list, shuffle) }
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            DetailTopBar(title, listOfNotNull(songCount(list.size), detail).joinToString(" · "), onBack)
+            DetailTopBar(title, listOfNotNull(songCount(list.size), detail).joinToString(" · "), onBack, scrollBehavior) {
+                PlayAllActions(visible = buttonsAway && list.isNotEmpty(), onPlayAll = playAll)
+            }
         },
     ) { padding ->
         RefreshBox(refresh, Modifier.padding(padding)) {
-            SongList(list, onPlay, onOptions = { onOptions(SongOptionsRequest(it, place)) }, empty = empty)
+            SongList(
+                list,
+                onPlay,
+                onOptions = { onOptions(SongOptionsRequest(it, place)) },
+                empty = empty,
+                state = listState,
+                header = { PlayAllButtons(playAll) },
+            )
         }
     }
 }
