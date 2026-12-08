@@ -72,11 +72,20 @@ fun MainTopBar(
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (onSort != null) {
-                        DropdownMenuItem(text = { Text("Sort") }, onClick = { menuOpen = false; onSort() })
+                        DropdownMenuItem(
+                            text = { Text("Sort") },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_sort), contentDescription = null) },
+                            onClick = { menuOpen = false; onSort() },
+                        )
                     }
-                    DropdownMenuItem(text = { Text("Refresh") }, onClick = { menuOpen = false; onRefresh() })
+                    DropdownMenuItem(
+                        text = { Text("Refresh") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_refresh), contentDescription = null) },
+                        onClick = { menuOpen = false; onRefresh() },
+                    )
                     DropdownMenuItem(
                         text = { Text("Sleep") },
+                        leadingIcon = { Icon(painterResource(R.drawable.ic_bedtime), contentDescription = null) },
                         trailingIcon = {
                             sleepLabel(sleep, ticking = menuOpen)?.let {
                                 Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)

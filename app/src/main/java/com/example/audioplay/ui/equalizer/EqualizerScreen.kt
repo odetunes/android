@@ -237,8 +237,16 @@ private fun PresetMenu(onRename: () -> Unit, onDelete: () -> Unit) {
             Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Preset options")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text("Rename") }, onClick = { open = false; onRename() })
-            DropdownMenuItem(text = { Text("Delete") }, onClick = { open = false; onDelete() })
+            DropdownMenuItem(
+                text = { Text("Rename") },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+                onClick = { open = false; onRename() },
+            )
+            DropdownMenuItem(
+                text = { Text("Delete") },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+                onClick = { open = false; onDelete() },
+            )
         }
     }
 }
