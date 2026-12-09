@@ -108,6 +108,16 @@ class Settings(context: Context) {
         store.edit { it[VOLUME_LEVELLING] = levelling.name }
     }
 
+    /** How long one song fades into the next. Off by default: songs play as they are. */
+    val crossfade: Flow<Crossfade> =
+        store.data
+            .map { prefs -> Crossfade.entries.firstOrNull { it.name == prefs[CROSSFADE] } ?: Crossfade.OFF }
+            .distinctUntilChanged()
+
+    suspend fun setCrossfade(crossfade: Crossfade) {
+        store.edit { it[CROSSFADE] = crossfade.name }
+    }
+
     /** The corner the card mini player sits in (dragged there). */
     val cardCorner: Flow<CardCorner> =
         store.data
@@ -157,6 +167,7 @@ private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
 private val LYRICS_ON = booleanPreferencesKey("player.lyrics")
 private val SKIP_SILENCE = booleanPreferencesKey("player.skipSilence")
 private val VOLUME_LEVELLING = stringPreferencesKey("player.volumeLevelling")
+private val CROSSFADE = stringPreferencesKey("player.crossfade")
 private val LOCK_SCREEN_BUTTONS = stringPreferencesKey("lockScreen.buttons")
 
 /**
@@ -171,6 +182,13 @@ enum class LockScreenButtons(val label: String, val first: LockScreenButton, val
 }
 
 enum class LockScreenButton { SHUFFLE, REPEAT, CLOSE }
+
+/** Crossfade: how many seconds one song fades into the next as it ends (0 = off). */
+enum class Crossfade(val seconds: Int) {
+    OFF(0), S2(2), S4(4), S6(6), S8(8), S10(10), S12(12);
+
+    val label: String get() = if (this == OFF) "Off" else "$seconds seconds"
+}
 
 /**
  * Volume levelling by the songs' ReplayGain tags: off, each song on its own,

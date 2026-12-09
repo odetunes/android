@@ -548,6 +548,7 @@ fun AppShell() {
                                 val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
                                 val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
                                 val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
+                                val crossfade by library.crossfade.collectAsStateWithLifecycle()
                                 val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
                                 SettingsScreen(
                                     onBack = ::back,
@@ -561,6 +562,8 @@ fun AppShell() {
                                     onSkipSilence = library::setSkipSilence,
                                     volumeLevelling = levelling,
                                     onVolumeLevelling = library::setVolumeLevelling,
+                                    crossfade = crossfade,
+                                    onCrossfade = library::setCrossfade,
                                     startScreen = startScreen,
                                     onStartScreen = { tab ->
                                         StartScreen.set(context, tab)

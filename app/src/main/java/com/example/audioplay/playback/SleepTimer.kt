@@ -23,13 +23,15 @@ import kotlinx.coroutines.launch
 @OptIn(UnstableApi::class)
 class SleepTimer(
     private val scope: CoroutineScope,
-    private val player: ExoPlayer,
+    /** The active player (it changes with each crossfade). */
+    private val activePlayer: () -> ExoPlayer,
     private val onStateChanged: (SleepState) -> Unit,
 ) {
     var state: SleepState = SleepState.Off
         private set
 
     private var job: Job? = null
+    private val player: ExoPlayer get() = activePlayer()
 
     fun startMinutes(minutes: Int) {
         cancel()

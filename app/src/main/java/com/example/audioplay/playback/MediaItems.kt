@@ -24,6 +24,10 @@ fun Song.toMediaItem(): MediaItem =
                 .setTitle(title)
                 .setArtist(artist)
                 .setAlbumTitle(album)
+                // Song.track is disc * 1000 + track; crossfade skips an album's next track.
+                .setTrackNumber(track?.rem(1000))
+                .setDiscNumber(track?.div(1000))
+                .setDurationMs(durationMs.takeIf { it > 0 })
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .build(),

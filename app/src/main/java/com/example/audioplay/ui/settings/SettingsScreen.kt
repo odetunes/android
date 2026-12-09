@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.scale
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.VolumeLevelling
+import com.example.audioplay.data.Crossfade
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.selection.toggleable
@@ -46,6 +47,8 @@ fun SettingsScreen(
     onSkipSilence: (Boolean) -> Unit,
     volumeLevelling: VolumeLevelling,
     onVolumeLevelling: (VolumeLevelling) -> Unit,
+    crossfade: Crossfade,
+    onCrossfade: (Crossfade) -> Unit,
     onIncludeExclude: () -> Unit,
     includeExcludeSummary: String,
     onBackup: () -> Unit,
@@ -60,6 +63,7 @@ fun SettingsScreen(
     var startOpen by rememberSaveable { mutableStateOf(false) }
     var lockOpen by rememberSaveable { mutableStateOf(false) }
     var levellingOpen by rememberSaveable { mutableStateOf(false) }
+    var crossfadeOpen by rememberSaveable { mutableStateOf(false) }
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
@@ -105,6 +109,11 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
                 supportingContent = { Text(volumeLevelling.label + " · uses the songs' ReplayGain tags") },
             ) { Text("Volume levelling") }
+            ListItem(
+                onClick = { crossfadeOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_crossfade), contentDescription = null) },
+                supportingContent = { Text(crossfade.label + " · each song fades into the next as it ends") },
+            ) { Text("Crossfade") }
             ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
@@ -168,6 +177,16 @@ fun SettingsScreen(
             label = { it.label },
             onSelect = onVolumeLevelling,
             onDismiss = { levellingOpen = false },
+        )
+    }
+    if (crossfadeOpen) {
+        ChoiceDialog(
+            title = "Crossfade",
+            options = Crossfade.entries,
+            selected = crossfade,
+            label = { it.label },
+            onSelect = onCrossfade,
+            onDismiss = { crossfadeOpen = false },
         )
     }
     if (miniStyleOpen) {

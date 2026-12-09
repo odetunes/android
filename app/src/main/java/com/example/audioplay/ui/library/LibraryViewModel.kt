@@ -14,6 +14,7 @@ import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.data.VolumeLevelling
+import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
@@ -148,6 +149,13 @@ class LibraryViewModel(
 
     fun setVolumeLevelling(levelling: VolumeLevelling) {
         viewModelScope.launch { settings.setVolumeLevelling(levelling) }
+    }
+
+    val crossfade: StateFlow<Crossfade> =
+        settings.crossfade.stateIn(viewModelScope, SharingStarted.Eagerly, Crossfade.OFF)
+
+    fun setCrossfade(crossfade: Crossfade) {
+        viewModelScope.launch { settings.setCrossfade(crossfade) }
     }
 
     /** The card mini player's corner; saved across launches. */
