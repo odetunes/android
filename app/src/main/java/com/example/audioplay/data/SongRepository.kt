@@ -11,6 +11,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.HiddenSongEntity
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -25,7 +26,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
 
 /**
  * The music library. The UI reads it from our database (instant on launch);
@@ -128,19 +128,21 @@ class SongRepository(context: Context, db: AppDatabase) {
      * split second, and taking it for deleted would drop it from the queue
      * and the lists. A real deletion shows that much later.
      *
+     * The matching runs on [Dispatchers.Default], whoever calls.
+     *
      * @return rows changed, or null if refused.
      */
-    private suspend fun sync(): Int? {
-        val first = scanOrNull() ?: return null
+    private suspend fun sync(): Int? = withContext(Dispatchers.Default) {
+        val first = scanOrNull() ?: return@withContext null
         val scanned = if (dao.scanRemoves(first)) {
             delay(CONFIRM_MS)
-            LibraryMatcher.confirmed(first, scanOrNull() ?: return null)
+            LibraryMatcher.confirmed(first, scanOrNull() ?: return@withContext null)
         } else {
             first
         }
         val changed = dao.applyScan(scanned, System.currentTimeMillis()) { UUID.randomUUID().toString() }
         Log.d(TAG, "Scanned ${scanned.size} files, $changed rows changed")
-        return changed
+        changed
     }
 
     /**

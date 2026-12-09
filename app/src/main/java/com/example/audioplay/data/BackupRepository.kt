@@ -9,6 +9,8 @@ import com.example.audioplay.data.db.HiddenSongEntity
 import com.example.audioplay.data.db.LibraryOptionsEntity
 import com.example.audioplay.data.db.PlayEntity
 import com.example.audioplay.data.db.PlaylistEntity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Backing up everything the user made to one file, and restoring it.
@@ -17,6 +19,8 @@ import com.example.audioplay.data.db.PlaylistEntity
  * hidden songs, play history and presets are added where missing (a
  * playlist of the same name gets the songs it lacks); settings, folder rules
  * and the length limit take the backup's values.
+ *
+ * Main-safe: the JSON and the merge run on [Dispatchers.Default].
  */
 class BackupRepository(private val db: AppDatabase, private val settings: Settings) {
 
@@ -24,11 +28,11 @@ class BackupRepository(private val db: AppDatabase, private val settings: Settin
     private val playlists = db.playlists()
 
     /** The backup file's text. [ui] = the settings kept outside DataStore. */
-    suspend fun backup(ui: BackupUi, nowMs: Long = System.currentTimeMillis()): String {
+    suspend fun backup(ui: BackupUi, nowMs: Long = System.currentTimeMillis()): String = withContext(Dispatchers.Default) {
         val (text, switches) = settings.snapshot()
         val entries = dao.entries().groupBy { it.playlistId }
         val options = dao.options()
-        return Backup.encode(
+        Backup.encode(
             Backup(
                 createdAtMs = nowMs,
                 songs = dao.referencedSongs().map { BackupSong(it.key, it.path, it.title) },
@@ -49,9 +53,9 @@ class BackupRepository(private val db: AppDatabase, private val settings: Settin
     }
 
     /** Merges the backup in [text] into what's on the phone (see the class). */
-    suspend fun restore(text: String): RestoreResult {
-        val backup = Backup.decode(text) ?: return RestoreResult.NotABackup
-        if (backup.version > Backup.VERSION) return RestoreResult.TooNew
+    suspend fun restore(text: String): RestoreResult = withContext(Dispatchers.Default) {
+        val backup = Backup.decode(text) ?: return@withContext RestoreResult.NotABackup
+        if (backup.version > Backup.VERSION) return@withContext RestoreResult.TooNew
 
         // One transaction: a failure part way leaves the database as it was.
         val missing = db.withTransaction {
@@ -99,6 +103,6 @@ class BackupRepository(private val db: AppDatabase, private val settings: Settin
             backup.songs.count { it.id !in keyOf }
         }
         settings.putAll(backup.settings, backup.switches)
-        return RestoreResult.Done(missing, backup.ui)
+        RestoreResult.Done(missing, backup.ui)
     }
 }

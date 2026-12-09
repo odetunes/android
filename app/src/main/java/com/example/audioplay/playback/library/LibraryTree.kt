@@ -1,8 +1,5 @@
 package com.example.audioplay.playback.library
 
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
 import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -12,9 +9,15 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
 import com.example.audioplay.data.SearchIndex
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
 import com.example.audioplay.data.groupArtists
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** A playlist as the car lists it. */
 data class PlaylistRef(val id: Long, val name: String, val songCount: Int)
@@ -42,71 +45,79 @@ interface LibrarySource {
  * ([playable]); in the player it's the plain key again, as everywhere else.
  * [SEP] can't be in a node id (or in practice a tag), and the key comes last,
  * so a key may hold any character.
+ *
+ * Main-safe: every request does its work on [Dispatchers.Default].
  */
 class LibraryTree(private val source: LibrarySource, private val artUri: (Song) -> Uri?) {
 
-    suspend fun item(id: String): MediaItem? = when (id) {
-        ROOT -> node(ROOT, "Ode Tunes")
-        PLAYLISTS -> node(PLAYLISTS, "Playlists")
-        ALBUMS -> node(ALBUMS, "Albums", grid = true)
-        ARTISTS -> node(ARTISTS, "Artists")
-        SONGS -> node(SONGS, "Songs")
-        FAVORITES -> node(FAVORITES, "Favorites")
-        RECENT -> node(RECENT, "Recently played")
-        else -> when {
-            SEP in id -> songs(id.substringBefore(SEP))?.let { list ->
-                val key = id.substringAfter(SEP)
-                list.firstOrNull { it.key == key }?.let { songItem(id.substringBefore(SEP), it) }
+    suspend fun item(id: String): MediaItem? = onDefault {
+        when (id) {
+            ROOT -> node(ROOT, "Ode Tunes")
+            PLAYLISTS -> node(PLAYLISTS, "Playlists")
+            ALBUMS -> node(ALBUMS, "Albums", grid = true)
+            ARTISTS -> node(ARTISTS, "Artists")
+            SONGS -> node(SONGS, "Songs")
+            FAVORITES -> node(FAVORITES, "Favorites")
+            RECENT -> node(RECENT, "Recently played")
+            else -> when {
+                SEP in id -> songs(id.substringBefore(SEP))?.let { list ->
+                    val key = id.substringAfter(SEP)
+                    list.firstOrNull { it.key == key }?.let { songItem(id.substringBefore(SEP), it) }
+                }
+                id.startsWith(PLAYLIST) -> source.playlists().firstOrNull { PLAYLIST + it.id == id }?.let { node(id, it.name) }
+                id.startsWith(ALBUM) -> groupAlbums(source.songs()).firstOrNull { ALBUM + it.albumId == id }
+                    ?.let { node(id, it.title ?: UNKNOWN_ALBUM, it.artist, artUri(it.cover)) }
+                id.startsWith(ARTIST) -> groupArtists(source.songs()).firstOrNull { artistId(it.name) == id }
+                    ?.let { node(id, it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) }
+                else -> null
             }
-            id.startsWith(PLAYLIST) -> source.playlists().firstOrNull { PLAYLIST + it.id == id }?.let { node(id, it.name) }
-            id.startsWith(ALBUM) -> groupAlbums(source.songs()).firstOrNull { ALBUM + it.albumId == id }
-                ?.let { node(id, it.title ?: UNKNOWN_ALBUM, it.artist, artUri(it.cover)) }
-            id.startsWith(ARTIST) -> groupArtists(source.songs()).firstOrNull { artistId(it.name) == id }
-                ?.let { node(id, it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) }
-            else -> null
         }
     }
 
     /** A node's children, or null if [parentId] isn't a node. */
-    suspend fun children(parentId: String): List<MediaItem>? = when (parentId) {
-        ROOT -> listOf(PLAYLISTS, ALBUMS, ARTISTS, SONGS).map { item(it)!! }
-        PLAYLISTS -> listOf(item(FAVORITES)!!, item(RECENT)!!) +
-            source.playlists().map { node(PLAYLIST + it.id, it.name, songCount(it.songCount)) }
-        ALBUMS -> groupAlbums(source.songs()).sortedBy { (it.title ?: "").lowercase() }
-            .map { node(ALBUM + it.albumId, it.title ?: UNKNOWN_ALBUM, it.artist ?: VARIOUS_ARTISTS, artUri(it.cover)) }
-        ARTISTS -> groupArtists(source.songs()).sortedBy { (it.name ?: "").lowercase() }
-            .map { node(artistId(it.name), it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) }
-        else -> songs(parentId)?.map { songItem(parentId, it) }
+    suspend fun children(parentId: String): List<MediaItem>? = onDefault {
+        when (parentId) {
+            ROOT -> listOf(PLAYLISTS, ALBUMS, ARTISTS, SONGS).map { item(it)!! }
+            PLAYLISTS -> listOf(item(FAVORITES)!!, item(RECENT)!!) +
+                source.playlists().map { node(PLAYLIST + it.id, it.name, songCount(it.songCount)) }
+            ALBUMS -> groupAlbums(source.songs()).sortedBy { (it.title ?: "").lowercase() }
+                .map { node(ALBUM + it.albumId, it.title ?: UNKNOWN_ALBUM, it.artist ?: VARIOUS_ARTISTS, artUri(it.cover)) }
+            ARTISTS -> groupArtists(source.songs()).sortedBy { (it.name ?: "").lowercase() }
+                .map { node(artistId(it.name), it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) }
+            else -> songs(parentId)?.map { songItem(parentId, it) }
+        }
     }
 
     /** The songs of a song list (a node whose children are songs), in play order. */
-    suspend fun songs(listId: String): List<Song>? = when {
-        listId == SONGS -> source.songs().sortedBy { it.title.lowercase() }
-        listId == FAVORITES -> source.favorites()
-        listId == RECENT -> source.recent()
-        listId.startsWith(PLAYLIST) -> listId.removePrefix(PLAYLIST).toLongOrNull()?.let { source.playlistSongs(it) }
-        listId.startsWith(ALBUM) -> listId.removePrefix(ALBUM).toLongOrNull()
-            ?.let { id -> albumOrder(source.songs().filter { it.albumId == id }) }
-        listId.startsWith(ARTIST) -> source.songs().filter { artistId(it.artist) == listId }.sortedBy { it.title.lowercase() }
-        listId.startsWith(SEARCH) -> search(listId.removePrefix(SEARCH)).songs
-        else -> null
+    suspend fun songs(listId: String): List<Song>? = onDefault {
+        when {
+            listId == SONGS -> source.songs().sortedBy { it.title.lowercase() }
+            listId == FAVORITES -> source.favorites()
+            listId == RECENT -> source.recent()
+            listId.startsWith(PLAYLIST) -> listId.removePrefix(PLAYLIST).toLongOrNull()?.let { source.playlistSongs(it) }
+            listId.startsWith(ALBUM) -> listId.removePrefix(ALBUM).toLongOrNull()
+                ?.let { id -> albumOrder(source.songs().filter { it.albumId == id }) }
+            listId.startsWith(ARTIST) -> source.songs().filter { artistId(it.artist) == listId }.sortedBy { it.title.lowercase() }
+            listId.startsWith(SEARCH) -> search(listId.removePrefix(SEARCH)).songs
+            else -> null
+        }
     }
 
     /**
      * What a tapped song plays: its whole list, from that song. Null if [id]
      * isn't a song in a list.
      */
-    suspend fun playable(id: String): Pair<List<Song>, Int>? {
-        if (SEP !in id) return null
-        val list = songs(id.substringBefore(SEP)) ?: return null
+    suspend fun playable(id: String): Pair<List<Song>, Int>? = onDefault {
+        if (SEP !in id) return@onDefault null
+        val list = songs(id.substringBefore(SEP)) ?: return@onDefault null
         val index = list.indexOfFirst { it.key == id.substringAfter(SEP) }
-        return if (index < 0) null else list to index
+        if (index < 0) null else list to index
     }
 
     /** The car's search box: matching albums and artists (to open), then songs. */
-    suspend fun searchResults(query: String): List<MediaItem> {
+    suspend fun searchResults(query: String): List<MediaItem> = onDefault {
         val found = search(query)
-        return found.albums.map { node(ALBUM + it.albumId, it.title ?: UNKNOWN_ALBUM, it.artist ?: VARIOUS_ARTISTS, artUri(it.cover)) } +
+        found.albums.map { node(ALBUM + it.albumId, it.title ?: UNKNOWN_ALBUM, it.artist ?: VARIOUS_ARTISTS, artUri(it.cover)) } +
             found.artists.map { node(artistId(it.name), it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) } +
             found.songs.map { songItem(SEARCH + query, it) }
     }
@@ -115,14 +126,20 @@ class LibraryTree(private val source: LibrarySource, private val artUri: (Song) 
      * "Play … on Ode Tunes": an artist or album named exactly, else every
      * matching song. A blank query (just "play music") plays the whole library.
      */
-    suspend fun voiceSearch(query: String): List<Song> {
+    suspend fun voiceSearch(query: String): List<Song> = onDefault {
         val songs = source.songs()
-        if (query.isBlank()) return songs.sortedBy { it.title.lowercase() }
+        if (query.isBlank()) return@onDefault songs.sortedBy { it.title.lowercase() }
         val wanted = SearchIndex.fold(query.trim())
-        songs.filter { it.artist?.let(SearchIndex::fold) == wanted }.takeIf { it.isNotEmpty() }?.let { return it }
-        songs.filter { it.album?.let(SearchIndex::fold) == wanted }.takeIf { it.isNotEmpty() }?.let { return albumOrder(it) }
-        return search(query).songs
+        songs.filter { it.artist?.let(SearchIndex::fold) == wanted }.takeIf { it.isNotEmpty() }?.let { return@onDefault it }
+        songs.filter { it.album?.let(SearchIndex::fold) == wanted }.takeIf { it.isNotEmpty() }?.let { return@onDefault albumOrder(it) }
+        search(query).songs
     }
+
+    /**
+     * Runs [block] off the main thread: grouping, sorting and searching a
+     * whole library is too slow for it, and media browsers ask on it.
+     */
+    private suspend fun <T> onDefault(block: suspend CoroutineScope.() -> T): T = withContext(Dispatchers.Default, block)
 
     private suspend fun search(query: String) = source.songs().let { SearchIndex(it, groupAlbums(it), groupArtists(it)).query(query) }
 

@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.WorkerThread
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -64,10 +65,12 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
         if (uri == null) return@rememberLauncherForActivityResult // cancelled
         scope.launch {
             val result = try {
-                val text = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, M3u.MAX_FILE_BYTES) }
+                // Both read from the file's provider, off the main thread.
+                val (name, text) = withContext(Dispatchers.IO) {
+                    playlistName(context, uri) to
+                        context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, M3u.MAX_FILE_BYTES) }
                 }
-                text?.let { viewModel.importM3u(playlistName(context, uri), it) }
+                text?.let { viewModel.importM3u(name, it) }
             } catch (_: Exception) {
                 null
             }
@@ -75,7 +78,7 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
                 result == null -> currentTell("This file isn't a playlist.")
                 result.playlistId == null -> currentTell("None of this playlist's songs are on this phone.")
                 else -> {
-                    currentOnOpen(PlaylistRoute(result.playlistId, playlistName(context, uri)))
+                    currentOnOpen(PlaylistRoute(result.playlistId, result.name))
                     currentTell(
                         if (result.found == result.listed) {
                             "Imported all ${result.listed} songs."
@@ -99,7 +102,8 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
     }
 }
 
-/** The file's name without its extension ("Road trip.m3u8" → "Road trip"). */
+/** The file's name without its extension ("Road trip.m3u8" → "Road trip"). Queries the file's provider: not on the main thread. */
+@WorkerThread
 private fun playlistName(context: Context, uri: Uri): String {
     val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
         ?.use { if (it.moveToFirst()) it.getString(0) else null }
