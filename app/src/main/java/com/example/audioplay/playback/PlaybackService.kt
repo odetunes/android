@@ -184,8 +184,6 @@ class PlaybackService : MediaSessionService() {
 
         serviceScope.launch { restore(player) }
         serviceScope.launch { dropMissingSongs(player) }
-        // Follow the equalizer for the current output: a change, or a switch
-        // to other headphones, is heard within milliseconds.
         // The system controls' two buttons, as chosen in Settings.
         serviceScope.launch {
             app.settings.lockScreenButtons.collect {
@@ -193,7 +191,11 @@ class PlaybackService : MediaSessionService() {
                 publishButtons()
             }
         }
+        // Follow the equalizer for the current output: a change, or a switch
+        // to other headphones, is heard within milliseconds.
         serviceScope.launch { app.equalizerRepository.current.collect { (_, eq) -> equalizer.settings = eq.settings } }
+        // Skip silence (Settings): ExoPlayer trims silent stretches as it plays.
+        serviceScope.launch { app.settings.skipSilence.collect { player.skipSilenceEnabled = it } }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session

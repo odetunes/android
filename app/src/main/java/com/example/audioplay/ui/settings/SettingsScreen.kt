@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.settings
 
+import androidx.annotation.DrawableRes
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
 import android.net.Uri
@@ -40,6 +41,8 @@ fun SettingsScreen(
     miniPlayerBlur: Boolean,
     blurAvailable: Boolean,
     onMiniPlayerBlur: (Boolean) -> Unit,
+    skipSilence: Boolean,
+    onSkipSilence: (Boolean) -> Unit,
     onIncludeExclude: () -> Unit,
     includeExcludeSummary: String,
     onBackup: () -> Unit,
@@ -72,35 +75,27 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_play), contentDescription = null) },
                 supportingContent = { Text(miniPlayerStyle.label) },
             ) { Text("Mini player style") }
-            // The switch is the row: a tap anywhere on it flips it. Where
-            // Android doesn't allow blurs now, it's off and says why.
-            ListItem(
-                modifier = Modifier.toggleable(
-                    value = miniPlayerBlur && blurAvailable,
-                    enabled = blurAvailable,
-                    role = Role.Switch,
-                    onValueChange = onMiniPlayerBlur,
-                ),
-                leadingContent = { Icon(painterResource(R.drawable.ic_blur_on), contentDescription = null) },
-                supportingContent = {
-                    Text(if (blurAvailable) "Soften the page behind the mini player" else "Not available now (Android 12+, off in battery saver)")
-                },
-                trailingContent = {
-                    // Material's switch comes in one size; smaller here, to sit
-                    // lightly in the row (the whole row is the touch target).
-                    Switch(
-                        checked = miniPlayerBlur && blurAvailable,
-                        onCheckedChange = null,
-                        enabled = blurAvailable,
-                        modifier = Modifier.scale(SWITCH_SCALE),
-                    )
-                },
-            ) { Text("Blur behind mini player") }
+            // Where Android doesn't allow blurs now, it's off and says why.
+            SwitchRow(
+                title = "Blur behind mini player",
+                summary = if (blurAvailable) "Soften the page behind the mini player" else "Not available now (Android 12+, off in battery saver)",
+                icon = R.drawable.ic_blur_on,
+                checked = miniPlayerBlur && blurAvailable,
+                enabled = blurAvailable,
+                onCheckedChange = onMiniPlayerBlur,
+            )
             ListItem(
                 onClick = { lockOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
                 supportingContent = { Text(lockScreenButtons.label) },
             ) { Text("Lock screen buttons") }
+            SwitchRow(
+                title = "Skip silence",
+                summary = "Skip quiet stretches, like long gaps between tracks",
+                icon = R.drawable.ic_fast_forward,
+                checked = skipSilence,
+                onCheckedChange = onSkipSilence,
+            )
             ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
@@ -170,5 +165,30 @@ fun SettingsScreen(
 
 /** A tab's name, or "Last used" for null. */
 private fun startScreenLabel(tab: Tab?): String = tab?.label ?: "Last used"
+
+/**
+ * A setting that's on or off. The switch is the row: a tap anywhere on it
+ * flips it, and TalkBack reads it as one switch.
+ */
+@Composable
+private fun SwitchRow(
+    title: String,
+    summary: String,
+    @DrawableRes icon: Int,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    ListItem(
+        modifier = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        supportingContent = { Text(summary) },
+        trailingContent = {
+            // Material's switch comes in one size; smaller here, to sit
+            // lightly in the row (the whole row is the touch target).
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.scale(SWITCH_SCALE))
+        },
+    ) { Text(title) }
+}
 
 private const val SWITCH_SCALE = 0.7f

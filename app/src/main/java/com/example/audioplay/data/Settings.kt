@@ -91,6 +91,13 @@ class Settings(context: Context) {
         store.edit { it[MINI_PLAYER_BLUR] = on }
     }
 
+    /** Whether silent stretches in songs are skipped. Off by default: songs play as they are. */
+    val skipSilence: Flow<Boolean> = store.data.map { it[SKIP_SILENCE] ?: false }.distinctUntilChanged()
+
+    suspend fun setSkipSilence(on: Boolean) {
+        store.edit { it[SKIP_SILENCE] = on }
+    }
+
     /** The corner the card mini player sits in (dragged there). */
     val cardCorner: Flow<CardCorner> =
         store.data
@@ -138,6 +145,7 @@ private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
 private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
 private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
 private val LYRICS_ON = booleanPreferencesKey("player.lyrics")
+private val SKIP_SILENCE = booleanPreferencesKey("player.skipSilence")
 private val LOCK_SCREEN_BUTTONS = stringPreferencesKey("lockScreen.buttons")
 
 /**

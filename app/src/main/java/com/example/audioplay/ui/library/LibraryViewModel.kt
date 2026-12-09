@@ -135,6 +135,13 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setMiniPlayerBlur(on) }
     }
 
+    val skipSilence: StateFlow<Boolean> =
+        settings.skipSilence.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setSkipSilence(on: Boolean) {
+        viewModelScope.launch { settings.setSkipSilence(on) }
+    }
+
     /** The card mini player's corner; saved across launches. */
     val cardCorner: StateFlow<CardCorner> =
         settings.cardCorner.stateIn(viewModelScope, SharingStarted.Eagerly, CardCorner.BOTTOM_END)
