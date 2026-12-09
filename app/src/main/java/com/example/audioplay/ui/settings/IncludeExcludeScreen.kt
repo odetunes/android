@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.settings
 
+import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.compose.foundation.layout.Arrangement
 import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.Column
@@ -78,7 +79,7 @@ fun IncludeExcludeScreen(
     val excludes = rules.filterNot { it.include }
 
     Scaffold(topBar = { DetailTopBar("Include & exclude", null, onBack) }) { padding ->
-        LazyColumn(Modifier.padding(padding)) {
+        LazyColumn(Modifier.padding(padding), contentPadding = miniPlayerPadding()) {
             section(
                 title = "Only these folders",
                 caption = "Show only songs inside these folders and their subfolders.",

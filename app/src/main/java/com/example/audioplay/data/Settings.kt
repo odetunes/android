@@ -33,6 +33,16 @@ class Settings(context: Context) {
         store.edit { it[sortKey(list)] = order.encode() }
     }
 
+    /** How a list (e.g. a tab) is shown, or [default] if never chosen. */
+    fun viewMode(list: String, default: ViewMode): Flow<ViewMode> =
+        store.data
+            .map { prefs -> ViewMode.entries.firstOrNull { it.name == prefs[viewKey(list)] } ?: default }
+            .distinctUntilChanged()
+
+    suspend fun setViewMode(list: String, mode: ViewMode) {
+        store.edit { it[viewKey(list)] = mode.name }
+    }
+
     /**
      * The equalizer for one output (see AudioOutputs). An output never tuned
      * uses the phone speaker's settings; [OutputEq.own] says which it is.
@@ -52,8 +62,28 @@ class Settings(context: Context) {
 
     private fun sortKey(list: String) = stringPreferencesKey("sort.$list")
 
+    /** The mini player's look: a bar along the bottom, or a card in the corner. */
+    val miniPlayerStyle: Flow<MiniPlayerStyle> =
+        store.data
+            .map { prefs -> MiniPlayerStyle.entries.firstOrNull { it.name == prefs[MINI_PLAYER_STYLE] } ?: MiniPlayerStyle.BAR }
+            .distinctUntilChanged()
+
+    suspend fun setMiniPlayerStyle(style: MiniPlayerStyle) {
+        store.edit { it[MINI_PLAYER_STYLE] = style.name }
+    }
+
+    private fun viewKey(list: String) = stringPreferencesKey("view.$list")
+
     private fun eqKey(outputKey: String) = stringPreferencesKey("equalizer.$outputKey")
 }
+
+private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
+
+/** The mini player as a bar along the bottom, or a card in the bottom-right corner. */
+enum class MiniPlayerStyle(val label: String) { BAR("Bar"), CARD("Card") }
+
+/** A list shown as rows, or as a grid of covers. */
+enum class ViewMode { LIST, GRID }
 
 /** An output's equalizer; [own] = false while it still borrows the speaker's. */
 data class OutputEq(val settings: EqSettings, val own: Boolean)

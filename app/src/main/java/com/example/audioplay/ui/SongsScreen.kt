@@ -1,5 +1,6 @@
 package com.example.audioplay.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,7 +27,9 @@ import kotlinx.coroutines.flow.Flow
 /**
  * A screen listing some songs: an artist, album or folder, Favorite, Recent,
  * Top. Play all / Shuffle head the list, and move to the top bar once
- * scrolled away (see PlayAll.kt).
+ * scrolled away (see PlayAll.kt). [header] (an album's or artist's cover and
+ * details, see PageHeader) goes above them; the top bar then shows the title
+ * only once the header has scrolled away, as it's in the header till then.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +44,7 @@ fun SongsScreen(
     place: SongPlace = SongPlace.Library,
     detail: String? = null,
     empty: String = "No songs here.",
+    header: (@Composable (songs: List<Song>) -> Unit)? = null,
 ) {
     // null until the first list arrives: see SongList.
     val loaded by songs.collectAsStateWithLifecycle<List<Song>?>(initialValue = null)
@@ -53,7 +57,13 @@ fun SongsScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            DetailTopBar(title, listOfNotNull(loaded?.let { songCount(it.size) }, detail).joinToString(" · "), onBack, scrollBehavior) {
+            val showTitle = header == null || buttonsAway
+            DetailTopBar(
+                if (showTitle) title else "",
+                if (showTitle) listOfNotNull(loaded?.let { songCount(it.size) }, detail).joinToString(" · ") else null,
+                onBack,
+                scrollBehavior,
+            ) {
                 PlayAllActions(visible = buttonsAway && list.isNotEmpty(), onPlayAll = playAll)
             }
         },
@@ -65,7 +75,12 @@ fun SongsScreen(
                 onOptions = { onOptions(SongOptionsRequest(it, place)) },
                 empty = empty,
                 state = listState,
-                header = { PlayAllButtons(playAll) },
+                header = {
+                    Column {
+                        header?.invoke(list)
+                        PlayAllButtons(playAll)
+                    }
+                },
             )
         }
     }

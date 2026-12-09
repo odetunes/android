@@ -1,0 +1,24 @@
+package com.example.audioplay.ui.about
+
+/**
+ * Every outside link the app shows, in one place. null = not set up yet: the
+ * row still shows, greyed out, so the page is complete; filling in an address
+ * here turns it on everywhere.
+ */
+object ProjectLinks {
+    // The project
+    val GITHUB_REPO: String? = null
+    val GITHUB_ISSUES: String? = null
+    val PLAY_STORE: String? = null
+
+    // The developer
+    val DEVELOPER_GITHUB: String? = null
+    val DEVELOPER_X: String? = null
+
+    // Donations
+    val BUY_ME_A_COFFEE: String? = null
+    val KO_FI: String? = null
+    val PAYPAL: String? = null
+    val PATREON: String? = null
+    val GITHUB_SPONSORS: String? = null
+}

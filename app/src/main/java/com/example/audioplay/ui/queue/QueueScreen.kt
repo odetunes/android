@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.queue
 
+import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -108,7 +109,7 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
                 items(items, key = { it.key }) { item ->
                     ReorderableItem(reorderState, key = item.key) {
                         QueueRow(

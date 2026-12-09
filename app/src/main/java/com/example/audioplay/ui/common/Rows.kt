@@ -73,7 +73,7 @@ fun SongList(
         return
     }
     Box(modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), state = state) {
+        LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = miniPlayerPadding()) {
             if (header != null) item(key = "header") { header() }
             // key: keeps each row attached to its song when the list changes
             // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
@@ -194,7 +194,9 @@ fun GroupRow(
 }
 
 /**
- * Cover art; the plain background shows when a song has none. [playing]:
+ * Cover art; the plain [background] (with a note in [noteColor]) shows when a
+ * song has none. [noteSpaceBelow]: room kept clear under the note (it moves
+ * up by half), e.g. where text lies over the artwork's bottom. [playing]:
  * sound bars on it, in place of the music note (over the cover, dimmed so
  * they show on any picture).
  */
@@ -205,6 +207,10 @@ fun Artwork(
     size: Dp? = 48.dp,
     corner: Dp = 6.dp,
     playing: Boolean = false,
+    background: Color = MaterialTheme.colorScheme.surfaceVariant,
+    // Muted: a stand-in for a picture, not something to read.
+    noteColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = NOTE_ALPHA),
+    noteSpaceBelow: Dp = 0.dp,
 ) {
     Box(
         contentAlignment = Alignment.Center,
@@ -212,16 +218,17 @@ fun Artwork(
             // null size: the caller's modifier decides (e.g. a full-width album cover).
             .then(if (size != null) Modifier.size(size) else Modifier)
             .clip(RoundedCornerShape(corner))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(background),
     ) {
         // A music note under the cover: what shows while the cover loads, and
         // for a song that has none. A loaded cover covers it.
         if (!playing) {
             Icon(
-                painterResource(R.drawable.ic_library_music),
+                // A plain note: the Library tab's icon (a stack of them) means the library.
+                painterResource(R.drawable.ic_music_note),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.fillMaxSize(0.45f),
+                tint = noteColor,
+                modifier = Modifier.padding(bottom = noteSpaceBelow).fillMaxSize(0.45f),
             )
         }
         AsyncImage(
@@ -300,3 +307,5 @@ fun formatDuration(ms: Long): String {
     val s = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
+
+private const val NOTE_ALPHA = 0.5f

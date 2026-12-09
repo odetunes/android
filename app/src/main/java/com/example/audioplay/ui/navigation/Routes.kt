@@ -1,6 +1,7 @@
 package com.example.audioplay.ui.navigation
 
 import androidx.annotation.DrawableRes
+import com.example.audioplay.data.ViewMode
 import androidx.navigation3.runtime.NavKey
 import com.example.audioplay.R
 import kotlinx.serialization.Serializable
@@ -18,11 +19,15 @@ sealed interface Route : NavKey
 
 /** The five bottom tabs, side by side in one pager on [HomeRoute]. */
 @Serializable
-enum class Tab(val label: String, @DrawableRes val icon: Int) {
+/**
+ * [defaultView]: how the tab shows until the user picks List or Grid in the ⋯
+ * menu; null = always a list, with no choice (no covers worth a grid).
+ */
+enum class Tab(val label: String, @DrawableRes val icon: Int, val defaultView: ViewMode? = null) {
     LIBRARY("Library", R.drawable.ic_library_music),
     PLAYLISTS("Playlists", R.drawable.ic_playlist_play),
-    ARTISTS("Artist", R.drawable.ic_person),
-    ALBUMS("Album", R.drawable.ic_album),
+    ARTISTS("Artist", R.drawable.ic_person, ViewMode.LIST),
+    ALBUMS("Album", R.drawable.ic_album, ViewMode.GRID),
     FOLDERS("Folder", R.drawable.ic_folder),
 }
 
@@ -58,3 +63,7 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
 @Serializable data object SettingsRoute : Route
 
 @Serializable data object EqualizerRoute : Route
+
+@Serializable data object AboutRoute : Route
+
+@Serializable data object SupportRoute : Route

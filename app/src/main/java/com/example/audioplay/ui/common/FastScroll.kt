@@ -125,7 +125,8 @@ fun FastScroller(target: FastScrollTarget, modifier: Modifier = Modifier, label:
     fun indexAt(fraction: Float) =
         (fraction * (target.itemCount - target.visibleCount).coerceAtLeast(0)).roundToInt()
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    // Ends above the floating mini player, as the list's content does.
+    BoxWithConstraints(modifier.fillMaxSize().padding(bottom = miniPlayerSpace)) {
         val density = LocalDensity.current
         val thumbPx = with(density) { THUMB_HEIGHT.toPx() }
         val travel = (constraints.maxHeight - thumbPx).coerceAtLeast(1f)

@@ -1,6 +1,9 @@
 package com.example.audioplay.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,8 +35,8 @@ private val VISIBLE_APP_STRIP = 56.dp
 
 /**
  * The sidebar: quick shortcuts (Favorite, Queue), then
- * Equalizer, Theme and Settings, then project links. The links are shown disabled until their
- * pages exist.
+ * Equalizer, Theme and Settings, then About Us, Support Us and Report Issue.
+ * [onReportIssue] null = no address for it yet (see ProjectLinks): shown disabled.
  */
 @Composable
 fun AppDrawer(
@@ -42,36 +45,43 @@ fun AppDrawer(
     onEqualizer: () -> Unit,
     onTheme: () -> Unit,
     onSettings: () -> Unit,
+    onAbout: () -> Unit,
+    onSupport: () -> Unit,
+    onReportIssue: (() -> Unit)?,
 ) {
     // Material's drawer is up to 360dp wide, but never the whole screen: a
     // strip of the app stays visible beside it (tap it to close). On a
     // 360dp-wide phone the drawer would otherwise cover everything.
     val screenWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     ModalDrawerSheet(Modifier.widthIn(max = screenWidth - VISIBLE_APP_STRIP)) {
-        // The app's logo and name.
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 28.dp, vertical = 20.dp),
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_logo),
-                contentDescription = null, // the name next to it says it
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp),
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+        // Scrolls when the window is short (landscape, split screen).
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            // The app's logo and name.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 20.dp),
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_logo),
+                    contentDescription = null, // the name next to it says it
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(32.dp),
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+            }
+            DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
+            DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
+            HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+            DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
+            DrawerItem("Theme", R.drawable.ic_brightness_6, onTheme)
+            DrawerItem("Settings", R.drawable.ic_settings, onSettings)
+            HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+            DrawerItem("About Us", R.drawable.ic_info, onAbout)
+            DrawerItem("Support Us", R.drawable.ic_volunteer_activism, onSupport)
+            if (onReportIssue != null) DrawerItem("Report Issue", R.drawable.ic_bug_report, onReportIssue)
+            else DisabledDrawerItem("Report Issue", R.drawable.ic_bug_report)
         }
-        DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
-        DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
-        HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-        DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
-        DrawerItem("Theme", R.drawable.ic_brightness_6, onTheme)
-        DrawerItem("Settings", R.drawable.ic_settings, onSettings)
-        HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-        DisabledDrawerItem("GitHub", R.drawable.ic_code)
-        DisabledDrawerItem("Support Us", R.drawable.ic_volunteer_activism)
-        DisabledDrawerItem("Report Issue", R.drawable.ic_bug_report)
     }
 }
 

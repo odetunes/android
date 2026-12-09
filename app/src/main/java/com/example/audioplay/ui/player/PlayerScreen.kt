@@ -1,5 +1,7 @@
 package com.example.audioplay.ui.player
 
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.TextButton
 import androidx.media3.ui.compose.state.rememberPlaybackSpeedState
@@ -210,20 +212,23 @@ private fun ExtraControls(
     onClearQueue: () -> Unit,
 ) {
     Box(Modifier.fillMaxWidth()) {
-        SpeedButton(player, Modifier.align(Alignment.CenterStart))
         if (queueActive) {
-            TextButton(onClick = onClearQueue, modifier = Modifier.align(Alignment.Center)) {
+            TextButton(onClick = onClearQueue, modifier = Modifier.align(Alignment.CenterStart)) {
                 Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Clear queue")
             }
         }
-        IconButton(onClick = onToggleFavorite, modifier = Modifier.align(Alignment.CenterEnd)) {
-            Icon(
-                painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
-                contentDescription = if (favorite) "Remove from Favorite" else "Add to Favorite",
-                tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        // Speed and favourite together on the right.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterEnd)) {
+            SpeedButton(player)
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
+                    contentDescription = if (favorite) "Remove from Favorite" else "Add to Favorite",
+                    tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -239,11 +244,15 @@ private fun SpeedButton(player: Player, modifier: Modifier = Modifier) {
     val speed = rememberPlaybackSpeedState(player)
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
+        // No background; the icons' colour and a slightly larger label, so
+        // "1×" sits with the heart beside it.
         TextButton(
             onClick = { open = true },
             enabled = speed.isEnabled,
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+            contentPadding = PaddingValues(horizontal = 8.dp),
             modifier = Modifier.semantics { contentDescription = "Playback speed ${speedLabel(speed.playbackSpeed)}" },
-        ) { Text(speedLabel(speed.playbackSpeed)) }
+        ) { Text(speedLabel(speed.playbackSpeed), style = MaterialTheme.typography.titleMedium) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SPEEDS.forEach { s ->
                 val current = s == speed.playbackSpeed
@@ -459,3 +468,4 @@ private fun MenuItem(label: String, icon: Int, onClick: () -> Unit) {
         onClick = onClick,
     )
 }
+

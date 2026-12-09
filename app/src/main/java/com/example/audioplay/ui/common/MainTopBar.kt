@@ -14,6 +14,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,12 +27,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
+import com.example.audioplay.data.ViewMode
 import com.example.audioplay.playback.SleepState
 import kotlinx.coroutines.delay
 
 /**
  * The tabs' top bar: ☰ (opens the sidebar), the app name, Search, and the
- * ⋯ menu with Sort, Refresh and Sleep. [extraActions] go before Search (e.g.
+ * ⋯ menu with Sort, List/Grid view (when the tab offers it), Refresh and Sleep. [extraActions] go before Search (e.g.
  * the Library tab's Play all / Shuffle once scrolled away).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,12 +44,19 @@ fun MainTopBar(
     onOpenDrawer: () -> Unit,
     onSearch: () -> Unit,
     onSort: (() -> Unit)?,
+    /** The tab's view, null when it has no choice; the item switches to the other one. */
+    view: ViewMode?,
+    onView: (ViewMode) -> Unit,
     onRefresh: () -> Unit,
     onSleep: () -> Unit,
     sleep: SleepState,
     extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
+        // ☰ in the same colour as Search and ⋯ (Material gives it the brighter title colour).
+        colors = TopAppBarDefaults.topAppBarColors(
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
         navigationIcon = {
             IconButton(onClick = onOpenDrawer) {
                 Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
@@ -81,6 +90,19 @@ fun MainTopBar(
                             text = { Text("Sort") },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_sort), contentDescription = null) },
                             onClick = { menuOpen = false; onSort() },
+                        )
+                    }
+                    if (view != null) {
+                        val other = if (view == ViewMode.LIST) ViewMode.GRID else ViewMode.LIST
+                        DropdownMenuItem(
+                            text = { Text(if (other == ViewMode.GRID) "Grid view" else "List view") },
+                            leadingIcon = {
+                                Icon(
+                                    painterResource(if (other == ViewMode.GRID) R.drawable.ic_grid_view else R.drawable.ic_list),
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = { menuOpen = false; onView(other) },
                         )
                     }
                     DropdownMenuItem(

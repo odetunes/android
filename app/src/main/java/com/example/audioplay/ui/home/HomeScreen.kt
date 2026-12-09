@@ -1,5 +1,7 @@
 package com.example.audioplay.ui.home
 
+import com.example.audioplay.ui.common.plusMiniPlayer
+import com.example.audioplay.ui.common.miniPlayerPadding
 import com.example.audioplay.ui.common.sectionLabel
 import com.example.audioplay.ui.common.rememberFastScrollTarget
 import com.example.audioplay.ui.common.FastScroller
@@ -11,6 +13,8 @@ import com.example.audioplay.ui.common.PlayAllActions
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.example.audioplay.data.ViewMode
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,6 +29,14 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -49,7 +61,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
-import com.example.audioplay.data.AlbumGroup
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
@@ -143,6 +154,8 @@ fun HomeScreen(
                 onOpenDrawer = onOpenDrawer,
                 onSearch = { onOpen(SearchRoute) },
                 onSort = { sortOpen = true },
+                view = library.views[tab]?.collectAsStateWithLifecycle()?.value,
+                onView = { library.setView(tab, it) },
                 onRefresh = refresh.onRefresh,
                 onSleep = onSleep,
                 sleep = sleep,
@@ -154,7 +167,11 @@ fun HomeScreen(
         if (loading) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         } else RefreshBox(refresh, Modifier.padding(padding)) {
-            HorizontalPager(pager, key = { Tab.entries[it] }) { page ->
+            HorizontalPager(
+                pager,
+                key = { Tab.entries[it] },
+                modifier = Modifier.nestedScroll(rememberSwipeToOpenDrawer(pager, onOpenDrawer)),
+            ) { page ->
                 val pageTab = Tab.entries[page]
                 when (pageTab) {
                     Tab.LIBRARY -> SongList(
@@ -176,40 +193,33 @@ fun HomeScreen(
                     Tab.ARTISTS -> {
                         val artists by library.artists.collectAsStateWithLifecycle()
                         val artistSort by library.sorts.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
-                        val label = artistSort.sectionLabel(SortKeysFor.artists)
-                        val list = rememberLazyListState()
-                        Box(Modifier.fillMaxSize()) {
-                            LazyColumn(Modifier.fillMaxSize(), state = list) {
-                                items(artists, key = { "artist:${it.name}" }) { artist ->
-                                    GroupRow(
-                                        title = artist.name ?: "Unknown artist",
-                                        subtitle = songCount(artist.songCount),
-                                        art = SongArt(artist.cover),
-                                        onClick = { onOpen(ArtistRoute(artist.name)) },
-                                    )
-                                }
-                            }
-                            FastScroller(rememberFastScrollTarget(list)) { i -> artists.getOrNull(i)?.let { label?.invoke(it) } }
-                        }
+                        val artistView by library.views.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
+                        CoverCollection(
+                            artists,
+                            artistView,
+                            key = { "artist:${it.name}" },
+                            label = artistSort.sectionLabel(SortKeysFor.artists),
+                            title = { it.name ?: "Unknown artist" },
+                            subtitle = { songCount(it.songCount) },
+                            art = { SongArt(it.cover) },
+                            round = true,
+                            onClick = { onOpen(ArtistRoute(it.name)) },
+                        )
                     }
                     Tab.ALBUMS -> {
                         val albums by library.albums.collectAsStateWithLifecycle()
                         val albumSort by library.sorts.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
-                        val label = albumSort.sectionLabel(SortKeysFor.albums)
-                        val grid = rememberLazyGridState()
-                        Box(Modifier.fillMaxSize()) {
-                            LazyVerticalGrid(
-                                columns = GridCells.Adaptive(minSize = 150.dp),
-                                state = grid,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(8.dp),
-                            ) {
-                                items(albums, key = { it.albumId }) { album ->
-                                    AlbumCard(album, onClick = { onOpen(AlbumRoute(album.albumId, album.title)) })
-                                }
-                            }
-                            FastScroller(rememberFastScrollTarget(grid)) { i -> albums.getOrNull(i)?.let { label?.invoke(it) } }
-                        }
+                        val albumView by library.views.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
+                        CoverCollection(
+                            albums,
+                            albumView,
+                            key = { it.albumId },
+                            label = albumSort.sectionLabel(SortKeysFor.albums),
+                            title = { it.title ?: "Unknown album" },
+                            subtitle = { listOfNotNull(it.artist ?: "Various artists", it.year?.toString()).joinToString(" · ") },
+                            art = { SongArt(it.cover) },
+                            onClick = { onOpen(AlbumRoute(it.albumId, it.title)) },
+                        )
                     }
                     Tab.FOLDERS -> {
                         val folders by library.folders.collectAsStateWithLifecycle()
@@ -217,7 +227,7 @@ fun HomeScreen(
                         val label = folderSort.sectionLabel(SortKeysFor.folders)
                         val list = rememberLazyListState()
                         Box(Modifier.fillMaxSize()) {
-                            LazyColumn(Modifier.fillMaxSize(), state = list) {
+                            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = miniPlayerPadding()) {
                                 items(folders, key = { it.path }) { folder ->
                                     FolderRow(folder, onOpen = { onOpen(FolderRoute(folder.path)) }, onAction = { onFolderAction(folder, it) })
                                 }
@@ -240,23 +250,106 @@ fun HomeScreen(
     }
 }
 
+/**
+ * Swiping right on the first tab opens the sidebar. The pager takes every
+ * sideways swipe, so the drawer's own swipe never starts; here the part the
+ * pager can't use (rightwards, with no tab before) opens it once it passes
+ * [DRAWER_SWIPE]. Material's drawer can't be dragged from outside, so it
+ * slides open rather than following the finger.
+ */
 @Composable
-private fun AlbumCard(album: AlbumGroup, onClick: () -> Unit) {
+private fun rememberSwipeToOpenDrawer(pager: PagerState, onOpenDrawer: () -> Unit): NestedScrollConnection {
+    val threshold = with(LocalDensity.current) { DRAWER_SWIPE.toPx() }
+    val open by rememberUpdatedState(onOpenDrawer)
+    return remember(pager, threshold) {
+        object : NestedScrollConnection {
+            // How far this swipe has pulled past the first tab; reset when it ends.
+            var pulled = 0f
+            var opened = false
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.UserInput || pager.currentPage != 0 || available.x <= 0f) return Offset.Zero
+                pulled += available.x
+                if (!opened && pulled >= threshold) {
+                    opened = true
+                    open()
+                }
+                // Taken, so the list doesn't also stretch at its edge.
+                return Offset(available.x, 0f)
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                pulled = 0f
+                opened = false
+                return Velocity.Zero
+            }
+        }
+    }
+}
+
+private val DRAWER_SWIPE = 24.dp
+
+/**
+ * A tab of things with covers (artists, albums), as rows or as a grid of
+ * covers per [view], with the fast scroller over either. [round] covers for
+ * people, as on an artist's page.
+ */
+@Composable
+private fun <T> CoverCollection(
+    items: List<T>,
+    view: ViewMode,
+    key: (T) -> Any,
+    label: ((T) -> String)?,
+    title: (T) -> String,
+    subtitle: (T) -> String,
+    art: (T) -> SongArt,
+    onClick: (T) -> Unit,
+    round: Boolean = false,
+) {
+    val labelAt = { i: Int -> items.getOrNull(i)?.let { label?.invoke(it) } }
+    Box(Modifier.fillMaxSize()) {
+        when (view) {
+            ViewMode.LIST -> {
+                val list = rememberLazyListState()
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = miniPlayerPadding()) {
+                    items(items, key = key) { item ->
+                        GroupRow(title(item), subtitle(item), art = art(item), onClick = { onClick(item) })
+                    }
+                }
+                FastScroller(rememberFastScrollTarget(list), label = labelAt)
+            }
+            ViewMode.GRID -> {
+                val grid = rememberLazyGridState()
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(minSize = 150.dp),
+                    state = grid,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(8.dp).plusMiniPlayer(),
+                ) {
+                    items(items, key = key) { item ->
+                        CoverCard(art(item), title(item), subtitle(item), round, onClick = { onClick(item) })
+                    }
+                }
+                FastScroller(rememberFastScrollTarget(grid), label = labelAt)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoverCard(art: SongArt, title: String, subtitle: String, round: Boolean, onClick: () -> Unit) {
     Column(
-        Modifier
+        horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
+        modifier = Modifier
             .clickable(onClick = onClick)
             .padding(8.dp),
     ) {
-        Artwork(
-            SongArt(album.cover),
-            size = null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f),
-        )
-        OneLine(album.title ?: "Unknown album", Modifier.padding(top = 6.dp))
+        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
+            Artwork(art, size = null, corner = if (round) maxWidth / 2 else 6.dp, modifier = Modifier.fillMaxSize())
+        }
+        OneLine(title, Modifier.padding(top = 6.dp))
         Text(
-            listOfNotNull(album.artist ?: "Various artists", album.year?.toString()).joinToString(" · "),
+            subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -278,7 +371,7 @@ private fun PlaylistsTab(
         playlists.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
     }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
         item(key = "favorite") {
             GroupRow("Favorite", songCount(favoriteCount), icon = R.drawable.ic_favorite, onClick = { onOpen(FavoritesRoute) })
         }

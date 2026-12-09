@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.search
 
+import com.example.audioplay.ui.common.plusMiniPlayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -106,7 +107,7 @@ fun SearchScreen(
         when {
             query.isBlank() -> Unit
             results.isEmpty -> CenteredMessage("No results for “$query”.", Modifier.padding(padding))
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding) {
+            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.plusMiniPlayer()) {
                 section("Artists", results.artists.isNotEmpty())
                 items(results.artists, key = { "artist:${it.name}" }) { artist ->
                     GroupRow(

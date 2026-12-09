@@ -22,6 +22,8 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongRepository
 import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
+import com.example.audioplay.data.ViewMode
+import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
 import com.example.audioplay.data.groupArtists
@@ -102,6 +104,25 @@ class LibraryViewModel(
 
     fun setSort(tab: Tab, order: SortOrder) {
         viewModelScope.launch { settings.setSortOrder(tab.name, order) }
+    }
+
+    /** The mini player's look (Settings); saved across launches. */
+    val miniPlayerStyle: StateFlow<MiniPlayerStyle> =
+        settings.miniPlayerStyle.stateIn(viewModelScope, SharingStarted.Eagerly, MiniPlayerStyle.BAR)
+
+    fun setMiniPlayerStyle(style: MiniPlayerStyle) {
+        viewModelScope.launch { settings.setMiniPlayerStyle(style) }
+    }
+
+    /** List or Grid, for the tabs that offer the choice (see [Tab.defaultView]); saved across launches. */
+    val views: Map<Tab, StateFlow<ViewMode>> = Tab.entries.mapNotNull { tab ->
+        tab.defaultView?.let { default ->
+            tab to settings.viewMode(tab.name, default).stateIn(viewModelScope, SharingStarted.Eagerly, default)
+        }
+    }.toMap()
+
+    fun setView(tab: Tab, mode: ViewMode) {
+        viewModelScope.launch { settings.setViewMode(tab.name, mode) }
     }
 
     /** The Library tab's songs; null until the first sort is done (not the same as no songs). */

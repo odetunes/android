@@ -1,5 +1,8 @@
 package com.example.audioplay.ui
 
+import com.example.audioplay.ui.common.LocalMiniPlayerSpace
+import com.example.audioplay.ui.common.ArtistHeader
+import com.example.audioplay.ui.common.AlbumHeader
 import androidx.compose.runtime.key
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBox
@@ -8,7 +11,6 @@ import androidx.activity.compose.BackHandler
 import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -75,9 +77,19 @@ import com.example.audioplay.ui.navigation.RecentRoute
 import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.navigation.SearchRoute
 import com.example.audioplay.ui.navigation.SettingsRoute
+import com.example.audioplay.ui.navigation.AboutRoute
+import com.example.audioplay.ui.navigation.SupportRoute
+import com.example.audioplay.ui.about.AboutScreen
+import com.example.audioplay.ui.about.SupportScreen
+import com.example.audioplay.ui.about.ProjectLinks
+import androidx.compose.ui.platform.LocalUriHandler
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TopRoute
-import com.example.audioplay.ui.player.MINI_PLAYER_HEIGHT
+import com.example.audioplay.ui.player.space
+import com.example.audioplay.ui.player.MiniPlayerCard
+import com.example.audioplay.data.MiniPlayerStyle
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.unit.dp
 import com.example.audioplay.ui.player.MiniPlayer
 import com.example.audioplay.ui.player.PlayerScreen
 import com.example.audioplay.ui.player.PlayerSheet
@@ -116,6 +128,7 @@ fun AppShell() {
     var currentTab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
@@ -134,9 +147,18 @@ fun AppShell() {
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         currentTab = tab
     }
+    // A page opened from the sidebar (Settings, Equalizer...) isn't part of
+    // any tab, so no tab shows as current there, or on pages opened from it.
+    // Pages opened from within a tab (an artist from the Artist tab) still
+    // belong to it. Where the sidebar's page sits in the back stack; Back
+    // below it returns to the tabs.
+    var leftTabsAt by rememberSaveable { mutableStateOf<Int?>(null) }
+    val inTab = leftTabsAt?.let { backStack.size >= it } != true
+    LaunchedEffect(inTab) { if (inTab) leftTabsAt = null }
     fun openFromDrawer(route: Route) {
         scope.launch { drawerState.close() }
         open(route)
+        if (leftTabsAt == null) leftTabsAt = backStack.size
     }
 
     // The player: one sheet over the app, collapsed to the mini player above
@@ -202,7 +224,12 @@ fun AppShell() {
     }
 
     // The playing song, for the song rows to mark (see SongRow).
-    CompositionLocalProvider(LocalPlayingSongKey provides nowPlaying?.key) {
+    // The mini player floats over the bottom of the page (pages run under it);
+    // lists leave this much room at their end (see LocalMiniPlayerSpace).
+    // Grows and shrinks with it, so lists don't jump.
+    val miniStyle by library.miniPlayerStyle.collectAsStateWithLifecycle()
+    val miniSpace by animateDpAsState(if (showPlayer) miniStyle.space() else 0.dp, label = "miniSpace")
+    CompositionLocalProvider(LocalPlayingSongKey provides nowPlaying?.key, LocalMiniPlayerSpace provides miniSpace) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             // No edge-swipe into the sidebar from the full player.
@@ -217,6 +244,14 @@ fun AppShell() {
                     },
                     onSettings = { openFromDrawer(SettingsRoute) },
                     onEqualizer = { openFromDrawer(EqualizerRoute) },
+                    onAbout = { openFromDrawer(AboutRoute) },
+                    onSupport = { openFromDrawer(SupportRoute) },
+                    onReportIssue = ProjectLinks.GITHUB_ISSUES?.let { url ->
+                        {
+                            scope.launch { drawerState.close() }
+                            uriHandler.openUri(url)
+                        }
+                    },
                 )
             },
         ) {
@@ -224,12 +259,10 @@ fun AppShell() {
                 Scaffold(
                     bottomBar = {
                         if (!playerCovered) Column {
-                            // Room for the collapsed player sheet, which is drawn over this spot.
-                            if (nowPlaying != null) Spacer(Modifier.height(MINI_PLAYER_HEIGHT))
                             NavigationBar(Modifier.onSizeChanged { bottomBarHeight = it.height }) {
                                 Tab.entries.forEach { tab ->
                                     NavigationBarItem(
-                                        selected = tab == currentTab,
+                                        selected = inTab && tab == currentTab,
                                         onClick = { selectTab(tab) },
                                         icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                                         label = { Text(tab.label) },
@@ -242,7 +275,8 @@ fun AppShell() {
                     // snackbar doesn't do it by itself). Keyed per message, so
                     // each new one starts back in place.
                     snackbarHost = {
-                        SnackbarHost(snackbar) { data ->
+                        // Above the mini player, not under it.
+                        SnackbarHost(snackbar, Modifier.padding(bottom = miniSpace)) { data ->
                             key(data) {
                                 SwipeToDismissBox(
                                     state = rememberSwipeToDismissBoxState(),
@@ -311,6 +345,7 @@ fun AppShell() {
                                     onPlayAll = playAll,
                                     onOptions = openOptions,
                                     refresh = refresh,
+                                    header = { ArtistHeader(route.name ?: "Unknown artist", it) },
                                 )
                             }
                             entry<AlbumRoute> { route ->
@@ -322,6 +357,9 @@ fun AppShell() {
                                     onPlayAll = playAll,
                                     onOptions = openOptions,
                                     refresh = refresh,
+                                    header = { songs ->
+                                        AlbumHeader(route.title ?: "Unknown album", songs, onArtist = { open(ArtistRoute(it)) })
+                                    },
                                 )
                             }
                             entry<FolderRoute> { route ->
@@ -394,11 +432,19 @@ fun AppShell() {
                             entry<EqualizerRoute> {
                                 EqualizerScreen(onBack = ::back)
                             }
+                            entry<AboutRoute> {
+                                AboutScreen(onBack = ::back)
+                            }
+                            entry<SupportRoute> {
+                                SupportScreen(onBack = ::back)
+                            }
                             entry<SettingsRoute> {
                                 val rules by library.folderRules.collectAsStateWithLifecycle()
                                 val minDurationMs by library.minDurationMs.collectAsStateWithLifecycle()
                                 SettingsScreen(
                                     onBack = ::back,
+                                    miniPlayerStyle = miniStyle,
+                                    onMiniPlayerStyle = library::setMiniPlayerStyle,
                                     onIncludeExclude = { open(IncludeExcludeRoute) },
                                     includeExcludeSummary = includeExcludeSummary(rules, minDurationMs),
                                 )
@@ -413,15 +459,19 @@ fun AppShell() {
                 if (showPlayer) {
                     PlayerSheet(
                         state = playerSheet,
+                        style = miniStyle,
+                        screenWidth = constraints.maxWidth,
                         screenHeight = constraints.maxHeight,
                         bottomBarHeight = bottomBarHeight,
                         onClose = ::requestClosePlayer,
                         mini = {
-                            MiniPlayer(
-                                player,
-                                onOpen = { scope.launch { playerSheet.expand() } },
-                                onClose = ::requestClosePlayer,
-                            )
+                            val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
+                            // Slides away first, as a swipe down does; arriving there asks to close.
+                            val dismissPlayer = { scope.launch { playerSheet.dismiss() }; Unit }
+                            when (miniStyle) {
+                                MiniPlayerStyle.BAR -> MiniPlayer(player, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, onOpen = openPlayer, onClose = dismissPlayer)
+                            }
                         },
                         full = {
                             val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()

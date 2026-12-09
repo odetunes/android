@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.playlists
 
+import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -129,7 +130,7 @@ fun PlaylistScreen(
                         )
                     }
                 }
-                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
                     item(key = "header") { PlayAllButtons(playAll) }
                     itemsIndexed(items, key = { _, item -> item.entryId }) { index, item ->
                         ReorderableItem(reorderState, key = item.entryId) {

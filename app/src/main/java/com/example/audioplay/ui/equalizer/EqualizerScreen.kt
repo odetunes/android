@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.equalizer
 
+import com.example.audioplay.ui.common.miniPlayerSpace
 import androidx.compose.foundation.layout.Arrangement
 import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.Box
@@ -85,6 +86,7 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .padding(bottom = miniPlayerSpace)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             Text("Tuning for ${state.output.name}", style = MaterialTheme.typography.titleMedium)
