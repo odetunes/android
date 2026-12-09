@@ -32,7 +32,7 @@ data class EqSettings(
         /** Anything unreadable falls back to [FLAT]: a broken saved value must never break playback. */
         fun decode(text: String?): EqSettings {
             if (text.isNullOrEmpty()) return FLAT
-            return runCatching {
+            return try {
                 val (enabled, preamp, bands) = text.split('|', limit = 3)
                 EqSettings(
                     enabled = enabled == "1",
@@ -42,7 +42,11 @@ data class EqSettings(
                         EqBand(hz.toInt(), db.toFloat().coerceIn(-MAX_GAIN_DB, MAX_GAIN_DB))
                     },
                 )
-            }.getOrDefault(FLAT)
+            } catch (_: NumberFormatException) {
+                FLAT
+            } catch (_: IndexOutOfBoundsException) {
+                FLAT // a part missing (the destructuring reads past the end)
+            }
         }
     }
 }

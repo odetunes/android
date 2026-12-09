@@ -1,13 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What Android's own backup (to the user's Google account) keeps, on
+    Android 11 and older; data_extraction_rules.xml says the same for 12+.
+    Keep the two in step.
+
+    Only the settings: they mean the same on any phone. The database is left
+    out because its songs are keyed to this phone's music files; the app's
+    own Backup moves the library and playlists, matching songs by path.
+    Anything not included here is not backed up.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <!-- Settings (DataStore). -->
+    <include domain="file" path="datastore/settings.preferences_pb" />
+    <!-- Theme, start screen, navigation layout. -->
+    <include domain="sharedpref" path="ui.xml" />
 </full-backup-content>

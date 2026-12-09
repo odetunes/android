@@ -58,6 +58,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.audioplay.data.FolderRule
+import com.example.audioplay.data.FolderTree
 import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.Song
@@ -570,7 +571,7 @@ fun AppShell() {
                                 }
                                 entry<FolderRoute> { route ->
                                     SongsScreen(
-                                        title = route.path.trimEnd('/').substringAfterLast('/').ifEmpty { route.path },
+                                        title = FolderTree.nameOf(route.path),
                                         songs = remember(route) { library.folderSongs(route.path) },
                                         onBack = ::back,
                                         onPlay = playFrom(PlaySource.Folder(route.path)),

@@ -43,6 +43,15 @@ const val LISTED_SONG = """s.removedAtMs IS NULL
             AND (COALESCE((SELECT maxDurationMs FROM library_options WHERE id = 0), 0) <= 0
                 OR s.durationMs <= (SELECT maxDurationMs FROM library_options WHERE id = 0))))"""
 
+/** A playlist's songs in order, with each entry's id and position (see PlaylistDao). */
+private const val PLAYLIST_SONGS = """
+    SELECT e.id AS entryId, e.position AS position, s.*
+    FROM playlist_entries e
+    JOIN songs s ON s.key = e.songKey
+    WHERE e.playlistId = :playlistId AND $LISTED_SONG
+    ORDER BY e.position, e.id
+    """
+
 /*
  * Room turns each annotated function into real database code at build time
  * and checks every SQL string against the tables then: a wrong column name is
@@ -121,27 +130,11 @@ abstract class PlaylistDao {
     abstract fun observePlaylists(): Flow<List<PlaylistSummary>>
 
     /** Songs in playlist order. Entries whose file is gone are left out but kept. */
-    @Query(
-        """
-        SELECT e.id AS entryId, e.position AS position, s.*
-        FROM playlist_entries e
-        JOIN songs s ON s.key = e.songKey
-        WHERE e.playlistId = :playlistId AND $LISTED_SONG
-        ORDER BY e.position, e.id
-        """,
-    )
+    @Query(PLAYLIST_SONGS)
     abstract fun observeSongs(playlistId: Long): Flow<List<PlaylistSong>>
 
     /** The same songs, once (to export). */
-    @Query(
-        """
-        SELECT e.id AS entryId, e.position AS position, s.*
-        FROM playlist_entries e
-        JOIN songs s ON s.key = e.songKey
-        WHERE e.playlistId = :playlistId AND $LISTED_SONG
-        ORDER BY e.position, e.id
-        """,
-    )
+    @Query(PLAYLIST_SONGS)
     abstract suspend fun songs(playlistId: Long): List<PlaylistSong>
 
     @Insert

@@ -19,6 +19,7 @@ import com.example.audioplay.data.SongArtFetcher
 import com.example.audioplay.data.SongRepository
 import com.example.audioplay.data.StoragePaths
 import com.example.audioplay.data.db.AppDatabase
+import com.example.audioplay.widget.WidgetState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,6 +50,14 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
      * goes away, such as saving the playback position as the service stops.
      */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + logBackgroundFailures("AudioPlayApp"))
+
+    override fun onCreate() {
+        super.onCreate()
+        // Nothing can be playing yet in a new process: a saved "playing" was
+        // left by one that was killed (onDestroy never ran), so the widget
+        // would keep showing Pause.
+        WidgetState.showStopped(this, appScope)
+    }
 
     /** The app-wide image loader (Coil asks for it on first use). */
     override fun newImageLoader(context: PlatformContext): ImageLoader =

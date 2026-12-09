@@ -19,7 +19,7 @@ fun playFromSearch(context: Context, query: String) {
     val future = MediaController.Builder(app, token).buildAsync()
     future.addListener(
         {
-            val controller = runCatching { future.get() }.getOrNull() ?: return@addListener
+            val controller = future.connectedOrNull() ?: return@addListener
             controller.sendCustomCommand(SearchProtocol.PLAY, Bundle().apply { putString(SearchProtocol.ARG_QUERY, query) })
             MediaController.releaseFuture(future)
         },

@@ -20,6 +20,9 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionToken
 import com.example.audioplay.data.Song
+import com.google.common.util.concurrent.ListenableFuture
+import java.util.concurrent.CancellationException
+import java.util.concurrent.ExecutionException
 
 /** The UI's connection to [PlaybackService]: the controller plus the service's extra state. */
 @Stable
@@ -123,9 +126,8 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
             .buildAsync()
         future.addListener(
             {
-                // The future is cancelled if we stop before it connects.
-                if (future.isCancelled) return@addListener
-                val controller = runCatching { future.get() }.getOrNull() ?: return@addListener
+                // null also when we stopped before it connected (the future is cancelled).
+                val controller = future.connectedOrNull() ?: return@addListener
                 sleepState.value = SleepProtocol.fromExtras(controller.sessionExtras)
                 queueState.value = QueueProtocol.isActive(controller.sessionExtras)
                 sourceState.value = SourceProtocol.from(controller.sessionExtras)
@@ -141,3 +143,17 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
     }
     return connection
 }
+
+/**
+ * The connected controller, or null if it didn't connect: the service
+ * refused, or the future was cancelled. For the future's own listener, when
+ * get() returns at once.
+ */
+internal fun ListenableFuture<MediaController>.connectedOrNull(): MediaController? =
+    try {
+        get()
+    } catch (_: ExecutionException) {
+        null
+    } catch (_: CancellationException) {
+        null
+    }

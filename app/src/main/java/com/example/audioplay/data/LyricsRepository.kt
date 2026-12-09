@@ -12,18 +12,15 @@ import androidx.media3.extractor.metadata.id3.BinaryFrame
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import androidx.media3.inspector.MetadataRetriever
-import com.google.common.util.concurrent.ListenableFuture
-import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /**
  * Finds a song's lyrics on the phone: in a .lrc file beside it (same name),
@@ -61,7 +58,11 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
     }
 
     fun removeFolder(tree: Uri) {
-        runCatching { resolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        try {
+            resolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: SecurityException) {
+            // Already gone (revoked in system settings): nothing to release.
+        }
         _folders.value = grantedFolders()
     }
 
@@ -72,9 +73,9 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
 
     /** The song's lyrics, or null if it has none. */
     suspend fun lyrics(songKey: String, uri: Uri): Lyrics? = withContext(Dispatchers.IO) {
-        val sidecar = songs.file(songKey)?.path?.let { runCatching { sidecar(it) }.getOrNull() }?.let(Lyrics::parse)
+        val sidecar = songs.file(songKey)?.path?.let(::sidecar)?.let(Lyrics::parse)
         if (sidecar is Lyrics.Synced) return@withContext sidecar
-        val embedded = runCatching { embedded(uri) }.getOrNull()?.let(Lyrics::parse)
+        val embedded = embedded(uri)?.let(Lyrics::parse)
         if (embedded is Lyrics.Synced) embedded else sidecar ?: embedded
     }
 
@@ -86,7 +87,12 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
         val names = listOf("$base.lrc", "$base.LRC")
         if (!needsFolders) {
             // Before Android 10 the path is the file's real one.
-            return names.map(::File).firstOrNull { it.isFile }?.let { file -> runCatching { file.inputStream().use(::readLyricsFile) }.getOrNull() }
+            val file = names.map(::File).firstOrNull { it.isFile } ?: return null
+            return try {
+                file.inputStream().use(::readLyricsFile)
+            } catch (_: IOException) {
+                null
+            }
         }
         for (name in names) {
             val docId = StoragePaths.documentId(name)
@@ -95,7 +101,13 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
                 val treeId = DocumentsContract.getTreeDocumentId(tree)
                 if (!docId.startsWith(if (treeId.endsWith(":")) treeId else "$treeId/")) continue
                 val doc = DocumentsContract.buildDocumentUriUsingTree(tree, docId)
-                val text = runCatching { resolver.openInputStream(doc)?.use(::readLyricsFile) }.getOrNull()
+                val text = try {
+                    resolver.openInputStream(doc)?.use(::readLyricsFile)
+                } catch (_: IOException) {
+                    null // no such file in this folder (FileNotFoundException), or unreadable
+                } catch (_: SecurityException) {
+                    null // the folder's access was revoked
+                }
                 if (text != null) return text
             }
         }
@@ -109,8 +121,13 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
      */
     @OptIn(UnstableApi::class)
     private suspend fun embedded(uri: Uri): String? {
-        val groups = MetadataRetriever.Builder(context, MediaItem.fromUri(uri)).build().use {
-            it.retrieveTrackGroups().await()
+        val groups = try {
+            MetadataRetriever.Builder(context, MediaItem.fromUri(uri)).build().use {
+                it.retrieveTrackGroups().await()
+            }
+        } catch (_: IOException) {
+            // Media3 reports an unreadable or malformed file as an IOException.
+            return null
         }
         for (g in 0 until groups.length) {
             val group = groups[g]
@@ -138,18 +155,4 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
         const val EXTERNAL_STORAGE = "com.android.externalstorage.documents"
         val LYRICS_KEYS = setOf("LYRICS", "UNSYNCEDLYRICS")
     }
-}
-
-/** Waits for the future without blocking the thread; cancelling cancels it. */
-private suspend fun <T> ListenableFuture<T>.await(): T = suspendCancellableCoroutine { cont ->
-    addListener({
-        try {
-            cont.resume(get())
-        } catch (e: java.util.concurrent.ExecutionException) {
-            cont.resumeWithException(e.cause ?: e)
-        } catch (e: java.util.concurrent.CancellationException) {
-            cont.cancel(e)
-        }
-    }, MoreExecutors.directExecutor())
-    cont.invokeOnCancellation { cancel(true) }
 }

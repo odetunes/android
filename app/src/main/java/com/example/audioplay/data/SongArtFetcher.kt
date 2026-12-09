@@ -17,6 +17,7 @@ import coil3.key.Keyer
 import coil3.request.Options
 import coil3.size.pxOrElse
 import kotlinx.coroutines.Dispatchers
+import java.io.IOException
 import kotlinx.coroutines.withContext
 
 /**
@@ -46,7 +47,7 @@ class SongArtFetcher(
 
     override suspend fun fetch(): FetchResult? = withContext(Dispatchers.IO) {
         val px = options.size.width.pxOrElse { DEFAULT_PX }
-        val bitmap = runCatching { loadSongArt(options.context, data.uri, px) }.getOrNull() ?: return@withContext null
+        val bitmap = loadSongArt(options.context, data.uri, px) ?: return@withContext null
         ImageFetchResult(
             image = bitmap.asImage(),
             isSampled = true,
@@ -77,12 +78,21 @@ class SongArtFetcher(
  */
 fun loadSongArt(context: Context, uri: Uri, px: Int): Bitmap? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        // Throws if the file has no artwork; callers turn that into null.
-        return context.contentResolver.loadThumbnail(uri, Size(px, px), null)
+        return try {
+            context.contentResolver.loadThumbnail(uri, Size(px, px), null)
+        } catch (_: IOException) {
+            null // no artwork, or the file can't be read
+        }
     }
     val retriever = MediaMetadataRetriever()
     try {
-        retriever.setDataSource(context, uri)
+        try {
+            retriever.setDataSource(context, uri)
+        } catch (_: RuntimeException) {
+            // The platform's way to say the file can't be opened or parsed
+            // ("setDataSource failed", or IllegalArgumentException).
+            return null
+        }
         val bytes = retriever.embeddedPicture ?: return null
         // Decode at a reduced size: full-size covers can be several MB each.
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

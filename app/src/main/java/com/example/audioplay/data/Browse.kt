@@ -34,7 +34,7 @@ data class FolderGroup(
     val latestAddedSec: Long,
 ) {
     /** The last part of the path, e.g. "Live". */
-    val name: String get() = path.trimEnd('/').substringAfterLast('/').ifEmpty { path }
+    val name: String get() = FolderTree.nameOf(path)
 }
 
 fun groupArtists(songs: List<Song>): List<ArtistGroup> =

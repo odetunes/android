@@ -77,7 +77,11 @@ fun LyricsFoldersDialog(
 
 /** "primary:Music/Live" → "Music/Live"; a whole card → "SD card (1234-ABCD)". */
 fun folderLabel(tree: Uri): String {
-    val id = runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull() ?: return tree.toString()
+    val id = try {
+        DocumentsContract.getTreeDocumentId(tree)
+    } catch (_: IllegalArgumentException) {
+        return tree.toString() // not a folder address
+    }
     val volume = id.substringBefore(':')
     val path = id.substringAfter(':', "")
     val card = if (volume == "primary") null else "SD card ($volume)"

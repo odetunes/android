@@ -12,7 +12,7 @@ import androidx.core.net.toUri
 import com.example.audioplay.data.AUDIO_COLLECTION
 import com.example.audioplay.data.loadSongArt
 import java.io.FileNotFoundException
-import java.io.FileOutputStream
+import java.io.IOException
 
 /**
  * Song covers for other apps, read-only: Android Auto (and other media
@@ -22,7 +22,7 @@ import java.io.FileOutputStream
  *   content://<app id>.art/<MediaStore id>
  *
  * Not exported: an app may read it only once granted (see [grant]), as the
- * playback service does for each media browser that connects.
+ * playback service does for each trusted media browser that connects.
  */
 class ArtProvider : ContentProvider() {
 
@@ -33,13 +33,17 @@ class ArtProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException(uri.toString())
         val id = uri.lastPathSegment?.toLongOrNull() ?: throw FileNotFoundException(uri.toString())
-        val cover = runCatching { loadSongArt(context, ContentUris.withAppendedId(AUDIO_COLLECTION, id), SIZE_PX) }.getOrNull()
+        val cover = loadSongArt(context, ContentUris.withAppendedId(AUDIO_COLLECTION, id), SIZE_PX)
             ?: throw FileNotFoundException("No cover: $uri")
         // The reader gets one end of a pipe; a thread writes the JPEG into the other.
         val (read, write) = ParcelFileDescriptor.createPipe()
         Thread {
-            FileOutputStream(write.fileDescriptor).use { cover.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
-            write.close()
+            try {
+                // Closing the stream also closes the pipe's end, so the reader sees the end.
+                ParcelFileDescriptor.AutoCloseOutputStream(write).use { cover.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
+            } catch (_: IOException) {
+                // The reader closed its end before the whole picture was read.
+            }
         }.start()
         return read
     }
