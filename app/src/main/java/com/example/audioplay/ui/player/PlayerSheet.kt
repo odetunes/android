@@ -175,6 +175,8 @@ fun rememberPlayerSheetState(): PlayerSheetState {
  *   the card's top corners are just below it.
  * @param bottomBarHeight the bottom bar's height in px: the collapsed sheet
  *   stops above it.
+ * @param loaded whether a song is in the player now (the sheet may still
+ *   show the last one while sliding away after it's gone).
  * @param onClose called when the sheet is swiped away (it then rests at
  *   [PlayerSheetValue.Closed]), or when accessibility services ask to close.
  *   The caller closes the player, or calls [PlayerSheetState.collapse] to
@@ -192,6 +194,7 @@ fun PlayerSheet(
     screenHeight: Int,
     topBarBottom: Int,
     bottomBarHeight: Int,
+    loaded: Boolean,
     onClose: () -> Unit,
     mini: @Composable () -> Unit,
     full: @Composable () -> Unit,
@@ -224,10 +227,12 @@ fun PlayerSheet(
             drag.targetValue,
         )
     }
-    // Shown while slid away (a new song after closing, or at launch): slide
-    // up into view. After the anchors above, so there's somewhere to go.
-    LaunchedEffect(drag) {
-        if (drag.settledValue == PlayerSheetValue.Closed) drag.animateTo(PlayerSheetValue.Collapsed)
+    // A song loaded while slid away (at launch, a new song after closing, or
+    // one back after a moment without): slide up into view. Checked again on
+    // every change, so the sheet never stays hidden with a song in the player.
+    // After the anchors above, so there's somewhere to go.
+    LaunchedEffect(drag, loaded) {
+        if (loaded && drag.settledValue == PlayerSheetValue.Closed) drag.animateTo(PlayerSheetValue.Collapsed)
     }
     // Swiped (or ✕-ed) away: ask to close. Only on arriving there, not on
     // being shown while still there (that's the slide up above).

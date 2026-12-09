@@ -597,6 +597,7 @@ fun AppShell() {
                         topBarBottom = WindowInsets.statusBars.getTop(density) +
                             with(density) { TopAppBarDefaults.TopAppBarExpandedHeight.roundToPx() },
                         bottomBarHeight = bottomBarHeight,
+                        loaded = hasSong,
                         onClose = ::requestClosePlayer,
                         mini = {
                             val song = shownSong ?: return@PlayerSheet
