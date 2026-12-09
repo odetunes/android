@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
+import com.example.audioplay.data.M3uImport
 import com.example.audioplay.data.PlaylistItem
 import com.example.audioplay.data.PlaylistRepository
 import com.example.audioplay.data.Song
@@ -52,6 +53,10 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
 
     /** @return the new playlist's id. */
     suspend fun create(name: String): Long = repository.create(name)
+
+    suspend fun exportM3u(playlistId: Long): String = repository.exportM3u(playlistId)
+
+    suspend fun importM3u(name: String, text: String): M3uImport? = repository.importM3u(name, text)
 
     fun rename(playlistId: Long, name: String) {
         viewModelScope.launch { repository.rename(playlistId, name) }

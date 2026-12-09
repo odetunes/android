@@ -10,6 +10,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.AlbumGroup
+import com.example.audioplay.data.BackupRepository
+import com.example.audioplay.data.BackupUi
+import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
@@ -68,6 +71,7 @@ class LibraryViewModel(
     private val repository: SongRepository,
     private val settings: Settings,
     private val filters: LibraryFilters,
+    private val backups: BackupRepository,
 ) : ViewModel() {
 
     /** null = not checked yet. The UI reports the real value on every resume. */
@@ -185,6 +189,14 @@ class LibraryViewModel(
 
     fun hiddenSongs(): Flow<List<Song>> = repository.hiddenSongs()
 
+    suspend fun songFile(song: Song) = repository.file(song.key)
+
+    /** The backup file's text (see BackupRepository). */
+    suspend fun backup(ui: BackupUi): String = backups.backup(ui)
+
+    /** Merges a backup file's text into the app's data. */
+    suspend fun restore(text: String): RestoreResult = backups.restore(text)
+
     suspend fun hide(song: Song) = repository.hide(song.key)
 
     suspend fun unhide(song: Song) = repository.unhide(song.key)
@@ -236,7 +248,7 @@ class LibraryViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as AudioPlayApp
-                LibraryViewModel(app.songRepository, app.settings, app.libraryFilters)
+                LibraryViewModel(app.songRepository, app.settings, app.libraryFilters, app.backupRepository)
             }
         }
     }

@@ -5,6 +5,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.example.audioplay.data.AudioOutputs
+import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.EqualizerRepository
 import com.example.audioplay.data.LibraryFilters
 import com.example.audioplay.data.PlaybackStore
@@ -34,6 +35,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
     val settings by lazy { Settings(this) }
     val audioOutputs by lazy { AudioOutputs(this) }
     val equalizerRepository by lazy { EqualizerRepository(settings, database, audioOutputs) }
+    val backupRepository by lazy { BackupRepository(database, settings) }
 
     /**
      * For work that must finish even if the screen or service that started it

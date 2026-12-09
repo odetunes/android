@@ -41,7 +41,7 @@ sealed interface SongPlace {
 data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.Library)
 
 enum class SongAction {
-    PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, HIDE, UNHIDE, DELETE,
+    PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, HIDE, UNHIDE, DETAILS, DELETE,
 }
 
 /** The options for one song, as a bottom sheet. Only shows them: [onAction] does the work. */
@@ -93,6 +93,7 @@ fun SongOptionsSheet(
             } else {
                 Option("Exclude", R.drawable.ic_visibility_off) { onAction(SongAction.HIDE) }
             }
+            Option("Details", R.drawable.ic_info) { onAction(SongAction.DETAILS) }
             Option("Delete from device", R.drawable.ic_delete, destructive = true) { onAction(SongAction.DELETE) }
         }
     }

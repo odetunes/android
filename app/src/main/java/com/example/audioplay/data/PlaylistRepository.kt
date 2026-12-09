@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.map
 /** A song as a playlist holds it: [entryId] identifies this occurrence. */
 data class PlaylistItem(val entryId: Long, val song: Song)
 
+/** An imported playlist: its id (null: none of its songs are here), and how many of the songs its file [listed] were [found]. */
+data class M3uImport(val playlistId: Long?, val found: Int, val listed: Int)
+
 /**
  * Playlists (user-made, custom order), Favourites, and the automatic lists
  * built from play history: Recent and Top N.
@@ -19,6 +22,7 @@ class PlaylistRepository(db: AppDatabase) {
     private val playlists = db.playlists()
     private val favorites = db.favorites()
     private val history = db.history()
+    private val songs = db.songs()
 
     // Playlists
 
@@ -36,6 +40,28 @@ class PlaylistRepository(db: AppDatabase) {
 
     /** Adds songs to the end, in the given order. */
     suspend fun add(playlistId: Long, songKeys: List<String>) = playlists.append(playlistId, songKeys)
+
+    /** The playlist as an M3U file's text (songs shown in it, in order). */
+    suspend fun exportM3u(playlistId: Long): String = M3u.write(
+        playlists.songs(playlistId).map { row ->
+            val song = row.song
+            M3u.Entry(M3u.absolutePath(song.path), song.durationMs / 1000, song.artist, song.title)
+        },
+    )
+
+    /**
+     * A new playlist [name] from an M3U file's [text], with the songs it
+     * lists that are on this device. null if the file lists no songs at all
+     * (not a playlist); otherwise how many of the listed songs were found,
+     * and the new playlist (none is made when none were found).
+     */
+    suspend fun importM3u(name: String, text: String): M3uImport? {
+        val lines = M3u.read(text)
+        if (lines.isEmpty()) return null
+        val keys = M3u.match(lines, songs.presentPaths().map { it.key to it.path })
+        val id = if (keys.isEmpty()) null else create(name).also { add(it, keys) }
+        return M3uImport(id, found = keys.size, listed = lines.size)
+    }
 
     /** Moves an entry to just after [afterEntryId] (null = to the top). */
     suspend fun move(playlistId: Long, entryId: Long, afterEntryId: Long?) =

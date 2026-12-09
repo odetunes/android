@@ -47,7 +47,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
  * One playlist: tap to play from a song, ⋯ or long-press for its options, drag the
- * handle to reorder. The ⋯ menu renames or deletes the playlist. Play all /
+ * handle to reorder. The ⋯ menu renames, exports (as an M3U file) or deletes the playlist. Play all /
  * Shuffle head the list, and move to the top bar once scrolled away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +60,8 @@ fun PlaylistScreen(
     onPlay: (List<Song>, Int) -> Unit,
     onPlayAll: (List<Song>, shuffle: Boolean) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    /** With the playlist's current name, for the file. */
+    onExport: (name: String) -> Unit,
     refresh: LibraryRefresh,
 ) {
     val saved by remember(playlistId) { viewModel.playlistSongs(playlistId) }.collectAsStateWithLifecycle(null)
@@ -107,6 +109,11 @@ fun PlaylistScreen(
                             text = { Text("Rename") },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
                             onClick = { menuOpen = false; renaming = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Export") },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
+                            onClick = { menuOpen = false; onExport(name) },
                         )
                         DropdownMenuItem(
                             text = { Text("Delete playlist") },

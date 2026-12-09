@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import com.example.audioplay.ui.common.rememberSystemBlurEnabled
 import com.example.audioplay.ui.navigation.StartScreen
+import com.example.audioplay.ui.playlists.rememberPlaylistFiles
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.foundation.layout.Column
@@ -111,6 +112,7 @@ import com.example.audioplay.ui.queue.QueueScreen
 import com.example.audioplay.ui.search.SearchScreen
 import com.example.audioplay.ui.settings.IncludeExcludeScreen
 import com.example.audioplay.ui.settings.SettingsScreen
+import com.example.audioplay.ui.settings.rememberBackupFiles
 import com.example.audioplay.ui.settings.lengthLimitLabel
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -235,6 +237,8 @@ fun AppShell() {
         if (connection?.queueActive == true) closeConfirmOpen = true else closePlayer()
     }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
+    val playlistFiles = rememberPlaylistFiles(playlists, onOpen = ::open) { scope.tell(snackbar, it) }
+    val backupFiles = rememberBackupFiles(library, onStartScreen = { startScreen = it }) { scope.tell(snackbar, it) }
 
     val play: (List<Song>, Int) -> Unit = { songs, index -> connection?.controller?.playNow(songs, index) }
     val playAll: (List<Song>, Boolean) -> Unit = { songs, shuffle -> connection?.controller?.playAll(songs, shuffle) }
@@ -375,6 +379,7 @@ fun AppShell() {
                                             ) { library.restoreFolderRules(before) }
                                         }
                                     },
+                                    onImportPlaylist = playlistFiles.import,
                                     onSleep = { sleepDialogOpen = true },
                                 )
                             }
@@ -461,6 +466,7 @@ fun AppShell() {
                                     onPlay = play,
                                     onPlayAll = playAll,
                                     onOptions = openOptions,
+                                    onExport = { name -> playlistFiles.export(route.playlistId, name) },
                                     refresh = refresh,
                                 )
                             }
@@ -500,6 +506,8 @@ fun AppShell() {
                                     onMiniPlayerStyle = library::setMiniPlayerStyle,
                                     onIncludeExclude = { open(IncludeExcludeRoute) },
                                     includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
+                                    onBackup = backupFiles.backup,
+                                    onRestore = backupFiles.restore,
                                 )
                             }
                             entry<QueueRoute> {

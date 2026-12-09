@@ -18,7 +18,7 @@ import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-private enum class Stage { OPTIONS, PICK_PLAYLIST, NEW_PLAYLIST, DELETE }
+private enum class Stage { OPTIONS, PICK_PLAYLIST, NEW_PLAYLIST, DETAILS, DELETE }
 
 /**
  * Song options, start to finish: the sheet, then whatever an option needs
@@ -96,6 +96,7 @@ fun SongOptionsHost(
                         }
                         onDismiss()
                     }
+                    SongAction.DETAILS -> stage = Stage.DETAILS
                     SongAction.DELETE -> stage = Stage.DELETE
                 }
             },
@@ -130,6 +131,8 @@ fun SongOptionsHost(
             },
             onDismiss = onDismiss,
         )
+
+        Stage.DETAILS -> SongDetailsDialog(song, library, onDismiss = onDismiss, onCopied = { tell("Location copied") })
 
         Stage.DELETE -> DeleteSongFlow(song, library) { result ->
             when (result) {

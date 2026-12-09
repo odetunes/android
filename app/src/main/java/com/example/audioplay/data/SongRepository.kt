@@ -88,6 +88,9 @@ class SongRepository(context: Context, db: AppDatabase) {
     fun hiddenSongs(): Flow<List<Song>> =
         hidden.observeSongs().map { rows -> rows.map { it.toSong() } }.flowOn(Dispatchers.Default)
 
+    /** The song's file (path and size), for its Details; null if it isn't known. */
+    suspend fun file(songKey: String) = dao.file(songKey)
+
     suspend fun hide(songKey: String) = hidden.hide(HiddenSongEntity(songKey, System.currentTimeMillis()))
 
     suspend fun unhide(songKey: String) = hidden.unhide(songKey)

@@ -1,0 +1,138 @@
+package com.example.audioplay.data
+
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * Everything the user made in the app, as one JSON file: playlists,
+ * favourites, hidden songs, play history, equalizer presets, what the library
+ * includes, and the settings. Music files aren't in it: they stay where they
+ * are, and a restore finds them again by their path (see [resolveSongs]).
+ *
+ * Songs are listed once in [songs] and referred to by [BackupSong.id]
+ * everywhere else. Every field has a default, so a later version can add
+ * fields and still read older files.
+ */
+@Serializable
+data class Backup(
+    val format: String = FORMAT,
+    val version: Int = VERSION,
+    val createdAtMs: Long = 0,
+    val songs: List<BackupSong> = emptyList(),
+    val playlists: List<BackupPlaylist> = emptyList(),
+    val favorites: List<BackupMark> = emptyList(),
+    val hidden: List<BackupMark> = emptyList(),
+    /** One mark per counted play. */
+    val history: List<BackupMark> = emptyList(),
+    val eqPresets: List<BackupEqPreset> = emptyList(),
+    val folderRules: List<BackupFolderRule> = emptyList(),
+    val lengthLimit: LengthLimit? = null,
+    /** The DataStore settings by key: text values... */
+    val settings: Map<String, String> = emptyMap(),
+    /** ...and on/off ones. */
+    val switches: Map<String, Boolean> = emptyMap(),
+    val ui: BackupUi = BackupUi(),
+) {
+    companion object {
+        const val FORMAT = "ode-tunes-backup"
+        const val VERSION = 1
+
+        // encodeDefaults: every field is written, format and version included.
+        private val json = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+
+        fun encode(backup: Backup): String = json.encodeToString(backup)
+
+        /** The backup in [text]; null if it isn't one of ours (its format must say so: no default counts). */
+        fun decode(text: String): Backup? = try {
+            val element = json.parseToJsonElement(text)
+            val format = element.jsonObject["format"]?.jsonPrimitive?.content
+            if (format == FORMAT) json.decodeFromJsonElement<Backup>(element) else null
+        } catch (_: SerializationException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+}
+
+/** A song a backup refers to: its [id] on the phone that made the backup, and where its file was. */
+@Serializable
+data class BackupSong(val id: String, val path: String, val title: String = "")
+
+/** A playlist: its songs' ids in order (a song may appear twice). */
+@Serializable
+data class BackupPlaylist(val name: String, val createdAtMs: Long = 0, val songs: List<String> = emptyList())
+
+/** A song and a time: when it was made a favourite, hidden, or played. */
+@Serializable
+data class BackupMark(val song: String, val atMs: Long)
+
+@Serializable
+data class BackupEqPreset(val name: String, val preampDb: Float, val gainsDb: String, val createdAtMs: Long = 0)
+
+@Serializable
+data class BackupFolderRule(val folder: String, val include: Boolean, val addedAtMs: Long = 0)
+
+/**
+ * The settings read before the first frame (theme, start screen), which
+ * live outside DataStore. Names of ThemeMode and Tab; startScreen
+ * [LAST_USED] = the last tab used. null = not in the backup.
+ */
+@Serializable
+data class BackupUi(val theme: String? = null, val startScreen: String? = null) {
+    companion object {
+        const val LAST_USED = "LAST_USED"
+    }
+}
+
+/** How a restore went. */
+sealed interface RestoreResult {
+    /** Not a backup (or damaged). */
+    data object NotABackup : RestoreResult
+
+    /** Made by a newer version of the app, which this one can't read safely. */
+    data object TooNew : RestoreResult
+
+    /** Restored; [missingSongs] of the backup's songs aren't on this phone. [ui] is left for the caller to apply. */
+    data class Done(val missingSongs: Int, val ui: BackupUi) : RestoreResult
+}
+
+/**
+ * Which song on this phone each backup song is, by backup id. The same
+ * phone keeps its ids, so an id it knows is that song (even while its file
+ * is away). Otherwise the song is found by its file, as an M3U line is (see
+ * M3u.match): same path, or same name in the most alike folders. Songs found
+ * neither way are left out.
+ *
+ * @param known every song id this phone has.
+ * @param present every song on the phone now: (id, stored path).
+ */
+fun resolveSongs(songs: List<BackupSong>, known: Set<String>, present: List<Pair<String, String>>): Map<String, String> {
+    val find = M3u.matcher(present)
+    return songs.mapNotNull { song ->
+        val key = if (song.id in known) song.id else find(M3u.absolutePath(song.path))
+        key?.let { song.id to it }
+    }.toMap()
+}
+
+/**
+ * What merging a backup's playlist into one of the same name adds: its songs
+ * that the playlist doesn't hold yet, in the backup's order. Counted per
+ * song, so a song the backup holds twice and the playlist once is added once
+ * more, and restoring the same backup again adds nothing.
+ */
+fun playlistAdditions(backup: List<String>, existing: List<String>): List<String> {
+    val held = existing.groupingBy { it }.eachCount().toMutableMap()
+    return backup.filter { key ->
+        val n = held[key] ?: 0
+        if (n > 0) held[key] = n - 1
+        n == 0
+    }
+}

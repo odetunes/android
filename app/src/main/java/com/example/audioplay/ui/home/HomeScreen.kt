@@ -121,6 +121,7 @@ fun HomeScreen(
     onOptions: (SongOptionsRequest) -> Unit,
     refresh: LibraryRefresh,
     onFolderAction: (FolderGroup, FolderAction) -> Unit,
+    onImportPlaylist: () -> Unit,
     onSleep: () -> Unit,
 ) {
     var sortOpen by rememberSaveable { mutableStateOf(false) }
@@ -188,7 +189,7 @@ fun HomeScreen(
                     Tab.PLAYLISTS -> {
                         // This page's own sort: during a swipe it isn't the shown tab.
                         val playlistSort by library.sorts.getValue(Tab.PLAYLISTS).collectAsStateWithLifecycle()
-                        PlaylistsTab(playlists, playlistSort, onOpen)
+                        PlaylistsTab(playlists, playlistSort, onOpen, onImportPlaylist)
                     }
                     Tab.ARTISTS -> {
                         val artists by library.artists.collectAsStateWithLifecycle()
@@ -362,6 +363,7 @@ private fun PlaylistsTab(
     viewModel: PlaylistsViewModel,
     sort: SortOrder,
     onOpen: (Route) -> Unit,
+    onImport: () -> Unit,
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
@@ -397,6 +399,11 @@ private fun PlaylistsTab(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
+                // An M3U file from another player or phone (see rememberPlaylistFiles).
+                TextButton(onClick = onImport) {
+                    Icon(painterResource(R.drawable.ic_file_download), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Text("Import")
+                }
                 TextButton(onClick = { creating = true }) {
                     Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                     Text("New playlist")

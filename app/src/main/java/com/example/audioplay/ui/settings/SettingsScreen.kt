@@ -26,7 +26,7 @@ import com.example.audioplay.R
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.theme.ThemePreference
 
-/** App settings: the theme, the start screen, the mini player, and what the library includes. */
+/** App settings: the theme, the start screen, the mini player, what the library includes, and backup. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -41,6 +41,8 @@ fun SettingsScreen(
     onMiniPlayerBlur: (Boolean) -> Unit,
     onIncludeExclude: () -> Unit,
     includeExcludeSummary: String,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
 ) {
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
@@ -99,6 +101,16 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                 supportingContent = { Text(includeExcludeSummary) },
             ) { Text("Include & exclude") }
+            ListItem(
+                onClick = onBackup,
+                leadingContent = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
+                supportingContent = { Text("Save playlists, favourites, history and settings to a file") },
+            ) { Text("Back up") }
+            ListItem(
+                onClick = onRestore,
+                leadingContent = { Icon(painterResource(R.drawable.ic_file_download), contentDescription = null) },
+                supportingContent = { Text("Add a backup's playlists, favourites and history, and use its settings") },
+            ) { Text("Restore") }
         }
     }
 

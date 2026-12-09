@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
 
 /** A folder rule as the app uses it: [include] = only-these, else skip. */
 data class FolderRule(val folder: String, val include: Boolean)
@@ -51,4 +52,5 @@ class LibraryFilters(db: AppDatabase) {
 }
 
 /** The song lengths the library lists: from [minDurationMs] to [maxDurationMs]; 0 = no limit that way. */
+@Serializable
 data class LengthLimit(val minDurationMs: Long = 0, val maxDurationMs: Long = 0)

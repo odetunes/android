@@ -1,0 +1,116 @@
+package com.example.audioplay.ui.playlists
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.example.audioplay.ui.navigation.PlaylistRoute
+import com.example.audioplay.ui.navigation.Route
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Exporting a playlist to an M3U file, and importing one, through Android's file screens. */
+@Stable
+class PlaylistFiles internal constructor(val export: (playlistId: Long, name: String) -> Unit, val import: () -> Unit)
+
+/**
+ * Export and import of M3U playlists. Android's own screens pick where to
+ * save and what to open, so no storage permission is needed. Export writes
+ * the songs shown in the playlist; import makes a new playlist, named after
+ * the file, of the songs it lists that are on this phone, then opens it.
+ * [tell] reports how it went.
+ */
+@Composable
+fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit, tell: (String) -> Unit): PlaylistFiles {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val currentTell by rememberUpdatedState(tell)
+    val currentOnOpen by rememberUpdatedState(onOpen)
+    // The playlist being exported while the save screen is up (kept if the app is recreated meanwhile).
+    var exporting by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(M3U_TYPE)) { uri ->
+        val id = exporting ?: return@rememberLauncherForActivityResult
+        exporting = null
+        if (uri == null) return@rememberLauncherForActivityResult // cancelled
+        scope.launch {
+            val saved = try {
+                val text = viewModel.exportM3u(id)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
+                }
+            } catch (_: Exception) {
+                false
+            }
+            currentTell(if (saved) "Playlist exported." else "Couldn't save the playlist.")
+        }
+    }
+
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult // cancelled
+        scope.launch {
+            val result = try {
+                val text = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                }
+                text?.let { viewModel.importM3u(playlistName(context, uri), it) }
+            } catch (_: Exception) {
+                null
+            }
+            when {
+                result == null -> currentTell("This file isn't a playlist.")
+                result.playlistId == null -> currentTell("None of this playlist's songs are on this phone.")
+                else -> {
+                    currentOnOpen(PlaylistRoute(result.playlistId, playlistName(context, uri)))
+                    currentTell(
+                        if (result.found == result.listed) {
+                            "Imported all ${result.listed} songs."
+                        } else {
+                            "Imported ${result.found} of ${result.listed} songs; the rest aren't on this phone."
+                        },
+                    )
+                }
+            }
+        }
+    }
+
+    return remember(save, open) {
+        PlaylistFiles(
+            export = { id, name ->
+                exporting = id
+                save.launch("$name.m3u8")
+            },
+            import = { open.launch(OPEN_TYPES) },
+        )
+    }
+}
+
+/** The file's name without its extension ("Road trip.m3u8" → "Road trip"). */
+private fun playlistName(context: Context, uri: Uri): String {
+    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+        ?.use { if (it.moveToFirst()) it.getString(0) else null }
+    return name?.substringBeforeLast('.')?.ifBlank { null } ?: "Imported playlist"
+}
+
+private const val M3U_TYPE = "audio/x-mpegurl"
+
+/**
+ * What the open screen offers: M3U under its usual types, and plain text and
+ * unknown files, which is how many file managers label .m3u files.
+ */
+private val OPEN_TYPES = arrayOf(
+    M3U_TYPE, "audio/mpegurl", "application/x-mpegurl", "application/vnd.apple.mpegurl",
+    "text/plain", "application/octet-stream",
+)

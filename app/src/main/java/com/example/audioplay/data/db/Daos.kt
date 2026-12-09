@@ -56,6 +56,15 @@ const val LISTED_SONG = """s.removedAtMs IS NULL
 @Dao
 abstract class SongDao {
 
+    /** Every song on the device, by its file, to match a playlist file's lines against. */
+    @Query("SELECT key, path FROM songs WHERE removedAtMs IS NULL")
+    abstract suspend fun presentPaths(): List<SongPathColumns>
+
+    /** Where a song's file is and how big, for its Details. */
+    @Query("SELECT path, sizeBytes FROM songs WHERE key = :key")
+    abstract suspend fun file(key: String): SongFileColumns?
+
+
     /** The library: songs on the device, minus hidden ones. */
     @Query(
         """
@@ -117,6 +126,18 @@ abstract class PlaylistDao {
         """,
     )
     abstract fun observeSongs(playlistId: Long): Flow<List<PlaylistSong>>
+
+    /** The same songs, once (to export). */
+    @Query(
+        """
+        SELECT e.id AS entryId, e.position AS position, s.*
+        FROM playlist_entries e
+        JOIN songs s ON s.key = e.songKey
+        WHERE e.playlistId = :playlistId AND $LISTED_SONG
+        ORDER BY e.position, e.id
+        """,
+    )
+    abstract suspend fun songs(playlistId: Long): List<PlaylistSong>
 
     @Insert
     abstract suspend fun insert(playlist: PlaylistEntity): Long
@@ -353,6 +374,12 @@ abstract class EqPresetDao {
 }
 
 /** A song's folder columns, to build the folder tree (see FolderTree). */
+/** A song and its [SongEntity.path]. */
+data class SongPathColumns(val key: String, val path: String)
+
+/** A song's file: [SongEntity.path] and size. */
+data class SongFileColumns(val path: String, val sizeBytes: Long)
+
 data class SongFolderColumns(val folder: String?, val path: String)
 
 @Dao
@@ -402,4 +429,64 @@ abstract class LibraryFilterDao {
 
     @Upsert
     abstract suspend fun setOptions(options: LibraryOptionsEntity)
+}
+
+/**
+ * Reads and writes for backup and restore (see BackupRepository): every
+ * row the user made, as is. Inserts IGNORE what's already there, so a
+ * restore only ever adds.
+ */
+@Dao
+abstract class BackupDao {
+
+    /** Every song id this phone has, file present or not. */
+    @Query("SELECT key FROM songs")
+    abstract suspend fun keys(): List<String>
+
+    /** The songs anything below refers to. */
+    @Query(
+        """
+        SELECT * FROM songs WHERE key IN (
+            SELECT songKey FROM playlist_entries UNION SELECT songKey FROM favorites
+            UNION SELECT songKey FROM hidden_songs UNION SELECT songKey FROM play_history)
+        """,
+    )
+    abstract suspend fun referencedSongs(): List<SongEntity>
+
+    @Query("SELECT * FROM playlists ORDER BY id")
+    abstract suspend fun playlists(): List<PlaylistEntity>
+
+    /** Every entry, files gone or not, in playlist order. */
+    @Query("SELECT * FROM playlist_entries ORDER BY playlistId, position, id")
+    abstract suspend fun entries(): List<PlaylistEntryEntity>
+
+    @Query("SELECT * FROM favorites ORDER BY addedAtMs")
+    abstract suspend fun favorites(): List<FavoriteEntity>
+
+    @Query("SELECT * FROM hidden_songs ORDER BY hiddenAtMs")
+    abstract suspend fun hidden(): List<HiddenSongEntity>
+
+    @Query("SELECT * FROM play_history ORDER BY playedAtMs")
+    abstract suspend fun history(): List<PlayEntity>
+
+    @Query("SELECT * FROM eq_presets ORDER BY id")
+    abstract suspend fun eqPresets(): List<EqPresetEntity>
+
+    @Query("SELECT * FROM library_options WHERE id = 0")
+    abstract suspend fun options(): LibraryOptionsEntity?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertFavorites(rows: List<FavoriteEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertHidden(rows: List<HiddenSongEntity>)
+
+    @Insert
+    abstract suspend fun insertHistory(rows: List<PlayEntity>)
+
+    @Insert
+    abstract suspend fun insertEqPresets(rows: List<EqPresetEntity>)
+
+    @Upsert
+    abstract suspend fun upsertFolderRules(rows: List<FolderRuleEntity>)
 }

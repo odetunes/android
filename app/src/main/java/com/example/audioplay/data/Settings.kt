@@ -10,6 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.audioplay.playback.eq.EqSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** One file of small key-value settings, created once per process. */
@@ -98,6 +99,26 @@ class Settings(context: Context) {
 
     suspend fun setCardCorner(corner: CardCorner) {
         store.edit { it[CARD_CORNER] = corner.name }
+    }
+
+    /** Every setting saved, by key: text and on/off values (for a backup). */
+    suspend fun snapshot(): Pair<Map<String, String>, Map<String, Boolean>> {
+        val all = store.data.first().asMap().mapKeys { it.key.name }
+        return all.filterValues { it is String }.mapValues { it.value as String } to
+            all.filterValues { it is Boolean }.mapValues { it.value as Boolean }
+    }
+
+    /**
+     * Sets each of these, keeping any setting they don't name (a restore).
+     * A value of the other kind than the one saved under its key is skipped:
+     * reading it back would fail.
+     */
+    suspend fun putAll(text: Map<String, String>, switches: Map<String, Boolean>) {
+        store.edit { prefs ->
+            val saved = prefs.asMap().mapKeys { it.key.name }
+            text.forEach { (key, value) -> if (saved[key].let { it == null || it is String }) prefs[stringPreferencesKey(key)] = value }
+            switches.forEach { (key, value) -> if (saved[key].let { it == null || it is Boolean }) prefs[booleanPreferencesKey(key)] = value }
+        }
     }
 
     private fun viewKey(list: String) = stringPreferencesKey("view.$list")

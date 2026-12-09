@@ -57,6 +57,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun hidden(): HiddenDao
     abstract fun eqPresets(): EqPresetDao
     abstract fun libraryFilters(): LibraryFilterDao
+    abstract fun backup(): BackupDao
 
     companion object {
         fun build(context: Context): AppDatabase =
