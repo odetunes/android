@@ -115,16 +115,20 @@ data class EqPresetEntity(
     val createdAtMs: Long,
 )
 
-/** One counted play (see PlayCounter for what counts). Feeds Recent and Top N. */
+/**
+ * How often a song was played (see PlayCounter for what counts) and when
+ * last: one row per song ever played, so it stays small however long the
+ * app is used. Feeds Recent and Top N.
+ */
 @Entity(
-    tableName = "play_history",
+    tableName = "song_plays",
     foreignKeys = [ForeignKey(entity = SongEntity::class, parentColumns = ["key"], childColumns = ["songKey"])],
-    indices = [Index("songKey"), Index("playedAtMs")],
+    indices = [Index("lastPlayedAtMs"), Index("plays", "lastPlayedAtMs")],
 )
-data class PlayEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val songKey: String,
-    val playedAtMs: Long,
+data class SongPlaysEntity(
+    @PrimaryKey val songKey: String,
+    val plays: Int,
+    val lastPlayedAtMs: Long,
 )
 
 /** The saved player playlist (the current scope: a list, or the queue), in order. */

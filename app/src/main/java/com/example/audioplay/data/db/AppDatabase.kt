@@ -20,7 +20,7 @@ import androidx.room.RoomDatabase
         PlaylistEntity::class,
         PlaylistEntryEntity::class,
         FavoriteEntity::class,
-        PlayEntity::class,
+        SongPlaysEntity::class,
         QueueItemEntity::class,
         QueueListItemEntity::class,
         PlaybackStateEntity::class,
@@ -29,7 +29,7 @@ import androidx.room.RoomDatabase
         FolderRuleEntity::class,
         LibraryOptionsEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -39,6 +39,8 @@ import androidx.room.RoomDatabase
     // 5 → 6 one more (queue_list) and a nullable column (playback_state.queueAnchor),
     // 7 → 8 a column with a default (library_options.maxDurationMs, 0 = off),
     // 8 → 9 a nullable column (playback_state.source).
+    // 9 → 10 turns play_history's row per play into song_plays' row per
+    // song (counted from the plays), by hand: see Migrations.kt.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -63,6 +65,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "audioplay.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "audioplay.db")
+                .addMigrations(*MIGRATIONS)
+                .build()
     }
 }

@@ -30,18 +30,20 @@ class M3uTest {
     }
 
     @Test
-    fun `stored paths become full paths`() {
-        assertEquals("/storage/emulated/0/Music/a.mp3", M3u.absolutePath("external_primary/Music/a.mp3"))
-        assertEquals("/storage/1234-5678/Music/a.mp3", M3u.absolutePath("1234-5678/Music/a.mp3"))
-        assertEquals("/storage/emulated/0/Music/a.mp3", M3u.absolutePath("/storage/emulated/0/Music/a.mp3"))
+    fun `an address decodes its escapes as UTF-8, keeping a lone percent and a plus`() {
+        val text = "file:///Music/Caf%C3%A9.mp3\nfile:///Music/100%.mp3\nfile:///Music/50%25 off.mp3\nfile:///Music/A+B.mp3\n"
+        assertEquals(
+            listOf("/Music/Café.mp3", "/Music/100%.mp3", "/Music/50% off.mp3", "/Music/A+B.mp3"),
+            M3u.read(text),
+        )
     }
 
     @Test
     fun `matches by full path, else by name preferring the closest folders, skipping the rest`() {
         val library = listOf(
-            "k1" to "external_primary/Music/Rock/song.mp3",
-            "k2" to "external_primary/Music/Pop/song.mp3",
-            "k3" to "external_primary/Music/other.mp3",
+            "k1" to "/storage/emulated/0/Music/Rock/song.mp3",
+            "k2" to "/storage/emulated/0/Music/Pop/song.mp3",
+            "k3" to "/storage/emulated/0/Music/other.mp3",
         )
         val lines = listOf(
             "/storage/emulated/0/Music/other.mp3", // full path

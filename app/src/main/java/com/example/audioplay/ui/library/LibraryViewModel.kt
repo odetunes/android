@@ -10,17 +10,19 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.AlbumGroup
+import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.BackupUi
-import com.example.audioplay.data.RestoreResult
-import com.example.audioplay.data.VolumeLevelling
+import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.Crossfade
-import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
+import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.LibraryFilters
-import com.example.audioplay.data.db.FolderRuleEntity
+import com.example.audioplay.data.LockScreenButtons
+import com.example.audioplay.data.MiniPlayerStyle
+import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.data.SearchIndex
 import com.example.audioplay.data.Settings
 import com.example.audioplay.data.Song
@@ -28,11 +30,9 @@ import com.example.audioplay.data.SongRepository
 import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
 import com.example.audioplay.data.ViewMode
-import com.example.audioplay.data.CardCorner
-import com.example.audioplay.data.LengthLimit
-import com.example.audioplay.data.LockScreenButtons
-import com.example.audioplay.data.MiniPlayerStyle
+import com.example.audioplay.data.VolumeLevelling
 import com.example.audioplay.data.albumOrder
+import com.example.audioplay.data.db.FolderRuleEntity
 import com.example.audioplay.data.groupAlbums
 import com.example.audioplay.data.groupArtists
 import com.example.audioplay.data.groupFolders
@@ -45,12 +45,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -60,6 +61,9 @@ sealed interface LibraryState {
     data object NeedsPermission : LibraryState
     data class Ready(val songs: List<Song>) : LibraryState
 }
+
+/** The library's songs, and them grouped by album and by artist (in library order). */
+private class LibraryGroups(val songs: List<Song>, val albums: List<AlbumGroup>, val artists: List<ArtistGroup>)
 
 /**
  * The library and everything derived from it: the sorted song list, the
@@ -182,21 +186,24 @@ class LibraryViewModel(
         list.sortedBy(order, SortKeysFor.songs)
     }.derived(null)
 
-    val artists: StateFlow<List<ArtistGroup>> = songs.combine(sorts.getValue(Tab.ARTISTS)) { list, order ->
-        groupArtists(list).sortedBy(order, SortKeysFor.artists)
+    /** The library grouped by album and by artist, once for the tabs and the search index. */
+    private val groups: Flow<LibraryGroups> = songs.map { LibraryGroups(it, groupAlbums(it), groupArtists(it)) }
+        .flowOn(Dispatchers.Default)
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+
+    val artists: StateFlow<List<ArtistGroup>> = groups.combine(sorts.getValue(Tab.ARTISTS)) { g, order ->
+        g.artists.sortedBy(order, SortKeysFor.artists)
     }.derived(emptyList())
 
-    val albums: StateFlow<List<AlbumGroup>> = songs.combine(sorts.getValue(Tab.ALBUMS)) { list, order ->
-        groupAlbums(list).sortedBy(order, SortKeysFor.albums)
+    val albums: StateFlow<List<AlbumGroup>> = groups.combine(sorts.getValue(Tab.ALBUMS)) { g, order ->
+        g.albums.sortedBy(order, SortKeysFor.albums)
     }.derived(emptyList())
 
     val folders: StateFlow<List<FolderGroup>> = songs.combine(sorts.getValue(Tab.FOLDERS)) { list, order ->
         groupFolders(list).sortedBy(order, SortKeysFor.folders)
     }.derived(emptyList())
 
-    val searchIndex: StateFlow<SearchIndex?> = songs.map { list ->
-        SearchIndex(list, groupAlbums(list), groupArtists(list))
-    }.derived(null)
+    val searchIndex: StateFlow<SearchIndex?> = groups.map { g -> SearchIndex(g.songs, g.albums, g.artists) }.derived(null)
 
     /** An artist's songs, in the Library tab's sort. */
     fun artistSongs(name: String?): Flow<List<Song>> = sortedSongs.filterNotNull().map { list -> list.filter { it.artist == name } }

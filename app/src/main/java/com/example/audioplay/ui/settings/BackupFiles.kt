@@ -15,18 +15,19 @@ import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.data.TextFiles
 import com.example.audioplay.ui.library.LibraryViewModel
-import com.example.audioplay.ui.navigation.StartScreen
 import com.example.audioplay.ui.navigation.NavLayout
 import com.example.audioplay.ui.navigation.NavLayoutStore
+import com.example.audioplay.ui.navigation.StartScreen
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.theme.ThemeMode
 import com.example.audioplay.ui.theme.ThemePreference
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Backing up to a file and restoring from one, through Android's file screens. */
 @Stable
@@ -65,6 +66,8 @@ fun rememberBackupFiles(
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 false
             }
@@ -75,13 +78,25 @@ fun rememberBackupFiles(
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult // cancelled
         scope.launch {
-            val result = try {
-                val text = withContext(Dispatchers.IO) {
+            // Each way it can fail says what went wrong: the file couldn't be
+            // read, isn't a backup, or the restore itself failed.
+            val text = try {
+                withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, Backup.MAX_FILE_BYTES) }
                 }
-                text?.let { viewModel.restore(it) } ?: RestoreResult.NotABackup
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
-                RestoreResult.NotABackup
+                currentTell("Couldn't read this file.")
+                return@launch
+            }
+            val result = try {
+                text?.let { viewModel.restore(it) } ?: RestoreResult.NotABackup
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                currentTell("Couldn't restore the backup.")
+                return@launch
             }
             when (result) {
                 RestoreResult.NotABackup -> currentTell("This file isn't an Ode Tunes backup.")

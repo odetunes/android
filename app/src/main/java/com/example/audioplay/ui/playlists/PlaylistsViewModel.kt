@@ -51,8 +51,8 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     /** By song key, for places that have the key but not the Song (the player). */
     suspend fun toggleFavorite(songKey: String): Boolean = repository.toggleFavorite(songKey)
 
-    /** @return the new playlist's id. */
-    suspend fun create(name: String): Long = repository.create(name)
+    /** A new playlist holding [songs] (none: empty). @return its id. */
+    suspend fun create(name: String, songs: List<Song> = emptyList()): Long = repository.create(name, songs.map { it.key })
 
     suspend fun exportM3u(playlistId: Long): String = repository.exportM3u(playlistId)
 

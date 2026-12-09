@@ -1,6 +1,6 @@
 package com.example.audioplay.data
 
-import java.net.URLDecoder
+import java.io.ByteArrayOutputStream
 
 /**
  * M3U playlists (.m3u / .m3u8), the plain-text format every player reads:
@@ -28,6 +28,8 @@ object M3u {
     /**
      * The song lines of an M3U, as paths: comments and blank lines skipped,
      * file:// addresses and Windows backslashes turned into plain paths.
+     * A line it can't make sense of is kept as written (and simply matches
+     * no song), never failing the rest.
      */
     fun read(text: String): List<String> =
         text.removePrefix("\uFEFF").lineSequence()
@@ -37,24 +39,34 @@ object M3u {
             .toList()
 
     private fun plainPath(line: String): String {
-        val path = if (line.startsWith("file://")) {
-            URLDecoder.decode(line.removePrefix("file://").replace("+", "%2B"), "UTF-8")
-        } else {
-            line
-        }
+        val path = if (line.startsWith("file://")) percentDecoded(line.removePrefix("file://")) else line
         return path.replace('\\', '/')
     }
 
     /**
-     * A stored song path ([SongEntity.path]) as a full path other players
-     * understand: "external_primary/Music/a.mp3" → "/storage/emulated/0/Music/a.mp3",
-     * an SD card's "1234-5678/Music/a.mp3" → "/storage/1234-5678/Music/a.mp3".
-     * Paths stored before Android 10 are full paths already.
+     * A file:// address's path with its %XX escapes decoded (as UTF-8, as
+     * addresses are written). A % that doesn't start an escape is left as
+     * it is ("100%.mp3"), and unlike web-form decoding a "+" stays a plus.
      */
-    fun absolutePath(stored: String): String = when {
-        stored.startsWith("/") -> stored
-        stored.startsWith("external_primary/") -> "/storage/emulated/0/" + stored.removePrefix("external_primary/")
-        else -> "/storage/$stored"
+    private fun percentDecoded(text: String): String {
+        if ('%' !in text) return text
+        val bytes = ByteArrayOutputStream(text.length)
+        var literalFrom = 0
+        var i = 0
+        while (i < text.length) {
+            val high = text.getOrNull(i + 1)?.digitToIntOrNull(16)
+            val low = text.getOrNull(i + 2)?.digitToIntOrNull(16)
+            if (text[i] == '%' && high != null && low != null) {
+                bytes.write(text.substring(literalFrom, i).toByteArray())
+                bytes.write(high * 16 + low)
+                i += 3
+                literalFrom = i
+            } else {
+                i++
+            }
+        }
+        bytes.write(text.substring(literalFrom).toByteArray())
+        return String(bytes.toByteArray(), Charsets.UTF_8)
     }
 
     /**
@@ -64,14 +76,14 @@ object M3u {
      * among songs with the same name the one whose folders match the line's
      * the furthest up. Lines matching nothing are skipped.
      *
-     * @param library every song on the device: (key, stored path).
+     * @param library every song on the device: (key, full path; see StoragePaths.absolute).
      */
     fun match(lines: List<String>, library: List<Pair<String, String>>): List<String> =
         lines.mapNotNull(matcher(library))
 
     /** [match] for one line at a time: the song key a line stands for, or null. */
     fun matcher(library: List<Pair<String, String>>): (String) -> String? {
-        val byPath = library.associate { (key, path) -> absolutePath(path).lowercase() to key }
+        val byPath = library.associate { (key, path) -> path.lowercase() to key }
         val byName = library.groupBy { (_, path) -> path.substringAfterLast('/').lowercase() }
         return { line ->
             byPath[line.lowercase()] ?: run {

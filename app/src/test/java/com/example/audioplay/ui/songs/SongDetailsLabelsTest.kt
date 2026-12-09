@@ -19,13 +19,6 @@ class SongDetailsLabelsTest {
     }
 
     @Test
-    fun `location drops the internal storage part, keeps an SD card's name`() {
-        assertEquals("Music/a.mp3", locationLabel("external_primary/Music/a.mp3"))
-        assertEquals("Music/a.mp3", locationLabel("/storage/emulated/0/Music/a.mp3"))
-        assertEquals("1234-5678/Music/a.mp3", locationLabel("1234-5678/Music/a.mp3"))
-    }
-
-    @Test
     fun `format from the extension`() {
         assertEquals("FLAC", formatLabel("external_primary/Music/a.song.flac"))
         assertNull(formatLabel("external_primary/Music/noext"))

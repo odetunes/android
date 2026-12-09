@@ -1,9 +1,11 @@
 package com.example.audioplay.data
 
-import kotlinx.serialization.SerializationException
+import com.example.audioplay.data.db.SongPlaysEntity
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -26,7 +28,9 @@ data class Backup(
     val playlists: List<BackupPlaylist> = emptyList(),
     val favorites: List<BackupMark> = emptyList(),
     val hidden: List<BackupMark> = emptyList(),
-    /** One mark per counted play. */
+    /** How often each played song was played, and when last. */
+    val plays: List<BackupPlays> = emptyList(),
+    /** What backups made before [plays] held instead: one mark per counted play. Read, no longer written. */
     val history: List<BackupMark> = emptyList(),
     val eqPresets: List<BackupEqPreset> = emptyList(),
     val folderRules: List<BackupFolderRule> = emptyList(),
@@ -52,17 +56,36 @@ data class Backup(
 
         fun encode(backup: Backup): String = json.encodeToString(backup)
 
-        /** The backup in [text]; null if it isn't one of ours (its format must say so: no default counts). */
-        fun decode(text: String): Backup? = try {
-            val element = json.parseToJsonElement(text)
-            val format = element.jsonObject["format"]?.jsonPrimitive?.content
-            if (format == FORMAT) json.decodeFromJsonElement<Backup>(element) else null
+        /**
+         * What [text] holds. Ours only if its format says so (no default
+         * counts). The version is checked before the rest is read: a newer
+         * app may have changed what a field holds, which would otherwise
+         * read as a damaged file.
+         */
+        fun read(text: String): BackupText = try {
+            val element = json.parseToJsonElement(text).jsonObject
+            when {
+                element["format"]?.jsonPrimitive?.content != FORMAT -> BackupText.NotABackup
+                (element["version"]?.jsonPrimitive?.intOrNull ?: VERSION) > VERSION -> BackupText.TooNew
+                else -> BackupText.Readable(json.decodeFromJsonElement<Backup>(element))
+            }
         } catch (_: SerializationException) {
-            null
+            BackupText.NotABackup
         } catch (_: IllegalArgumentException) {
-            null
+            BackupText.NotABackup
         }
     }
+}
+
+/** What a backup file's text holds (see [Backup.read]). */
+sealed interface BackupText {
+    data class Readable(val backup: Backup) : BackupText
+
+    /** Made by a newer version of the app, which this one can't read safely. */
+    data object TooNew : BackupText
+
+    /** Not a backup (or damaged). */
+    data object NotABackup : BackupText
 }
 
 /** A song a backup refers to: its [id] on the phone that made the backup, and where its file was. */
@@ -73,9 +96,13 @@ data class BackupSong(val id: String, val path: String, val title: String = "")
 @Serializable
 data class BackupPlaylist(val name: String, val createdAtMs: Long = 0, val songs: List<String> = emptyList())
 
-/** A song and a time: when it was made a favourite, hidden, or played. */
+/** A song and a time: when it was made a favourite, hidden, or (in older backups) played. */
 @Serializable
 data class BackupMark(val song: String, val atMs: Long)
+
+/** A song's [plays] and when it was last played. */
+@Serializable
+data class BackupPlays(val song: String, val plays: Int, val lastAtMs: Long)
 
 @Serializable
 data class BackupEqPreset(val name: String, val preampDb: Float, val gainsDb: String, val createdAtMs: Long = 0)
@@ -118,12 +145,32 @@ sealed interface RestoreResult {
  * @param known every song id this phone has.
  * @param present every song on the phone now: (id, stored path).
  */
-fun resolveSongs(songs: List<BackupSong>, known: Set<String>, present: List<Pair<String, String>>): Map<String, String> {
-    val find = M3u.matcher(present)
+fun resolveSongs(
+    songs: List<BackupSong>,
+    known: Set<String>,
+    present: List<Pair<String, String>>,
+    paths: StoragePaths,
+): Map<String, String> {
+    val find = M3u.matcher(present.map { (id, path) -> id to paths.absolute(path) })
     return songs.mapNotNull { song ->
-        val key = if (song.id in known) song.id else find(M3u.absolutePath(song.path))
+        val key = if (song.id in known) song.id else find(paths.absolute(song.path))
         key?.let { song.id to it }
     }.toMap()
+}
+
+/**
+ * The play counts a backup restores, by song on this phone ([keyOf]: backup
+ * id → phone key; songs not on this phone are left out). An older backup's
+ * one mark per play is counted up. Where several backup songs are the same
+ * song here, the higher count and the later time are kept, as the merge
+ * into the phone's own counts does (HistoryDao.merge).
+ */
+fun restoredPlays(backup: Backup, keyOf: Map<String, String>): List<SongPlaysEntity> {
+    val counted = backup.history.groupBy { it.song }.map { (song, marks) -> BackupPlays(song, marks.size, marks.maxOf { it.atMs }) }
+    return (backup.plays + counted)
+        .mapNotNull { p -> keyOf[p.song]?.let { SongPlaysEntity(it, p.plays, p.lastAtMs) } }
+        .groupBy { it.songKey }
+        .map { (key, rows) -> SongPlaysEntity(key, rows.maxOf { it.plays }, rows.maxOf { it.lastPlayedAtMs }) }
 }
 
 /**

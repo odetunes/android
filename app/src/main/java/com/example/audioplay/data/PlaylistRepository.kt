@@ -22,7 +22,7 @@ data class M3uImport(val playlistId: Long?, val name: String, val found: Int, va
  * Playlists (user-made, custom order), Favourites, and the automatic lists
  * built from play history: Recent and Top N.
  */
-class PlaylistRepository(db: AppDatabase) {
+class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths) {
 
     private val playlists = db.playlists()
     private val favorites = db.favorites()
@@ -36,8 +36,9 @@ class PlaylistRepository(db: AppDatabase) {
     fun songs(playlistId: Long): Flow<List<PlaylistItem>> =
         playlists.observeSongs(playlistId).map { rows -> rows.map { PlaylistItem(it.entryId, it.song.toSong()) } }
 
-    suspend fun create(name: String): Long =
-        playlists.insert(PlaylistEntity(name = name.trim(), createdAtMs = System.currentTimeMillis()))
+    /** A new playlist [name], holding [songKeys] (none: empty) from the start. @return its id. */
+    suspend fun create(name: String, songKeys: List<String> = emptyList()): Long =
+        playlists.create(PlaylistEntity(name = name.trim(), createdAtMs = System.currentTimeMillis()), songKeys)
 
     suspend fun rename(playlistId: Long, name: String) = playlists.rename(playlistId, name.trim())
 
@@ -51,7 +52,7 @@ class PlaylistRepository(db: AppDatabase) {
         M3u.write(
             playlists.songs(playlistId).map { row ->
                 val song = row.song
-                M3u.Entry(M3u.absolutePath(song.path), song.durationMs / 1000, song.artist, song.title)
+                M3u.Entry(paths.absolute(song.path), song.durationMs / 1000, song.artist, song.title)
             },
         )
     }
@@ -66,8 +67,8 @@ class PlaylistRepository(db: AppDatabase) {
     suspend fun importM3u(name: String, text: String): M3uImport? = withContext(Dispatchers.Default) {
         val lines = M3u.read(text)
         if (lines.isEmpty()) return@withContext null
-        val keys = M3u.match(lines, songs.presentPaths().map { it.key to it.path })
-        val id = if (keys.isEmpty()) null else create(name).also { add(it, keys) }
+        val keys = M3u.match(lines, songs.presentPaths().map { it.key to paths.absolute(it.path) })
+        val id = if (keys.isEmpty()) null else create(name, keys)
         M3uImport(id, name.trim(), found = keys.size, listed = lines.size)
     }
 

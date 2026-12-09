@@ -1,0 +1,32 @@
+package com.example.audioplay.data.db
+
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+
+/**
+ * Migrations Room can't derive from the schemas (see AppDatabase), each
+ * tested against the exported schemas in MigrationTest.
+ */
+internal val MIGRATIONS: Array<Migration> = arrayOf(
+    // play_history (a row per counted play) → song_plays (a row per song:
+    // how many plays, and the last one's time), counted from the plays.
+    // The SQL is what Room exports for SongPlaysEntity in schemas/…/10.json.
+    object : Migration(9, 10) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `song_plays` (`songKey` TEXT NOT NULL, `plays` INTEGER NOT NULL, " +
+                    "`lastPlayedAtMs` INTEGER NOT NULL, PRIMARY KEY(`songKey`), FOREIGN KEY(`songKey`) " +
+                    "REFERENCES `songs`(`key`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_song_plays_lastPlayedAtMs` ON `song_plays` (`lastPlayedAtMs`)")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_song_plays_plays_lastPlayedAtMs` ON `song_plays` (`plays`, `lastPlayedAtMs`)",
+            )
+            db.execSQL(
+                "INSERT INTO song_plays (songKey, plays, lastPlayedAtMs) " +
+                    "SELECT songKey, COUNT(*), MAX(playedAtMs) FROM play_history GROUP BY songKey",
+            )
+            db.execSQL("DROP TABLE play_history")
+        }
+    },
+)

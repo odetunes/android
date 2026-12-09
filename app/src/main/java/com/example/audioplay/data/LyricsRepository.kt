@@ -88,11 +88,8 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
             // Before Android 10 the path is the file's real one.
             return names.map(::File).firstOrNull { it.isFile }?.let { file -> runCatching { file.inputStream().use(::readLyricsFile) }.getOrNull() }
         }
-        // "external_primary/Music/a.lrc" → Android's file screens' id "primary:Music/a.lrc".
-        val volume = path.substringBefore('/')
-        val root = if (volume == "external_primary") "primary" else volume.uppercase()
         for (name in names) {
-            val docId = "$root:${name.substringAfter('/')}"
+            val docId = StoragePaths.documentId(name)
             for (tree in _folders.value) {
                 if (tree.authority != EXTERNAL_STORAGE) continue
                 val treeId = DocumentsContract.getTreeDocumentId(tree)

@@ -94,13 +94,16 @@ class LibraryMatcherTest {
         assertEquals(table.keyOf("v/a.mp3"), after.keyOf("v/a.mp3"))
         assertEquals("Renamed", after.single().title)
     }
-    @Test fun `removes says whether a present song would be marked gone`() {
+
+    @Test fun `a match's changes say whether a present song would be marked gone`() {
+        fun removes(table: List<SongEntity>, files: List<ScannedFile>) =
+            LibraryMatcher.removesSongs(LibraryMatcher.match(table, files, nowMs = 1) { "new" })
         val table = scan(emptyList(), listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3")))
-        assertTrue(LibraryMatcher.removes(table, listOf(file(1, "v/a.mp3"))))
-        assertFalse(LibraryMatcher.removes(table, listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3"))))
+        assertTrue(removes(table, listOf(file(1, "v/a.mp3"))))
+        assertFalse(removes(table, listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3"))))
         // Already gone: nothing new to remove.
         val gone = scan(table, listOf(file(1, "v/a.mp3")))
-        assertFalse(LibraryMatcher.removes(gone, listOf(file(1, "v/a.mp3"))))
+        assertFalse(removes(gone, listOf(file(1, "v/a.mp3"))))
     }
 
     @Test fun `a file missing from one of two scans is not removed`() {

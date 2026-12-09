@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** A song's file: its [path] as stored, where people know it to be ([location]), and its size. */
+data class SongFile(val path: String, val location: String, val sizeBytes: Long)
+
 /**
  * The music library. The UI reads it from our database (instant on launch);
  * MediaStore is scanned in the background and only the differences are
@@ -34,7 +37,7 @@ import kotlinx.coroutines.withContext
  *
  * Scanning needs the audio read permission.
  */
-class SongRepository(context: Context, db: AppDatabase) {
+class SongRepository(context: Context, db: AppDatabase, private val paths: StoragePaths) {
 
     private val resolver = context.applicationContext.contentResolver
     private val dao = db.songs()
@@ -89,8 +92,9 @@ class SongRepository(context: Context, db: AppDatabase) {
     fun hiddenSongs(): Flow<List<Song>> =
         hidden.observeSongs().map { rows -> rows.map { it.toSong() } }.flowOn(Dispatchers.Default)
 
-    /** The song's file (path and size), for its Details; null if it isn't known. */
-    suspend fun file(songKey: String) = dao.file(songKey)
+    /** The song's file, for its Details; null if it isn't known. */
+    suspend fun file(songKey: String): SongFile? =
+        dao.file(songKey)?.let { SongFile(path = it.path, location = paths.location(it.path), sizeBytes = it.sizeBytes) }
 
     suspend fun hide(songKey: String) = hidden.hide(HiddenSongEntity(songKey, System.currentTimeMillis()))
 
@@ -133,15 +137,16 @@ class SongRepository(context: Context, db: AppDatabase) {
      * @return rows changed, or null if refused.
      */
     private suspend fun sync(): Int? = withContext(Dispatchers.Default) {
+        val newKey = { UUID.randomUUID().toString() }
         val first = scanOrNull() ?: return@withContext null
-        val scanned = if (dao.scanRemoves(first)) {
-            delay(CONFIRM_MS)
-            LibraryMatcher.confirmed(first, scanOrNull() ?: return@withContext null)
-        } else {
-            first
-        }
-        val changed = dao.applyScan(scanned, System.currentTimeMillis()) { UUID.randomUUID().toString() }
-        Log.d(TAG, "Scanned ${scanned.size} files, $changed rows changed")
+        // Usually nothing is gone and this is the only match and write.
+        val changed = dao.applyScan(first, System.currentTimeMillis(), allowRemovals = false, newKey)
+            ?: run {
+                delay(CONFIRM_MS)
+                val confirmed = LibraryMatcher.confirmed(first, scanOrNull() ?: return@withContext null)
+                dao.applyScan(confirmed, System.currentTimeMillis(), allowRemovals = true, newKey)
+            }
+        Log.d(TAG, "Scanned ${first.size} files, $changed rows changed")
         changed
     }
 

@@ -123,8 +123,7 @@ fun SongOptionsHost(
             confirmLabel = "Create",
             onConfirm = { name ->
                 scope.launch {
-                    val id = playlists.create(name)
-                    playlists.add(id, listOf(song))
+                    playlists.create(name, listOf(song))
                     tell("Added to $name")
                 }
                 onDismiss()

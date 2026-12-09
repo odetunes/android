@@ -1,7 +1,7 @@
 package com.example.audioplay.data
 
+import com.example.audioplay.data.db.SongPlaysEntity
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,7 +14,7 @@ class BackupTest {
             songs = listOf(BackupSong("k1", "external_primary/Music/a.mp3", "A")),
             playlists = listOf(BackupPlaylist("Road", 1, listOf("k1", "k1"))),
             favorites = listOf(BackupMark("k1", 2)),
-            history = listOf(BackupMark("k1", 3), BackupMark("k1", 4)),
+            plays = listOf(BackupPlays("k1", 2, 4)),
             eqPresets = listOf(BackupEqPreset("Bass", -1f, "3,2,0,0,0", 6)),
             folderRules = listOf(BackupFolderRule("Music/", include = true)),
             lengthLimit = LengthLimit(15_000, 0),
@@ -22,23 +22,28 @@ class BackupTest {
             switches = mapOf("miniPlayer.blur" to false),
             ui = BackupUi(theme = "DARK", startScreen = BackupUi.LAST_USED),
         )
-        assertEquals(backup, Backup.decode(Backup.encode(backup)))
+        assertEquals(BackupText.Readable(backup), Backup.read(Backup.encode(backup)))
     }
 
     @Test
     fun `fields it doesn't know are skipped, missing ones get defaults`() {
         val text = """{"format":"ode-tunes-backup","version":1,"later":[1,2],"favorites":[{"song":"k","atMs":1}]}"""
-        assertEquals(Backup(favorites = listOf(BackupMark("k", 1))), Backup.decode(text))
+        assertEquals(BackupText.Readable(Backup(favorites = listOf(BackupMark("k", 1)))), Backup.read(text))
     }
 
     @Test
     fun `other files aren't backups`() {
-        assertNull(Backup.decode("#EXTM3U\n/sdcard/a.mp3"))
-        assertNull(Backup.decode("""{"format":"something-else"}"""))
-        assertNull(Backup.decode("""{"songs":"not a list"}"""))
-        assertNull(Backup.decode(""))
-        assertNull(Backup.decode("{}"))
-        assertNull(Backup.decode("[1,2]"))
+        for (text in listOf("#EXTM3U\n/sdcard/a.mp3", """{"format":"something-else"}""", """{"songs":"not a list"}""", "", "{}", "[1,2]")) {
+            assertEquals(text, BackupText.NotABackup, Backup.read(text))
+        }
+        // Ours, but damaged.
+        assertEquals(BackupText.NotABackup, Backup.read("""{"format":"ode-tunes-backup","version":1,"songs":"not a list"}"""))
+    }
+
+    @Test
+    fun `a newer version is told apart before its fields are read`() {
+        // A later app changed what "songs" holds: still "newer", not "damaged".
+        assertEquals(BackupText.TooNew, Backup.read("""{"format":"ode-tunes-backup","version":2,"songs":{"changed":true}}"""))
     }
 
     @Test
@@ -62,7 +67,22 @@ class BackupTest {
         )
         assertEquals(
             mapOf("same" to "same", "old1" to "n1", "old2" to "n2"),
-            resolveSongs(songs, known = setOf("same", "n1", "n2"), present = present),
+            resolveSongs(songs, known = setOf("same", "n1", "n2"), present = present, paths = StoragePaths("/storage/emulated/0")),
+        )
+    }
+
+    @Test
+    fun `restored plays keep counts, count up an older backup's marks, and keep the higher count per song`() {
+        val backup = Backup(
+            plays = listOf(BackupPlays("x", 5, 100), BackupPlays("y", 2, 300), BackupPlays("gone", 9, 1)),
+            // An older backup's one mark per play.
+            history = listOf(BackupMark("z", 10), BackupMark("z", 40), BackupMark("z", 20)),
+        )
+        // x and y are the same song on this phone; "gone" isn't here.
+        val keyOf = mapOf("x" to "p1", "y" to "p1", "z" to "p2")
+        assertEquals(
+            setOf(SongPlaysEntity("p1", 5, 300), SongPlaysEntity("p2", 3, 40)),
+            restoredPlays(backup, keyOf).toSet(),
         )
     }
 

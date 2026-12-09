@@ -46,15 +46,19 @@ class SortKeys<T>(
 fun <T> List<T>.sortedBy(order: SortOrder, keys: SortKeys<T>): List<T> {
     // A Collator isn't thread-safe; one per sort keeps this safe to call anywhere.
     val collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
-    val byTitle = Comparator<T> { a, b -> collator.compare(keys.title(a), keys.title(b)) }
+    // Each title's collation key made once, not two titles compared afresh in
+    // each of a sort's n·log n comparisons. Items are sorted by their index.
+    val titles = map { collator.getCollationKey(keys.title(it)) }
+    val byTitle = Comparator<Int> { a, b -> titles[a].compareTo(titles[b]) }
+    fun <K : Comparable<K>> by(key: (T) -> K?) = nullsLast(order.ascending) { i: Int -> key(this[i]) }
 
-    val primary: Comparator<T> = when (order.field) {
+    val primary: Comparator<Int> = when (order.field) {
         SortField.ALPHABETICAL -> if (order.ascending) byTitle else byTitle.reversed()
-        SortField.DATE_ADDED -> nullsLast(order.ascending, keys.dateAddedSec)
-        SortField.DURATION -> nullsLast(order.ascending, keys.durationMs)
-        SortField.RELEASE_DATE -> nullsLast(order.ascending, keys.year)
+        SortField.DATE_ADDED -> by(keys.dateAddedSec)
+        SortField.DURATION -> by(keys.durationMs)
+        SortField.RELEASE_DATE -> by(keys.year)
     }
-    return sortedWith(primary.then(byTitle))
+    return indices.sortedWith(primary.then(byTitle)).map(::get)
 }
 
 private fun <T, K : Comparable<K>> nullsLast(ascending: Boolean, key: (T) -> K?) = Comparator<T> { a, b ->

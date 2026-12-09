@@ -1,6 +1,9 @@
 package com.example.audioplay
 
 import android.app.Application
+import android.os.Build
+import android.os.Environment
+import android.os.storage.StorageManager
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -10,10 +13,11 @@ import com.example.audioplay.data.EqualizerRepository
 import com.example.audioplay.data.LibraryFilters
 import com.example.audioplay.data.LyricsRepository
 import com.example.audioplay.data.PlaybackStore
-import com.example.audioplay.data.Settings
 import com.example.audioplay.data.PlaylistRepository
+import com.example.audioplay.data.Settings
 import com.example.audioplay.data.SongArtFetcher
 import com.example.audioplay.data.SongRepository
+import com.example.audioplay.data.StoragePaths
 import com.example.audioplay.data.db.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,14 +33,15 @@ import kotlinx.coroutines.SupervisorJob
 class AudioPlayApp : Application(), SingletonImageLoader.Factory {
 
     val database by lazy { AppDatabase.build(this) }
-    val songRepository by lazy { SongRepository(this, database) }
+    val storagePaths by lazy { StoragePaths(primaryStorageRoot()) }
+    val songRepository by lazy { SongRepository(this, database, storagePaths) }
     val libraryFilters by lazy { LibraryFilters(database) }
-    val playlistRepository by lazy { PlaylistRepository(database) }
+    val playlistRepository by lazy { PlaylistRepository(database, storagePaths) }
     val playbackStore by lazy { PlaybackStore(database, appScope) }
     val settings by lazy { Settings(this) }
     val audioOutputs by lazy { AudioOutputs(this) }
     val equalizerRepository by lazy { EqualizerRepository(settings, database, audioOutputs) }
-    val backupRepository by lazy { BackupRepository(database, settings) }
+    val backupRepository by lazy { BackupRepository(database, settings, storagePaths) }
     val lyricsRepository by lazy { LyricsRepository(this, songRepository) }
 
     /**
@@ -53,4 +58,14 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
                 add(SongArtFetcher.Key())
             }
             .build()
+
+    /** Internal storage's folder for this user ("/storage/emulated/0" for the phone's owner). */
+    private fun primaryStorageRoot(): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getSystemService(StorageManager::class.java).primaryStorageVolume.directory?.let { return it.path }
+        }
+        // A volume's directory is Android 11+; before, this is the same folder.
+        @Suppress("DEPRECATION")
+        return Environment.getExternalStorageDirectory().path
+    }
 }

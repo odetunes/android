@@ -117,14 +117,6 @@ internal fun sampleRateLabel(hz: Int): String {
     return if (khz % 1.0 == 0.0) "${khz.toInt()} kHz" else "%.1f kHz".format(khz)
 }
 
-/**
- * The location as people know it: without the internal-storage part
- * ("external_primary/" from Android 10, "/storage/emulated/0/" before).
- * Another volume (an SD card) keeps its name, so the two can be told apart.
- */
-internal fun locationLabel(path: String): String =
-    path.removePrefix("external_primary/").removePrefix("/storage/emulated/0/")
-
 /** The format as a file's extension says it: "MP3", "FLAC", "M4A". */
 internal fun formatLabel(path: String): String? =
     path.substringAfterLast('/').substringAfterLast('.', "").takeIf { it.isNotEmpty() }?.uppercase()
@@ -149,7 +141,7 @@ private suspend fun readFacts(context: Context, song: Song, library: LibraryView
         }
     }
     return FileFacts(
-        location = file?.path?.let(::locationLabel),
+        location = file?.location,
         sizeBytes = file?.sizeBytes?.takeIf { it > 0 },
         format = file?.path?.let(::formatLabel),
         bitrateKbps = bitrate?.let { (it + 500) / 1000 }?.takeIf { it > 0 },

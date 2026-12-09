@@ -2,13 +2,14 @@ package com.example.audioplay.data
 
 import android.util.Log
 import com.example.audioplay.data.db.AppDatabase
-import com.example.audioplay.data.db.PlayEntity
 import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.playback.ListContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the player had loaded when it was last saved. */
 data class SavedPlayback(
@@ -74,26 +75,27 @@ class PlaybackStore(db: AppDatabase, scope: CoroutineScope) {
      * still continuing after the same song (see ListContext.filter).
      */
     suspend fun load(): SavedPlayback? {
-        val state = queue.loadState() ?: return null
-        val rows = queue.loadQueue()
+        val saved = queue.loadSaved() ?: return null
+        val (state, rows, listRows) = saved
         if (rows.isEmpty()) return null
-        val index = rows.indexOfFirst { it.idx >= state.currentIndex }.takeIf { it >= 0 } ?: 0
-        return SavedPlayback(
-            songs = rows.map { it.song.toSong() },
-            index = index,
-            positionMs = if (rows[index].idx == state.currentIndex) state.positionMs else 0,
-            shuffle = state.shuffle,
-            repeatMode = state.repeatMode,
-            list = state.queueAnchor?.let { anchor ->
-                val listRows = queue.loadList()
-                ListContext(listRows.map { it.song.toSong() }, ListContext.remapAnchor(listRows.map { it.idx }, anchor))
-            },
-            source = state.source,
-        )
+        // Mapping a long queue's rows is too much for the main thread.
+        return withContext(Dispatchers.Default) {
+            val index = rows.indexOfFirst { it.idx >= state.currentIndex }.takeIf { it >= 0 } ?: 0
+            SavedPlayback(
+                songs = rows.map { it.song.toSong() },
+                index = index,
+                positionMs = if (rows[index].idx == state.currentIndex) state.positionMs else 0,
+                shuffle = state.shuffle,
+                repeatMode = state.repeatMode,
+                list = state.queueAnchor?.let { anchor ->
+                    ListContext(listRows.map { it.song.toSong() }, ListContext.remapAnchor(listRows.map { it.idx }, anchor))
+                },
+                source = state.source,
+            )
+        }
     }
 
-    suspend fun recordPlay(songKey: String) =
-        history.insert(PlayEntity(songKey = songKey, playedAtMs = System.currentTimeMillis()))
+    suspend fun recordPlay(songKey: String) = history.recordPlay(songKey, System.currentTimeMillis())
 
     private companion object {
         const val TAG = "PlaybackStore"

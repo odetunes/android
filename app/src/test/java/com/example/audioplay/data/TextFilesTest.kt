@@ -14,6 +14,15 @@ class TextFilesTest {
     }
 
     @Test
+    fun `a file that isn't valid UTF-8 is read as Windows-1252`() {
+        // "Beyoncé – Déjà vu" as an older Windows tool saves it: é = E9, – = 96, à = E0.
+        val bytes = "Beyonc".toByteArray() + 0xE9.toByte() + " ".toByteArray() + 0x96.toByte() +
+            " D".toByteArray() + 0xE9.toByte() + "j".toByteArray() + 0xE0.toByte() + " vu".toByteArray()
+        assertEquals("Beyoncé – Déjà vu", TextFiles.decode(bytes))
+        assertEquals("Déjà vu", TextFiles.decode("Déjà vu".toByteArray()))
+    }
+
+    @Test
     fun `a file up to the limit is read whole`() {
         val text = "a".repeat(20_000) // longer than one read
         assertEquals(text, TextFiles.read(text.byteInputStream(), maxBytes = 20_000))

@@ -20,6 +20,7 @@ import com.example.audioplay.data.M3u
 import com.example.audioplay.data.TextFiles
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.Route
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,6 +55,8 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 false
             }
@@ -64,15 +67,27 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult // cancelled
         scope.launch {
-            val result = try {
+            // Each way it can fail says what went wrong: the file couldn't be
+            // read, isn't a playlist, or saving the playlist failed.
+            val (name, text) = try {
                 // Both read from the file's provider, off the main thread.
-                val (name, text) = withContext(Dispatchers.IO) {
+                withContext(Dispatchers.IO) {
                     playlistName(context, uri) to
                         context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, M3u.MAX_FILE_BYTES) }
                 }
-                text?.let { viewModel.importM3u(name, it) }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
-                null
+                currentTell("Couldn't read this file.")
+                return@launch
+            }
+            val result = try {
+                text?.let { viewModel.importM3u(name, it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                currentTell("Couldn't import the playlist.")
+                return@launch
             }
             when {
                 result == null -> currentTell("This file isn't a playlist.")

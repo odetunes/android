@@ -88,16 +88,18 @@ abstract class SongDao {
     /**
      * Brings the table in line with a fresh MediaStore scan. One transaction,
      * so the UI never sees a half-applied scan, and only changed rows are
-     * written (a rescan of an unchanged library writes nothing).
+     * written (a rescan of an unchanged library writes nothing). The table
+     * is matched against the scan once.
      *
-     * @return how many rows changed.
+     * @param allowRemovals false: if the scan would mark some song removed,
+     *   write nothing and return null, so the caller can confirm it first
+     *   (see LibraryMatcher.confirmed).
+     * @return how many rows changed, or null if held back for removals.
      */
-    /** Whether [scanned] would mark some song removed (see LibraryMatcher.removes). */
-    open suspend fun scanRemoves(scanned: List<ScannedFile>): Boolean = LibraryMatcher.removes(all(), scanned)
-
     @Transaction
-    open suspend fun applyScan(scanned: List<ScannedFile>, nowMs: Long, newKey: () -> String): Int {
+    open suspend fun applyScan(scanned: List<ScannedFile>, nowMs: Long, allowRemovals: Boolean, newKey: () -> String): Int? {
         val changes = LibraryMatcher.match(all(), scanned, nowMs, newKey)
+        if (!allowRemovals && LibraryMatcher.removesSongs(changes)) return null
         if (changes.isNotEmpty()) upsert(changes)
         return changes.size
     }
@@ -143,7 +145,19 @@ abstract class PlaylistDao {
     abstract suspend fun songs(playlistId: Long): List<PlaylistSong>
 
     @Insert
-    abstract suspend fun insert(playlist: PlaylistEntity): Long
+    protected abstract suspend fun insert(playlist: PlaylistEntity): Long
+
+    /**
+     * A new playlist holding [songKeys] in order, made in one transaction: it
+     * never exists without its songs, even if the app stops part way.
+     * @return its id.
+     */
+    @Transaction
+    open suspend fun create(playlist: PlaylistEntity, songKeys: List<String>): Long {
+        val id = insert(playlist)
+        if (songKeys.isNotEmpty()) append(id, songKeys)
+        return id
+    }
 
     @Query("UPDATE playlists SET name = :name WHERE id = :id")
     abstract suspend fun rename(id: Long, name: String)
@@ -252,16 +266,46 @@ abstract class FavoriteDao {
 abstract class HistoryDao {
 
     @Insert
-    abstract suspend fun insert(play: PlayEntity)
+    protected abstract suspend fun insert(row: SongPlaysEntity)
 
-    /** Most recently played first, each song once. */
+    /** @return 1 if the song had a row, else 0. */
+    @Query("UPDATE song_plays SET plays = plays + 1, lastPlayedAtMs = MAX(lastPlayedAtMs, :atMs) WHERE songKey = :songKey")
+    protected abstract suspend fun countAnother(songKey: String, atMs: Long): Int
+
+    /**
+     * @return 1 if the song had a row, else 0. Keeps the higher count and
+     * the later time, so merging the same numbers twice changes nothing.
+     */
+    @Query(
+        """
+        UPDATE song_plays SET plays = MAX(plays, :plays), lastPlayedAtMs = MAX(lastPlayedAtMs, :lastPlayedAtMs)
+        WHERE songKey = :songKey
+        """,
+    )
+    protected abstract suspend fun raiseTo(songKey: String, plays: Int, lastPlayedAtMs: Long): Int
+
+    /** Counts one more play of [songKey], at [atMs]. */
+    @Transaction
+    open suspend fun recordPlay(songKey: String, atMs: Long) {
+        // Update, else insert: SQLite's UPSERT needs Android 11, and the app runs on older.
+        if (countAnother(songKey, atMs) == 0) insert(SongPlaysEntity(songKey, plays = 1, lastPlayedAtMs = atMs))
+    }
+
+    /** Merges in counts from elsewhere (a backup): per song, the higher count and the later time. */
+    @Transaction
+    open suspend fun merge(rows: List<SongPlaysEntity>) {
+        for (row in rows) {
+            if (raiseTo(row.songKey, row.plays, row.lastPlayedAtMs) == 0) insert(row)
+        }
+    }
+
+    /** Most recently played first. */
     @Query(
         """
         SELECT s.* FROM songs s
-        JOIN (SELECT songKey, MAX(playedAtMs) AS lastPlayed FROM play_history GROUP BY songKey) h
-          ON h.songKey = s.key
+        JOIN song_plays p ON p.songKey = s.key
         WHERE $LISTED_SONG
-        ORDER BY h.lastPlayed DESC
+        ORDER BY p.lastPlayedAtMs DESC
         LIMIT :limit
         """,
     )
@@ -271,11 +315,9 @@ abstract class HistoryDao {
     @Query(
         """
         SELECT s.* FROM songs s
-        JOIN (SELECT songKey, COUNT(*) AS plays, MAX(playedAtMs) AS lastPlayed
-              FROM play_history GROUP BY songKey) h
-          ON h.songKey = s.key
+        JOIN song_plays p ON p.songKey = s.key
         WHERE $LISTED_SONG
-        ORDER BY h.plays DESC, h.lastPlayed DESC
+        ORDER BY p.plays DESC, p.lastPlayedAtMs DESC
         LIMIT :limit
         """,
     )
@@ -322,7 +364,7 @@ abstract class QueueDao {
         ORDER BY q.idx
         """,
     )
-    abstract suspend fun loadQueue(): List<QueuedSong>
+    protected abstract suspend fun loadQueue(): List<QueuedSong>
 
     /** The saved list behind the queue, skipping songs whose file is gone. */
     @Query(
@@ -333,11 +375,25 @@ abstract class QueueDao {
         ORDER BY l.idx
         """,
     )
-    abstract suspend fun loadList(): List<QueuedSong>
+    protected abstract suspend fun loadList(): List<QueuedSong>
 
     @Query("SELECT * FROM playback_state WHERE id = 0")
     abstract suspend fun loadState(): PlaybackStateEntity?
+
+    /**
+     * The saved position, queue and list behind it, read in one transaction,
+     * so a save landing between the reads can't mix two states. null if
+     * nothing was ever saved.
+     */
+    @Transaction
+    open suspend fun loadSaved(): SavedQueueRows? {
+        val state = loadState() ?: return null
+        return SavedQueueRows(state, loadQueue(), if (state.queueAnchor != null) loadList() else emptyList())
+    }
 }
+
+/** What [QueueDao.loadSaved] reads: the position, the queue, and the list behind it (empty: none). */
+data class SavedQueueRows(val state: PlaybackStateEntity, val queue: List<QueuedSong>, val list: List<QueuedSong>)
 
 @Dao
 abstract class HiddenDao {
@@ -451,7 +507,7 @@ abstract class BackupDao {
         """
         SELECT * FROM songs WHERE key IN (
             SELECT songKey FROM playlist_entries UNION SELECT songKey FROM favorites
-            UNION SELECT songKey FROM hidden_songs UNION SELECT songKey FROM play_history)
+            UNION SELECT songKey FROM hidden_songs UNION SELECT songKey FROM song_plays)
         """,
     )
     abstract suspend fun referencedSongs(): List<SongEntity>
@@ -469,8 +525,8 @@ abstract class BackupDao {
     @Query("SELECT * FROM hidden_songs ORDER BY hiddenAtMs")
     abstract suspend fun hidden(): List<HiddenSongEntity>
 
-    @Query("SELECT * FROM play_history ORDER BY playedAtMs")
-    abstract suspend fun history(): List<PlayEntity>
+    @Query("SELECT * FROM song_plays ORDER BY lastPlayedAtMs")
+    abstract suspend fun plays(): List<SongPlaysEntity>
 
     @Query("SELECT * FROM eq_presets ORDER BY id")
     abstract suspend fun eqPresets(): List<EqPresetEntity>
@@ -483,9 +539,6 @@ abstract class BackupDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertHidden(rows: List<HiddenSongEntity>)
-
-    @Insert
-    abstract suspend fun insertHistory(rows: List<PlayEntity>)
 
     @Insert
     abstract suspend fun insertEqPresets(rows: List<EqPresetEntity>)

@@ -81,9 +81,8 @@ object LibraryMatcher {
         return changes
     }
 
-    /** Whether applying [scanned] would mark some song removed (a present song no file matches). */
-    fun removes(existing: List<SongEntity>, scanned: List<ScannedFile>): Boolean =
-        match(existing, scanned, nowMs = 0) { "" }.any { it.removedAtMs != null }
+    /** Whether [changes] (from [match]) mark some song removed: a present song no file matched. */
+    fun removesSongs(changes: List<SongEntity>): Boolean = changes.any { it.removedAtMs != null }
 
     /**
      * Two scans a moment apart, read as one: everything in [second], plus the
