@@ -3,7 +3,8 @@
   The AudioPlay logo: a flat-topped headband whose long arms drop into two
   ear cups, mirrored left and right, about as tall as it is wide. Dark grey
   (#161616) on the background's white; the part over the background's dark
-  top is white instead, so the logo shows whole.
+  top is off-white (#F5F5F5, as the background) instead, so the logo shows whole.
+  Alternative off-white: #EBEBEB (see ic_launcher_background.xml).
   Kept inside the adaptive icon's 66dp safe zone (the launcher may cut the
   outer part to a circle, squircle or square).
 -->
@@ -48,20 +49,20 @@
             android:scaleY="1.05">
             <path
                 android:pathData="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99"
-                android:strokeColor="#FFFFFFFF"
+                android:strokeColor="#FFF5F5F5"
                 android:strokeWidth="4"
                 android:strokeLineJoin="round"
                 android:strokeLineCap="round" />
             <path
                 android:pathData="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z"
-                android:fillColor="#FFFFFFFF"
-                android:strokeColor="#FFFFFFFF"
+                android:fillColor="#FFF5F5F5"
+                android:strokeColor="#FFF5F5F5"
                 android:strokeWidth="4"
                 android:strokeLineJoin="round" />
             <path
                 android:pathData="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z"
-                android:fillColor="#FFFFFFFF"
-                android:strokeColor="#FFFFFFFF"
+                android:fillColor="#FFF5F5F5"
+                android:strokeColor="#FFF5F5F5"
                 android:strokeWidth="4"
                 android:strokeLineJoin="round" />
         </group>
