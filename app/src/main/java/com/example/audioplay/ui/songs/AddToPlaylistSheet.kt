@@ -8,19 +8,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.db.PlaylistSummary
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.SheetTitle
+import com.example.audioplay.ui.common.SheetTitleDefaults
 import com.example.audioplay.ui.common.songCount
 
 /** Picks the playlist to add a song to, or starts a new one. */
@@ -34,13 +32,7 @@ fun AddToPlaylistSheet(
 ) {
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Text(
-            "Add to playlist",
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .semantics { heading() },
-        )
+        SheetTitle("Add to playlist", Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "new") {
                 ListItem(

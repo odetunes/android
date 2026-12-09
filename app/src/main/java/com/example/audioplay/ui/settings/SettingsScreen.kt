@@ -1,6 +1,5 @@
 package com.example.audioplay.ui.settings
 
-import androidx.annotation.DrawableRes
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
 import android.net.Uri
@@ -11,14 +10,10 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.draw.scale
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.VolumeLevelling
 import com.example.audioplay.data.Crossfade
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.Switch
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -212,30 +207,3 @@ fun SettingsScreen(
 
 /** A tab's name, or "Last used" for null. */
 private fun startScreenLabel(tab: Tab?): String = tab?.label ?: "Last used"
-
-/**
- * A setting that's on or off. The switch is the row: a tap anywhere on it
- * flips it, and TalkBack reads it as one switch.
- */
-@Composable
-private fun SwitchRow(
-    title: String,
-    summary: String,
-    @DrawableRes icon: Int,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
-) {
-    ListItem(
-        modifier = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
-        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
-        supportingContent = { Text(summary) },
-        trailingContent = {
-            // Material's switch comes in one size; smaller here, to sit
-            // lightly in the row (the whole row is the touch target).
-            Switch(checked = checked, onCheckedChange = null, enabled = enabled, modifier = Modifier.scale(SWITCH_SCALE))
-        },
-    ) { Text(title) }
-}
-
-private const val SWITCH_SCALE = 0.7f

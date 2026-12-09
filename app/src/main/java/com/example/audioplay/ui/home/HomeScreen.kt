@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -35,7 +34,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -160,11 +158,14 @@ fun HomeScreen(
     // to rest the tab is reported. "At rest" (settledPage), not the page under
     // the finger: a tap from Library to Folder slides past the tabs between,
     // and reporting those would restart the slide each time.
-    // A new set or order of pages (Settings → Navigation) starts a new pager
-    // at the current page: a saved page number would now be another page.
+    // [tab] is the one saved state: the pager always starts at it and keeps
+    // no page number of its own. A saved one would be stale on coming back
+    // (e.g. a bar tap from Settings: [tab] is the tapped page, the saved page
+    // the one left), and reported at once, it would undo the tap. A new set
+    // or order of pages (Settings → Navigation) starts a new pager too.
     val currentTabs by rememberUpdatedState(tabs)
     val reportTab by rememberUpdatedState(onTabChange)
-    val pager = key(tabs) { rememberPagerState(initialPage = tabs.indexOf(tab).coerceAtLeast(0)) { currentTabs.size } }
+    val pager = remember(tabs) { PagerState(currentPage = tabs.indexOf(tab).coerceAtLeast(0)) { currentTabs.size } }
     LaunchedEffect(tab, pager) {
         val page = tabs.indexOf(tab)
         if (page >= 0 && pager.settledPage != page) pager.animateScrollToPage(page)

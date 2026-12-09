@@ -431,6 +431,7 @@ fun AppShell() {
                                     tabs = bar,
                                     selected = shownTab.takeIf { inTab },
                                     onSelect = ::selectTab,
+                                    compact = navLayout.compactBar,
                                     modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
                                 )
                             }

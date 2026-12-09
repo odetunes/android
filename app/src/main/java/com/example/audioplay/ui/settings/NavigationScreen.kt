@@ -104,6 +104,15 @@ fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: (
             SectionHeading("Header button", Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint("Tap the button to change it.")
             HeaderPreview(layout, onClick = { headerOpen = true })
+
+            SectionHeading("Style", Modifier.padding(SectionHeadingDefaults.PagePadding))
+            SwitchRow(
+                title = "Compact bar",
+                summary = "Only the open page shows its name, beside its icon. The bar takes less height. Large text always uses it.",
+                icon = null,
+                checked = layout.compactBar,
+                onCheckedChange = { onChange(layout.withCompactBar(it)) },
+            )
         }
     }
 

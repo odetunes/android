@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,6 +51,7 @@ import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SectionHeading
+import com.example.audioplay.ui.common.SheetTitle
 import com.example.audioplay.ui.common.SongRow
 import com.example.audioplay.ui.common.miniPlayerPadding
 import com.example.audioplay.ui.common.songCount
@@ -278,7 +278,7 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
                     }
                 }
                 Column(Modifier.padding(start = if (at == null) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                    SheetTitle(title)
                     if (at != null) {
                         OneLine(at)
                     }

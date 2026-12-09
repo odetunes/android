@@ -78,11 +78,11 @@ import com.example.audioplay.ui.common.formatDuration
  * How the mini player lays out, so a song's time (up to 59:59 | 59:59) is
  * never cut; a long artist name may be, in either style.
  *
- * The bar: in one row (cover, song, Previous, Play, Next, ✕), or in two
- * ([barTwoRows]) when the song's lines are taller than the one-row bar or
- * the time wouldn't fit beside the buttons (large text, a narrow screen):
- * cover, song and ✕ on top, with the whole width for the song, and the
- * playback buttons under them.
+ * The bar: in one row (cover, song, Previous, Play, Next, ✕), as tall as
+ * the song's lines need, or in two ([barTwoRows]) when the time wouldn't
+ * fit beside the buttons (large text on a narrow screen): cover, song and ✕
+ * on top, with the whole width for the song, and the playback buttons
+ * under them.
  *
  * The card: [CARD_WIDTH] wide, or wider when the time wouldn't fit across
  * it (large text). Its artwork stays square, so it grows taller as much.
@@ -119,7 +119,7 @@ fun rememberMiniPlayerLayout(startInset: Dp): MiniPlayerLayout {
             val oneRowText = windowWidth.toDp() - startInset - ISLAND_MARGIN * 2 - CAP_WIDTH * 2 -
                 TEXT_GAP - TEXT_END_GAP - button * 3 - CAP_GAP
             MiniPlayerLayout(
-                barTwoRows = topRow > ISLAND_HEIGHT || timeLine.width.toDp() > oneRowText,
+                barTwoRows = timeLine.width.toDp() > oneRowText,
                 barTopRowHeight = topRow,
                 cardWidth = maxOf(CARD_WIDTH, timeLine.width.toDp() + CARD_PADDING * 2),
             )

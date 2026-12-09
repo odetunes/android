@@ -10,7 +10,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
@@ -21,8 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.data.SortField
 import com.example.audioplay.data.SortOrder
@@ -45,11 +42,11 @@ fun SortSheet(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                    .padding(SheetTitleDefaults.Padding),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Sort", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                SheetTitle("Sort")
                 SingleChoiceSegmentedButtonRow {
                     listOf(true to "Asc", false to "Desc").forEachIndexed { i, (ascending, label) ->
                         SegmentedButton(
@@ -72,7 +69,8 @@ fun SortSheet(
                                 onClick = { onChange(current.copy(field = field)) },
                                 role = Role.RadioButton,
                             )
-                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                            // Lined up with the title.
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(selected = field == current.field, onClick = null)

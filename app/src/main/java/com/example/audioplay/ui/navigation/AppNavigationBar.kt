@@ -1,6 +1,25 @@
 package com.example.audioplay.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ShortNavigationBarItemDefaults
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -16,8 +35,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationItemIconPosition
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,14 +54,21 @@ import com.example.audioplay.ui.common.OneLine
  * none is, e.g. an album opened from one).
  *
  * While every page's name fits under its icon, it's Material's navigation
- * bar as usual. Once one doesn't (large text), the open page shows its name
- * beside its icon in a wider pill, and the others only their icon (TalkBack
- * still reads every name); a name too long even for the pill is cut with "…".
+ * bar as usual. Once one doesn't (large text), or always when [compact]
+ * (the user's choice: it's shorter), the open page shows its name beside
+ * its icon in a wider pill, and the others only their icon (TalkBack still
+ * reads every name); a name too long even for the pill is cut with "…".
  */
 @Composable
-fun AppNavigationBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
+fun AppNavigationBar(
+    tabs: List<Tab>,
+    selected: Tab?,
+    onSelect: (Tab) -> Unit,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
+) {
     BoxWithConstraints(modifier) {
-        if (namesFitUnderIcons(tabs, maxWidth)) {
+        if (!compact && namesFitUnderIcons(tabs, maxWidth)) {
             NavigationBar {
                 tabs.forEach { tab ->
                     NavigationBarItem(
@@ -56,7 +80,7 @@ fun AppNavigationBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, m
                 }
             }
         } else {
-            NamedPillBar(tabs, selected, onSelect, maxWidth)
+            CompactBar(tabs, selected, onSelect, maxWidth)
         }
     }
 }
@@ -67,56 +91,161 @@ fun AppNavigationBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, m
  */
 @Composable
 private fun namesFitUnderIcons(tabs: List<Tab>, barWidth: Dp): Boolean {
-    val measurer = rememberTextMeasurer()
+    val itemWidth = (barContentWidth(barWidth) - ITEM_GAP * (tabs.size - 1)) / tabs.size
+    return widestTabName(tabs) <= itemWidth
+}
+
+/** The bar's width less the side insets (e.g. a landscape cutout) it keeps clear. */
+@Composable
+private fun barContentWidth(barWidth: Dp): Dp {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
-    val style = MaterialTheme.typography.labelMedium // Material's navigation bar label
     val insets = NavigationBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal)
-    val sides = with(density) { (insets.getLeft(this, direction) + insets.getRight(this, direction)).toDp() }
-    return remember(tabs, barWidth, sides, style, density) {
-        val itemWidth = (barWidth - sides - ITEM_GAP * (tabs.size - 1)) / tabs.size
-        val widest = with(density) {
+    return barWidth - with(density) { (insets.getLeft(this, direction) + insets.getRight(this, direction)).toDp() }
+}
+
+/**
+ * The widest of the pages' names on one line, at the current text size, in
+ * the label style Material's navigation bar and rail both use. Each decides
+ * from it whether the names fit under their icons.
+ */
+@Composable
+internal fun widestTabName(tabs: List<Tab>): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.labelMedium
+    return remember(tabs, style, density) {
+        with(density) {
             tabs.maxOf { measurer.measure(it.label, style, maxLines = 1, softWrap = false).size.width }.toDp()
         }
-        widest <= itemWidth
     }
 }
 
 /**
- * The bar for large text: the open page as Material's horizontal item (icon
- * and name in one pill), taking the width it needs, up to what leaves each
- * other page room for its icon (never less than an equal share, so on a bar
- * too narrow even for that it's still there); the others share the rest
- * equally. Items
- * keep the normal bar's gaps, edges included, so the pill never meets the
- * screen edge.
+ * The compact bar: the open page's name opens beside its icon, in a pill,
+ * and the others show only their icon (TalkBack still reads every name).
+ * Changing page, the new name slides open as the old one slides shut, on
+ * the same curve, and the other icons move with them (see
+ * [LeftoverShareRow]). Items keep the normal bar's gaps, edges included, so
+ * the pill never meets the screen edge.
  */
 @Composable
-private fun NamedPillBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, barWidth: Dp) {
-    val room = barWidth - ITEM_GAP * (tabs.size + 1)
-    val pillMax = (room - ICON_ONLY_MIN_WIDTH * (tabs.size - 1)).coerceAtLeast(room / tabs.size)
+private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, barWidth: Dp) {
+    val room = barContentWidth(barWidth) - ITEM_GAP * (tabs.size + 1)
+    // Material's pill padding, or less on a bar too narrow for every icon to have it.
+    val pillPadding = ((room / tabs.size - ICON_SIZE) / 2).coerceIn(0.dp, PILL_HORIZONTAL_PADDING)
+    // The widest the open name can be while every other page keeps its icon;
+    // a longer one is cut with "…".
+    val nameMaxWidth = (room - (ICON_SIZE + pillPadding * 2) * tabs.size - ICON_TO_NAME).coerceAtLeast(0.dp)
     Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(ITEM_GAP),
-            verticalAlignment = Alignment.CenterVertically,
+        LeftoverShareRow(
+            gap = ITEM_GAP,
             modifier = Modifier
                 .windowInsetsPadding(NavigationBarDefaults.windowInsets)
                 .fillMaxWidth()
-                .padding(horizontal = ITEM_GAP)
                 .defaultMinSize(minHeight = SHORT_BAR_HEIGHT)
                 .selectableGroup(),
         ) {
             tabs.forEach { tab ->
-                val open = tab == selected
-                ShortNavigationBarItem(
-                    selected = open,
-                    onClick = { onSelect(tab) },
-                    // Without its name shown, the icon names the page (TalkBack).
-                    icon = { Icon(painterResource(tab.icon), contentDescription = if (open) null else tab.label) },
-                    label = if (open) ({ OneLine(tab.label) }) else null,
-                    iconPosition = NavigationItemIconPosition.Start,
-                    modifier = if (open) Modifier.widthIn(max = pillMax) else Modifier.weight(1f),
-                )
+                key(tab) {
+                    CompactBarItem(tab, open = tab == selected, onClick = { onSelect(tab) }, pillPadding, nameMaxWidth)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One page of [CompactBar]: its icon, and while [open] its name beside it,
+ * in Material's pill (the short navigation bar's horizontal item: its
+ * colours, sizes, spacing and motion). The name opens and closes by width,
+ * so the item's width follows it frame by frame. The icon names the page
+ * for TalkBack, so it's read the same whether the name is showing or not.
+ */
+@Composable
+private fun CompactBarItem(tab: Tab, open: Boolean, onClick: () -> Unit, pillPadding: Dp, nameMaxWidth: Dp) {
+    val colors = ShortNavigationBarItemDefaults.colors()
+    // Material's spatial motion is a spring, which passes 0 and 1 slightly
+    // before settling; past either end there's nothing more to show or hide.
+    val reveal by animateFloatAsState(if (open) 1f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec())
+    val shown = { reveal.coerceIn(0f, 1f) }
+    val interactions = remember { MutableInteractionSource() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.selectable(
+            selected = open,
+            onClick = onClick,
+            role = Role.Tab,
+            interactionSource = interactions,
+            indication = null,
+        ),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(CircleShape)
+                .drawBehind { drawRect(colors.selectedIndicatorColor, alpha = shown()) }
+                .indication(interactions, ripple())
+                .padding(horizontal = pillPadding, vertical = PILL_VERTICAL_PADDING),
+        ) {
+            Icon(
+                painterResource(tab.icon),
+                contentDescription = tab.label,
+                tint = colors.iconColor(selected = open, enabled = true),
+            )
+            OneLine(
+                tab.label,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.selectedTextColor,
+                modifier = Modifier
+                    .clipToBounds()
+                    .widthFraction(shown)
+                    .graphicsLayer { alpha = shown() }
+                    .clearAndSetSemantics {}
+                    .padding(start = ICON_TO_NAME)
+                    .widthIn(max = nameMaxWidth),
+            )
+        }
+    }
+}
+
+/**
+ * Takes [fraction] of the width its content needs (the content keeps its
+ * full width, from the start edge: clip what's past the end). The content
+ * is measured at its own width, not the room it's in, so this matches the
+ * width it reports to its row; it must set its own maximum. Read at layout,
+ * so an animated fraction moves it without recomposing.
+ */
+private fun Modifier.widthFraction(fraction: () -> Float): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+    layout((placeable.width * fraction()).roundToInt(), placeable.height) { placeable.placeRelative(0, 0) }
+}
+
+/**
+ * A row of items [gap] apart and from its edges, each as wide as it needs
+ * plus an equal share of the room left over. As one item's need changes
+ * (a name opening or closing), every position follows it on the same curve,
+ * so nothing jumps or turns back.
+ */
+@Composable
+private fun LeftoverShareRow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val count = measurables.size
+        if (count == 0) return@Layout layout(constraints.maxWidth, constraints.minHeight) {}
+        val gapPx = gap.roundToPx()
+        val needs = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val leftover = (constraints.maxWidth - gapPx * (count + 1) - needs.sum()).coerceAtLeast(0)
+        val placeables = measurables.mapIndexed { i, measurable ->
+            // The pixels that don't divide evenly go one each to the first items.
+            val width = needs[i] + leftover / count + if (i < leftover % count) 1 else 0
+            measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        }
+        val height = maxOf(constraints.minHeight, placeables.maxOf { it.height })
+        layout(constraints.maxWidth, height) {
+            var x = gapPx
+            placeables.forEach {
+                it.placeRelative(x, (height - it.height) / 2)
+                x += it.width + gapPx
             }
         }
     }
@@ -125,8 +254,15 @@ private fun NamedPillBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Uni
 /** The space Material's navigation bar leaves between its items. */
 private val ITEM_GAP = 8.dp
 
-/** A page shown as just its icon: a full touch target. */
-private val ICON_ONLY_MIN_WIDTH = 48.dp
+/** Material's navigation icon size. */
+private val ICON_SIZE = 24.dp
+
+/** Material's pill around a horizontal item: 40dp tall, 16dp either side. */
+private val PILL_HORIZONTAL_PADDING = 16.dp
+private val PILL_VERTICAL_PADDING = 8.dp
+
+/** Material's space between a horizontal item's icon and its name. */
+private val ICON_TO_NAME = 4.dp
 
 /** Material's short navigation bar height (the bar with horizontal items). */
 private val SHORT_BAR_HEIGHT = 64.dp

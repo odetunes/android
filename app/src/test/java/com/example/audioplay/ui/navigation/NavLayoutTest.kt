@@ -52,8 +52,16 @@ class NavLayoutTest {
             default,
             default.remove(Tab.FOLDERS).add(Tab.SEARCH),
             default.move(4, 0).withHeader(HeaderButton.Page(Tab.QUEUE)),
+            default.withCompactBar(true).remove(Tab.FOLDERS),
         )
         layouts.forEach { assertEquals(it, NavLayout.decode(it.encode())) }
+    }
+
+    @Test fun `the compact bar is kept through changes, and older saves read as off`() {
+        val compact = default.withCompactBar(true)
+        assertTrue(compact.remove(Tab.FOLDERS).add(Tab.SEARCH).move(0, 2).withHeader(HeaderButton.Settings).compactBar)
+        assertEquals("LIBRARY,PLAYLISTS,ARTISTS,ALBUMS,FOLDERS;SEARCH", default.encode())
+        assertFalse(NavLayout.decode(default.encode()).compactBar)
     }
 
     @Test fun `anything unusable reads as the default`() {

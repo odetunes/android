@@ -55,6 +55,8 @@ import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.ScrollingContent
+import com.example.audioplay.ui.common.SheetTitle
+import com.example.audioplay.ui.common.SheetTitleDefaults
 import com.example.audioplay.ui.common.ValueSlider
 import kotlin.math.roundToInt
 
@@ -213,6 +215,7 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        SheetTitle("Presets", Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "save") {
                 ListItem(
