@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -101,7 +102,7 @@ fun MiniPlayer(
     ) {
         Box(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
-            // The cover fills the left cap, cut by its curve (the note shows when there's none).
+            // The cover fills the left cap, a circle (the note shows when there's none).
             // With no cover, the accent colour, not a dark gap.
             Artwork(
                 nowPlaying.art,
@@ -109,7 +110,7 @@ fun MiniPlayer(
                 corner = 0.dp,
                 background = noArtBackground(),
                 noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.cap(CapSide.START),
+                modifier = Modifier.cap(),
             )
             Column(Modifier.weight(1f).padding(start = TEXT_GAP, end = 4.dp)) {
                 Text(
@@ -130,12 +131,10 @@ fun MiniPlayer(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .cap(CapSide.END)
+                    .cap()
                     .background(LocalContentColor.current.copy(alpha = CAP_SHADE_ALPHA)),
             ) {
-                // Nudged towards the straight edge: the curve cuts the cap's box, so
-                // its middle looks off towards the curve.
-                IconButton(onClick = onClose, modifier = Modifier.offset(x = CLOSE_NUDGE)) {
+                IconButton(onClick = onClose) {
                     Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
                 }
             }
@@ -296,8 +295,6 @@ private val CARD_CLOSE_CENTRE = 19.dp
 /** How far the ✕ button's box moves out past the corner square to put its centre there. */
 private val closeInset get() = BUTTON_SIZE / 2 - CARD_CLOSE_CENTRE
 
-/** The bar's ✕: moved this far towards the bar's end, off its cap's middle. */
-private val CLOSE_NUDGE = 3.dp
 private val CARD_PADDING = 12.dp
 
 /**
@@ -333,47 +330,19 @@ private const val SUBTITLE_ALPHA = 0.7f
 private val CAP_GAP = 6.dp
 
 /**
- * The two ends of the bar: from its straight outer edge to a half-oval curve.
- * The curve meets the top and bottom [CAP_CURVE_START] of the bar's height in,
- * and reaches furthest, [CAP_WIDTH], at the middle. The cap's box is the
- * rectangle up to that furthest point, so what's in it (the note, the ✕) is
- * centred on the visible part.
+ * The two ends of the bar: each a circle in its round end (the bar is a
+ * pill), [CAP_INSET] in from its edge all round: the same centre as the end's
+ * curve, so the gap is even. The cover sits in the left one, the ✕ in the right.
  */
-private enum class CapSide { START, END }
-
-private const val CAP_CURVE_START = 0.4f
-private val CAP_WIDTH = ISLAND_HEIGHT * 0.75f
+private val CAP_WIDTH = ISLAND_HEIGHT
+private val CAP_INSET = 4.dp
 private const val CAP_SHADE_ALPHA = 0.12f
 
-private fun Modifier.cap(side: CapSide) = this
+private fun Modifier.cap() = this
     .fillMaxHeight()
     .width(CAP_WIDTH)
-    // The bar's own rounded outer corners, then the curve.
-    .clip(
-        if (side == CapSide.START) RoundedCornerShape(topStart = ISLAND_CORNER, bottomStart = ISLAND_CORNER)
-        else RoundedCornerShape(topEnd = ISLAND_CORNER, bottomEnd = ISLAND_CORNER),
-    )
-    .clip(CapShape(side))
-
-/** The half-oval cap as a shape; built once per size, as all Compose shapes are. */
-private class CapShape(private val side: CapSide) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val curveStart = size.height * CAP_CURVE_START
-        val bulge = size.width - curveStart // how far the curve reaches past where it starts
-        val path = Path().apply {
-            moveTo(0f, 0f)
-            lineTo(curveStart, 0f)
-            // The right half of an oval centred on the curve's start line.
-            arcTo(Rect(curveStart - bulge, 0f, curveStart + bulge, size.height), -90f, 180f, forceMoveTo = false)
-            lineTo(0f, size.height)
-            close()
-        }
-        // START reads left to right (in a right-to-left language, the caps swap with the layout).
-        val start = (side == CapSide.START) == (layoutDirection == LayoutDirection.Ltr)
-        if (!start) path.transform(Matrix().apply { scale(-1f, 1f); translate(-size.width, 0f) })
-        return Outline.Generic(path)
-    }
-}
+    .padding(CAP_INSET)
+    .clip(CircleShape)
 
 /**
  * "0:42 | 3:15 · Artist", led by "≡ Queue ·" while a queue is active: so

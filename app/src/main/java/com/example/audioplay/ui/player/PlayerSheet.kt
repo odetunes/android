@@ -70,9 +70,9 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-/** The mini player bar: a rounded rectangle floating above the tabs, full width. */
+/** The mini player bar: a pill floating above the tabs, full width. */
 internal val ISLAND_HEIGHT = 64.dp
-internal val ISLAND_CORNER = 8.dp
+internal val ISLAND_CORNER = ISLAND_HEIGHT / 2
 
 /** The mini player card: artwork over the controls, in a corner. */
 internal val CARD_WIDTH = 152.dp
