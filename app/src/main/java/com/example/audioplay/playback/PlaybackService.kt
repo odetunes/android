@@ -21,7 +21,18 @@ import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import com.example.audioplay.playback.gain.LevellingAudioProcessor
 import com.example.audioplay.playback.gain.ReplayGain
 import androidx.media3.session.MediaSession
-import androidx.media3.session.MediaSessionService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import com.example.audioplay.data.toSong
+import com.example.audioplay.playback.library.PlaylistRef
+import com.example.audioplay.playback.library.LibraryTree
+import com.example.audioplay.playback.library.LibrarySource
+import com.example.audioplay.playback.library.ArtProvider
+import com.google.common.collect.ImmutableList
+import androidx.media3.session.SessionError
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaLibraryService.MediaLibrarySession
+import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
@@ -66,9 +77,9 @@ import kotlinx.coroutines.launch
  * It also remembers the playlist, the list behind the queue and the position
  * across restarts, and counts plays for Recent / Top N.
  */
-class PlaybackService : MediaSessionService() {
+class PlaybackService : MediaLibraryService() {
 
-    private var session: MediaSession? = null
+    private var session: MediaLibrarySession? = null
     private lateinit var exo: ExoPlayer
     private lateinit var scoped: ScopedPlayer
 
@@ -188,8 +199,7 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        session = MediaSession.Builder(this, scoped)
-            .setCallback(SessionCallback())
+        session = MediaLibrarySession.Builder(this, scoped, SessionCallback())
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(MediaButtons.preferences(lockScreenButtons, player.shuffleModeEnabled, player.repeatMode))
             .build()
@@ -213,7 +223,76 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch { app.settings.volumeLevelling.collect { levelling.mode = it } }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    /** The library as media browsers (Android Auto) see it; read fresh on each request. */
+    private val tree by lazy {
+        LibraryTree(
+            source = object : LibrarySource {
+                override suspend fun songs() = app.database.songs().observeVisible().first().map { it.toSong() }
+                override suspend fun playlists() = app.playlistRepository.playlists().first()
+                    .map { PlaylistRef(it.playlist.id, it.playlist.name, it.songCount) }
+                override suspend fun playlistSongs(id: Long) = app.playlistRepository.songs(id).first().map { it.song }
+                override suspend fun favorites() = app.playlistRepository.favoriteSongs().first()
+                override suspend fun recent() = app.playlistRepository.recent(RECENT_IN_CAR).first()
+            },
+            artUri = { ArtProvider.uri(this, it.mediaStoreId) },
+        )
+    }
+
+    /** Runs [block] in the service's scope, as the future a session callback returns. */
+    private fun <T> future(block: suspend () -> T): ListenableFuture<T> {
+        val result = SettableFuture.create<T>()
+        serviceScope.launch {
+            try {
+                result.set(block())
+            } catch (e: CancellationException) {
+                result.cancel(false)
+                throw e
+            } catch (e: Exception) {
+                result.setException(e)
+            }
+        }
+        return result
+    }
+
+    /**
+     * Items a controller asks to play, made playable. From this app they carry
+     * their file address (see onAddMediaItems). From a media browser (Android
+     * Auto) they carry only a media id from [tree], or a voice search: a song
+     * tapped in a list plays that list from it ([single], one item set), a
+     * search plays its matches, and a plain song key plays that song.
+     */
+    // MediaItemsWithStartPosition is @UnstableApi.
+    @OptIn(UnstableApi::class)
+    private suspend fun resolve(items: List<MediaItem>, single: Boolean): MediaSession.MediaItemsWithStartPosition? {
+        if (items.all { it.requestMetadata.mediaUri != null }) return null // this app's own: as they are
+        val out = ArrayList<MediaItem>()
+        var start = 0
+        for (item in items) {
+            val query = item.requestMetadata.searchQuery
+            when {
+                item.requestMetadata.mediaUri != null -> out += item.buildUpon().setUri(item.requestMetadata.mediaUri).build()
+                query != null -> {
+                    out += tree.voiceSearch(query).map { it.toMediaItem() }
+                    // Just "play music": the whole library, shuffled.
+                    if (query.isBlank()) exo.shuffleModeEnabled = true
+                }
+                else -> {
+                    val inList = tree.playable(item.mediaId)
+                    when {
+                        inList != null && single -> {
+                            out += inList.first.map { it.toMediaItem() }
+                            start = inList.second
+                        }
+                        inList != null -> out += inList.first[inList.second].toMediaItem()
+                        else -> tree.songs(LibraryTree.SONGS)?.firstOrNull { it.key == item.mediaId }?.let { out += it.toMediaItem() }
+                    }
+                }
+            }
+        }
+        return MediaSession.MediaItemsWithStartPosition(out, start, C.TIME_UNSET)
+    }
 
     override fun onDestroy() {
         session?.run {
@@ -623,7 +702,7 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
-    private inner class SessionCallback : MediaSession.Callback {
+    private inner class SessionCallback : MediaLibrarySession.Callback {
 
         /**
          * Decides what each connecting controller may do. Our own app also
@@ -638,7 +717,11 @@ class PlaybackService : MediaSessionService() {
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
         ): MediaSession.ConnectionResult {
-            if (controller.packageName != packageName) return super.onConnect(session, controller)
+            if (controller.packageName != packageName) {
+                // A media browser (Android Auto…) may show the covers it's given.
+                runCatching { ArtProvider.grant(this@PlaybackService, controller.packageName) }
+                return super.onConnect(session, controller)
+            }
             val commands = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
                 .add(SleepProtocol.SET)
                 .add(SleepProtocol.CANCEL)
@@ -739,24 +822,94 @@ class PlaybackService : MediaSessionService() {
             pendingSource = null
             setList(null) // also forgets a leftover song from a cleared queue
             publishExtras()
-            return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+            if (mediaItems.all { it.requestMetadata.mediaUri != null }) {
+                return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+            }
+            return future { resolve(mediaItems, single = mediaItems.size == 1)!! }
         }
 
+        @OptIn(UnstableApi::class)
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
         ): ListenableFuture<MutableList<MediaItem>> =
-            Futures.immediateFuture(
-                mediaItems.map { item ->
-                    item.buildUpon().setUri(item.requestMetadata.mediaUri).build()
-                }.toMutableList(),
-            )
+            if (mediaItems.all { it.requestMetadata.mediaUri != null }) {
+                Futures.immediateFuture(
+                    mediaItems.map { item ->
+                        item.buildUpon().setUri(item.requestMetadata.mediaUri).build()
+                    }.toMutableList(),
+                )
+            } else {
+                future { resolve(mediaItems, single = false)!!.mediaItems.toMutableList() }
+            }
+
+        // The library for media browsers (Android Auto): see LibraryTree.
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<MediaItem>> = future {
+            // "Recent" roots feed a car's start-up suggestions; resumption covers that.
+            if (params?.isRecent == true) LibraryResult.ofError(SessionError.ERROR_NOT_SUPPORTED)
+            else LibraryResult.ofItem(tree.item(LibraryTree.ROOT)!!, params)
+        }
+
+        override fun onGetItem(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            mediaId: String,
+        ): ListenableFuture<LibraryResult<MediaItem>> = future {
+            tree.item(mediaId)?.let { LibraryResult.ofItem(it, null) } ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = future {
+            tree.children(parentId)?.let { LibraryResult.ofItemList(it.page(page, pageSize), params) }
+                ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+        }
+
+        override fun onSearch(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<Void>> = future {
+            session.notifySearchResultChanged(browser, query, tree.searchResults(query).size, params)
+            LibraryResult.ofVoid()
+        }
+
+        override fun onGetSearchResult(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            query: String,
+            page: Int,
+            pageSize: Int,
+            params: MediaLibraryService.LibraryParams?,
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = future {
+            LibraryResult.ofItemList(tree.searchResults(query).page(page, pageSize), params)
+        }
+    }
+
+    /** One page of a list, as media browsers ask for them. */
+    private fun List<MediaItem>.page(page: Int, pageSize: Int): List<MediaItem> {
+        val from = page.toLong() * pageSize
+        return if (from >= size) emptyList() else subList(from.toInt(), minOf(size.toLong(), from + pageSize).toInt())
     }
 
     private companion object {
         const val QUEUE_SAVE_DELAY_MS = 1_000L
         const val TICK_MS = 15_000L
+
+        /** How many recently played songs the car lists. */
+        const val RECENT_IN_CAR = 50
 
         /** Player durations are C.TIME_UNSET (negative) until known. */
         fun Long.orZero() = if (this > 0) this else 0L

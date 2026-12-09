@@ -44,6 +44,12 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- "Play … on Ode Tunes" from the phone's assistant. -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <!-- exported: other apps and devices (Bluetooth, Android Auto, Wear,
@@ -52,10 +58,27 @@
             android:name=".playback.PlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
+            <!-- A media library: Android Auto and other media browsers list
+                 the music through it (the older MediaBrowserService action
+                 is what Android Auto looks for). -->
             <intent-filter>
-                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <!-- Song covers for media browsers such as Android Auto, which can't
+             read the music files; readable only once granted (ArtProvider). -->
+        <provider
+            android:name=".playback.library.ArtProvider"
+            android:authorities="${applicationId}.art"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <!-- Android Auto: this is a media app. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
 
         <!-- Media buttons (headsets, the widget) while the app may be closed:
              Media3 starts the playback service and passes the press on; Play

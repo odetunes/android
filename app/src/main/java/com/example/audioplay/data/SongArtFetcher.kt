@@ -1,5 +1,6 @@
 package com.example.audioplay.data
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
@@ -45,36 +46,12 @@ class SongArtFetcher(
 
     override suspend fun fetch(): FetchResult? = withContext(Dispatchers.IO) {
         val px = options.size.width.pxOrElse { DEFAULT_PX }
-        val bitmap = runCatching { load(px) }.getOrNull() ?: return@withContext null
+        val bitmap = runCatching { loadSongArt(options.context, data.uri, px) }.getOrNull() ?: return@withContext null
         ImageFetchResult(
             image = bitmap.asImage(),
             isSampled = true,
             dataSource = DataSource.DISK,
         )
-    }
-
-    private fun load(px: Int): Bitmap? {
-        val context = options.context
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Throws if the file has no artwork; runCatching above turns that into null.
-            return context.contentResolver.loadThumbnail(data.uri, Size(px, px), null)
-        }
-        val retriever = MediaMetadataRetriever()
-        try {
-            retriever.setDataSource(context, data.uri)
-            val bytes = retriever.embeddedPicture ?: return null
-            // Decode at a reduced size: full-size covers can be several MB each.
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-            var sample = 1
-            while (bounds.outWidth / (sample * 2) >= px && bounds.outHeight / (sample * 2) >= px) {
-                sample *= 2
-            }
-            val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-            return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-        } finally {
-            retriever.release()
-        }
     }
 
     class Factory : Fetcher.Factory<SongArt> {
@@ -89,5 +66,34 @@ class SongArtFetcher(
 
     private companion object {
         const val DEFAULT_PX = 256
+    }
+}
+
+/**
+ * A song's cover, about [px] square, or null if it has none. Android 10+ keeps
+ * a system thumbnail cache we can ask; older versions need us to read the
+ * picture embedded in the file's tags. Blocking: call it off the main thread.
+ * Used for the app's images ([SongArtFetcher]) and for other apps' (ArtProvider).
+ */
+fun loadSongArt(context: Context, uri: Uri, px: Int): Bitmap? {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        // Throws if the file has no artwork; callers turn that into null.
+        return context.contentResolver.loadThumbnail(uri, Size(px, px), null)
+    }
+    val retriever = MediaMetadataRetriever()
+    try {
+        retriever.setDataSource(context, uri)
+        val bytes = retriever.embeddedPicture ?: return null
+        // Decode at a reduced size: full-size covers can be several MB each.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= px && bounds.outHeight / (sample * 2) >= px) {
+            sample *= 2
+        }
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+    } finally {
+        retriever.release()
     }
 }
