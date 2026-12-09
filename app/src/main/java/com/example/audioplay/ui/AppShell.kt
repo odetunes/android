@@ -48,6 +48,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -395,8 +397,16 @@ fun AppShell() {
                 // Wide windows (landscape, tablets): the pages in a rail down the
                 // side instead of the bottom bar; hidden with it when a page covers
                 // the player. What the mini player blurs behind it: the whole page,
-                // bars and rail included.
-                Row(Modifier.fillMaxSize().hazeSource(haze)) {
+                // bars and rail included. Behind the open full player it's out
+                // of sight, so out of TalkBack's reach too: swiping stays in the
+                // player.
+                val pageCovered = showPlayer && playerSheet.isExpanded
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .hazeSource(haze)
+                        .semantics { if (pageCovered) hideFromAccessibility() },
+                ) {
                     if (railShown) {
                         AppNavigationRail(
                             tabs = bar,

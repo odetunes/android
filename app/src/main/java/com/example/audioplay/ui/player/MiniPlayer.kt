@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -109,14 +108,16 @@ fun rememberMiniPlayerLayout(startInset: Dp): MiniPlayerLayout {
     val windowWidth = LocalWindowInfo.current.containerSize.width
     val title = titleStyle()
     val subtitle = MaterialTheme.typography.bodySmall
-    return remember(measurer, density, windowWidth, startInset, title, subtitle) {
+    // Each playback button's width: Material's minimum touch target.
+    val button = LocalMinimumInteractiveComponentSize.current
+    return remember(measurer, density, windowWidth, startInset, title, subtitle, button) {
         with(density) {
             fun line(text: String, style: TextStyle) = measurer.measure(text, style, maxLines = 1).size
             val timeLine = line(SAMPLE_TIME, subtitle)
             val textHeight = (line(SAMPLE_TIME, title).height + timeLine.height).toDp()
             val topRow = maxOf(ISLAND_HEIGHT, textHeight + TEXT_VERTICAL_PADDING * 2)
             val oneRowText = windowWidth.toDp() - startInset - ISLAND_MARGIN * 2 - CAP_WIDTH * 2 -
-                TEXT_GAP - TEXT_END_GAP - BUTTON_SIZE * 3 - CAP_GAP
+                TEXT_GAP - TEXT_END_GAP - button * 3 - CAP_GAP
             MiniPlayerLayout(
                 barTwoRows = topRow > ISLAND_HEIGHT || timeLine.width.toDp() > oneRowText,
                 barTopRowHeight = topRow,
@@ -162,28 +163,26 @@ fun MiniPlayer(
             .clickable(onClickLabel = "Open player", onClick = onOpen),
     ) {
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
-                if (layout.barTwoRows) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth().height(layout.barTopRowHeight),
-                        ) {
-                            ArtCap(nowPlaying)
-                            SongLines(player, nowPlaying, queueActive, Modifier.weight(1f))
-                            CloseCap(onClose)
-                        }
-                        PlaybackButtons(player)
-                    }
-                } else {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
+            if (layout.barTwoRows) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().height(layout.barTopRowHeight),
+                    ) {
                         ArtCap(nowPlaying)
                         SongLines(player, nowPlaying, queueActive, Modifier.weight(1f))
-                        PlaybackButtons(player)
-                        // A little air between Next and the ✕.
-                        Spacer(Modifier.width(CAP_GAP))
                         CloseCap(onClose)
                     }
+                    PlaybackButtons(player)
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
+                    ArtCap(nowPlaying)
+                    SongLines(player, nowPlaying, queueActive, Modifier.weight(1f))
+                    PlaybackButtons(player)
+                    // A little air between Next and the ✕.
+                    Spacer(Modifier.width(CAP_GAP))
+                    CloseCap(onClose)
                 }
             }
             // Along the bottom, between the caps, lined up with the text.
@@ -242,8 +241,8 @@ private val SAMPLE_TIME = "${formatDuration(59 * 60_000L + 59_000L)} | ${formatD
 /** At least this much space above and below the song's lines. */
 private val TEXT_VERTICAL_PADDING = 6.dp
 
-/** The second row of the two-row bar: the playback buttons, and the progress line under them. */
-private val CONTROLS_ROW_HEIGHT = 52.dp
+/** The second row of the two-row bar: the 48dp playback buttons, and the progress line under them. */
+private val CONTROLS_ROW_HEIGHT = 56.dp
 
 /** Under the card's artwork: the playback buttons and the progress line. */
 private val CARD_CONTROLS_HEIGHT = 70.dp
@@ -279,57 +278,57 @@ fun MiniPlayerCard(
             .size(layout.cardWidth, layout.cardHeight)
             .clickable(onClickLabel = "Open player", onClick = onOpen),
     ) {
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
-                    Artwork(
-                        nowPlaying.art,
-                        size = null,
-                        corner = CARD_CORNER,
-                        background = noArtBackground(),
-                        noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        noteSpaceBelow = CARD_TEXT_HEIGHT, // clear of the name below
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                    // The ✕ towards the corner, where the quarter circle's visual
-                    // centre is, not its square's middle (which looks off towards the curve).
-                    Box(
-                        contentAlignment = Alignment.TopEnd,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .size(CARD_CLOSE_SIZE)
-                            .clip(RoundedCornerShape(topEnd = CARD_CORNER))
-                            .clip(CornerCapShape)
-                            .background(LocalContentColor.current.copy(alpha = CAP_SHADE_ALPHA)),
-                    ) {
-                        IconButton(onClick = onClose, modifier = Modifier.offset(x = closeInset, y = -closeInset)) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
-                        }
-                    }
-                    // The name and the bar's "0:42 | 3:15 · Artist" line, over the
-                    // artwork's bottom. The artwork fades into the card's own colour
-                    // there and the text keeps the card's text colour, so they
-                    // contrast in any theme (light fade + dark text, or the reverse).
-                    Column(
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, scrim.copy(alpha = SCRIM_ALPHA))))
-                            .padding(start = CARD_PADDING, end = CARD_PADDING, top = 20.dp, bottom = 8.dp),
-                    ) {
-                        Text(
-                            nowPlaying.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Subtitle(player, nowPlaying.artist, queueActive)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                Artwork(
+                    nowPlaying.art,
+                    size = null,
+                    corner = CARD_CORNER,
+                    background = noArtBackground(),
+                    noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    noteSpaceBelow = CARD_TEXT_HEIGHT, // clear of the name below
+                    modifier = Modifier.fillMaxSize(),
+                )
+                // The ✕ towards the corner, where the quarter circle's visual
+                // centre is, not its square's middle (which looks off towards the curve).
+                Box(
+                    contentAlignment = Alignment.TopEnd,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(CARD_CLOSE_SIZE)
+                        .clip(RoundedCornerShape(topEnd = CARD_CORNER))
+                        .clip(CornerCapShape)
+                        .background(LocalContentColor.current.copy(alpha = CAP_SHADE_ALPHA)),
+                ) {
+                    // Moves the button's box out past the corner square to put its centre there.
+                    val closeInset = LocalMinimumInteractiveComponentSize.current / 2 - CARD_CLOSE_CENTRE
+                    IconButton(onClick = onClose, modifier = Modifier.offset(x = closeInset, y = -closeInset)) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
                     }
                 }
-                Box(Modifier.padding(vertical = 4.dp)) { PlaybackButtons(player) }
-                ProgressLine(player, Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 6.dp))
+                // The name and the bar's "0:42 | 3:15 · Artist" line, over the
+                // artwork's bottom. The artwork fades into the card's own colour
+                // there and the text keeps the card's text colour, so they
+                // contrast in any theme (light fade + dark text, or the reverse).
+                Column(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, scrim.copy(alpha = SCRIM_ALPHA))))
+                        .padding(start = CARD_PADDING, end = CARD_PADDING, top = 20.dp, bottom = 8.dp),
+                ) {
+                    Text(
+                        nowPlaying.title,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Subtitle(player, nowPlaying.artist, queueActive)
+                }
             }
+            PlaybackButtons(player)
+            ProgressLine(player, Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 6.dp))
         }
     }
 }
@@ -397,9 +396,6 @@ private val CARD_TEXT_HEIGHT = 48.dp
 /** The card's ✕: its centre this far in from the corner (down and in). */
 private val CARD_CLOSE_CENTRE = 19.dp
 
-/** How far the ✕ button's box moves out past the corner square to put its centre there. */
-private val closeInset get() = BUTTON_SIZE / 2 - CARD_CLOSE_CENTRE
-
 private val CARD_PADDING = 12.dp
 
 /**
@@ -429,7 +425,6 @@ private fun ProgressLine(player: Player, modifier: Modifier = Modifier) {
 }
 
 private val PROGRESS_HEIGHT = 3.dp
-private val BUTTON_SIZE = 40.dp
 private val TEXT_GAP = 10.dp
 private const val SUBTITLE_ALPHA = 0.7f
 private val CAP_GAP = 6.dp

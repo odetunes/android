@@ -1,9 +1,5 @@
 package com.example.audioplay.ui.playlists
 
-import com.example.audioplay.ui.common.songFlash
-import com.example.audioplay.ui.common.rememberSongReveal
-import com.example.audioplay.ui.navigation.PlaySource
-import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,17 +7,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenu
-import com.example.audioplay.ui.common.rememberButtonsScrolledAway
-import com.example.audioplay.ui.common.PlayAllButtons
-import com.example.audioplay.ui.common.PlayAllActions
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
@@ -40,9 +33,18 @@ import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.NameDialog
+import com.example.audioplay.ui.common.PlayAllActions
+import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
+import com.example.audioplay.ui.common.ReorderHandle
 import com.example.audioplay.ui.common.SongRow
+import com.example.audioplay.ui.common.miniPlayerPadding
+import com.example.audioplay.ui.common.rememberButtonsScrolledAway
+import com.example.audioplay.ui.common.rememberSongReveal
+import com.example.audioplay.ui.common.reorderActions
 import com.example.audioplay.ui.common.songCount
+import com.example.audioplay.ui.common.songFlash
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
 import sh.calvin.reorderable.ReorderableItem
@@ -157,16 +159,17 @@ fun PlaylistScreen(
                                 onOptions = {
                                     onOptions(SongOptionsRequest(item.song, SongPlace.Playlist(playlistId, name, item.entryId)))
                                 },
-                                modifier = Modifier.songFlash(flash, item.song.key),
+                                modifier = Modifier
+                                    .songFlash(flash, item.song.key)
+                                    .reorderActions(index, items.size) { from, to ->
+                                        val moved = items.toMutableList().apply { add(to, removeAt(from)) }
+                                        items = moved
+                                        commitMove(viewModel, playlistId, saved.orEmpty(), moved, item)
+                                    },
                                 trailing = {
-                                    IconButton(
-                                        onClick = {},
-                                        modifier = Modifier.draggableHandle(
-                                            onDragStopped = { commitMove(viewModel, playlistId, saved.orEmpty(), latestItems, item) },
-                                        ),
-                                    ) {
-                                        Icon(painterResource(R.drawable.ic_drag_handle), contentDescription = "Drag to reorder")
-                                    }
+                                    ReorderHandle(
+                                        onDragStopped = { commitMove(viewModel, playlistId, saved.orEmpty(), latestItems, item) },
+                                    )
                                 },
                             )
                         }

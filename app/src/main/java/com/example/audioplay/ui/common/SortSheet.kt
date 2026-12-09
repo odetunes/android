@@ -21,6 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.data.SortField
 import com.example.audioplay.data.SortOrder
@@ -47,7 +49,7 @@ fun SortSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text("Sort", style = MaterialTheme.typography.titleLarge)
+                Text("Sort", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 SingleChoiceSegmentedButtonRow {
                     listOf(true to "Asc", false to "Desc").forEachIndexed { i, (ascending, label) ->
                         SegmentedButton(

@@ -80,6 +80,7 @@ import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.PlayAllActions
 import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
+import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.SortSheet
 import com.example.audioplay.ui.common.miniPlayerPadding
@@ -475,11 +476,7 @@ private fun PlaylistsTab(
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 8.dp, top = 8.dp),
             ) {
-                Text(
-                    "Your playlists",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                SectionHeading("Your playlists")
                 Row {
                     // An M3U file from another player or phone (see rememberPlaylistFiles).
                     TextButton(onClick = onImport) {

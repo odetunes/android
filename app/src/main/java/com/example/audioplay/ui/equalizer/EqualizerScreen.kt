@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -82,7 +83,11 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
         },
     ) { padding ->
         ScrollingContent(padding, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text("Tuning for ${state.output.name}", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Tuning for ${state.output.name}",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             Text(
                 if (state.ownSettings) {
                     "Each output keeps its own settings and switches automatically."

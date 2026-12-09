@@ -51,6 +51,7 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongRow
 import com.example.audioplay.ui.common.miniPlayerPadding
 import com.example.audioplay.ui.common.songCount
@@ -213,12 +214,7 @@ private fun LengthChoices(title: String, options: List<Long>, selected: Long, on
 private fun LazyListScope.section(title: String, caption: String) {
     item(key = "title:$title") {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics { heading() },
-            )
+            SectionHeading(title)
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -282,7 +278,7 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
                     }
                 }
                 Column(Modifier.padding(start = if (at == null) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                     if (at != null) {
                         OneLine(at)
                     }

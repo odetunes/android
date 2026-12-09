@@ -1,24 +1,16 @@
 package com.example.audioplay.ui.search
 
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
-import androidx.compose.foundation.lazy.rememberLazyListState
-import com.example.audioplay.ui.common.songFlash
-import com.example.audioplay.ui.common.rememberSongReveal
-import com.example.audioplay.ui.navigation.PlaySource
-import com.example.audioplay.ui.common.plusMiniPlayer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -49,12 +42,20 @@ import com.example.audioplay.data.SearchIndex
 import com.example.audioplay.data.SearchResults
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.GroupRow
+import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongRow
+import com.example.audioplay.ui.common.plusMiniPlayer
+import com.example.audioplay.ui.common.rememberSongReveal
 import com.example.audioplay.ui.common.songCount
+import com.example.audioplay.ui.common.songFlash
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.Dispatchers
@@ -234,11 +235,6 @@ private fun sectionSize(count: Int) = if (count > 0) count + 1 else 0
 private fun LazyListScope.section(title: String, visible: Boolean) {
     if (!visible) return
     item(key = "section:$title") {
-        Text(
-            title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
-        )
+        SectionHeading(title, Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
     }
 }

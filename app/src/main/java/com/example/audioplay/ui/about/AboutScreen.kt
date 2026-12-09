@@ -1,6 +1,5 @@
 package com.example.audioplay.ui.about
 
-import com.example.audioplay.ui.common.ScrollingContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +26,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.ScrollingContent
+import com.example.audioplay.ui.common.SectionHeading
+import com.example.audioplay.ui.common.SectionHeadingDefaults
 
 /** The app (logo, name, what it is, version) and who makes it. */
 @Composable
@@ -63,7 +65,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
             }
 
-            SectionHeading("About Developer")
+            SectionHeading("About Developer", Modifier.padding(SectionHeadingDefaults.PagePadding))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

@@ -51,6 +51,8 @@ import com.example.audioplay.R
 import com.example.audioplay.ui.common.ChoiceDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.ScrollingContent
+import com.example.audioplay.ui.common.SectionHeading
+import com.example.audioplay.ui.common.SectionHeadingDefaults
 import com.example.audioplay.ui.navigation.NavLayout
 import com.example.audioplay.ui.navigation.Tab
 import sh.calvin.reorderable.ReorderableItem
@@ -73,14 +75,14 @@ fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: (
         },
     ) { padding ->
         ScrollingContent(padding, Modifier.padding(bottom = 24.dp)) {
-            SectionTitle("Bottom bar")
+            SectionHeading("Bottom bar", Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint(
                 "Hold and drag sideways to reorder. " +
                     if (layout.canRemove) "× removes." else "It needs at least ${NavLayout.MIN}.",
             )
             BarEditor(layout, onChange)
 
-            SectionTitle("More")
+            SectionHeading("More", Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint(
                 (if (layout.canAdd) "Tap to add." else "The bar is full: remove one to add another.") +
                     " Anything not in the bar is in the sidebar.",
@@ -99,7 +101,7 @@ fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: (
                 }
             }
 
-            SectionTitle("Header button")
+            SectionHeading("Header button", Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint("Tap the button to change it.")
             HeaderPreview(layout, onClick = { headerOpen = true })
         }
@@ -238,16 +240,6 @@ private fun HeaderPreview(layout: NavLayout, onClick: () -> Unit) {
         }
         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = null, tint = dim, modifier = Modifier.padding(start = 8.dp))
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp),
-    )
 }
 
 @Composable

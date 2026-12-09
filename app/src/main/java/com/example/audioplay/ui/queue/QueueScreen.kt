@@ -1,18 +1,15 @@
 package com.example.audioplay.ui.queue
 
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,20 +27,22 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
-import com.example.audioplay.R
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.playback.QueueSnapshot
-import androidx.compose.foundation.layout.Row
 import com.example.audioplay.playback.rememberQueue
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.ReorderHandle
+import com.example.audioplay.ui.common.SectionHeading
+import com.example.audioplay.ui.common.miniPlayerPadding
+import com.example.audioplay.ui.common.reorderActions
 import com.example.audioplay.ui.common.songCount
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -80,12 +79,7 @@ fun QueuePage(connection: PlaybackConnection?) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 16.dp, end = 8.dp),
             ) {
-                Text(
-                    queueSummary(queue),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
-                )
+                SectionHeading(queueSummary(queue), Modifier.weight(1f))
                 TextButton(onClick = connection::clearQueue) { Text("Clear") }
             }
         }
@@ -141,12 +135,12 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
             )
         }
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
-            items(items, key = { it.key }) { item ->
+            itemsIndexed(items, key = { _, item -> item.key }) { position, item ->
                 ReorderableItem(reorderState, key = item.key) {
+                    val reorderable = !queue.shuffled
                     QueueRow(
                         item = item,
                         isCurrent = item.index == queue.currentIndex,
-                        reorderable = !queue.shuffled,
                         onClick = {
                             player.seekToDefaultPosition(item.index)
                             // Also prepares a stopped player (e.g. after ✕ in
@@ -154,16 +148,27 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
                             Util.handlePlayButtonAction(player)
                         },
                         onRemove = { player.removeMediaItem(item.index) },
-                        handle = Modifier.draggableHandle(
-                            onDragStarted = { dragFrom = item.index },
-                            onDragStopped = {
-                                val from = dragFrom
-                                val to = latestItems.indexOfFirst { it.key == item.key }
-                                dragFrom = null
-                                // Unshuffled, list position == queue position.
-                                if (from != null && to >= 0 && from != to) player.moveMediaItem(from, to)
-                            },
-                        ),
+                        // Unshuffled, list position == queue position.
+                        modifier = if (reorderable) {
+                            Modifier.reorderActions(position, items.size) { from, to -> player.moveMediaItem(from, to) }
+                        } else {
+                            Modifier
+                        },
+                        handle = if (reorderable) {
+                            {
+                                ReorderHandle(
+                                    onDragStarted = { dragFrom = item.index },
+                                    onDragStopped = {
+                                        val from = dragFrom
+                                        val to = latestItems.indexOfFirst { it.key == item.key }
+                                        dragFrom = null
+                                        if (from != null && to >= 0 && from != to) player.moveMediaItem(from, to)
+                                    },
+                                )
+                            }
+                        } else {
+                            null
+                        },
                     )
                 }
             }
@@ -175,10 +180,10 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
 private fun QueueRow(
     item: QueueItem,
     isCurrent: Boolean,
-    reorderable: Boolean,
     onClick: () -> Unit,
     onRemove: () -> Unit,
-    handle: Modifier,
+    modifier: Modifier = Modifier,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     // The latest callback, not the one from when this row first appeared:
     // the item's queue position changes as others are moved or removed.
@@ -201,6 +206,7 @@ private fun QueueRow(
     ) {
         ListItem(
             onClick = onClick,
+            modifier = modifier,
             colors = if (isCurrent) {
                 ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
             } else {
@@ -208,15 +214,7 @@ private fun QueueRow(
             },
             supportingContent = { OneLine(item.artist ?: UNKNOWN_ARTIST) },
             leadingContent = { Artwork(item.art) },
-            trailingContent = if (reorderable) {
-                {
-                    IconButton(onClick = {}, modifier = handle) {
-                        Icon(painterResource(R.drawable.ic_drag_handle), contentDescription = "Drag to reorder")
-                    }
-                }
-            } else {
-                null
-            },
+            trailingContent = handle,
         ) { OneLine(item.title) }
     }
 }
