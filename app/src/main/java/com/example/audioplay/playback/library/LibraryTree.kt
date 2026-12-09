@@ -1,5 +1,8 @@
 package com.example.audioplay.playback.library
 
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
 import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -179,9 +182,5 @@ class LibraryTree(private val source: LibrarySource, private val artUri: (Song) 
 
         /** "artist:" alone for songs with no artist tag. */
         fun artistId(name: String?) = ARTIST + (name ?: "")
-
-        private const val UNKNOWN_ALBUM = "Unknown album"
-        private const val UNKNOWN_ARTIST = "Unknown artist"
-        private const val VARIOUS_ARTISTS = "Various artists"
     }
 }

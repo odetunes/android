@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.common
 
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -133,7 +134,7 @@ fun SongRow(
         onLongClickLabel = "Song options",
         modifier = modifier.semantics { if (playing) stateDescription = "Now playing" },
         supporting = {
-            OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { "Unknown artist" })
+            OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { UNKNOWN_ARTIST })
         },
         leading = { Artwork(SongArt(song), playing = playing, moving = playing && LocalIsPlaying.current) },
         trailing = {

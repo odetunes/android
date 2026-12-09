@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.songs
 
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -70,7 +71,7 @@ fun SongOptionsSheet(
             // Which song this is about.
             ListItem(
                 leadingContent = { Artwork(SongArt(song)) },
-                supportingContent = { OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { "Unknown artist" }) },
+                supportingContent = { OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { UNKNOWN_ARTIST }) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             ) { OneLine(song.title) }
             HorizontalDivider()

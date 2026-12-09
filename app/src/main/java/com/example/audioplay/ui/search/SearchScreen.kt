@@ -1,5 +1,8 @@
 package com.example.audioplay.ui.search
 
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.example.audioplay.ui.common.songFlash
 import com.example.audioplay.ui.common.rememberSongReveal
@@ -133,7 +136,7 @@ fun SearchScreen(
                 section("Artists", results.artists.isNotEmpty())
                 items(results.artists, key = { "artist:${it.name}" }) { artist ->
                     GroupRow(
-                        artist.name ?: "Unknown artist",
+                        artist.name ?: UNKNOWN_ARTIST,
                         songCount(artist.songCount),
                         art = SongArt(artist.cover),
                         onClick = { onOpen(ArtistRoute(artist.name)) },
@@ -142,8 +145,8 @@ fun SearchScreen(
                 section("Albums", results.albums.isNotEmpty())
                 items(results.albums, key = { "album:${it.albumId}" }) { album ->
                     GroupRow(
-                        album.title ?: "Unknown album",
-                        album.artist ?: "Various artists",
+                        album.title ?: UNKNOWN_ALBUM,
+                        album.artist ?: VARIOUS_ARTISTS,
                         art = SongArt(album.cover),
                         onClick = { onOpen(AlbumRoute(album.albumId, album.title)) },
                     )

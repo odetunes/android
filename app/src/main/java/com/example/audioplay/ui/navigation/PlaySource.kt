@@ -1,5 +1,7 @@
 package com.example.audioplay.ui.navigation
 
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.data.Song
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.SerializationException
@@ -91,9 +93,9 @@ fun PlaySource.playingFrom(songs: List<Song>, playlists: Map<Long, String>, topL
     is PlaySource.Search -> PlayingFrom("$FROM search", "“$query”")
     is PlaySource.Playlist -> playlists[playlistId]?.let { PlayingFrom("$FROM playlist", it) }
     is PlaySource.Album ->
-        PlayingFrom("$FROM album", title ?: "Unknown album").takeIf { songs.any { it.albumId == albumId } }
+        PlayingFrom("$FROM album", title ?: UNKNOWN_ALBUM).takeIf { songs.any { it.albumId == albumId } }
     is PlaySource.Artist ->
-        PlayingFrom("$FROM artist", name ?: "Unknown artist").takeIf { songs.any { it.artist == name } }
+        PlayingFrom("$FROM artist", name ?: UNKNOWN_ARTIST).takeIf { songs.any { it.artist == name } }
     is PlaySource.Folder ->
         PlayingFrom("$FROM folder", path.trimEnd('/').ifEmpty { path }).takeIf { songs.any { it.folder == path } }
 }

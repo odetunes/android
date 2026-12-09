@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.queue
 
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -176,7 +177,7 @@ private fun QueueRow(
             } else {
                 ListItemDefaults.colors()
             },
-            supportingContent = { OneLine(item.artist ?: "Unknown artist") },
+            supportingContent = { OneLine(item.artist ?: UNKNOWN_ARTIST) },
             leadingContent = { Artwork(item.art) },
             trailingContent = if (reorderable) {
                 {

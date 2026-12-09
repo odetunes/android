@@ -1,11 +1,14 @@
 package com.example.audioplay.ui
 
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.ui.common.LocalMiniPlayerSpace
 import com.example.audioplay.ui.common.ArtistHeader
 import com.example.audioplay.ui.common.AlbumHeader
 import androidx.compose.runtime.key
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.activity.compose.BackHandler
 import com.example.audioplay.ui.common.BlurBehind
@@ -371,7 +374,16 @@ fun AppShell() {
                                     state = rememberSwipeToDismissBoxState(),
                                     backgroundContent = {},
                                     onDismiss = { data.dismiss() },
-                                ) { Snackbar(data) }
+                                ) {
+                                    // The theme's soft accent fill, not Material's inverted box.
+                                    Snackbar(
+                                        data,
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        actionColor = MaterialTheme.colorScheme.primary,
+                                        dismissActionContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    )
+                                }
                             }
                         }
                     },
@@ -428,7 +440,7 @@ fun AppShell() {
                             }
                             entry<ArtistRoute> { route ->
                                 SongsScreen(
-                                    title = route.name ?: "Unknown artist",
+                                    title = route.name ?: UNKNOWN_ARTIST,
                                     songs = remember(route) { library.artistSongs(route.name) },
                                     onBack = ::back,
                                     onPlay = playFrom(PlaySource.Artist(route.name)),
@@ -436,12 +448,12 @@ fun AppShell() {
                                     source = PlaySource.Artist(route.name),
                                     onOptions = openOptions,
                                     refresh = refresh,
-                                    header = { ArtistHeader(route.name ?: "Unknown artist", it) },
+                                    header = { ArtistHeader(route.name ?: UNKNOWN_ARTIST, it) },
                                 )
                             }
                             entry<AlbumRoute> { route ->
                                 SongsScreen(
-                                    title = route.title ?: "Unknown album",
+                                    title = route.title ?: UNKNOWN_ALBUM,
                                     songs = remember(route) { library.albumSongs(route.albumId) },
                                     onBack = ::back,
                                     onPlay = playFrom(PlaySource.Album(route.albumId, route.title)),
@@ -450,7 +462,7 @@ fun AppShell() {
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     header = { songs ->
-                                        AlbumHeader(route.title ?: "Unknown album", songs, onArtist = { open(ArtistRoute(it)) })
+                                        AlbumHeader(route.title ?: UNKNOWN_ALBUM, songs, onArtist = { open(ArtistRoute(it)) })
                                     },
                                 )
                             }

@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.player
 
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
@@ -197,7 +198,7 @@ fun PlayerScreen(
                         modifier = Modifier.basicMarquee(),
                     )
                     Text(
-                        nowPlaying.artist ?: "Unknown artist",
+                        nowPlaying.artist ?: UNKNOWN_ARTIST,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

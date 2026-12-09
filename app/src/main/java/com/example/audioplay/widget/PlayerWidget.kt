@@ -1,5 +1,6 @@
 package com.example.audioplay.widget
 
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -105,7 +106,7 @@ class PlayerWidget : GlanceAppWidget() {
                     style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                 )
                 Text(
-                    song?.artist ?: if (song == null) "Tap to open ${context.getString(R.string.app_name)}" else "Unknown artist",
+                    song?.artist ?: if (song == null) "Tap to open ${context.getString(R.string.app_name)}" else UNKNOWN_ARTIST,
                     maxLines = 1,
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
                 )

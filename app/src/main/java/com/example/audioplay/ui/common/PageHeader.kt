@@ -1,5 +1,7 @@
 package com.example.audioplay.ui.common
 
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -85,8 +87,8 @@ fun AlbumHeader(title: String, songs: List<Song>, onArtist: (name: String?) -> U
         art = songs.firstOrNull()?.let(::SongArt),
         title = title,
         link = when {
-            artists.size > 1 -> "Various artists"
-            else -> artist ?: "Unknown artist"
+            artists.size > 1 -> VARIOUS_ARTISTS
+            else -> artist ?: UNKNOWN_ARTIST
         },
         // Only one artist can be opened; "Unknown artist" (null) is a page too.
         onLink = if (artists.size == 1) ({ onArtist(artist) }) else null,

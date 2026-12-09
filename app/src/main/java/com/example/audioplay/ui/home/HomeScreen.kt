@@ -1,5 +1,8 @@
 package com.example.audioplay.ui.home
 
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
 import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.common.plusMiniPlayer
 import com.example.audioplay.ui.common.miniPlayerPadding
@@ -202,7 +205,7 @@ fun HomeScreen(
                             artistView,
                             key = { "artist:${it.name}" },
                             label = artistSort.sectionLabel(SortKeysFor.artists),
-                            title = { it.name ?: "Unknown artist" },
+                            title = { it.name ?: UNKNOWN_ARTIST },
                             subtitle = { songCount(it.songCount) },
                             art = { SongArt(it.cover) },
                             round = true,
@@ -218,8 +221,8 @@ fun HomeScreen(
                             albumView,
                             key = { it.albumId },
                             label = albumSort.sectionLabel(SortKeysFor.albums),
-                            title = { it.title ?: "Unknown album" },
-                            subtitle = { listOfNotNull(it.artist ?: "Various artists", it.year?.toString()).joinToString(" · ") },
+                            title = { it.title ?: UNKNOWN_ALBUM },
+                            subtitle = { listOfNotNull(it.artist ?: VARIOUS_ARTISTS, it.year?.toString()).joinToString(" · ") },
                             art = { SongArt(it.cover) },
                             onClick = { onOpen(AlbumRoute(it.albumId, it.title)) },
                         )
