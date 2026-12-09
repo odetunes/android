@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import com.example.audioplay.data.db.SongEntity
+import kotlinx.serialization.Serializable
 
 /** MediaStore's table of audio files (all storage volumes). */
 internal val AUDIO_COLLECTION: Uri =
@@ -15,6 +16,7 @@ internal val AUDIO_COLLECTION: Uri =
     }
 
 /** One song on the device, as the app uses it. */
+@Serializable // saved with the screen state that holds one (an open song's options)
 data class Song(
     /** Our stable identity (see LibraryMatcher). Playlists etc. point at this. */
     val key: String,

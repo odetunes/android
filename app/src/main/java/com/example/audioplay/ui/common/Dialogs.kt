@@ -1,7 +1,11 @@
 package com.example.audioplay.ui.common
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +26,28 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 
+/**
+ * The app's dialog: Material's AlertDialog with the app blurred behind it
+ * (see [BlurBehind]) and its [text] scrolling when it's taller than the
+ * room (landscape, large text). Every dialog in the app is one.
+ */
+@Composable
+fun AppDialog(
+    title: String,
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
+    text: @Composable ColumnScope.() -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { BlurBehind(); Text(title) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState()), content = text) },
+        confirmButton = confirmButton,
+        dismissButton = dismissButton,
+    )
+}
+
 /** Asks for a name (a new playlist, a rename). Blank names can't be saved. */
 @Composable
 fun NameDialog(
@@ -39,9 +65,9 @@ fun NameDialog(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
-    AlertDialog(
+    AppDialog(
+        title = title,
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text(title) },
         text = {
             OutlinedTextField(
                 value = value,
@@ -67,9 +93,9 @@ fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    AppDialog(
+        title = title,
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text(title) },
         text = { Text(text) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }

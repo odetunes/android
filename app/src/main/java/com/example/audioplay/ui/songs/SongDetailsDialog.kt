@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,7 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.data.Song
-import com.example.audioplay.ui.common.BlurBehind
+import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.formatDuration
 import com.example.audioplay.ui.library.LibraryViewModel
 import kotlinx.coroutines.Dispatchers
@@ -57,11 +54,11 @@ fun SongDetailsDialog(song: Song, library: LibraryViewModel, onDismiss: () -> Un
     val scope = rememberCoroutineScope()
     val facts by produceState(FileFacts(), song) { value = readFacts(context, song, library) }
 
-    AlertDialog(
+    AppDialog(
+        title = "Details",
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text("Details") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Fact("Title", song.title)
                 FactPair("Artist" to song.artist, "Album" to song.album)
                 FactPair("Year" to song.year?.toString(), "Track" to song.track?.let(::trackLabel))

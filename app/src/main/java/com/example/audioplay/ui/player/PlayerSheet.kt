@@ -1,30 +1,9 @@
 package com.example.audioplay.ui.player
 
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.util.lerp
-import com.example.audioplay.data.MiniPlayerStyle
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.geometry.Rect
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
-import com.example.audioplay.data.CardCorner
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -33,50 +12,76 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.snapTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import com.example.audioplay.data.CardCorner
+import com.example.audioplay.data.MiniPlayerStyle
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** The mini player bar: a pill floating above the tabs, full width. */
+/**
+ * The mini player bar: a pill floating above the tabs, full width, this tall
+ * in one row (taller in two: see MiniPlayerLayout), [ISLAND_MARGIN] in from the
+ * screen's sides.
+ */
 internal val ISLAND_HEIGHT = 64.dp
 internal val ISLAND_CORNER = ISLAND_HEIGHT / 2
+internal val ISLAND_MARGIN = 8.dp
 
-/** The mini player card: artwork over the controls, in a corner. */
+/** The mini player card: artwork over the controls, in a corner; this wide or wider (see MiniPlayerLayout). */
 internal val CARD_WIDTH = 152.dp
-internal val CARD_HEIGHT = 222.dp
 internal val CARD_CORNER = 16.dp
 
 /**
@@ -86,16 +91,17 @@ internal val CARD_CORNER = 16.dp
  */
 private class Island(val width: Dp?, val height: Dp, val corner: Dp, val margin: Dp, val gap: Dp)
 
-private fun MiniPlayerStyle.island() = when (this) {
-    MiniPlayerStyle.BAR -> Island(width = null, height = ISLAND_HEIGHT, corner = ISLAND_CORNER, margin = 8.dp, gap = 4.dp)
-    MiniPlayerStyle.CARD -> Island(width = CARD_WIDTH, height = CARD_HEIGHT, corner = CARD_CORNER, margin = 8.dp, gap = 8.dp)
+private fun MiniPlayerStyle.island(layout: MiniPlayerLayout) = when (this) {
+    MiniPlayerStyle.BAR -> Island(width = null, height = layout.barHeight, corner = ISLAND_CORNER, margin = ISLAND_MARGIN, gap = 4.dp)
+    MiniPlayerStyle.CARD -> Island(width = layout.cardWidth, height = layout.cardHeight, corner = CARD_CORNER, margin = 8.dp, gap = 8.dp)
 }
 
 /**
  * How much of the screen's bottom (above the tabs) the collapsed player
- * covers there; the card in a top corner covers none of it.
+ * covers there, sized as [layout] says; the card in a top corner covers
+ * none of it.
  */
-fun MiniPlayerStyle.space(): Dp = island().let { it.height + it.gap * 2 }
+fun MiniPlayerStyle.space(layout: MiniPlayerLayout): Dp = island(layout).let { it.height + it.gap * 2 }
 
 /** Where the sheet rests: the mini player, the full player, or slid away below the mini player's spot. */
 enum class PlayerSheetValue { Collapsed, Expanded, Closed }
@@ -173,8 +179,11 @@ fun rememberPlayerSheetState(): PlayerSheetState {
  *
  * @param topBarBottom where the top bar ends, in px from the screen's top:
  *   the card's top corners are just below it.
- * @param bottomBarHeight the bottom bar's height in px: the collapsed sheet
- *   stops above it.
+ * @param startInset, endInset, bottomInset what's at the page's start, end
+ *   and bottom edges, in px: the navigation rail, the system bars, the
+ *   bottom bar. The collapsed mini player stays within them; the full
+ *   player covers them.
+ * @param layout the mini player's size (the bar's height, the card's size).
  * @param loaded whether a song is in the player now (the sheet may still
  *   show the last one while sliding away after it's gone).
  * @param onClose called when the sheet is swiped away (it then rests at
@@ -192,8 +201,11 @@ fun PlayerSheet(
     onCorner: (CardCorner) -> Unit,
     screenWidth: Int,
     screenHeight: Int,
+    startInset: Int,
+    endInset: Int,
+    bottomInset: Int,
     topBarBottom: Int,
-    bottomBarHeight: Int,
+    layout: MiniPlayerLayout,
     loaded: Boolean,
     onClose: () -> Unit,
     mini: @Composable () -> Unit,
@@ -203,21 +215,25 @@ fun PlayerSheet(
     val drag = state.drag
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnCorner by rememberUpdatedState(onCorner)
-    val island = style.island()
+    val island = style.island(layout)
     val isCard = style == MiniPlayerStyle.CARD
     val density = LocalDensity.current
-    val miniHeight = with(density) { style.space().roundToPx() }
-    // The collapsed sheet's width: the screen's for the bar, the card and its margins for the card.
-    val collapsedWidth = island.width?.let { with(density) { (it + island.margin * 2).roundToPx() } } ?: screenWidth
+    val miniHeight = with(density) { style.space(layout).roundToPx() }
+    // The collapsed sheet's width: the page's (the screen's, within its
+    // start and end edges) for the bar, the card and its margins for the card.
+    val pageWidth = screenWidth - startInset - endInset
+    val collapsedWidth = island.width?.let { with(density) { (it + island.margin * 2).roundToPx() } } ?: pageWidth
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
-    val collapsedTop = (screenHeight - bottomBarHeight - miniHeight).toFloat()
+    val collapsedTop = (screenHeight - bottomInset - miniHeight).toFloat()
     // The card's top corners: just below the top bar, but never below the
     // bottom corners (a screen too short for both, such as landscape with
     // large text, puts them level).
     val cardTop = topBarBottom.toFloat().coerceAtMost(collapsedTop)
-    // The card's end corners, from the start edge: level with the start ones
-    // on a screen narrower than the card.
-    val cardEnd = (screenWidth - collapsedWidth).coerceAtLeast(0).toFloat()
+    // Where the collapsed island can be across, from the start edge: from
+    // the page's start edge ([pageStart]) to the card's end corners ([cardEnd]),
+    // which are level with the start ones on a page narrower than the card.
+    val pageStart = startInset.toFloat()
+    val cardEnd = pageStart + (pageWidth - collapsedWidth).coerceAtLeast(0)
 
     // The places the sheet rests. Recomputed when the screen or the bottom
     // bar changes size (rotation); the sheet stays where it was. In every
@@ -258,7 +274,7 @@ fun PlayerSheet(
     // Where the collapsed island is (the card with its margins): x from the
     // start edge (the left in left-to-right languages), y from the top.
     fun spot(c: CardCorner) = Offset(
-        if (isCard && c.end) cardEnd else 0f,
+        if (isCard && c.end) cardEnd else pageStart,
         if (isCard && c.top) cardTop else collapsedTop,
     )
     fun collapsed() = spot(placed) + moving.value
@@ -317,7 +333,7 @@ fun PlayerSheet(
         val ahead = at + Offset(velocity.x, velocity.y) * FLING_LOOKAHEAD_S
         val target = CardCorner.of(
             top = ahead.y < (cardTop + collapsedTop) / 2f,
-            end = ahead.x > cardEnd / 2f,
+            end = ahead.x > (pageStart + cardEnd) / 2f,
         )
         scope.launch {
             // Same frame: the new corner, and still where it was let go.
@@ -327,7 +343,7 @@ fun PlayerSheet(
             moving.animateTo(Offset.Zero, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), Offset(velocity.x, velocity.y))
         }
     }
-    val moveCard = if (!isCard) Modifier else Modifier.pointerInput(cardEnd, cardTop, collapsedTop) {
+    val moveCard = if (!isCard) Modifier else Modifier.pointerInput(pageStart, cardEnd, cardTop, collapsedTop) {
         val tracker = VelocityTracker()
         var at = Offset.Zero
         // Pointer x runs left to right; ours from the start edge.
@@ -340,7 +356,7 @@ fun PlayerSheet(
             onDrag = { change, amount ->
                 change.consume()
                 at = Offset(
-                    (at.x + amount.x * toStart).coerceIn(0f, cardEnd),
+                    (at.x + amount.x * toStart).coerceIn(pageStart, cardEnd),
                     (at.y + amount.y).coerceIn(cardTop, collapsedTop),
                 )
                 tracker.addPosition(change.uptimeMillis, at)
@@ -420,6 +436,7 @@ fun PlayerSheet(
             Box(
                 Modifier
                     .offset { IntOffset(collapsed().x.roundToInt(), 0) }
+                    .width(with(density) { collapsedWidth.toDp() })
                     .padding(horizontal = island.margin, vertical = island.gap)
                     .then(moveCard)
                     .graphicsLayer { alpha = (1f - state.fraction * 3f).coerceIn(0f, 1f) }

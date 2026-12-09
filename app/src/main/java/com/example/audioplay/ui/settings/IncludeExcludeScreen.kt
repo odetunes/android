@@ -1,9 +1,8 @@
 package com.example.audioplay.ui.settings
 
-import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.compose.foundation.layout.Arrangement
-import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -11,8 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,36 +24,35 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import com.example.audioplay.data.LengthLimit
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.AlertDialog
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
+import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.Song
+import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SongRow
+import com.example.audioplay.ui.common.miniPlayerPadding
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -169,16 +169,15 @@ fun IncludeExcludeScreen(
  */
 @Composable
 private fun LengthLimitDialog(current: LengthLimit, onDone: (LengthLimit) -> Unit, onDismiss: () -> Unit) {
-    var limit by remember { mutableStateOf(current) }
-    AlertDialog(
+    // Kept through a rotation: the choices made so far aren't lost.
+    var limit by rememberSaveable(stateSaver = LengthLimitSaver) { mutableStateOf(current) }
+    AppDialog(
+        title = "Song length",
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text("Song length") },
         text = {
-            Column {
-                Text("Audio outside this range isn't listed.")
-                LengthChoices("Shortest", SHORTEST_CHOICES_MS, limit.minDurationMs) { limit = limit.copy(minDurationMs = it) }
-                LengthChoices("Longest", LONGEST_CHOICES_MS, limit.maxDurationMs) { limit = limit.copy(maxDurationMs = it) }
-            }
+            Text("Audio outside this range isn't listed.")
+            LengthChoices("Shortest", SHORTEST_CHOICES_MS, limit.minDurationMs) { limit = limit.copy(minDurationMs = it) }
+            LengthChoices("Longest", LONGEST_CHOICES_MS, limit.maxDurationMs) { limit = limit.copy(maxDurationMs = it) }
         },
         confirmButton = {
             TextButton(onClick = {
@@ -189,6 +188,11 @@ private fun LengthLimitDialog(current: LengthLimit, onDone: (LengthLimit) -> Uni
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
+
+private val LengthLimitSaver = listSaver<LengthLimit, Long>(
+    save = { listOf(it.minDurationMs, it.maxDurationMs) },
+    restore = { (min, max) -> LengthLimit(min, max) },
+)
 
 /** One limit's choices, as chips; 0 reads "Any". Read by TalkBack as one choice among them. */
 @Composable

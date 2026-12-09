@@ -1,11 +1,10 @@
 package com.example.audioplay.ui.songs
 
-import com.example.audioplay.data.UNKNOWN_ARTIST
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -16,6 +15,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -23,22 +23,38 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.OneLine
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 /** Where a song's options were opened from; some options only make sense there. */
+@Serializable
 sealed interface SongPlace {
     /** Any library list: a tab, an artist, album or folder, search, Favorite, Recent, Top. */
+    @Serializable
     data object Library : SongPlace
 
     /** An excluded song (Settings → Include & exclude): offers Include again instead of Exclude. */
+    @Serializable
     data object Hidden : SongPlace
 
     /** One entry of a playlist: also offers Remove from playlist. */
+    @Serializable
     data class Playlist(val playlistId: Long, val name: String, val entryId: Long) : SongPlace
 }
 
-data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.Library)
+@Serializable
+data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.Library) {
+    companion object {
+        /** Keeps an open song's options open through a rotation (null: none open). */
+        val Saver = Saver<SongOptionsRequest?, String>(
+            save = { request -> request?.let { Json.encodeToString(it) } },
+            restore = { Json.decodeFromString(it) },
+        )
+    }
+}
 
 enum class SongAction {
     PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, HIDE, UNHIDE, DETAILS, DELETE,

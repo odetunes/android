@@ -4,10 +4,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
-import com.example.audioplay.ui.common.BlurBehind
+import com.example.audioplay.ui.common.AppDialog
 
 /**
  * The folders .lrc files are read from. Android 10+ lets an app read files
@@ -42,34 +40,32 @@ fun LyricsFoldersDialog(
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
         if (tree != null) refused = !onAdd(tree) // null: cancelled
     }
-    AlertDialog(
+    AppDialog(
+        title = "Lyrics folders",
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text("Lyrics folders") },
         text = {
-            Column {
+            Text(
+                "Lyrics in a .lrc file with the same name as the song, in one of these folders " +
+                    "(or a folder inside them), show in the player.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (refused) {
                 Text(
-                    "Lyrics in a .lrc file with the same name as the song, in one of these folders " +
-                        "(or a folder inside them), show in the player.",
+                    "Android didn't allow lasting access to that folder. Try another one.",
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 16.dp),
                 )
-                if (refused) {
-                    Text(
-                        "Android didn't allow lasting access to that folder. Try another one.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 16.dp),
-                    )
-                }
-                if (folders.isEmpty()) {
-                    Text("No folders yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
-                }
-                folders.forEach { folder ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                        Icon(painterResource(R.drawable.ic_folder), contentDescription = null)
-                        Text(folderLabel(folder), modifier = Modifier.weight(1f).padding(start = 16.dp))
-                        IconButton(onClick = { onRemove(folder) }) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = "Remove ${folderLabel(folder)}")
-                        }
+            }
+            if (folders.isEmpty()) {
+                Text("No folders yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+            }
+            folders.forEach { folder ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Icon(painterResource(R.drawable.ic_folder), contentDescription = null)
+                    Text(folderLabel(folder), modifier = Modifier.weight(1f).padding(start = 16.dp))
+                    IconButton(onClick = { onRemove(folder) }) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Remove ${folderLabel(folder)}")
                     }
                 }
             }

@@ -1,63 +1,66 @@
 package com.example.audioplay.ui.player
 
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.media3.ui.compose.state.rememberProgressStateWithTickCount
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Box
 import androidx.annotation.OptIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -65,6 +68,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberNextButtonState
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
+import androidx.media3.ui.compose.state.rememberProgressStateWithTickCount
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import com.example.audioplay.R
 import com.example.audioplay.playback.NowPlaying
@@ -72,10 +76,61 @@ import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.formatDuration
 
 /**
+ * How the mini player lays out, so a song's time (up to 59:59 | 59:59) is
+ * never cut; a long artist name may be, in either style.
+ *
+ * The bar: in one row (cover, song, Previous, Play, Next, ✕), or in two
+ * ([barTwoRows]) when the song's lines are taller than the one-row bar or
+ * the time wouldn't fit beside the buttons (large text, a narrow screen):
+ * cover, song and ✕ on top, with the whole width for the song, and the
+ * playback buttons under them.
+ *
+ * The card: [CARD_WIDTH] wide, or wider when the time wouldn't fit across
+ * it (large text). Its artwork stays square, so it grows taller as much.
+ *
+ * Worked out once, from the text size and the page's width (the window's,
+ * less the navigation rail beside it, if any), so the mini
+ * player, the player sheet's island and the room lists leave for it all
+ * agree, and it never changes shape from one song to the next.
+ */
+@Immutable
+class MiniPlayerLayout(val barTwoRows: Boolean, val barTopRowHeight: Dp, val cardWidth: Dp) {
+    /** The whole bar's height. */
+    val barHeight: Dp get() = if (barTwoRows) barTopRowHeight + CONTROLS_ROW_HEIGHT else barTopRowHeight
+
+    /** The card's height: its square artwork, and the controls under it. */
+    val cardHeight: Dp get() = cardWidth + CARD_CONTROLS_HEIGHT
+}
+
+@Composable
+fun rememberMiniPlayerLayout(startInset: Dp): MiniPlayerLayout {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val windowWidth = LocalWindowInfo.current.containerSize.width
+    val title = titleStyle()
+    val subtitle = MaterialTheme.typography.bodySmall
+    return remember(measurer, density, windowWidth, startInset, title, subtitle) {
+        with(density) {
+            fun line(text: String, style: TextStyle) = measurer.measure(text, style, maxLines = 1).size
+            val timeLine = line(SAMPLE_TIME, subtitle)
+            val textHeight = (line(SAMPLE_TIME, title).height + timeLine.height).toDp()
+            val topRow = maxOf(ISLAND_HEIGHT, textHeight + TEXT_VERTICAL_PADDING * 2)
+            val oneRowText = windowWidth.toDp() - startInset - ISLAND_MARGIN * 2 - CAP_WIDTH * 2 -
+                TEXT_GAP - TEXT_END_GAP - BUTTON_SIZE * 3 - CAP_GAP
+            MiniPlayerLayout(
+                barTwoRows = topRow > ISLAND_HEIGHT || timeLine.width.toDp() > oneRowText,
+                barTopRowHeight = topRow,
+                cardWidth = maxOf(CARD_WIDTH, timeLine.width.toDp() + CARD_PADDING * 2),
+            )
+        }
+    }
+}
+
+/**
  * The bar above the bottom tabs showing the current song: the collapsed
- * PlayerSheet. Shows nothing until something is loaded in the player.
- * Its ✕ ([onClose]) does the same as swiping it down. Always shown, so the
- * buttons never jump when playback pauses or resumes.
+ * PlayerSheet, laid out as [layout] says. Shows nothing until something is
+ * loaded in the player. Its ✕ ([onClose]) does the same as swiping it down.
+ * Always shown, so the buttons never jump when playback pauses or resumes.
  *
  * Uses Media3's Compose button state, which Media3 marks unstable (its API may
  * change in a future Media3 release; we pin the version, so it can't change
@@ -87,6 +142,7 @@ fun MiniPlayer(
     player: Player,
     nowPlaying: NowPlaying,
     queueActive: Boolean,
+    layout: MiniPlayerLayout,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -101,67 +157,106 @@ fun MiniPlayer(
         shape = RoundedCornerShape(ISLAND_CORNER),
         modifier = modifier
             .fillMaxWidth()
-            .height(ISLAND_HEIGHT)
+            .height(layout.barHeight)
             // The label tells TalkBack what a tap does ("double-tap to Open player").
             .clickable(onClickLabel = "Open player", onClick = onOpen),
     ) {
         Box(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
-            // The cover fills the left cap, a circle (the note shows when there's none).
-            // With no cover, the accent colour, not a dark gap.
-            Artwork(
-                nowPlaying.art,
-                size = null,
-                corner = 0.dp,
-                background = noArtBackground(),
-                noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.cap(inset = ART_INSET).softEdge(),
-            )
-            Column(Modifier.weight(1f).padding(start = TEXT_GAP, end = 4.dp)) {
-                Text(
-                    nowPlaying.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Subtitle(player, nowPlaying.artist, queueActive)
-            }
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
-            PlaybackButtons(player)
-            // A little air between Next and the ✕.
-            Spacer(Modifier.width(CAP_GAP))
-            // The ✕ in the right cap, straight on the bar; its press ripple fades out like the art.
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .cap()
-                    .softEdge(),
-            ) {
-                IconButton(onClick = onClose) {
-                    // Dimmed like the subtitle: closing is used less than the playback buttons.
-                    Icon(
-                        painterResource(R.drawable.ic_close),
-                        contentDescription = "Close player",
-                        tint = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA),
-                    )
+                if (layout.barTwoRows) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth().height(layout.barTopRowHeight),
+                        ) {
+                            ArtCap(nowPlaying)
+                            SongLines(player, nowPlaying, queueActive, Modifier.weight(1f))
+                            CloseCap(onClose)
+                        }
+                        PlaybackButtons(player)
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxSize()) {
+                        ArtCap(nowPlaying)
+                        SongLines(player, nowPlaying, queueActive, Modifier.weight(1f))
+                        PlaybackButtons(player)
+                        // A little air between Next and the ✕.
+                        Spacer(Modifier.width(CAP_GAP))
+                        CloseCap(onClose)
+                    }
                 }
             }
-            }
-        }
-        // Between the caps, lined up with the text.
-        ProgressLine(player, Modifier.align(Alignment.BottomCenter).padding(horizontal = CAP_WIDTH + TEXT_GAP))
+            // Along the bottom, between the caps, lined up with the text.
+            ProgressLine(player, Modifier.align(Alignment.BottomCenter).padding(horizontal = CAP_WIDTH + TEXT_GAP))
         }
     }
 }
 
 /**
+ * The bar's start cap: the cover in a circle (the note shows when there's
+ * none; with no cover, the accent colour, not a dark gap).
+ */
+@Composable
+private fun ArtCap(nowPlaying: NowPlaying) {
+    Artwork(
+        nowPlaying.art,
+        size = null,
+        corner = 0.dp,
+        background = noArtBackground(),
+        noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        modifier = Modifier.cap(inset = ART_INSET).softEdge(),
+    )
+}
+
+/** The song's name over its time · artist line. */
+@Composable
+private fun SongLines(player: Player, nowPlaying: NowPlaying, queueActive: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier.padding(start = TEXT_GAP, end = TEXT_END_GAP)) {
+        Text(nowPlaying.title, style = titleStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Subtitle(player, nowPlaying.artist, queueActive)
+    }
+}
+
+/** The bar's end cap: the ✕, straight on the bar; its press ripple fades out like the cover. */
+@Composable
+private fun CloseCap(onClose: () -> Unit) {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.cap().softEdge()) {
+        IconButton(onClick = onClose) {
+            // Dimmed like the subtitle: closing is used less than the playback buttons.
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = "Close player",
+                tint = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA),
+            )
+        }
+    }
+}
+
+/** The song's name in the bar. */
+@Composable
+private fun titleStyle() = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+
+/** The widest time a song usually has: what the bar keeps room for in one row. */
+private val SAMPLE_TIME = "${formatDuration(59 * 60_000L + 59_000L)} | ${formatDuration(59 * 60_000L + 59_000L)}"
+
+/** At least this much space above and below the song's lines. */
+private val TEXT_VERTICAL_PADDING = 6.dp
+
+/** The second row of the two-row bar: the playback buttons, and the progress line under them. */
+private val CONTROLS_ROW_HEIGHT = 52.dp
+
+/** Under the card's artwork: the playback buttons and the progress line. */
+private val CARD_CONTROLS_HEIGHT = 70.dp
+
+private val TEXT_END_GAP = 4.dp
+
+/**
  * The mini player as a card in a corner (dragged between them): the artwork (its
  * corners rounded, a tile in the card) with the ✕ in a curved corner of it
  * and the song's name and the bar's time · artist line over its bottom; then
- * the buttons and the progress line. Like the bar, a tap
- * anywhere but the buttons opens the full player, and PlayerSheet draws the
- * card's background.
+ * the buttons and the progress line, sized as [layout] says. Like the bar,
+ * a tap anywhere but the buttons opens the full player, and PlayerSheet
+ * draws the card's background.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -169,6 +264,7 @@ fun MiniPlayerCard(
     player: Player,
     nowPlaying: NowPlaying,
     queueActive: Boolean,
+    layout: MiniPlayerLayout,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -180,7 +276,7 @@ fun MiniPlayerCard(
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         shape = RoundedCornerShape(CARD_CORNER),
         modifier = modifier
-            .size(CARD_WIDTH, CARD_HEIGHT)
+            .size(layout.cardWidth, layout.cardHeight)
             .clickable(onClickLabel = "Open player", onClick = onOpen),
     ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
@@ -341,15 +437,15 @@ private val CAP_GAP = 6.dp
 /**
  * The two ends of the bar: each a circle in its round end (the bar is a pill),
  * fading into the bar ([softEdge]). The ✕ fills its end; the cover sits
- * [ART_INSET] in, so the picture stays clear of the bar's edge.
+ * [ART_INSET] in, so the picture stays clear of the bar's edge. Always a
+ * circle the one-row bar's height, centred in a taller top row.
  */
 private val CAP_WIDTH = ISLAND_HEIGHT
 private val ART_INSET = 4.dp
 private const val CAP_SHADE_ALPHA = 0.12f
 
 private fun Modifier.cap(inset: Dp = 0.dp) = this
-    .fillMaxHeight()
-    .width(CAP_WIDTH)
+    .size(CAP_WIDTH)
     .padding(inset)
     .clip(CircleShape)
 
@@ -387,7 +483,7 @@ private fun Subtitle(player: Player, artist: String?, queueActive: Boolean) {
     val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = 1_000)
     val duration = progress.durationMs.takeIf { it != C.TIME_UNSET && it > 0 }
     val time = duration?.let { "${formatDuration(progress.currentPositionMs)} | ${formatDuration(it)}" }
-    val text = listOfNotNull(if (queueActive) "Queue" else null, time, artist).joinToString(" · ")
+    val text = subtitleText(queueActive, time, artist)
     if (text.isNotEmpty()) {
         // Dimmer than the title: read second.
         val color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA)
@@ -397,7 +493,7 @@ private fun Subtitle(player: Player, artist: String?, queueActive: Boolean) {
                     painterResource(R.drawable.ic_queue_music),
                     contentDescription = null, // the word "Queue" says it
                     tint = color,
-                    modifier = Modifier.padding(end = 4.dp).size(QUEUE_ICON_SIZE),
+                    modifier = Modifier.padding(end = QUEUE_ICON_GAP).size(QUEUE_ICON_SIZE),
                 )
             }
             Text(
@@ -411,4 +507,9 @@ private fun Subtitle(player: Player, artist: String?, queueActive: Boolean) {
     }
 }
 
+/** "Queue · 0:42 | 3:15 · Artist", leaving out what there isn't. */
+private fun subtitleText(queueActive: Boolean, time: String?, artist: String?) =
+    listOfNotNull(if (queueActive) "Queue" else null, time, artist).joinToString(" · ")
+
 private val QUEUE_ICON_SIZE = 14.dp
+private val QUEUE_ICON_GAP = 4.dp

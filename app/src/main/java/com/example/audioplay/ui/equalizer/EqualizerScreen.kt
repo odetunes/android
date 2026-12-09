@@ -1,6 +1,5 @@
 package com.example.audioplay.ui.equalizer
 
-import com.example.audioplay.ui.common.ScrollingContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -28,16 +27,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +53,7 @@ import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.ScrollingContent
 import com.example.audioplay.ui.common.ValueSlider
 import kotlin.math.roundToInt
 
@@ -103,10 +108,11 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
             }
 
             val enabled = settings.enabled
-            GainRow("Preamp", settings.preampDb, enabled) { viewModel.setPreamp(it) }
+            val columns = gainColumns(listOf(PREAMP) + settings.bands.map { frequencyLabel(it.frequencyHz) })
+            GainRow(PREAMP, settings.preampDb, enabled, columns) { viewModel.setPreamp(it) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             settings.bands.forEachIndexed { i, band ->
-                GainRow(frequencyLabel(band.frequencyHz), band.gainDb, enabled) { viewModel.setBand(i, it) }
+                GainRow(frequencyLabel(band.frequencyHz), band.gainDb, enabled, columns) { viewModel.setBand(i, it) }
             }
             if (!enabled) {
                 Text(
@@ -127,12 +133,46 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
     }
 }
 
+private const val PREAMP = "Preamp"
+
+/** The gain rows' name and value column widths, the same in every row so the sliders line up. */
+private data class GainColumns(val label: Dp, val value: Dp)
+
+/**
+ * Each column as wide as its widest text at the user's text size (never
+ * below the usual width), so large text doesn't break "Preamp" or "31 Hz"
+ * over two lines.
+ */
+@Composable
+private fun gainColumns(labels: List<String>): GainColumns {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val valueStyle = MaterialTheme.typography.labelMedium
+    val max = EqSettings.MAX_GAIN_DB
+    // The widest value a slider can show.
+    val values = listOf(formatDb(-max), formatDb(max), formatDb(0.5f - max))
+    return remember(labels, labelStyle, valueStyle, density) {
+        fun widest(texts: List<String>, style: TextStyle) = with(density) {
+            texts.maxOf { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.toDp()
+        }
+        // Each with a gap on its slider's side.
+        GainColumns(
+            label = (widest(labels, labelStyle) + GAIN_COLUMN_GAP).coerceAtLeast(GAIN_COLUMN_MIN),
+            value = (widest(values, valueStyle) + GAIN_COLUMN_GAP).coerceAtLeast(GAIN_COLUMN_MIN),
+        )
+    }
+}
+
+private val GAIN_COLUMN_MIN = 64.dp
+private val GAIN_COLUMN_GAP = 8.dp
+
 /** One slider row: name, −12…+12 dB in half-dB steps, the value. */
 @Composable
-private fun GainRow(label: String, db: Float, enabled: Boolean, onChange: (Float) -> Unit) {
+private fun GainRow(label: String, db: Float, enabled: Boolean, columns: GainColumns, onChange: (Float) -> Unit) {
     val max = EqSettings.MAX_GAIN_DB
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(64.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, modifier = Modifier.width(columns.label))
         ValueSlider(
             value = db,
             // Half-dB steps: fine enough to hear, and keeps values tidy (so a
@@ -151,7 +191,9 @@ private fun GainRow(label: String, db: Float, enabled: Boolean, onChange: (Float
             formatDb(db),
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(64.dp),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.width(columns.value),
         )
     }
 }

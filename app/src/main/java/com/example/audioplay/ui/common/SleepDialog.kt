@@ -1,11 +1,9 @@
 package com.example.audioplay.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,32 +34,30 @@ fun SleepDialog(
     var custom by rememberSaveable { mutableStateOf("") }
     val customMinutes = custom.toIntOrNull()?.takeIf { it in 1..MAX_MINUTES }
 
-    AlertDialog(
+    AppDialog(
+        title = "Sleep timer",
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text("Sleep timer") },
         text = {
-            Column {
-                sleepLabel(current, ticking = true)?.let { Text("Now: $it") }
-                PRESETS.forEach { minutes ->
-                    TextButton(onClick = { onMinutes(minutes) }, Modifier.fillMaxWidth()) {
-                        Text("$minutes minutes", Modifier.fillMaxWidth())
-                    }
+            sleepLabel(current, ticking = true)?.let { Text("Now: $it") }
+            PRESETS.forEach { minutes ->
+                TextButton(onClick = { onMinutes(minutes) }, Modifier.fillMaxWidth()) {
+                    Text("$minutes minutes", Modifier.fillMaxWidth())
                 }
-                TextButton(onClick = onEndOfSong, Modifier.fillMaxWidth()) {
-                    Text("End of current song", Modifier.fillMaxWidth())
-                }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = custom,
-                        onValueChange = { text -> custom = text.filter(Char::isDigit).take(4) },
-                        label = { Text("Minutes") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = { customMinutes?.let(onMinutes) }, enabled = customMinutes != null) {
-                        Text("Start")
-                    }
+            }
+            TextButton(onClick = onEndOfSong, Modifier.fillMaxWidth()) {
+                Text("End of current song", Modifier.fillMaxWidth())
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = custom,
+                    onValueChange = { text -> custom = text.filter(Char::isDigit).take(4) },
+                    label = { Text("Minutes") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { customMinutes?.let(onMinutes) }, enabled = customMinutes != null) {
+                    Text("Start")
                 }
             }
         },

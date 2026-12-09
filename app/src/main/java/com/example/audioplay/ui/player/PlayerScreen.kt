@@ -1,42 +1,33 @@
 package com.example.audioplay.ui.player
 
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.TextButton
-import androidx.media3.ui.compose.state.rememberPlaybackSpeedState
-import kotlin.math.abs
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.first
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.animation.core.Animatable
 import androidx.annotation.OptIn
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,48 +39,63 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.window.core.layout.WindowSizeClass
 import androidx.media3.ui.compose.state.rememberNextButtonState
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
+import androidx.media3.ui.compose.state.rememberPlaybackSpeedState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberRepeatButtonState
 import androidx.media3.ui.compose.state.rememberShuffleButtonState
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.text.style.TextOverflow
 import com.example.audioplay.R
-import com.example.audioplay.ui.navigation.PlayingFrom
+import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredMessage
+import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.ValueSlider
 import com.example.audioplay.ui.common.formatDuration
+import com.example.audioplay.ui.common.windowSizeClass
+import com.example.audioplay.ui.navigation.PlayingFrom
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 
 /**
  * The full player: artwork, title and artist, favourite, a seek bar, and the
- * controls (shuffle, previous, play/pause, next, repeat). The ⋯ menu opens
+ * controls (shuffle, previous, play/pause, next, repeat); in one column, or
+ * in a short window (a phone in landscape) the artwork beside the rest. The ⋯ menu opens
  * the queue, the equalizer and the sleep timer. The header says where the
  * list is from ([playingFrom]); tapping it goes there ([onPlayingFrom]).
  *
@@ -151,63 +157,24 @@ fun PlayerScreen(
             CenteredMessage("Nothing is playing. Pick a song from your library.", Modifier.padding(padding))
             return@Scaffold
         }
-        // At least the screen's height, so the spare space can go above the
-        // seek bar and the controls sit at the bottom. Scrolls only when the
-        // screen is too short (landscape, large text).
         val loaded = rememberLyrics(lyricsViewModel, nowPlaying)
         val lyricsOn by lyricsViewModel.on.collectAsStateWithLifecycle()
         // The previous song's while the new one's are read (see rememberLyrics).
         val hasLyrics = loaded?.lyrics != null
-        BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
-        val tall = maxHeight >= FILL_MIN_HEIGHT
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-                .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
-        ) {
-            val showLyrics = lyricsOn && hasLyrics
-            // Lyrics take the spare space too (more lines in view). Only on a
-            // screen tall enough to have some; on a short one it stays square
-            // and the page scrolls, as with the artwork.
-            val fill = showLyrics && tall
-            SwipeableArtwork(
-                player,
-                nowPlaying.key,
-                Modifier
-                    .widthIn(max = 420.dp)
-                    .fillMaxWidth()
-                    .then(if (fill) Modifier.weight(1f) else Modifier.aspectRatio(1f)),
-            ) {
+        val showLyrics = lyricsOn && hasLyrics
+
+        // The parts, the same in either layout below.
+        val cover = @Composable { modifier: Modifier ->
+            SwipeableArtwork(player, nowPlaying.key, modifier) {
                 if (showLyrics) {
                     LyricsCard(loaded?.lyrics.takeIf { loaded?.songKey == nowPlaying.key }, player, Modifier.fillMaxSize())
                 } else {
                     Artwork(nowPlaying.art, size = null, corner = 16.dp, modifier = Modifier.fillMaxSize())
                 }
             }
-            Spacer(Modifier.height(24.dp))
-
-            Column(Modifier.fillMaxWidth()) {
-                    // Long titles scroll sideways instead of being cut off.
-                    Text(
-                        nowPlaying.title,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        modifier = Modifier.basicMarquee(),
-                    )
-                    Text(
-                        nowPlaying.artist ?: UNKNOWN_ARTIST,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        modifier = Modifier.basicMarquee(),
-                    )
-            }
-            Spacer(Modifier.height(16.dp))
-            if (!fill) Spacer(Modifier.weight(1f))
-
+        }
+        val name = @Composable { SongName(nowPlaying.title, nowPlaying.artist) }
+        val controls = @Composable {
             ExtraControls(
                 player,
                 favorite = isFavorite(nowPlaying.key),
@@ -218,14 +185,99 @@ fun PlayerScreen(
                 onToggleLyrics = { lyricsViewModel.setOn(!lyricsOn) },
             )
             Spacer(Modifier.height(8.dp))
-
             SeekBar(player)
             Spacer(Modifier.height(8.dp))
             Controls(player)
         }
+
+        // A short window (a phone in landscape) has no room for the cover
+        // above the rest: two panes, the cover (or lyrics) on the left as
+        // tall as there's room for, and the rest on the right.
+        val twoPanes = !windowSizeClass().isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
+        if (twoPanes) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(PANE_GAP),
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
+            ) {
+                cover(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true))
+                FillOrScroll(Modifier.weight(1f)) {
+                    name()
+                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.weight(1f))
+                    controls()
+                }
+            }
+            return@Scaffold
+        }
+
+        BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+            // Lyrics take the spare space too (more lines in view). Only on a
+            // screen tall enough to have some; on a short one it stays square
+            // and the page scrolls, as with the artwork.
+            val fill = showLyrics && maxHeight >= FILL_MIN_HEIGHT
+            FillOrScroll(
+                Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                cover(
+                    Modifier
+                        .widthIn(max = 420.dp)
+                        .fillMaxWidth()
+                        .then(if (fill) Modifier.weight(1f) else Modifier.aspectRatio(1f)),
+                )
+                Spacer(Modifier.height(24.dp))
+                name()
+                Spacer(Modifier.height(16.dp))
+                if (!fill) Spacer(Modifier.weight(1f))
+                controls()
+            }
         }
     }
 }
+
+/**
+ * A column at least as tall as its space, so its weighted parts take the
+ * spare height (the controls sit at the bottom); it scrolls only when its
+ * content is taller than that (a short screen, large text).
+ */
+@Composable
+private fun FillOrScroll(
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(modifier) {
+        Column(
+            horizontalAlignment = horizontalAlignment,
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight),
+            content = content,
+        )
+    }
+}
+
+/** The song's name over its artist; long ones scroll sideways instead of being cut off. */
+@Composable
+private fun SongName(title: String, artist: String?) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.basicMarquee())
+        Text(
+            artist ?: UNKNOWN_ARTIST,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.basicMarquee(),
+        )
+    }
+}
+
+/** Between the two panes in landscape. */
+private val PANE_GAP = 32.dp
 
 /**
  * The row above the seek bar: playback speed on the left, Clear queue in the
@@ -244,16 +296,20 @@ private fun ExtraControls(
     lyricsOn: Boolean?,
     onToggleLyrics: () -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth()) {
-        if (queueActive) {
-            TextButton(onClick = onClearQueue, modifier = Modifier.align(Alignment.CenterStart)) {
-                Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Clear queue")
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        // Clear queue on the left, in the room the buttons on the right leave
+        // (they're measured first, so large text never pushes them off).
+        Box(Modifier.weight(1f)) {
+            if (queueActive) {
+                TextButton(onClick = onClearQueue) {
+                    Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    OneLine("Clear queue")
+                }
             }
         }
         // Lyrics, speed and favourite together on the right.
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterEnd)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (lyricsOn != null) {
                 ToggleButton(R.drawable.ic_lyrics, "Lyrics", on = lyricsOn, enabled = true, onClick = onToggleLyrics)
             }

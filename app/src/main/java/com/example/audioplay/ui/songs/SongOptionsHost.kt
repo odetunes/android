@@ -6,8 +6,8 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.playback.PlaybackConnection
@@ -40,7 +40,7 @@ fun SongOptionsHost(
     val scope = rememberCoroutineScope()
     if (request == null) return
     val song = request.song
-    var stage by remember(request) { mutableStateOf(Stage.OPTIONS) }
+    var stage by rememberSaveable(request) { mutableStateOf(Stage.OPTIONS) }
     val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
 
     fun tell(text: String, undo: (suspend () -> Unit)? = null) = scope.tell(snackbar, text, undo)

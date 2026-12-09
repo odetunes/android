@@ -1,25 +1,11 @@
 package com.example.audioplay.ui.home
 
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
-import com.example.audioplay.ui.navigation.PlaySource
-import com.example.audioplay.ui.common.plusMiniPlayer
-import com.example.audioplay.ui.common.miniPlayerPadding
-import com.example.audioplay.ui.common.sectionLabel
-import com.example.audioplay.ui.common.rememberFastScrollTarget
-import com.example.audioplay.ui.common.FastScroller
-import com.example.audioplay.data.SortKeysFor
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import com.example.audioplay.ui.common.rememberButtonsScrolledAway
-import com.example.audioplay.ui.common.PlayAllButtons
-import com.example.audioplay.ui.common.PlayAllActions
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import com.example.audioplay.data.ViewMode
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -27,20 +13,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Velocity
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -53,15 +35,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
@@ -70,37 +60,49 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.data.SortField
 import com.example.audioplay.data.SortKeys
+import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
+import com.example.audioplay.data.UNKNOWN_ALBUM
+import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.VARIOUS_ARTISTS
+import com.example.audioplay.data.ViewMode
 import com.example.audioplay.data.sortedBy
+import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.SleepState
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredMessage
+import com.example.audioplay.ui.common.FastScroller
 import com.example.audioplay.ui.common.GroupRow
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.MainTopBar
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.PlayAllActions
+import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.SortSheet
+import com.example.audioplay.ui.common.miniPlayerPadding
+import com.example.audioplay.ui.common.plusMiniPlayer
+import com.example.audioplay.ui.common.rememberButtonsScrolledAway
+import com.example.audioplay.ui.common.rememberFastScrollTarget
+import com.example.audioplay.ui.common.sectionLabel
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.FavoritesRoute
 import com.example.audioplay.ui.navigation.FolderRoute
+import com.example.audioplay.ui.navigation.HeaderButton
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.RecentRoute
 import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.navigation.Tab
-import com.example.audioplay.ui.navigation.HeaderButton
-import com.example.audioplay.ui.queue.QueuePage
-import com.example.audioplay.ui.search.SearchPage
-import com.example.audioplay.playback.PlaybackConnection
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.runtime.key
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
+import com.example.audioplay.ui.queue.QueuePage
+import com.example.audioplay.ui.search.SearchPage
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.launch
 
@@ -464,24 +466,30 @@ private fun PlaylistsTab(
             )
         }
         item(key = "header") {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp),
+            // The buttons sit at the end of the heading's line, or on their
+            // own line below it when both don't fit (large text).
+            FlowRow(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp),
             ) {
                 Text(
                     "Your playlists",
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f),
                 )
-                // An M3U file from another player or phone (see rememberPlaylistFiles).
-                TextButton(onClick = onImport) {
-                    Icon(painterResource(R.drawable.ic_file_download), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                    Text("Import")
-                }
-                TextButton(onClick = { creating = true }) {
-                    Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                    Text("New playlist")
+                Row {
+                    // An M3U file from another player or phone (see rememberPlaylistFiles).
+                    TextButton(onClick = onImport) {
+                        Icon(painterResource(R.drawable.ic_file_download), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Text("Import")
+                    }
+                    TextButton(onClick = { creating = true }) {
+                        Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Text("New playlist")
+                    }
                 }
             }
         }

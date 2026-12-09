@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,9 +28,9 @@ fun <T> ChoiceDialog(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    AppDialog(
+        title = title,
         onDismissRequest = onDismiss,
-        title = { BlurBehind(); Text(title) },
         text = {
             // selectableGroup + Role.RadioButton: TalkBack reads "1 of 3, selected".
             Column(Modifier.selectableGroup()) {

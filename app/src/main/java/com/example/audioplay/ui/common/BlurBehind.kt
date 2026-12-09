@@ -15,7 +15,7 @@ import androidx.compose.ui.window.DialogWindowProvider
  * behind a window, done by the system (Android 12+, on phones that allow it;
  * off in battery saver). Elsewhere the usual dim stays.
  *
- * Call it anywhere inside the dialog's content (for an AlertDialog, its
+ * Call it anywhere inside the dialog's content (AppDialog calls it in its
  * title): a dialog is its own window, and its content's view hands that
  * window out.
  *
