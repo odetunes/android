@@ -143,7 +143,11 @@ class SongRepository(context: Context, db: AppDatabase) {
         return changed
     }
 
-    /** One MediaStore scan, off the main thread; null if the audio permission was revoked. */
+    /**
+     * One MediaStore scan, off the main thread; null if it couldn't be read
+     * (the audio permission revoked, or MediaStore not answering). A failed
+     * scan changes nothing: read as "no files", it would empty the library.
+     */
     private suspend fun scanOrNull(): List<ScannedFile>? = try {
         withContext(Dispatchers.IO) { scan() }
     } catch (e: SecurityException) {
@@ -151,7 +155,7 @@ class SongRepository(context: Context, db: AppDatabase) {
         null
     }
 
-    private fun scan(): List<ScannedFile> {
+    private fun scan(): List<ScannedFile>? {
         val q = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         val projection = buildList {
             add(MediaStore.Audio.Media._ID)
@@ -177,7 +181,8 @@ class SongRepository(context: Context, db: AppDatabase) {
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
 
         val files = mutableListOf<ScannedFile>()
-        resolver.query(AUDIO_COLLECTION, projection, selection, null, null)?.use { c ->
+        val cursor = resolver.query(AUDIO_COLLECTION, projection, selection, null, null) ?: return null
+        cursor.use { c ->
             // Look up column positions once, not once per row.
             val id = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val title = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
@@ -196,15 +201,19 @@ class SongRepository(context: Context, db: AppDatabase) {
 
             while (c.moveToNext()) {
                 val folder = if (q) c.getString(relativePath) else null
+                // The volume is part of the path: an SD card can have the
+                // same folders as internal storage. A row without one (a file
+                // MediaStore hasn't finished with) is left for a later scan.
+                val path = if (q) {
+                    val volumeName = c.getString(volume) ?: continue
+                    val fileName = c.getString(displayName) ?: continue
+                    "$volumeName/${folder.orEmpty()}$fileName"
+                } else {
+                    c.getString(data) ?: continue
+                }
                 files += ScannedFile(
                     mediaStoreId = c.getLong(id),
-                    // The volume is part of the path: an SD card can have the
-                    // same folders as internal storage.
-                    path = if (q) {
-                        "${c.getString(volume)}/${folder.orEmpty()}${c.getString(displayName)}"
-                    } else {
-                        c.getString(data)
-                    },
+                    path = path,
                     title = c.getString(title) ?: "",
                     artist = c.getString(artist)?.takeUnless { it == MediaStore.UNKNOWN_STRING },
                     album = c.getString(album),

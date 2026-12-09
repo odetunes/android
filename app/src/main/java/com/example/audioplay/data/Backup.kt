@@ -41,6 +41,9 @@ data class Backup(
         const val FORMAT = "ode-tunes-backup"
         const val VERSION = 1
 
+        /** The largest file a restore reads: far beyond a library of 100,000 songs' backup. */
+        const val MAX_FILE_BYTES = 64 shl 20
+
         // encodeDefaults: every field is written, format and version included.
         private val json = Json {
             ignoreUnknownKeys = true

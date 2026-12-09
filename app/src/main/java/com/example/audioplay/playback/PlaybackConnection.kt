@@ -2,6 +2,7 @@ package com.example.audioplay.playback
 
 import android.content.ComponentName
 import android.os.Bundle
+import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -9,11 +10,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
+import androidx.media3.session.SessionError
 import androidx.media3.session.SessionToken
 import com.example.audioplay.data.Song
 
@@ -70,7 +74,8 @@ class PlaybackConnection internal constructor(
 
 /**
  * Connects to [PlaybackService] while the screen is started, and disconnects
- * when it stops. Returns null until connected.
+ * when it stops. Returns null until connected. [onMessage] gets the service's
+ * messages for the user (a song it couldn't play), sent as session errors.
  *
  * Disconnecting on stop matters: a connected controller keeps the service
  * bound, and a bound service is never stopped, even after playback ends.
@@ -80,8 +85,9 @@ class PlaybackConnection internal constructor(
  * the UI never keeps a dead controller that ignores every tap.
  */
 @Composable
-fun rememberPlaybackConnection(): PlaybackConnection? {
+fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection? {
     val context = LocalContext.current
+    val currentOnMessage by rememberUpdatedState(onMessage)
     var connection by remember { mutableStateOf<PlaybackConnection?>(null) }
     val sleepState = remember { mutableStateOf<SleepState>(SleepState.Off) }
     val queueState = remember { mutableStateOf(false) }
@@ -100,6 +106,11 @@ fun rememberPlaybackConnection(): PlaybackConnection? {
                     sleepState.value = SleepProtocol.fromExtras(extras)
                     queueState.value = QueueProtocol.isActive(extras)
                     sourceState.value = SourceProtocol.from(extras)
+                }
+
+                @OptIn(UnstableApi::class) // SessionError
+                override fun onError(controller: MediaController, sessionError: SessionError) {
+                    currentOnMessage(sessionError.message)
                 }
 
                 // Also called after our own release(); only a drop reconnects.

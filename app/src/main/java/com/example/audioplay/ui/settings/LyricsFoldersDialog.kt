@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -24,17 +28,19 @@ import com.example.audioplay.ui.common.BlurBehind
 /**
  * The folders .lrc files are read from. Android 10+ lets an app read files
  * other than music only in folders the user picks; a folder covers the
- * folders inside it.
+ * folders inside it. [onAdd] returns false when Android won't keep access
+ * to the folder picked; the dialog then says so.
  */
 @Composable
 fun LyricsFoldersDialog(
     folders: List<Uri>,
-    onAdd: (Uri) -> Unit,
+    onAdd: (Uri) -> Boolean,
     onRemove: (Uri) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    var refused by rememberSaveable { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
-        tree?.let(onAdd) // null: cancelled
+        if (tree != null) refused = !onAdd(tree) // null: cancelled
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -46,6 +52,14 @@ fun LyricsFoldersDialog(
                         "(or a folder inside them), show in the player.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (refused) {
+                    Text(
+                        "Android didn't allow lasting access to that folder. Try another one.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                }
                 if (folders.isEmpty()) {
                     Text("No folders yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
                 }

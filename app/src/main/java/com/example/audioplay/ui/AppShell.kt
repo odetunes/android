@@ -153,7 +153,10 @@ fun AppShell() {
     val library: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
     val playlists: PlaylistsViewModel = viewModel(factory = PlaylistsViewModel.Factory)
     val lyrics: LyricsViewModel = viewModel(factory = LyricsViewModel.Factory)
-    val connection = rememberPlaybackConnection()
+    val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    // The player's own messages (a song it couldn't play and skipped).
+    val connection = rememberPlaybackConnection(onMessage = { scope.tell(snackbar, it) })
     val libraryState by library.state.collectAsStateWithLifecycle()
     AudioPermissionEffect(library::onPermissionChecked)
 
@@ -182,8 +185,6 @@ fun AppShell() {
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val uriHandler = LocalUriHandler.current
-    val scope = rememberCoroutineScope()
-    val snackbar = remember { SnackbarHostState() }
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
     // The song whose options are open (any screen can open them).
     var songOptions by remember { mutableStateOf<SongOptionsRequest?>(null) }

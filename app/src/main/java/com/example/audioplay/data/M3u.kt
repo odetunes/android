@@ -9,6 +9,9 @@ import java.net.URLDecoder
  */
 object M3u {
 
+    /** The largest file an import reads: far beyond a 100,000-song playlist. */
+    const val MAX_FILE_BYTES = 32 shl 20
+
     /** One song as written: its absolute path, length and label. */
     data class Entry(val path: String, val durationSec: Long, val artist: String?, val title: String)
 

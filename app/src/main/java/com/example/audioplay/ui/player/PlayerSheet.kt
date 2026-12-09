@@ -211,6 +211,13 @@ fun PlayerSheet(
     val collapsedWidth = island.width?.let { with(density) { (it + island.margin * 2).roundToPx() } } ?: screenWidth
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val collapsedTop = (screenHeight - bottomBarHeight - miniHeight).toFloat()
+    // The card's top corners: just below the top bar, but never below the
+    // bottom corners (a screen too short for both, such as landscape with
+    // large text, puts them level).
+    val cardTop = topBarBottom.toFloat().coerceAtMost(collapsedTop)
+    // The card's end corners, from the start edge: level with the start ones
+    // on a screen narrower than the card.
+    val cardEnd = (screenWidth - collapsedWidth).coerceAtLeast(0).toFloat()
 
     // The places the sheet rests. Recomputed when the screen or the bottom
     // bar changes size (rotation); the sheet stays where it was. In every
@@ -251,8 +258,8 @@ fun PlayerSheet(
     // Where the collapsed island is (the card with its margins): x from the
     // start edge (the left in left-to-right languages), y from the top.
     fun spot(c: CardCorner) = Offset(
-        if (isCard && c.end) (screenWidth - collapsedWidth).toFloat() else 0f,
-        if (isCard && c.top) topBarBottom.toFloat() else collapsedTop,
+        if (isCard && c.end) cardEnd else 0f,
+        if (isCard && c.top) cardTop else collapsedTop,
     )
     fun collapsed() = spot(placed) + moving.value
 
@@ -309,8 +316,8 @@ fun PlayerSheet(
     fun settle(at: Offset, velocity: Velocity) {
         val ahead = at + Offset(velocity.x, velocity.y) * FLING_LOOKAHEAD_S
         val target = CardCorner.of(
-            top = ahead.y < (topBarBottom + collapsedTop) / 2f,
-            end = ahead.x > (screenWidth - collapsedWidth) / 2f,
+            top = ahead.y < (cardTop + collapsedTop) / 2f,
+            end = ahead.x > cardEnd / 2f,
         )
         scope.launch {
             // Same frame: the new corner, and still where it was let go.
@@ -320,7 +327,7 @@ fun PlayerSheet(
             moving.animateTo(Offset.Zero, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), Offset(velocity.x, velocity.y))
         }
     }
-    val moveCard = if (!isCard) Modifier else Modifier.pointerInput(screenWidth, screenHeight, topBarBottom, collapsedTop) {
+    val moveCard = if (!isCard) Modifier else Modifier.pointerInput(cardEnd, cardTop, collapsedTop) {
         val tracker = VelocityTracker()
         var at = Offset.Zero
         // Pointer x runs left to right; ours from the start edge.
@@ -333,8 +340,8 @@ fun PlayerSheet(
             onDrag = { change, amount ->
                 change.consume()
                 at = Offset(
-                    (at.x + amount.x * toStart).coerceIn(0f, (screenWidth - collapsedWidth).toFloat()),
-                    (at.y + amount.y).coerceIn(topBarBottom.toFloat(), collapsedTop),
+                    (at.x + amount.x * toStart).coerceIn(0f, cardEnd),
+                    (at.y + amount.y).coerceIn(cardTop, collapsedTop),
                 )
                 tracker.addPosition(change.uptimeMillis, at)
                 val offset = at - spot(placed)

@@ -1,9 +1,14 @@
 package com.example.audioplay.data
 
+import android.util.Log
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.PlayEntity
 import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.playback.ListContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 
 /** What the player had loaded when it was last saved. */
 data class SavedPlayback(
@@ -18,17 +23,43 @@ data class SavedPlayback(
     val source: String? = null,
 )
 
-/** Persists the play queue and position, and records counted plays. */
-class PlaybackStore(db: AppDatabase) {
+/**
+ * Persists the play queue and position, and records counted plays.
+ *
+ * Saves are written one at a time, in the order they were made, in [scope]
+ * (one that outlives the service, so the last save as it stops completes):
+ * written side by side, an older position could land after a newer one.
+ */
+class PlaybackStore(db: AppDatabase, scope: CoroutineScope) {
 
     private val queue = db.queue()
     private val history = db.history()
 
-    /** [listKeys]: the list behind the queue; empty when there's no queue. */
-    suspend fun saveQueue(songKeys: List<String>, listKeys: List<String>, state: PlaybackStateEntity) =
-        queue.save(songKeys, listKeys, state)
+    private val saves = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
-    suspend fun saveState(state: PlaybackStateEntity) = queue.saveState(state)
+    init {
+        scope.launch {
+            for (save in saves) {
+                // One failed write (a full disk) mustn't stop the ones after it.
+                try {
+                    save()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Couldn't save playback", e)
+                }
+            }
+        }
+    }
+
+    /** [listKeys]: the list behind the queue; empty when there's no queue. */
+    fun saveQueue(songKeys: List<String>, listKeys: List<String>, state: PlaybackStateEntity) {
+        saves.trySend { queue.save(songKeys, listKeys, state) }
+    }
+
+    fun saveState(state: PlaybackStateEntity) {
+        saves.trySend { queue.saveState(state) }
+    }
 
     /**
      * The saved playback speed, or null if nothing was ever saved. Apart from
@@ -63,4 +94,8 @@ class PlaybackStore(db: AppDatabase) {
 
     suspend fun recordPlay(songKey: String) =
         history.insert(PlayEntity(songKey = songKey, playedAtMs = System.currentTimeMillis()))
+
+    private companion object {
+        const val TAG = "PlaybackStore"
+    }
 }

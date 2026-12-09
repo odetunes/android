@@ -89,11 +89,4 @@ class LyricsTest {
         assertEquals("Café", Lyrics.usltText(latin))
         assertNull(Lyrics.usltText(byteArrayOf(3, 'e'.code.toByte())))
     }
-
-    @Test
-    fun `files decode as UTF-8 or by byte-order mark`() {
-        assertEquals("[00:01.00]Á", Lyrics.decodeFile(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + "[00:01.00]Á".toByteArray()))
-        assertEquals("Hi", Lyrics.decodeFile("Hi".toByteArray(Charsets.UTF_16)))
-        assertEquals("Hi", Lyrics.decodeFile(byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + "Hi".toByteArray(Charsets.UTF_16LE)))
-    }
 }

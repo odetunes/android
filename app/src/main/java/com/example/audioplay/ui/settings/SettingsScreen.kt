@@ -57,7 +57,7 @@ fun SettingsScreen(
     onBackup: () -> Unit,
     onRestore: () -> Unit,
     lyricsFolders: List<Uri>?,
-    onAddLyricsFolder: (Uri) -> Unit,
+    onAddLyricsFolder: (Uri) -> Boolean,
     onRemoveLyricsFolder: (Uri) -> Unit,
 ) {
     val activity = LocalActivity.current

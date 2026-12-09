@@ -32,6 +32,9 @@ sealed interface Lyrics {
 
     companion object {
 
+        /** The largest .lrc file read: a song's words are a few KB. */
+        const val MAX_FILE_BYTES = 1 shl 20
+
         /**
          * Lyrics from text as found in a tag or a .lrc file. Lines starting
          * with times (`[01:32.40]`, several for a repeated line) make it
@@ -117,13 +120,6 @@ sealed interface Lyrics {
             2 -> Charsets.UTF_16BE
             3 -> Charsets.UTF_8
             else -> null
-        }
-
-        /** A text file's bytes: UTF-16 when it starts with a byte-order mark, else UTF-8. */
-        fun decodeFile(bytes: ByteArray): String = when {
-            bytes.size >= 2 && (bytes[0] == 0xFF.toByte() && bytes[1] == 0xFE.toByte() ||
-                bytes[0] == 0xFE.toByte() && bytes[1] == 0xFF.toByte()) -> String(bytes, Charsets.UTF_16)
-            else -> String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
         }
     }
 }

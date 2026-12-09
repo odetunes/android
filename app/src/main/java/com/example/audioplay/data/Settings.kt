@@ -2,6 +2,10 @@ package com.example.audioplay.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.emptyPreferences
+import kotlinx.coroutines.flow.catch
+import java.io.IOException
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -13,8 +17,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** One file of small key-value settings, created once per process. */
-private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+/**
+ * One file of small key-value settings, created once per process. A damaged
+ * file (cut short by power loss mid-write) is replaced by an empty one: the
+ * app starts on default settings rather than failing on every launch.
+ */
+private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(
+    name = "settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /**
  * Small user preferences, kept in DataStore: Android's key-value store for
@@ -25,9 +36,14 @@ class Settings(context: Context) {
 
     private val store = context.applicationContext.settingsStore
 
+    /** Every read goes through here: a file that can't be read reads as defaults. */
+    private val data: Flow<Preferences> = store.data.catch { e ->
+        if (e is IOException) emit(emptyPreferences()) else throw e
+    }
+
     /** The sort chosen for a list (e.g. a tab), or [default] if never chosen. */
     fun sortOrder(list: String, default: SortOrder): Flow<SortOrder> =
-        store.data
+        data
             .map { prefs -> SortOrder.decode(prefs[sortKey(list)]) ?: default }
             .distinctUntilChanged()
 
@@ -37,7 +53,7 @@ class Settings(context: Context) {
 
     /** How a list (e.g. a tab) is shown, or [default] if never chosen. */
     fun viewMode(list: String, default: ViewMode): Flow<ViewMode> =
-        store.data
+        data
             .map { prefs -> ViewMode.entries.firstOrNull { it.name == prefs[viewKey(list)] } ?: default }
             .distinctUntilChanged()
 
@@ -50,7 +66,7 @@ class Settings(context: Context) {
      * uses the phone speaker's settings; [OutputEq.own] says which it is.
      */
     fun equalizer(outputKey: String): Flow<OutputEq> =
-        store.data.map { prefs ->
+        data.map { prefs ->
             val own = prefs[eqKey(outputKey)]
             OutputEq(
                 settings = EqSettings.decode(own ?: prefs[eqKey(AudioOutput.SPEAKER.key)]),
@@ -62,113 +78,140 @@ class Settings(context: Context) {
         store.edit { it[eqKey(outputKey)] = settings.encode() }
     }
 
-    private fun sortKey(list: String) = stringPreferencesKey("sort.$list")
-
     /** The mini player's look: a bar along the bottom, or a card in the corner. */
     val miniPlayerStyle: Flow<MiniPlayerStyle> =
-        store.data
-            .map { prefs -> MiniPlayerStyle.entries.firstOrNull { it.name == prefs[MINI_PLAYER_STYLE] } ?: MiniPlayerStyle.BAR }
+        data
+            .map { prefs -> MiniPlayerStyle.entries.firstOrNull { it.name == prefs[SettingKeys.MINI_PLAYER_STYLE] } ?: MiniPlayerStyle.BAR }
             .distinctUntilChanged()
 
     suspend fun setMiniPlayerStyle(style: MiniPlayerStyle) {
-        store.edit { it[MINI_PLAYER_STYLE] = style.name }
+        store.edit { it[SettingKeys.MINI_PLAYER_STYLE] = style.name }
     }
 
     /** The two extra buttons in the system's media controls (lock screen, quick settings). */
     val lockScreenButtons: Flow<LockScreenButtons> =
-        store.data
-            .map { prefs -> LockScreenButtons.entries.firstOrNull { it.name == prefs[LOCK_SCREEN_BUTTONS] } ?: LockScreenButtons.SHUFFLE_CLOSE }
+        data
+            .map { prefs -> LockScreenButtons.entries.firstOrNull { it.name == prefs[SettingKeys.LOCK_SCREEN_BUTTONS] } ?: LockScreenButtons.SHUFFLE_CLOSE }
             .distinctUntilChanged()
 
     suspend fun setLockScreenButtons(buttons: LockScreenButtons) {
-        store.edit { it[LOCK_SCREEN_BUTTONS] = buttons.name }
+        store.edit { it[SettingKeys.LOCK_SCREEN_BUTTONS] = buttons.name }
     }
 
     /** Whether the page behind the mini player is blurred (where Android allows it). */
-    val miniPlayerBlur: Flow<Boolean> = store.data.map { it[MINI_PLAYER_BLUR] ?: true }.distinctUntilChanged()
+    val miniPlayerBlur: Flow<Boolean> = data.map { it[SettingKeys.MINI_PLAYER_BLUR] ?: true }.distinctUntilChanged()
 
     suspend fun setMiniPlayerBlur(on: Boolean) {
-        store.edit { it[MINI_PLAYER_BLUR] = on }
+        store.edit { it[SettingKeys.MINI_PLAYER_BLUR] = on }
     }
 
     /** Whether silent stretches in songs are skipped. Off by default: songs play as they are. */
-    val skipSilence: Flow<Boolean> = store.data.map { it[SKIP_SILENCE] ?: false }.distinctUntilChanged()
+    val skipSilence: Flow<Boolean> = data.map { it[SettingKeys.SKIP_SILENCE] ?: false }.distinctUntilChanged()
 
     suspend fun setSkipSilence(on: Boolean) {
-        store.edit { it[SKIP_SILENCE] = on }
+        store.edit { it[SettingKeys.SKIP_SILENCE] = on }
     }
 
     /** Whether songs are evened out by their ReplayGain tags. Off by default: songs play as they are. */
     val volumeLevelling: Flow<VolumeLevelling> =
-        store.data
-            .map { prefs -> VolumeLevelling.entries.firstOrNull { it.name == prefs[VOLUME_LEVELLING] } ?: VolumeLevelling.OFF }
+        data
+            .map { prefs -> VolumeLevelling.entries.firstOrNull { it.name == prefs[SettingKeys.VOLUME_LEVELLING] } ?: VolumeLevelling.OFF }
             .distinctUntilChanged()
 
     suspend fun setVolumeLevelling(levelling: VolumeLevelling) {
-        store.edit { it[VOLUME_LEVELLING] = levelling.name }
+        store.edit { it[SettingKeys.VOLUME_LEVELLING] = levelling.name }
     }
 
     /** How long one song fades into the next. Off by default: songs play as they are. */
     val crossfade: Flow<Crossfade> =
-        store.data
-            .map { prefs -> Crossfade.entries.firstOrNull { it.name == prefs[CROSSFADE] } ?: Crossfade.OFF }
+        data
+            .map { prefs -> Crossfade.entries.firstOrNull { it.name == prefs[SettingKeys.CROSSFADE] } ?: Crossfade.OFF }
             .distinctUntilChanged()
 
     suspend fun setCrossfade(crossfade: Crossfade) {
-        store.edit { it[CROSSFADE] = crossfade.name }
+        store.edit { it[SettingKeys.CROSSFADE] = crossfade.name }
     }
 
     /** The corner the card mini player sits in (dragged there). */
     val cardCorner: Flow<CardCorner> =
-        store.data
-            .map { prefs -> CardCorner.entries.firstOrNull { it.name == prefs[CARD_CORNER] } ?: CardCorner.BOTTOM_END }
+        data
+            .map { prefs -> CardCorner.entries.firstOrNull { it.name == prefs[SettingKeys.CARD_CORNER] } ?: CardCorner.BOTTOM_END }
             .distinctUntilChanged()
 
     suspend fun setCardCorner(corner: CardCorner) {
-        store.edit { it[CARD_CORNER] = corner.name }
+        store.edit { it[SettingKeys.CARD_CORNER] = corner.name }
     }
 
     /** Whether the player shows lyrics in place of the artwork (when the song has them). */
-    val lyricsOn: Flow<Boolean> = store.data.map { it[LYRICS_ON] ?: false }.distinctUntilChanged()
+    val lyricsOn: Flow<Boolean> = data.map { it[SettingKeys.LYRICS_ON] ?: false }.distinctUntilChanged()
 
     suspend fun setLyricsOn(on: Boolean) {
-        store.edit { it[LYRICS_ON] = on }
+        store.edit { it[SettingKeys.LYRICS_ON] = on }
     }
 
     /** Every setting saved, by key: text and on/off values (for a backup). */
     suspend fun snapshot(): Pair<Map<String, String>, Map<String, Boolean>> {
-        val all = store.data.first().asMap().mapKeys { it.key.name }
+        val all = data.first().asMap().mapKeys { it.key.name }
         return all.filterValues { it is String }.mapValues { it.value as String } to
             all.filterValues { it is Boolean }.mapValues { it.value as Boolean }
     }
 
     /**
      * Sets each of these, keeping any setting they don't name (a restore).
-     * A value of the other kind than the one saved under its key is skipped:
-     * reading it back would fail.
+     * Only settings this app has, with the kind of value it reads for them
+     * (see [SettingKeys]): anything else in a backup (another version's,
+     * edited by hand) is left out, as reading it back would fail.
      */
     suspend fun putAll(text: Map<String, String>, switches: Map<String, Boolean>) {
         store.edit { prefs ->
-            val saved = prefs.asMap().mapKeys { it.key.name }
-            text.forEach { (key, value) -> if (saved[key].let { it == null || it is String }) prefs[stringPreferencesKey(key)] = value }
-            switches.forEach { (key, value) -> if (saved[key].let { it == null || it is Boolean }) prefs[booleanPreferencesKey(key)] = value }
+            text.forEach { (key, value) -> if (SettingKeys.isText(key)) prefs[stringPreferencesKey(key)] = value }
+            switches.forEach { (key, value) -> if (SettingKeys.isSwitch(key)) prefs[booleanPreferencesKey(key)] = value }
         }
     }
 
-    private fun viewKey(list: String) = stringPreferencesKey("view.$list")
+    private fun sortKey(list: String) = SettingKeys.SORT.key(list)
 
-    private fun eqKey(outputKey: String) = stringPreferencesKey("equalizer.$outputKey")
+    private fun viewKey(list: String) = SettingKeys.VIEW.key(list)
+
+    private fun eqKey(outputKey: String) = SettingKeys.EQUALIZER.key(outputKey)
 }
 
-private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
+/**
+ * Every setting the app keeps, declared here and only here, each with the
+ * kind of value it holds: text or on/off. Declaring one records it, so a
+ * restore knows exactly what it may set (see [Settings.putAll]).
+ */
+internal object SettingKeys {
+    private val textNames = mutableSetOf<String>()
+    private val switchNames = mutableSetOf<String>()
+    private val textFamilies = mutableListOf<Family>()
 
-private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
-private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
-private val LYRICS_ON = booleanPreferencesKey("player.lyrics")
-private val SKIP_SILENCE = booleanPreferencesKey("player.skipSilence")
-private val VOLUME_LEVELLING = stringPreferencesKey("player.volumeLevelling")
-private val CROSSFADE = stringPreferencesKey("player.crossfade")
-private val LOCK_SCREEN_BUTTONS = stringPreferencesKey("lockScreen.buttons")
+    /** A text setting per something (a list's sort, an output's equalizer): "prefix.<id>". */
+    class Family internal constructor(private val prefix: String) {
+        fun key(id: String) = stringPreferencesKey("$prefix.$id")
+        fun holds(name: String) = name.startsWith("$prefix.") && name.length > prefix.length + 1
+    }
+
+    private fun text(name: String) = stringPreferencesKey(name).also { textNames += name }
+    private fun switch(name: String) = booleanPreferencesKey(name).also { switchNames += name }
+    private fun textFamily(prefix: String) = Family(prefix).also { textFamilies += it }
+
+    val MINI_PLAYER_STYLE = text("miniPlayer.style")
+    val CARD_CORNER = text("miniPlayer.corner")
+    val MINI_PLAYER_BLUR = switch("miniPlayer.blur")
+    val LYRICS_ON = switch("player.lyrics")
+    val SKIP_SILENCE = switch("player.skipSilence")
+    val VOLUME_LEVELLING = text("player.volumeLevelling")
+    val CROSSFADE = text("player.crossfade")
+    val LOCK_SCREEN_BUTTONS = text("lockScreen.buttons")
+    val SORT = textFamily("sort")
+    val VIEW = textFamily("view")
+    val EQUALIZER = textFamily("equalizer")
+
+    fun isText(name: String) = name in textNames || textFamilies.any { it.holds(name) }
+    fun isSwitch(name: String) = name in switchNames
+}
+
 
 /**
  * The system's media controls have room for two buttons of the app's own,

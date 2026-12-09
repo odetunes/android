@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.InputStream
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -44,9 +45,19 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
     /** Whether .lrc files need folders picked (Android 10+). */
     val needsFolders: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
-    fun addFolder(tree: Uri) {
-        resolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    /**
+     * Keeps read access to [tree]. false when Android won't keep it: a folder
+     * from an app that doesn't offer lasting access, or too many kept already.
+     */
+    fun addFolder(tree: Uri): Boolean {
+        val kept = try {
+            resolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            true
+        } catch (_: SecurityException) {
+            false
+        }
         _folders.value = grantedFolders()
+        return kept
     }
 
     fun removeFolder(tree: Uri) {
@@ -67,13 +78,15 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
         if (embedded is Lyrics.Synced) embedded else sidecar ?: embedded
     }
 
+    private fun readLyricsFile(input: InputStream) = TextFiles.read(input, Lyrics.MAX_FILE_BYTES)
+
     /** The .lrc file next to the song at [path] (as SongRepository stores it), as text. */
     private fun sidecar(path: String): String? {
         val base = path.substringBeforeLast('.', path)
         val names = listOf("$base.lrc", "$base.LRC")
         if (!needsFolders) {
             // Before Android 10 the path is the file's real one.
-            return names.map(::File).firstOrNull { it.isFile }?.readBytes()?.let(Lyrics::decodeFile)
+            return names.map(::File).firstOrNull { it.isFile }?.let { file -> runCatching { file.inputStream().use(::readLyricsFile) }.getOrNull() }
         }
         // "external_primary/Music/a.lrc" → Android's file screens' id "primary:Music/a.lrc".
         val volume = path.substringBefore('/')
@@ -85,8 +98,8 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
                 val treeId = DocumentsContract.getTreeDocumentId(tree)
                 if (!docId.startsWith(if (treeId.endsWith(":")) treeId else "$treeId/")) continue
                 val doc = DocumentsContract.buildDocumentUriUsingTree(tree, docId)
-                val bytes = runCatching { resolver.openInputStream(doc)?.use { it.readBytes() } }.getOrNull()
-                if (bytes != null) return Lyrics.decodeFile(bytes)
+                val text = runCatching { resolver.openInputStream(doc)?.use(::readLyricsFile) }.getOrNull()
+                if (text != null) return text
             }
         }
         return null

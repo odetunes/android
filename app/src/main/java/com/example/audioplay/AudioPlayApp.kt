@@ -32,7 +32,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
     val songRepository by lazy { SongRepository(this, database) }
     val libraryFilters by lazy { LibraryFilters(database) }
     val playlistRepository by lazy { PlaylistRepository(database) }
-    val playbackStore by lazy { PlaybackStore(database) }
+    val playbackStore by lazy { PlaybackStore(database, appScope) }
     val settings by lazy { Settings(this) }
     val audioOutputs by lazy { AudioOutputs(this) }
     val equalizerRepository by lazy { EqualizerRepository(settings, database, audioOutputs) }
@@ -43,7 +43,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
      * For work that must finish even if the screen or service that started it
      * goes away, such as saving the playback position as the service stops.
      */
-    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + logBackgroundFailures("AudioPlayApp"))
 
     /** The app-wide image loader (Coil asks for it on first use). */
     override fun newImageLoader(context: PlatformContext): ImageLoader =

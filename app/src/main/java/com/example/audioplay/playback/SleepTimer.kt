@@ -25,6 +25,12 @@ class SleepTimer(
     private val scope: CoroutineScope,
     /** The active player (it changes with each crossfade). */
     private val activePlayer: () -> ExoPlayer,
+    /**
+     * Sets the volume of every player, not only the active one: a crossfade
+     * during the fade out must start the next song as quiet, and none may be
+     * left quiet after it.
+     */
+    private val setVolume: (Float) -> Unit,
     private val onStateChanged: (SleepState) -> Unit,
 ) {
     var state: SleepState = SleepState.Off
@@ -54,7 +60,7 @@ class SleepTimer(
         job?.cancel()
         job = null
         player.pauseAtEndOfMediaItems = false
-        player.volume = 1f // in case it was cancelled mid-fade
+        setVolume(1f) // in case it was cancelled mid-fade
         set(SleepState.Off)
     }
 
@@ -70,11 +76,11 @@ class SleepTimer(
 
     private suspend fun fadeOutAndPause() {
         for (step in FADE_STEPS downTo 1) {
-            player.volume = step.toFloat() / FADE_STEPS
+            setVolume(step.toFloat() / FADE_STEPS)
             delay(FADE_MS / FADE_STEPS)
         }
         player.pause()
-        player.volume = 1f // ready for the next time the user presses play
+        setVolume(1f) // ready for the next time the user presses play
     }
 
     private fun set(newState: SleepState) {

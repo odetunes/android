@@ -10,8 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import com.example.audioplay.data.Backup
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.RestoreResult
+import com.example.audioplay.data.TextFiles
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.StartScreen
 import com.example.audioplay.ui.navigation.NavLayout
@@ -75,7 +77,7 @@ fun rememberBackupFiles(
         scope.launch {
             val result = try {
                 val text = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, Backup.MAX_FILE_BYTES) }
                 }
                 text?.let { viewModel.restore(it) } ?: RestoreResult.NotABackup
             } catch (_: Exception) {

@@ -15,6 +15,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.example.audioplay.data.M3u
+import com.example.audioplay.data.TextFiles
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.Route
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +65,7 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
         scope.launch {
             val result = try {
                 val text = withContext(Dispatchers.IO) {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                    context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, M3u.MAX_FILE_BYTES) }
                 }
                 text?.let { viewModel.importM3u(playlistName(context, uri), it) }
             } catch (_: Exception) {
