@@ -213,4 +213,6 @@ data class LibraryOptionsEntity(
     @PrimaryKey val id: Int = 0,
     /** Songs shorter than this are left out; 0 = off. */
     val minDurationMs: Long,
+    /** Songs longer than this are left out; 0 = off. */
+    @ColumnInfo(defaultValue = "0") val maxDurationMs: Long = 0,
 )

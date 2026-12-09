@@ -1,5 +1,6 @@
 package com.example.audioplay.data.db
 
+import com.example.audioplay.data.LengthLimit
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -38,7 +39,9 @@ const val LISTED_SONG = """s.removedAtMs IS NULL
     AND NOT EXISTS (SELECT 1 FROM folder_rules r WHERE r.include = 0
         AND substr(COALESCE(s.folder, s.path), 1, length(r.folder)) = r.folder)
     AND (s.durationMs <= 0
-        OR s.durationMs >= COALESCE((SELECT minDurationMs FROM library_options WHERE id = 0), 0))"""
+        OR (s.durationMs >= COALESCE((SELECT minDurationMs FROM library_options WHERE id = 0), 0)
+            AND (COALESCE((SELECT maxDurationMs FROM library_options WHERE id = 0), 0) <= 0
+                OR s.durationMs <= (SELECT maxDurationMs FROM library_options WHERE id = 0))))"""
 
 /*
  * Room turns each annotated function into real database code at build time
@@ -394,8 +397,8 @@ abstract class LibraryFilterDao {
     @Query("SELECT folder, path FROM songs WHERE removedAtMs IS NULL")
     abstract fun observeSongFolders(): Flow<List<SongFolderColumns>>
 
-    @Query("SELECT minDurationMs FROM library_options WHERE id = 0")
-    abstract fun observeMinDurationMs(): Flow<Long?>
+    @Query("SELECT minDurationMs, maxDurationMs FROM library_options WHERE id = 0")
+    abstract fun observeLengthLimit(): Flow<LengthLimit?>
 
     @Upsert
     abstract suspend fun setOptions(options: LibraryOptionsEntity)

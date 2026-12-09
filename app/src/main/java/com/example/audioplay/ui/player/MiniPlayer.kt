@@ -61,7 +61,7 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import com.example.audioplay.R
-import com.example.audioplay.playback.rememberNowPlaying
+import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.formatDuration
 
@@ -77,8 +77,14 @@ import com.example.audioplay.ui.common.formatDuration
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MiniPlayer(player: Player, queueActive: Boolean, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val nowPlaying = rememberNowPlaying(player) ?: return
+fun MiniPlayer(
+    player: Player,
+    nowPlaying: NowPlaying,
+    queueActive: Boolean,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
 
     // Tapping anywhere but the buttons opens the full player. No colour of
     // its own: PlayerSheet draws the island under it (so the island can grow
@@ -151,8 +157,14 @@ fun MiniPlayer(player: Player, queueActive: Boolean, onOpen: () -> Unit, onClose
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MiniPlayerCard(player: Player, queueActive: Boolean, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    val nowPlaying = rememberNowPlaying(player) ?: return
+fun MiniPlayerCard(
+    player: Player,
+    nowPlaying: NowPlaying,
+    queueActive: Boolean,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     // The card's colour (PlayerSheet draws it), for the fade under the name.
     val scrim = MaterialTheme.colorScheme.secondaryContainer
     Surface(

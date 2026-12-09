@@ -25,6 +25,14 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import com.example.audioplay.data.LengthLimit
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +50,6 @@ import com.example.audioplay.R
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
 import com.example.audioplay.data.Song
-import com.example.audioplay.ui.common.ChoiceDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SongRow
@@ -51,14 +58,32 @@ import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
 
-/** The lengths offered for "Skip audio shorter than"; 0 = off. */
-private val MIN_DURATION_CHOICES_MS = listOf(0L, 15_000L, 30_000L, 60_000L)
+/** The limits offered for the shortest and longest song listed; 0 = any. */
+private val SHORTEST_CHOICES_MS = listOf(0L, 15_000L, 30_000L, 60_000L)
+private val LONGEST_CHOICES_MS = listOf(0L, 10 * 60_000L, 20 * 60_000L, 30 * 60_000L, 60 * 60_000L)
 
-fun minDurationLabel(ms: Long): String = if (ms <= 0) "Off" else "Shorter than ${ms / 1000} s"
+/** A length as offered: "15 s", "1 min", "1 hour". */
+fun lengthLabel(ms: Long): String = when {
+    ms < 60_000 -> "${ms / 1000} s"
+    ms % 3_600_000 == 0L -> (ms / 3_600_000).let { if (it == 1L) "1 hour" else "$it hours" }
+    else -> "${ms / 60_000} min"
+}
+
+/** The range in words: "Any length", "At least 30 s", "Up to 20 min", "30 s to 20 min". */
+fun lengthLimitLabel(limit: LengthLimit): String {
+    val min = limit.minDurationMs.takeIf { it > 0 }?.let(::lengthLabel)
+    val max = limit.maxDurationMs.takeIf { it > 0 }?.let(::lengthLabel)
+    return when {
+        min == null && max == null -> "Any length"
+        max == null -> "At least $min"
+        min == null -> "Up to $max"
+        else -> "$min to $max"
+    }
+}
 
 /**
  * What the library is made of: folders to show only, what to leave out
- * (folders and single songs), and the shortest length to list. Changes apply
+ * (folders and single songs), and the range of lengths to list. Changes apply
  * at once to every list.
  */
 @Composable
@@ -69,7 +94,7 @@ fun IncludeExcludeScreen(
     onOptions: (SongOptionsRequest) -> Unit,
 ) {
     val rules by library.folderRules.collectAsStateWithLifecycle()
-    val minDurationMs by library.minDurationMs.collectAsStateWithLifecycle()
+    val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
     val hidden by remember { library.hiddenSongs() }.collectAsStateWithLifecycle(emptyList())
     // Which list "Add folder" adds to: true = include, false = exclude, null = picker closed.
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -113,9 +138,9 @@ fun IncludeExcludeScreen(
                 ListItem(
                     onClick = { durationOpen = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_timer), contentDescription = null) },
-                    supportingContent = { Text(minDurationLabel(minDurationMs)) },
+                    supportingContent = { Text(lengthLimitLabel(lengthLimit)) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) { Text("Skip short audio") }
+                ) { Text("Song length") }
             }
         }
     }
@@ -134,14 +159,50 @@ fun IncludeExcludeScreen(
     }
 
     if (durationOpen) {
-        ChoiceDialog(
-            title = "Skip audio shorter than",
-            options = MIN_DURATION_CHOICES_MS,
-            selected = minDurationMs,
-            label = { if (it <= 0) "Off" else "${it / 1000} seconds" },
-            onSelect = library::setMinDurationMs,
-            onDismiss = { durationOpen = false },
-        )
+        LengthLimitDialog(lengthLimit, onDone = library::setLengthLimit, onDismiss = { durationOpen = false })
+    }
+}
+
+/**
+ * Song length: the shortest and longest audio listed, each picked from a row
+ * of choices; applied with Done.
+ */
+@Composable
+private fun LengthLimitDialog(current: LengthLimit, onDone: (LengthLimit) -> Unit, onDismiss: () -> Unit) {
+    var limit by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { BlurBehind(); Text("Song length") },
+        text = {
+            Column {
+                Text("Audio outside this range isn't listed.")
+                LengthChoices("Shortest", SHORTEST_CHOICES_MS, limit.minDurationMs) { limit = limit.copy(minDurationMs = it) }
+                LengthChoices("Longest", LONGEST_CHOICES_MS, limit.maxDurationMs) { limit = limit.copy(maxDurationMs = it) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                onDismiss()
+                onDone(limit)
+            }) { Text("Done") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+/** One limit's choices, as chips; 0 reads "Any". Read by TalkBack as one choice among them. */
+@Composable
+private fun LengthChoices(title: String, options: List<Long>, selected: Long, onSelect: (Long) -> Unit) {
+    Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { ms ->
+            FilterChip(
+                selected = ms == selected,
+                onClick = { onSelect(ms) },
+                label = { Text(if (ms <= 0) "Any" else lengthLabel(ms)) },
+                modifier = Modifier.semantics { role = Role.RadioButton },
+            )
+        }
     }
 }
 

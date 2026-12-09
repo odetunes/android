@@ -55,6 +55,7 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.playback.SleepState
 import com.example.audioplay.playback.playAll
 import com.example.audioplay.playback.playNow
+import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.ui.common.LocalPlayingSongKey
 import com.example.audioplay.playback.rememberPlaybackConnection
@@ -91,6 +92,7 @@ import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.player.space
 import com.example.audioplay.ui.player.MiniPlayerCard
+import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.MiniPlayerStyle
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.unit.dp
@@ -105,11 +107,12 @@ import com.example.audioplay.ui.search.SearchScreen
 import com.example.audioplay.ui.settings.IncludeExcludeScreen
 import com.example.audioplay.ui.settings.SettingsScreen
 import com.example.audioplay.ui.settings.ThemeDialog
-import com.example.audioplay.ui.settings.minDurationLabel
+import com.example.audioplay.ui.settings.lengthLimitLabel
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
 import com.example.audioplay.ui.songs.tell
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -180,7 +183,14 @@ fun AppShell() {
         open(route)
         playerCoveredAt = backStack.size
     }
-    val showPlayer = nowPlaying != null && player != null && !playerCovered
+    // Closed from elsewhere (✕ in the system's media controls), the player
+    // empties at once; the sheet slides away first, as after its own ✕,
+    // still showing the song that was playing.
+    // Kept until the sheet is gone (see hasSong below).
+    var lastSong by remember { mutableStateOf<NowPlaying?>(null) }
+    LaunchedEffect(nowPlaying) { if (nowPlaying != null) lastSong = nowPlaying }
+    val shownSong = nowPlaying ?: lastSong
+    val showPlayer = shownSong != null && player != null && !playerCovered
     // Closing the player (✕, or swiping the mini player down): stops
     // playback and empties the player. With a queue active it asks first:
     // the queue would be lost.
@@ -195,10 +205,23 @@ fun AppShell() {
     val hasSong = nowPlaying != null
     var hadSong by remember { mutableStateOf(false) }
     LaunchedEffect(hasSong) {
-        if (hadSong && !hasSong) playerSheet.reset()
+        if (hadSong && !hasSong) {
+            // Already slid away when closed from here: dismiss() is then a no-op.
+            try {
+                playerSheet.dismiss()
+            } catch (e: CancellationException) {
+                // A new song started on the way out: back up as its mini player.
+                scope.launch { playerSheet.collapse() }
+                throw e
+            }
+            playerSheet.reset()
+            lastSong = null
+        }
         hadSong = hasSong
     }
     fun requestClosePlayer() {
+        // Slid away because it was closed already (see above): nothing to close.
+        if (!hasSong) return
         if (connection?.queueActive == true) closeConfirmOpen = true else closePlayer()
     }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
@@ -448,13 +471,13 @@ fun AppShell() {
                             }
                             entry<SettingsRoute> {
                                 val rules by library.folderRules.collectAsStateWithLifecycle()
-                                val minDurationMs by library.minDurationMs.collectAsStateWithLifecycle()
+                                val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
                                 SettingsScreen(
                                     onBack = ::back,
                                     miniPlayerStyle = miniStyle,
                                     onMiniPlayerStyle = library::setMiniPlayerStyle,
                                     onIncludeExclude = { open(IncludeExcludeRoute) },
-                                    includeExcludeSummary = includeExcludeSummary(rules, minDurationMs),
+                                    includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
                                 )
                             }
                             entry<QueueRoute> {
@@ -478,13 +501,14 @@ fun AppShell() {
                         bottomBarHeight = bottomBarHeight,
                         onClose = ::requestClosePlayer,
                         mini = {
+                            val song = shownSong ?: return@PlayerSheet
                             val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
                             val queueActive = connection?.queueActive == true
                             // Slides away first, as a swipe down does; arriving there asks to close.
                             val dismissPlayer = { scope.launch { playerSheet.dismiss() }; Unit }
                             when (miniStyle) {
-                                MiniPlayerStyle.BAR -> MiniPlayer(player, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
-                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
                             }
                         },
                         full = {
@@ -557,12 +581,13 @@ fun AppShell() {
 }
 
 /** "All folders", "2 folders only · 1 folder excluded · shorter than 30 s skipped". */
-private fun includeExcludeSummary(rules: List<FolderRule>, minDurationMs: Long): String {
+private fun includeExcludeSummary(rules: List<FolderRule>, lengthLimit: LengthLimit): String {
     val includes = rules.count { it.include }
     val excludes = rules.size - includes
     return listOfNotNull(
         if (includes == 0) "All folders" else if (includes == 1) "1 folder only" else "$includes folders only",
         if (excludes > 0) (if (excludes == 1) "1 folder excluded" else "$excludes folders excluded") else null,
-        if (minDurationMs > 0) minDurationLabel(minDurationMs).replaceFirstChar { it.lowercase() } + " skipped" else null,
+        // Only when limited: "30 s to 20 min", "At least 30 s"...
+        if (lengthLimit != LengthLimit()) lengthLimitLabel(lengthLimit) else null,
     ).joinToString(" · ")
 }

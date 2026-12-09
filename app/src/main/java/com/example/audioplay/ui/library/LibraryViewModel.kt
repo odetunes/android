@@ -24,6 +24,7 @@ import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
 import com.example.audioplay.data.ViewMode
 import com.example.audioplay.data.CardCorner
+import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
@@ -183,8 +184,7 @@ class LibraryViewModel(
 
     val folderRules: StateFlow<List<FolderRule>> = filters.rules.derived(emptyList())
 
-    /** 0 = off. */
-    val minDurationMs: StateFlow<Long> = filters.minDurationMs.derived(0L)
+    val lengthLimit: StateFlow<LengthLimit> = filters.lengthLimit.derived(LengthLimit())
 
     /** null until first read. */
     val folderTree: StateFlow<FolderTree?> = filters.folderTree.derived(null)
@@ -197,8 +197,8 @@ class LibraryViewModel(
         viewModelScope.launch { filters.removeRule(folder) }
     }
 
-    fun setMinDurationMs(ms: Long) {
-        viewModelScope.launch { filters.setMinDurationMs(ms) }
+    fun setLengthLimit(limit: LengthLimit) {
+        viewModelScope.launch { filters.setLengthLimit(limit) }
     }
 
     /** Skips [folder]. @return the rules before, for [restoreFolderRules] (Undo). */

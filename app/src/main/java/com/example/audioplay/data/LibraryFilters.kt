@@ -24,8 +24,7 @@ class LibraryFilters(db: AppDatabase) {
     val rules: Flow<List<FolderRule>> =
         dao.observeRules().map { rows -> rows.map { FolderRule(it.folder, it.include) } }
 
-    /** 0 = off. */
-    val minDurationMs: Flow<Long> = dao.observeMinDurationMs().map { it ?: 0L }.distinctUntilChanged()
+    val lengthLimit: Flow<LengthLimit> = dao.observeLengthLimit().map { it ?: LengthLimit() }.distinctUntilChanged()
 
     /** Every folder holding audio on the device, whatever the rules say. */
     val folderTree: Flow<FolderTree> = dao.observeSongFolders()
@@ -47,5 +46,9 @@ class LibraryFilters(db: AppDatabase) {
 
     suspend fun restore(snapshot: List<FolderRuleEntity>) = dao.replaceAll(snapshot)
 
-    suspend fun setMinDurationMs(ms: Long) = dao.setOptions(LibraryOptionsEntity(minDurationMs = ms))
+    suspend fun setLengthLimit(limit: LengthLimit) =
+        dao.setOptions(LibraryOptionsEntity(minDurationMs = limit.minDurationMs, maxDurationMs = limit.maxDurationMs))
 }
+
+/** The song lengths the library lists: from [minDurationMs] to [maxDurationMs]; 0 = no limit that way. */
+data class LengthLimit(val minDurationMs: Long = 0, val maxDurationMs: Long = 0)
