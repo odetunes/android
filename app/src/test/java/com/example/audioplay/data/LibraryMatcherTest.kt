@@ -2,6 +2,7 @@ package com.example.audioplay.data
 
 import com.example.audioplay.data.db.SongEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -92,5 +93,41 @@ class LibraryMatcherTest {
         val after = scan(table, listOf(file(1, "v/a.mp3", title = "Renamed")))
         assertEquals(table.keyOf("v/a.mp3"), after.keyOf("v/a.mp3"))
         assertEquals("Renamed", after.single().title)
+    }
+    @Test fun `removes says whether a present song would be marked gone`() {
+        val table = scan(emptyList(), listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3")))
+        assertTrue(LibraryMatcher.removes(table, listOf(file(1, "v/a.mp3"))))
+        assertFalse(LibraryMatcher.removes(table, listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3"))))
+        // Already gone: nothing new to remove.
+        val gone = scan(table, listOf(file(1, "v/a.mp3")))
+        assertFalse(LibraryMatcher.removes(gone, listOf(file(1, "v/a.mp3"))))
+    }
+
+    @Test fun `a file missing from one of two scans is not removed`() {
+        val a = file(1, "v/a.mp3")
+        val b = file(2, "v/b.mp3")
+        val table = scan(emptyList(), listOf(a, b))
+        // Missing from the first scan (being rewritten), back in the second.
+        val afterBlip = scan(table, LibraryMatcher.confirmed(first = listOf(b), second = listOf(a, b)))
+        assertEquals(table.keyOf("v/a.mp3"), afterBlip.keyOf("v/a.mp3"))
+        // Missing from the second only: still there.
+        val afterLateBlip = scan(table, LibraryMatcher.confirmed(first = listOf(a, b), second = listOf(b)))
+        assertEquals(table.keyOf("v/a.mp3"), afterLateBlip.keyOf("v/a.mp3"))
+    }
+
+    @Test fun `a file missing from both scans is removed`() {
+        val a = file(1, "v/a.mp3")
+        val b = file(2, "v/b.mp3")
+        val table = scan(emptyList(), listOf(a, b))
+        val after = scan(table, LibraryMatcher.confirmed(first = listOf(b), second = listOf(b)))
+        assertTrue(after.single { it.path == "v/a.mp3" }.removedAtMs != null)
+    }
+
+    @Test fun `the second scan's details win for a file in both`() {
+        val merged = LibraryMatcher.confirmed(
+            first = listOf(file(1, "v/a.mp3", title = "Old")),
+            second = listOf(file(1, "v/a.mp3", title = "New")),
+        )
+        assertEquals(listOf("New"), merged.map { it.title })
     }
 }

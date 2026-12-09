@@ -81,6 +81,22 @@ object LibraryMatcher {
         return changes
     }
 
+    /** Whether applying [scanned] would mark some song removed (a present song no file matches). */
+    fun removes(existing: List<SongEntity>, scanned: List<ScannedFile>): Boolean =
+        match(existing, scanned, nowMs = 0) { "" }.any { it.removedAtMs != null }
+
+    /**
+     * Two scans a moment apart, read as one: everything in [second], plus the
+     * files only [first] saw. While Android re-reads a file that was just
+     * changed (a tag editor saving it, a sync app updating it), MediaStore
+     * leaves it out for a split second; a song is gone only if both scans
+     * miss it.
+     */
+    fun confirmed(first: List<ScannedFile>, second: List<ScannedFile>): List<ScannedFile> {
+        val seen = second.mapTo(HashSet(second.size * 2)) { it.path }
+        return second + first.filter { it.path !in seen }
+    }
+
     internal fun fingerprint(size: Long, durationMs: Long, title: String, artist: String?, album: String?): String =
         listOf(size, durationMs, title.norm(), artist?.norm(), album?.norm()).joinToString("\u0000")
 

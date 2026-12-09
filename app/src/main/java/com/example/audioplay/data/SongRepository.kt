@@ -13,6 +13,7 @@ import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.HiddenSongEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
@@ -120,17 +121,34 @@ class SongRepository(context: Context, db: AppDatabase) {
         resolver.delete(song.uri, null, null) > 0
     }
 
-    /** Scans MediaStore and applies the result to the database. @return rows changed, or null if refused. */
+    /**
+     * Scans MediaStore and applies the result to the database. A scan that
+     * would call songs gone is checked by a second one [CONFIRM_MS] later
+     * (see LibraryMatcher.confirmed): a file being rewritten is missing for a
+     * split second, and taking it for deleted would drop it from the queue
+     * and the lists. A real deletion shows that much later.
+     *
+     * @return rows changed, or null if refused.
+     */
     private suspend fun sync(): Int? {
-        val scanned = try {
-            withContext(Dispatchers.IO) { scan() }
-        } catch (e: SecurityException) {
-            Log.w(TAG, "Library scan refused: audio permission was revoked", e)
-            return null
+        val first = scanOrNull() ?: return null
+        val scanned = if (dao.scanRemoves(first)) {
+            delay(CONFIRM_MS)
+            LibraryMatcher.confirmed(first, scanOrNull() ?: return null)
+        } else {
+            first
         }
         val changed = dao.applyScan(scanned, System.currentTimeMillis()) { UUID.randomUUID().toString() }
         Log.d(TAG, "Scanned ${scanned.size} files, $changed rows changed")
         return changed
+    }
+
+    /** One MediaStore scan, off the main thread; null if the audio permission was revoked. */
+    private suspend fun scanOrNull(): List<ScannedFile>? = try {
+        withContext(Dispatchers.IO) { scan() }
+    } catch (e: SecurityException) {
+        Log.w(TAG, "Library scan refused: audio permission was revoked", e)
+        null
     }
 
     private fun scan(): List<ScannedFile> {
@@ -206,5 +224,7 @@ class SongRepository(context: Context, db: AppDatabase) {
 
     private companion object {
         const val TAG = "SongRepository"
+        /** How long after a scan that misses songs the second, confirming scan runs. */
+        const val CONFIRM_MS = 2_000L
     }
 }

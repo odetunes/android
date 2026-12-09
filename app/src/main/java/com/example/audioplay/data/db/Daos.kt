@@ -92,6 +92,9 @@ abstract class SongDao {
      *
      * @return how many rows changed.
      */
+    /** Whether [scanned] would mark some song removed (see LibraryMatcher.removes). */
+    open suspend fun scanRemoves(scanned: List<ScannedFile>): Boolean = LibraryMatcher.removes(all(), scanned)
+
     @Transaction
     open suspend fun applyScan(scanned: List<ScannedFile>, nowMs: Long, newKey: () -> String): Int {
         val changes = LibraryMatcher.match(all(), scanned, nowMs, newKey)
