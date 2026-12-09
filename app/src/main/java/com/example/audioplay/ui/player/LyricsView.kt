@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.player
 
+import androidx.compose.animation.core.animateFloatAsState
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -139,7 +140,7 @@ fun LyricsCard(lyrics: Lyrics?, player: Player, modifier: Modifier = Modifier) {
 }
 
 /**
- * Lines with times: the one being sung is bright, the ones sung dim, and the
+ * Lines with times: the one being sung is bright and a little bigger, the ones sung dim, and the
  * list keeps it in view. Scrolled by hand, it stops following until
  * [RESUME_MS] after the finger lifts. A tap on a line plays from there.
  */
@@ -178,11 +179,13 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
                 i < current -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PAST_ALPHA)
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
+            // The line being sung grows a little, eased in so the change isn't a jump.
+            val grow by animateFloatAsState(if (i == current) CURRENT_SCALE else 1f, label = "lyricGrow")
             Text(
                 line.text.ifEmpty { "♪" },
                 color = color,
-                fontSize = 20.sp,
-                lineHeight = 27.sp,
+                fontSize = LINE_SIZE * grow,
+                lineHeight = LINE_HEIGHT * grow,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -198,5 +201,8 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
 
 private val FADE = 32.dp
 private const val PAST_ALPHA = 0.45f
+private val LINE_SIZE = 20.sp
+private val LINE_HEIGHT = 27.sp
+private const val CURRENT_SCALE = 1.1f
 private const val TICK_MS = 200L
 private const val RESUME_MS = 3_000L
