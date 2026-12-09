@@ -129,19 +129,22 @@ fun MiniPlayer(
             }
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
             PlaybackButtons(player)
-            // A little air before the cap: its different shade is a visible edge.
+            // A little air between Next and the ✕.
             Spacer(Modifier.width(CAP_GAP))
-            // The ✕ in the right cap: the bar tinted with its text colour, so lighter in dark
-            // mode and darker in light mode (white would vanish on a light bar).
+            // The ✕ in the right cap, straight on the bar; its press ripple fades out like the art.
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .cap()
-                    .softEdge()
-                    .background(LocalContentColor.current.copy(alpha = CAP_SHADE_ALPHA)),
+                    .softEdge(),
             ) {
                 IconButton(onClick = onClose) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
+                    // Dimmed like the subtitle: closing is used less than the playback buttons.
+                    Icon(
+                        painterResource(R.drawable.ic_close),
+                        contentDescription = "Close player",
+                        tint = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA),
+                    )
                 }
             }
             }
