@@ -98,6 +98,16 @@ class Settings(context: Context) {
         store.edit { it[SKIP_SILENCE] = on }
     }
 
+    /** Whether songs are evened out by their ReplayGain tags. Off by default: songs play as they are. */
+    val volumeLevelling: Flow<VolumeLevelling> =
+        store.data
+            .map { prefs -> VolumeLevelling.entries.firstOrNull { it.name == prefs[VOLUME_LEVELLING] } ?: VolumeLevelling.OFF }
+            .distinctUntilChanged()
+
+    suspend fun setVolumeLevelling(levelling: VolumeLevelling) {
+        store.edit { it[VOLUME_LEVELLING] = levelling.name }
+    }
+
     /** The corner the card mini player sits in (dragged there). */
     val cardCorner: Flow<CardCorner> =
         store.data
@@ -146,6 +156,7 @@ private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
 private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
 private val LYRICS_ON = booleanPreferencesKey("player.lyrics")
 private val SKIP_SILENCE = booleanPreferencesKey("player.skipSilence")
+private val VOLUME_LEVELLING = stringPreferencesKey("player.volumeLevelling")
 private val LOCK_SCREEN_BUTTONS = stringPreferencesKey("lockScreen.buttons")
 
 /**
@@ -160,6 +171,16 @@ enum class LockScreenButtons(val label: String, val first: LockScreenButton, val
 }
 
 enum class LockScreenButton { SHUFFLE, REPEAT, CLOSE }
+
+/**
+ * Volume levelling by the songs' ReplayGain tags: off, each song on its own,
+ * or albums as a whole (so an album's quiet songs stay quieter than its loud ones).
+ */
+enum class VolumeLevelling(val label: String) {
+    OFF("Off"),
+    TRACK("Per song"),
+    ALBUM("Per album"),
+}
 
 /**
  * A corner of the page, for the card mini player. Start and end follow the

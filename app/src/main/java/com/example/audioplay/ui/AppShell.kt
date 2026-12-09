@@ -547,6 +547,7 @@ fun AppShell() {
                                 val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
                                 val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
                                 val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
+                                val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
                                 val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
                                 SettingsScreen(
                                     onBack = ::back,
@@ -558,6 +559,8 @@ fun AppShell() {
                                     onMiniPlayerBlur = library::setMiniPlayerBlur,
                                     skipSilence = skipSilence,
                                     onSkipSilence = library::setSkipSilence,
+                                    volumeLevelling = levelling,
+                                    onVolumeLevelling = library::setVolumeLevelling,
                                     startScreen = startScreen,
                                     onStartScreen = { tab ->
                                         StartScreen.set(context, tab)

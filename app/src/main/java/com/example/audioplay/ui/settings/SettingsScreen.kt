@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.scale
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.data.LockScreenButtons
+import com.example.audioplay.data.VolumeLevelling
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.selection.toggleable
@@ -43,6 +44,8 @@ fun SettingsScreen(
     onMiniPlayerBlur: (Boolean) -> Unit,
     skipSilence: Boolean,
     onSkipSilence: (Boolean) -> Unit,
+    volumeLevelling: VolumeLevelling,
+    onVolumeLevelling: (VolumeLevelling) -> Unit,
     onIncludeExclude: () -> Unit,
     includeExcludeSummary: String,
     onBackup: () -> Unit,
@@ -56,6 +59,7 @@ fun SettingsScreen(
     var miniStyleOpen by rememberSaveable { mutableStateOf(false) }
     var startOpen by rememberSaveable { mutableStateOf(false) }
     var lockOpen by rememberSaveable { mutableStateOf(false) }
+    var levellingOpen by rememberSaveable { mutableStateOf(false) }
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
@@ -96,6 +100,11 @@ fun SettingsScreen(
                 checked = skipSilence,
                 onCheckedChange = onSkipSilence,
             )
+            ListItem(
+                onClick = { levellingOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
+                supportingContent = { Text(volumeLevelling.label + " · uses the songs' ReplayGain tags") },
+            ) { Text("Volume levelling") }
             ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
@@ -149,6 +158,16 @@ fun SettingsScreen(
             label = { it.label },
             onSelect = onLockScreenButtons,
             onDismiss = { lockOpen = false },
+        )
+    }
+    if (levellingOpen) {
+        ChoiceDialog(
+            title = "Volume levelling",
+            options = VolumeLevelling.entries,
+            selected = volumeLevelling,
+            label = { it.label },
+            onSelect = onVolumeLevelling,
+            onDismiss = { levellingOpen = false },
         )
     }
     if (miniStyleOpen) {

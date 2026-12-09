@@ -13,6 +13,7 @@ import com.example.audioplay.data.AlbumGroup
 import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.RestoreResult
+import com.example.audioplay.data.VolumeLevelling
 import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
@@ -140,6 +141,13 @@ class LibraryViewModel(
 
     fun setSkipSilence(on: Boolean) {
         viewModelScope.launch { settings.setSkipSilence(on) }
+    }
+
+    val volumeLevelling: StateFlow<VolumeLevelling> =
+        settings.volumeLevelling.stateIn(viewModelScope, SharingStarted.Eagerly, VolumeLevelling.OFF)
+
+    fun setVolumeLevelling(levelling: VolumeLevelling) {
+        viewModelScope.launch { settings.setVolumeLevelling(levelling) }
     }
 
     /** The card mini player's corner; saved across launches. */

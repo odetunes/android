@@ -17,6 +17,9 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import com.example.audioplay.playback.gain.LevellingAudioProcessor
+import com.example.audioplay.playback.gain.ReplayGain
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -104,6 +107,7 @@ class PlaybackService : MediaSessionService() {
     private lateinit var playCounter: PlayCounter
     private lateinit var sleepTimer: SleepTimer
     private val equalizer = EqualizerAudioProcessor()
+    private val levelling = LevellingAudioProcessor()
 
     /** Timers and delays that belong to this service; cancelled when it stops. */
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -127,19 +131,28 @@ class PlaybackService : MediaSessionService() {
             onCounted = { songKey -> app.appScope.launch { store.recordPlay(songKey) } },
         )
 
-        // Our equalizer goes into the audio sink, the part of ExoPlayer that
-        // feeds the phone's audio output; everything played passes through it.
+        // Volume levelling and our equalizer go into the audio sink, the part of
+        // ExoPlayer that feeds the phone's audio output; everything played passes
+        // through them. The sink is told each song's format as it reads it,
+        // tags included: that's where levelling gets each song's ReplayGain.
         val renderers = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
                 enableAudioOutputPlaybackParams: Boolean,
-            ): AudioSink = DefaultAudioSink.Builder(context)
-                // Float output would skip audio processors, the equalizer included.
-                .setEnableFloatOutput(false)
-                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(equalizer))
-                .build()
+            ): AudioSink = object : ForwardingAudioSink(
+                DefaultAudioSink.Builder(context)
+                    // Float output would skip audio processors, the equalizer included.
+                    .setEnableFloatOutput(false)
+                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                    .setAudioProcessors(arrayOf(levelling, equalizer))
+                    .build(),
+            ) {
+                override fun configure(audioSinkConfig: AudioSink.AudioSinkConfig) {
+                    levelling.noteStream(audioSinkConfig.mediaPeriodId?.periodUid, ReplayGain.from(audioSinkConfig.format.metadata))
+                    super.configure(audioSinkConfig)
+                }
+            }
         }
         val player = ExoPlayer.Builder(this, renderers)
             .setAudioAttributes(
@@ -196,6 +209,8 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch { app.equalizerRepository.current.collect { (_, eq) -> equalizer.settings = eq.settings } }
         // Skip silence (Settings): ExoPlayer trims silent stretches as it plays.
         serviceScope.launch { app.settings.skipSilence.collect { player.skipSilenceEnabled = it } }
+        // Volume levelling (Settings): heard from the next buffer, a few milliseconds.
+        serviceScope.launch { app.settings.volumeLevelling.collect { levelling.mode = it } }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
