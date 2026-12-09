@@ -1,6 +1,10 @@
 package com.example.audioplay.ui.player
 
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.size
@@ -53,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.C
 import androidx.media3.common.Player
@@ -110,7 +115,7 @@ fun MiniPlayer(
                 corner = 0.dp,
                 background = noArtBackground(),
                 noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.cap(),
+                modifier = Modifier.cap(inset = ART_INSET).softEdge(),
             )
             Column(Modifier.weight(1f).padding(start = TEXT_GAP, end = 4.dp)) {
                 Text(
@@ -132,6 +137,7 @@ fun MiniPlayer(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .cap()
+                    .softEdge()
                     .background(LocalContentColor.current.copy(alpha = CAP_SHADE_ALPHA)),
             ) {
                 IconButton(onClick = onClose) {
@@ -330,19 +336,40 @@ private const val SUBTITLE_ALPHA = 0.7f
 private val CAP_GAP = 6.dp
 
 /**
- * The two ends of the bar: each a circle in its round end (the bar is a
- * pill), [CAP_INSET] in from its edge all round: the same centre as the end's
- * curve, so the gap is even. The cover sits in the left one, the ✕ in the right.
+ * The two ends of the bar: each a circle in its round end (the bar is a pill),
+ * fading into the bar ([softEdge]). The ✕ fills its end; the cover sits
+ * [ART_INSET] in, so the picture stays clear of the bar's edge.
  */
 private val CAP_WIDTH = ISLAND_HEIGHT
-private val CAP_INSET = 4.dp
+private val ART_INSET = 4.dp
 private const val CAP_SHADE_ALPHA = 0.12f
 
-private fun Modifier.cap() = this
+private fun Modifier.cap(inset: Dp = 0.dp) = this
     .fillMaxHeight()
     .width(CAP_WIDTH)
-    .padding(CAP_INSET)
+    .padding(inset)
     .clip(CircleShape)
+
+/**
+ * Fades the content out towards its round edge, from [SOFT_EDGE_START] of the
+ * radius, so it blends into the bar instead of ending in a hard ring. One
+ * small offscreen layer (the fade cuts the drawn content's alpha), no blur.
+ */
+private fun Modifier.softEdge() = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            Brush.radialGradient(
+                SOFT_EDGE_START to Color.Black,
+                1f to Color.Transparent,
+                radius = size.minDimension / 2,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+
+private const val SOFT_EDGE_START = 0.55f
 
 /**
  * "0:42 | 3:15 · Artist", led by "≡ Queue ·" while a queue is active: so
