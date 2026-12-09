@@ -25,6 +25,7 @@ import com.example.audioplay.data.SortOrder
 import com.example.audioplay.data.ViewMode
 import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.LengthLimit
+import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
@@ -114,6 +115,13 @@ class LibraryViewModel(
 
     fun setMiniPlayerStyle(style: MiniPlayerStyle) {
         viewModelScope.launch { settings.setMiniPlayerStyle(style) }
+    }
+
+    val lockScreenButtons: StateFlow<LockScreenButtons> =
+        settings.lockScreenButtons.stateIn(viewModelScope, SharingStarted.Eagerly, LockScreenButtons.SHUFFLE_CLOSE)
+
+    fun setLockScreenButtons(buttons: LockScreenButtons) {
+        viewModelScope.launch { settings.setLockScreenButtons(buttons) }
     }
 
     val miniPlayerBlur: StateFlow<Boolean> =

@@ -483,9 +483,12 @@ fun AppShell() {
                             entry<SettingsRoute> {
                                 val rules by library.folderRules.collectAsStateWithLifecycle()
                                 val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
+                                val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
                                 SettingsScreen(
                                     onBack = ::back,
                                     miniPlayerStyle = miniStyle,
+                                    lockScreenButtons = lockButtons,
+                                    onLockScreenButtons = library::setLockScreenButtons,
                                     miniPlayerBlur = miniBlur,
                                     blurAvailable = systemBlur,
                                     onMiniPlayerBlur = library::setMiniPlayerBlur,

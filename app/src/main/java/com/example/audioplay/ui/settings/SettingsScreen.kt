@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.scale
 import com.example.audioplay.ui.navigation.Tab
+import com.example.audioplay.data.LockScreenButtons
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.selection.toggleable
@@ -33,6 +34,8 @@ fun SettingsScreen(
     onStartScreen: (Tab?) -> Unit,
     miniPlayerStyle: MiniPlayerStyle,
     onMiniPlayerStyle: (MiniPlayerStyle) -> Unit,
+    lockScreenButtons: LockScreenButtons,
+    onLockScreenButtons: (LockScreenButtons) -> Unit,
     miniPlayerBlur: Boolean,
     blurAvailable: Boolean,
     onMiniPlayerBlur: (Boolean) -> Unit,
@@ -43,6 +46,7 @@ fun SettingsScreen(
     var themeOpen by rememberSaveable { mutableStateOf(false) }
     var miniStyleOpen by rememberSaveable { mutableStateOf(false) }
     var startOpen by rememberSaveable { mutableStateOf(false) }
+    var lockOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
         Column(Modifier.padding(padding)) {
@@ -86,6 +90,11 @@ fun SettingsScreen(
                 },
             ) { Text("Blur behind mini player") }
             ListItem(
+                onClick = { lockOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
+                supportingContent = { Text(lockScreenButtons.label) },
+            ) { Text("Lock screen buttons") }
+            ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                 supportingContent = { Text(includeExcludeSummary) },
@@ -102,6 +111,16 @@ fun SettingsScreen(
             label = ::startScreenLabel,
             onSelect = onStartScreen,
             onDismiss = { startOpen = false },
+        )
+    }
+    if (lockOpen) {
+        ChoiceDialog(
+            title = "Lock screen buttons",
+            options = LockScreenButtons.entries,
+            selected = lockScreenButtons,
+            label = { it.label },
+            onSelect = onLockScreenButtons,
+            onDismiss = { lockOpen = false },
         )
     }
     if (miniStyleOpen) {

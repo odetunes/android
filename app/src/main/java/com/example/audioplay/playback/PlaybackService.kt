@@ -24,6 +24,7 @@ import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
 import com.example.audioplay.data.AudioOutput
+import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.SavedPlayback
 import com.example.audioplay.data.db.PlaybackStateEntity
@@ -82,6 +83,9 @@ class PlaybackService : MediaSessionService() {
      * took the sound; null when none is under way. See [onCallRoutePause].
      */
     private var interruptedOn: AudioOutput? = null
+
+    /** Which buttons the system controls show beside previous and next (Settings). */
+    private var lockScreenButtons = LockScreenButtons.SHUFFLE_CLOSE
 
     /** The sleep timer's state, published with the queue's in the session extras. */
     private var sleep: SleepState = SleepState.Off
@@ -164,7 +168,7 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, scoped)
             .setCallback(SessionCallback())
             .setSessionActivity(openApp)
-            .setMediaButtonPreferences(MediaButtons.preferences(player.shuffleModeEnabled))
+            .setMediaButtonPreferences(MediaButtons.preferences(lockScreenButtons, player.shuffleModeEnabled, player.repeatMode))
             .build()
         publishExtras()
 
@@ -172,6 +176,13 @@ class PlaybackService : MediaSessionService() {
         serviceScope.launch { dropMissingSongs(player) }
         // Follow the equalizer for the current output: a change, or a switch
         // to other headphones, is heard within milliseconds.
+        // The system controls' two buttons, as chosen in Settings.
+        serviceScope.launch {
+            app.settings.lockScreenButtons.collect {
+                lockScreenButtons = it
+                publishButtons()
+            }
+        }
         serviceScope.launch { app.equalizerRepository.current.collect { (_, eq) -> equalizer.settings = eq.settings } }
     }
 
@@ -258,6 +269,13 @@ class PlaybackService : MediaSessionService() {
         scoped.refresh()
         publishExtras()
         scheduleQueueSave(exo)
+    }
+
+    /** The system controls' two buttons, for the player's shuffle and repeat now. */
+    // setMediaButtonPreferences is @UnstableApi.
+    @OptIn(UnstableApi::class)
+    private fun publishButtons() {
+        session?.setMediaButtonPreferences(MediaButtons.preferences(lockScreenButtons, exo.shuffleModeEnabled, exo.repeatMode))
     }
 
     /** The extras every controller sees: the sleep timer and whether a queue is active. */
@@ -538,11 +556,12 @@ class PlaybackService : MediaSessionService() {
                 player.setShuffleOrder(QueueShuffleOrder.shuffled(player.mediaItemCount, player.currentMediaItemIndex))
             }
             // The system controls' shuffle button shows the new state.
-            session?.setMediaButtonPreferences(MediaButtons.preferences(shuffleModeEnabled))
+            publishButtons()
             saveState(player)
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {
+            publishButtons() // the system controls' repeat button shows the new mode
             player?.let(::saveState)
         }
 
@@ -651,6 +670,8 @@ class PlaybackService : MediaSessionService() {
                 SleepProtocol.CANCEL.customAction -> sleepTimer.cancel()
                 MediaButtons.SHUFFLE_ON.customAction -> session.player.shuffleModeEnabled = true
                 MediaButtons.SHUFFLE_OFF.customAction -> session.player.shuffleModeEnabled = false
+                MediaButtons.REPEAT.customAction ->
+                    session.player.repeatMode = nextRepeatMode(session.player.repeatMode)
                 MediaButtons.CLOSE.customAction -> close()
                 QueueProtocol.CLEAR.customAction -> clearQueue()
                 else -> return super.onCustomCommand(session, controller, customCommand, args)

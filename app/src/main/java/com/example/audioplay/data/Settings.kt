@@ -73,6 +73,16 @@ class Settings(context: Context) {
         store.edit { it[MINI_PLAYER_STYLE] = style.name }
     }
 
+    /** The two extra buttons in the system's media controls (lock screen, quick settings). */
+    val lockScreenButtons: Flow<LockScreenButtons> =
+        store.data
+            .map { prefs -> LockScreenButtons.entries.firstOrNull { it.name == prefs[LOCK_SCREEN_BUTTONS] } ?: LockScreenButtons.SHUFFLE_CLOSE }
+            .distinctUntilChanged()
+
+    suspend fun setLockScreenButtons(buttons: LockScreenButtons) {
+        store.edit { it[LOCK_SCREEN_BUTTONS] = buttons.name }
+    }
+
     /** Whether the page behind the mini player is blurred (where Android allows it). */
     val miniPlayerBlur: Flow<Boolean> = store.data.map { it[MINI_PLAYER_BLUR] ?: true }.distinctUntilChanged()
 
@@ -99,6 +109,20 @@ private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
 
 private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
 private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
+private val LOCK_SCREEN_BUTTONS = stringPreferencesKey("lockScreen.buttons")
+
+/**
+ * The system's media controls have room for two buttons of the app's own,
+ * beside previous and next: which two, from shuffle, repeat and close.
+ * [first] sits beside previous, [second] beside next.
+ */
+enum class LockScreenButtons(val label: String, val first: LockScreenButton, val second: LockScreenButton) {
+    SHUFFLE_CLOSE("Shuffle and close", LockScreenButton.SHUFFLE, LockScreenButton.CLOSE),
+    REPEAT_CLOSE("Repeat and close", LockScreenButton.REPEAT, LockScreenButton.CLOSE),
+    SHUFFLE_REPEAT("Shuffle and repeat", LockScreenButton.SHUFFLE, LockScreenButton.REPEAT),
+}
+
+enum class LockScreenButton { SHUFFLE, REPEAT, CLOSE }
 
 /**
  * A corner of the page, for the card mini player. Start and end follow the
