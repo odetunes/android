@@ -2,7 +2,6 @@ package com.example.audioplay.ui.equalizer
 
 import com.example.audioplay.ui.common.miniPlayerSpace
 import androidx.compose.foundation.layout.Arrangement
-import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -178,7 +177,6 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        BlurBehind()
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "save") {
                 ListItem(

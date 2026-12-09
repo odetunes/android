@@ -47,6 +47,22 @@ fun rememberNowPlaying(player: Player): NowPlaying? {
     return nowPlaying
 }
 
+/** Whether the player is sounding now (playing, not paused, buffering or interrupted), as Compose state. */
+@Composable
+fun rememberIsPlaying(player: Player): Boolean {
+    var playing by remember(player) { mutableStateOf(player.isPlaying) }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                playing = isPlaying
+            }
+        }
+        player.addListener(listener)
+        onDispose { player.removeListener(listener) }
+    }
+    return playing
+}
+
 private fun MediaItem.toNowPlaying(): NowPlaying {
     val uri = requestMetadata.mediaUri
     return NowPlaying(

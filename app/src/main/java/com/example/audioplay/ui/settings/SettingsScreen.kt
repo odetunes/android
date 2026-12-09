@@ -2,6 +2,7 @@ package com.example.audioplay.ui.settings
 
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
+import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -26,7 +27,7 @@ import com.example.audioplay.R
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.theme.ThemePreference
 
-/** App settings: the theme, the start screen, the mini player, what the library includes, and backup. */
+/** App settings: the theme, the start screen, the mini player, what the library includes, lyrics folders, and backup. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -43,12 +44,16 @@ fun SettingsScreen(
     includeExcludeSummary: String,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
+    lyricsFolders: List<Uri>?,
+    onAddLyricsFolder: (Uri) -> Unit,
+    onRemoveLyricsFolder: (Uri) -> Unit,
 ) {
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
     var miniStyleOpen by rememberSaveable { mutableStateOf(false) }
     var startOpen by rememberSaveable { mutableStateOf(false) }
     var lockOpen by rememberSaveable { mutableStateOf(false) }
+    var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
         Column(Modifier.padding(padding)) {
@@ -101,6 +106,19 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                 supportingContent = { Text(includeExcludeSummary) },
             ) { Text("Include & exclude") }
+            // null: Android before 10, where .lrc files need no folders picked.
+            if (lyricsFolders != null) {
+                ListItem(
+                    onClick = { lyricsOpen = true },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_lyrics), contentDescription = null) },
+                    supportingContent = {
+                        Text(
+                            if (lyricsFolders.isEmpty()) "Pick the folders your .lrc files are in"
+                            else lyricsFolders.joinToString(", ", transform = ::folderLabel),
+                        )
+                    },
+                ) { Text("Lyrics folders") }
+            }
             ListItem(
                 onClick = onBackup,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
@@ -115,6 +133,9 @@ fun SettingsScreen(
     }
 
     if (themeOpen) ThemeDialog(onDismiss = { themeOpen = false })
+    if (lyricsOpen && lyricsFolders != null) {
+        LyricsFoldersDialog(lyricsFolders, onAddLyricsFolder, onRemoveLyricsFolder, onDismiss = { lyricsOpen = false })
+    }
     if (startOpen) {
         ChoiceDialog(
             title = "Start screen",

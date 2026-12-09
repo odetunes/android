@@ -1,10 +1,11 @@
 package com.example.audioplay.ui.common
 
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -107,6 +107,9 @@ fun SongList(
  */
 val LocalPlayingSongKey = compositionLocalOf<String?> { null }
 
+/** Whether that song is sounding now (not paused): its mark's bars move. Provided with LocalPlayingSongKey. */
+val LocalIsPlaying = compositionLocalOf { false }
+
 /**
  * One song; marked when it's the one in the player (see LocalPlayingSongKey):
  * an accent-coloured title and sound bars on its artwork. Its options open from the ⋯ button or a long press (the same
@@ -122,19 +125,18 @@ fun SongRow(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val playing = LocalPlayingSongKey.current == song.key
-    ListItem(
+    ListRow(
         onClick = onClick,
         // A shortcut for the ⋯ button. The label names it for TalkBack
         // ("double-tap and hold to Song options").
         onLongClick = onOptions,
         onLongClickLabel = "Song options",
         modifier = modifier.semantics { if (playing) stateDescription = "Now playing" },
-        contentPadding = trailingButtonPadding(),
-        supportingContent = {
+        supporting = {
             OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { "Unknown artist" })
         },
-        leadingContent = { Artwork(SongArt(song), playing = playing) },
-        trailingContent = {
+        leading = { Artwork(SongArt(song), playing = playing, moving = playing && LocalIsPlaying.current) },
+        trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (trailing != null) trailing() else Text(formatDuration(song.durationMs))
                 IconButton(onClick = onOptions) {
@@ -153,22 +155,6 @@ fun SongRow(
 }
 
 /**
- * A list row's usual padding, but little on the right: a row that ends in an
- * icon button (⋯) gets that side's space from the button itself.
- */
-@Composable
-fun trailingButtonPadding(): PaddingValues {
-    val usual = ListItemDefaults.ContentPadding
-    val direction = LocalLayoutDirection.current
-    return PaddingValues(
-        start = usual.calculateStartPadding(direction),
-        top = usual.calculateTopPadding(),
-        end = 4.dp,
-        bottom = usual.calculateBottomPadding(),
-    )
-}
-
-/**
  * A row for an artist, album, folder or playlist. [trailing] is an icon button
  * (e.g. a folder's ⋯): the row then has little padding on the right, as the
  * button's own space pads that side.
@@ -183,14 +169,13 @@ fun GroupRow(
     onLongClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
-    ListItem(
+    ListRow(
         onClick = onClick,
         onLongClick = onLongClick,
         onLongClickLabel = if (onLongClick != null) "Options" else null,
-        trailingContent = trailing,
-        contentPadding = if (trailing != null) trailingButtonPadding() else ListItemDefaults.ContentPadding,
-        supportingContent = subtitle?.let { { OneLine(it) } },
-        leadingContent = {
+        trailing = trailing,
+        supporting = subtitle?.let { { OneLine(it) } },
+        leading = {
             when {
                 icon != null -> Box(
                     Modifier
@@ -206,11 +191,62 @@ fun GroupRow(
 }
 
 /**
+ * The row SongRow and GroupRow are built on: [leading] (the 48dp artwork or
+ * icon), a title over a [supporting] line, and [trailing] (e.g. the duration
+ * and ⋯). Material's list row in its look (text styles, colours, a solid
+ * background so a dragged row covers the ones under it), but 64dp tall where
+ * Material's is fixed at 72dp: 8dp above and below the artwork.
+ *
+ * One TalkBack item (clickable merges what's inside); a trailing icon button
+ * stays its own. [trailing] ends close to the edge: an icon button's own space
+ * pads that side.
+ */
+@Composable
+private fun ListRow(
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    onLongClickLabel: String?,
+    leading: @Composable () -> Unit,
+    supporting: (@Composable () -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+    headline: @Composable () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val type = MaterialTheme.typography
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel)
+            .padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        leading()
+        Column(Modifier.weight(1f).padding(start = 12.dp, end = if (trailing != null) 12.dp else 0.dp)) {
+            CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
+                ProvideTextStyle(type.bodyLarge, headline)
+            }
+            if (supporting != null) {
+                CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
+                    ProvideTextStyle(type.bodyMedium, supporting)
+                }
+            }
+        }
+        if (trailing != null) {
+            CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
+                ProvideTextStyle(type.labelSmall, trailing)
+            }
+        }
+    }
+}
+
+/**
  * Cover art; the plain [background] (with a note in [noteColor]) shows when a
  * song has none. [noteSpaceBelow]: room kept clear under the note (it moves
  * up by half), e.g. where text lies over the artwork's bottom. [playing]:
  * sound bars on it, in place of the music note (over the cover, dimmed so
- * they show on any picture).
+ * they show on any picture). [moving]: the bars move (the song is sounding, see SoundBars).
  */
 @Composable
 fun Artwork(
@@ -219,6 +255,7 @@ fun Artwork(
     size: Dp? = 48.dp,
     corner: Dp = 6.dp,
     playing: Boolean = false,
+    moving: Boolean = false,
     background: Color = MaterialTheme.colorScheme.surfaceVariant,
     // Muted: a stand-in for a picture, not something to read.
     noteColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = NOTE_ALPHA),
@@ -251,12 +288,7 @@ fun Artwork(
         )
         if (playing) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)))
-            Icon(
-                painterResource(R.drawable.ic_equalizer),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.fillMaxSize(0.5f),
-            )
+            SoundBars(moving, MaterialTheme.colorScheme.primary, Modifier.fillMaxSize(0.5f))
         }
     }
 }

@@ -1,0 +1,202 @@
+package com.example.audioplay.ui.player
+
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.media3.common.Player
+import com.example.audioplay.AudioPlayApp
+import com.example.audioplay.data.Lyrics
+import com.example.audioplay.data.LyricsRepository
+import com.example.audioplay.data.Settings
+import com.example.audioplay.playback.NowPlaying
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/** Lyrics for the player, the on/off choice, and the folders .lrc files are read from. */
+class LyricsViewModel(private val repository: LyricsRepository, private val settings: Settings) : ViewModel() {
+
+    val on: StateFlow<Boolean> = settings.lyricsOn.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setOn(on: Boolean) {
+        viewModelScope.launch { settings.setLyricsOn(on) }
+    }
+
+    val folders: StateFlow<List<Uri>> = repository.folders
+    val needsFolders: Boolean = repository.needsFolders
+
+    fun addFolder(tree: Uri) = repository.addFolder(tree)
+    fun removeFolder(tree: Uri) = repository.removeFolder(tree)
+
+    suspend fun lyrics(songKey: String, uri: Uri): Lyrics? = repository.lyrics(songKey, uri)
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as AudioPlayApp
+                LyricsViewModel(app.lyricsRepository, app.settings)
+            }
+        }
+    }
+}
+
+/** The lyrics last read, and for which song (they may still be the previous song's). */
+data class LoadedLyrics(val songKey: String, val lyrics: Lyrics?)
+
+/**
+ * The playing song's lyrics. Read again when the song changes or a folder is
+ * added (a .lrc file may now be readable). Until the new song's are read, the
+ * previous song's result stays, so the player doesn't flip to the artwork
+ * and back between two songs that both have lyrics.
+ */
+@Composable
+fun rememberLyrics(viewModel: LyricsViewModel, nowPlaying: NowPlaying): LoadedLyrics? {
+    val folders by viewModel.folders.collectAsStateWithLifecycle()
+    val uri = nowPlaying.art?.uri
+    return produceState<LoadedLyrics?>(null, nowPlaying.key, uri, folders) {
+        value = LoadedLyrics(nowPlaying.key, uri?.let { viewModel.lyrics(nowPlaying.key, it) })
+    }.value
+}
+
+/** Lyrics in the artwork's place: a card the artwork's size, faded at the top and bottom. */
+@Composable
+fun LyricsCard(lyrics: Lyrics?, player: Player, modifier: Modifier = Modifier) {
+    // The card behind; only the words fade.
+    Box(modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp)
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                // Lines fade out at the edges instead of being cut.
+                val fade = FADE.toPx() / size.height
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent, fade to Color.Black,
+                        1f - fade to Color.Black, 1f to Color.Transparent,
+                    ),
+                    blendMode = BlendMode.DstIn,
+                )
+            },
+    ) {
+        when (lyrics) {
+            is Lyrics.Synced -> SyncedLyrics(lyrics, player)
+            is Lyrics.Plain -> Text(
+                lyrics.text,
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = FADE),
+            )
+            null -> Unit // the new song's are still being read
+        }
+    }
+    }
+}
+
+/**
+ * Lines with times: the one being sung is bright, the ones sung dim, and the
+ * list keeps it in view. Scrolled by hand, it stops following until
+ * [RESUME_MS] after the finger lifts. A tap on a line plays from there.
+ */
+@Composable
+private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
+    var current by remember(lyrics) { mutableIntStateOf(lyrics.lineAt(player.currentPosition)) }
+    // Checked often enough that a line lights up as it starts; only while shown.
+    LaunchedEffect(lyrics, player) {
+        while (true) {
+            current = lyrics.lineAt(player.currentPosition)
+            delay(TICK_MS)
+        }
+    }
+
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = current.coerceAtLeast(0))
+    val dragged by list.interactionSource.collectIsDraggedAsState()
+    var following by remember { mutableStateOf(true) }
+    LaunchedEffect(dragged) {
+        if (dragged) following = false
+        else {
+            delay(RESUME_MS)
+            following = true
+        }
+    }
+    LaunchedEffect(current, following) {
+        if (!following) return@LaunchedEffect
+        // The current line about a third of the way down.
+        val third = list.layoutInfo.viewportSize.height / 3
+        list.animateScrollToItem(current.coerceAtLeast(0), -third)
+    }
+
+    LazyColumn(state = list, contentPadding = PaddingValues(vertical = FADE), modifier = Modifier.fillMaxSize()) {
+        itemsIndexed(lyrics.lines) { i, line ->
+            val color = when {
+                i == current -> MaterialTheme.colorScheme.onSurface
+                i < current -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PAST_ALPHA)
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            Text(
+                line.text.ifEmpty { "♪" },
+                color = color,
+                fontSize = 20.sp,
+                lineHeight = 27.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        player.seekTo(line.timeMs)
+                        following = true
+                    }
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
+            )
+        }
+    }
+}
+
+private val FADE = 32.dp
+private const val PAST_ALPHA = 0.45f
+private const val TICK_MS = 200L
+private const val RESUME_MS = 3_000L

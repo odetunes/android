@@ -63,7 +63,9 @@ import com.example.audioplay.playback.playAll
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.rememberNowPlaying
+import com.example.audioplay.playback.rememberIsPlaying
 import com.example.audioplay.ui.common.LocalPlayingSongKey
+import com.example.audioplay.ui.common.LocalIsPlaying
 import com.example.audioplay.ui.common.LocalReveal
 import com.example.audioplay.ui.common.RevealRequest
 import com.example.audioplay.ui.common.Reveal
@@ -118,6 +120,7 @@ import com.example.audioplay.ui.queue.QueueScreen
 import com.example.audioplay.ui.search.SearchScreen
 import com.example.audioplay.ui.settings.IncludeExcludeScreen
 import com.example.audioplay.ui.settings.SettingsScreen
+import com.example.audioplay.ui.player.LyricsViewModel
 import com.example.audioplay.ui.settings.rememberBackupFiles
 import com.example.audioplay.ui.settings.lengthLimitLabel
 import com.example.audioplay.ui.songs.SongOptionsHost
@@ -138,6 +141,7 @@ import kotlinx.coroutines.launch
 fun AppShell() {
     val library: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
     val playlists: PlaylistsViewModel = viewModel(factory = PlaylistsViewModel.Factory)
+    val lyrics: LyricsViewModel = viewModel(factory = LyricsViewModel.Factory)
     val connection = rememberPlaybackConnection()
     val libraryState by library.state.collectAsStateWithLifecycle()
     AudioPermissionEffect(library::onPermissionChecked)
@@ -190,6 +194,7 @@ fun AppShell() {
     // the tabs, expanded to the full player (see PlayerSheet).
     val player = connection?.controller
     val nowPlaying = player?.let { rememberNowPlaying(it) }
+    val isPlaying = player?.let { rememberIsPlaying(it) } == true
     val playerSheet = rememberPlayerSheetState()
     // The full player's ⋯ menu opens Queue or Equalizer over it. While that
     // screen (or one opened from it) is up, the sheet and the tabs step aside;
@@ -312,6 +317,7 @@ fun AppShell() {
     val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniStyle.space() else 0.dp, label = "miniSpace")
     CompositionLocalProvider(
         LocalPlayingSongKey provides nowPlaying?.key,
+        LocalIsPlaying provides isPlaying,
         LocalMiniPlayerSpace provides miniSpace,
         LocalReveal provides reveal,
     ) {
@@ -540,6 +546,7 @@ fun AppShell() {
                                 val rules by library.folderRules.collectAsStateWithLifecycle()
                                 val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
                                 val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
+                                val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
                                 SettingsScreen(
                                     onBack = ::back,
                                     miniPlayerStyle = miniStyle,
@@ -558,6 +565,9 @@ fun AppShell() {
                                     includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
                                     onBackup = backupFiles.backup,
                                     onRestore = backupFiles.restore,
+                                    lyricsFolders = lyricsFolders.takeIf { lyrics.needsFolders },
+                                    onAddLyricsFolder = lyrics::addFolder,
+                                    onRemoveLyricsFolder = lyrics::removeFolder,
                                 )
                             }
                             entry<QueueRoute> {
@@ -607,6 +617,7 @@ fun AppShell() {
                                 onSleep = { sleepDialogOpen = true },
                                 playingFrom = playingFrom,
                                 onPlayingFrom = ::openPlayingFrom,
+                                lyricsViewModel = lyrics,
                             )
                         },
                     )

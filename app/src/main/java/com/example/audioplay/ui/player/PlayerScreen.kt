@@ -51,6 +51,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -109,6 +110,7 @@ fun PlayerScreen(
     onSleep: () -> Unit,
     playingFrom: PlayingFrom?,
     onPlayingFrom: () -> Unit,
+    lyricsViewModel: LyricsViewModel,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
@@ -151,7 +153,12 @@ fun PlayerScreen(
         // At least the screen's height, so the spare space can go above the
         // seek bar and the controls sit at the bottom. Scrolls only when the
         // screen is too short (landscape, large text).
+        val loaded = rememberLyrics(lyricsViewModel, nowPlaying)
+        val lyricsOn by lyricsViewModel.on.collectAsStateWithLifecycle()
+        // The previous song's while the new one's are read (see rememberLyrics).
+        val hasLyrics = loaded?.lyrics != null
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+        val tall = maxHeight >= FILL_MIN_HEIGHT
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
@@ -160,14 +167,25 @@ fun PlayerScreen(
                 .heightIn(min = maxHeight)
                 .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         ) {
+            val showLyrics = lyricsOn && hasLyrics
+            // Lyrics take the spare space too (more lines in view). Only on a
+            // screen tall enough to have some; on a short one it stays square
+            // and the page scrolls, as with the artwork.
+            val fill = showLyrics && tall
             SwipeableArtwork(
                 player,
                 nowPlaying.key,
                 Modifier
                     .widthIn(max = 420.dp)
                     .fillMaxWidth()
-                    .aspectRatio(1f),
-            ) { Artwork(nowPlaying.art, size = null, corner = 16.dp, modifier = Modifier.fillMaxSize()) }
+                    .then(if (fill) Modifier.weight(1f) else Modifier.aspectRatio(1f)),
+            ) {
+                if (showLyrics) {
+                    LyricsCard(loaded?.lyrics.takeIf { loaded?.songKey == nowPlaying.key }, player, Modifier.fillMaxSize())
+                } else {
+                    Artwork(nowPlaying.art, size = null, corner = 16.dp, modifier = Modifier.fillMaxSize())
+                }
+            }
             Spacer(Modifier.height(24.dp))
 
             Column(Modifier.fillMaxWidth()) {
@@ -187,7 +205,7 @@ fun PlayerScreen(
                     )
             }
             Spacer(Modifier.height(16.dp))
-            Spacer(Modifier.weight(1f))
+            if (!fill) Spacer(Modifier.weight(1f))
 
             ExtraControls(
                 player,
@@ -195,6 +213,8 @@ fun PlayerScreen(
                 onToggleFavorite = { onToggleFavorite(nowPlaying.key) },
                 queueActive = queueActive,
                 onClearQueue = onClearQueue,
+                lyricsOn = lyricsOn.takeIf { hasLyrics },
+                onToggleLyrics = { lyricsViewModel.setOn(!lyricsOn) },
             )
             Spacer(Modifier.height(8.dp))
 
@@ -209,7 +229,8 @@ fun PlayerScreen(
 /**
  * The row above the seek bar: playback speed on the left, Clear queue in the
  * middle (only while a queue is active, so it also shows that one is), the
- * favourite toggle on the right.
+ * favourite toggle on the right. The lyrics toggle joins them when the song
+ * has lyrics ([lyricsOn] not null).
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -219,6 +240,8 @@ private fun ExtraControls(
     onToggleFavorite: () -> Unit,
     queueActive: Boolean,
     onClearQueue: () -> Unit,
+    lyricsOn: Boolean?,
+    onToggleLyrics: () -> Unit,
 ) {
     Box(Modifier.fillMaxWidth()) {
         if (queueActive) {
@@ -228,8 +251,11 @@ private fun ExtraControls(
                 Text("Clear queue")
             }
         }
-        // Speed and favourite together on the right.
+        // Lyrics, speed and favourite together on the right.
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterEnd)) {
+            if (lyricsOn != null) {
+                ToggleButton(R.drawable.ic_lyrics, "Lyrics", on = lyricsOn, enabled = true, onClick = onToggleLyrics)
+            }
             SpeedButton(player)
             IconButton(onClick = onToggleFavorite) {
                 Icon(
@@ -355,6 +381,9 @@ private fun SwipeableArtwork(
             },
     ) { content() }
 }
+
+/** The player's height from which the lyrics card fills the spare space. */
+private val FILL_MIN_HEIGHT = 560.dp
 
 private const val SKIP_FRACTION = 0.3f
 private const val RESISTANCE = 0.25f

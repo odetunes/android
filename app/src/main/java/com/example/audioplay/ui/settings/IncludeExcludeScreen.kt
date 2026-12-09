@@ -269,7 +269,6 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        BlurBehind()
         Column(Modifier.navigationBarsPadding()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
                 val at = current

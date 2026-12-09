@@ -11,13 +11,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 
 /**
- * Blurs the app behind the sheet or dialog this is called in: Android's own
- * blur behind a window, done by the system (Android 12+, on phones that
- * allow it; off in battery saver). Elsewhere the usual dim stays.
+ * Blurs the app behind the dialog this is called in: Android's own blur
+ * behind a window, done by the system (Android 12+, on phones that allow it;
+ * off in battery saver). Elsewhere the usual dim stays.
  *
- * Call it anywhere inside the sheet's or dialog's content (for an AlertDialog,
- * its title): Material's sheets and dialogs are each their own window, and
- * their content's view hands that window out.
+ * Call it anywhere inside the dialog's content (for an AlertDialog, its
+ * title): a dialog is its own window, and its content's view hands that
+ * window out.
+ *
+ * Not for bottom sheets: the system draws this blur only as strongly as the
+ * window's dim, and Material's sheets don't dim (they draw their own scrim),
+ * so on a sheet it never shows.
  */
 @Composable
 fun BlurBehind(radius: Dp = 16.dp) {

@@ -101,6 +101,13 @@ class Settings(context: Context) {
         store.edit { it[CARD_CORNER] = corner.name }
     }
 
+    /** Whether the player shows lyrics in place of the artwork (when the song has them). */
+    val lyricsOn: Flow<Boolean> = store.data.map { it[LYRICS_ON] ?: false }.distinctUntilChanged()
+
+    suspend fun setLyricsOn(on: Boolean) {
+        store.edit { it[LYRICS_ON] = on }
+    }
+
     /** Every setting saved, by key: text and on/off values (for a backup). */
     suspend fun snapshot(): Pair<Map<String, String>, Map<String, Boolean>> {
         val all = store.data.first().asMap().mapKeys { it.key.name }
@@ -130,6 +137,7 @@ private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
 
 private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
 private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
+private val LYRICS_ON = booleanPreferencesKey("player.lyrics")
 private val LOCK_SCREEN_BUTTONS = stringPreferencesKey("lockScreen.buttons")
 
 /**

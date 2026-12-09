@@ -1,7 +1,6 @@
 package com.example.audioplay.ui.songs
 
 import androidx.compose.foundation.layout.navigationBarsPadding
-import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,7 +32,6 @@ fun AddToPlaylistSheet(
 ) {
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        BlurBehind()
         Text(
             "Add to playlist",
             style = MaterialTheme.typography.titleMedium,
