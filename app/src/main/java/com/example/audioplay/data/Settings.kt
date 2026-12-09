@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.audioplay.playback.eq.EqSettings
@@ -72,6 +73,13 @@ class Settings(context: Context) {
         store.edit { it[MINI_PLAYER_STYLE] = style.name }
     }
 
+    /** Whether the page behind the mini player is blurred (where Android allows it). */
+    val miniPlayerBlur: Flow<Boolean> = store.data.map { it[MINI_PLAYER_BLUR] ?: true }.distinctUntilChanged()
+
+    suspend fun setMiniPlayerBlur(on: Boolean) {
+        store.edit { it[MINI_PLAYER_BLUR] = on }
+    }
+
     /** The corner the card mini player sits in (dragged there). */
     val cardCorner: Flow<CardCorner> =
         store.data
@@ -90,6 +98,7 @@ class Settings(context: Context) {
 private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
 
 private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
+private val MINI_PLAYER_BLUR = booleanPreferencesKey("miniPlayer.blur")
 
 /**
  * A corner of the page, for the card mini player. Start and end follow the

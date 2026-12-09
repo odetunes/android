@@ -35,7 +35,7 @@ private val VISIBLE_APP_STRIP = 56.dp
 
 /**
  * The sidebar: quick shortcuts (Favorite, Queue), then
- * Equalizer, Theme and Settings, then About Us, Support Us and Report Issue.
+ * Equalizer and Settings (the theme is in Settings: rarely changed), then About Us, Support Us and Report Issue.
  * [onReportIssue] null = no address for it yet (see ProjectLinks): shown disabled.
  */
 @Composable
@@ -43,7 +43,6 @@ fun AppDrawer(
     onFavorites: () -> Unit,
     onQueue: () -> Unit,
     onEqualizer: () -> Unit,
-    onTheme: () -> Unit,
     onSettings: () -> Unit,
     onAbout: () -> Unit,
     onSupport: () -> Unit,
@@ -74,7 +73,6 @@ fun AppDrawer(
             DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
             HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
             DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
-            DrawerItem("Theme", R.drawable.ic_brightness_6, onTheme)
             DrawerItem("Settings", R.drawable.ic_settings, onSettings)
             HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
             DrawerItem("About Us", R.drawable.ic_info, onAbout)

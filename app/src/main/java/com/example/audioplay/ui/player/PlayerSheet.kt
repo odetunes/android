@@ -5,6 +5,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.lerp
 import com.example.audioplay.data.MiniPlayerStyle
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.geometry.Rect
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.blur.HazeBlurStyle
+import dev.chrisbanes.haze.blur.HazeColorEffect
+import dev.chrisbanes.haze.blur.hazeBlur
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VectorConverter
@@ -160,6 +167,10 @@ fun rememberPlayerSheetState(): PlayerSheetState {
  * into the whole screen) is drawn and takes touches, so the page and the
  * bottom bar around it still work while collapsed.
  *
+ * Collapsed, the island is see-through over a blur of the page behind it
+ * ([haze]: the page is its source) when [blur] (the setting, where Android
+ * allows blurs); otherwise solid. It turns solid as it opens.
+ *
  * @param topBarBottom where the top bar ends, in px from the screen's top:
  *   the card's top corners are just below it.
  * @param bottomBarHeight the bottom bar's height in px: the collapsed sheet
@@ -173,6 +184,8 @@ fun rememberPlayerSheetState(): PlayerSheetState {
 fun PlayerSheet(
     state: PlayerSheetState,
     style: MiniPlayerStyle,
+    haze: HazeState,
+    blur: Boolean,
     corner: CardCorner,
     onCorner: (CardCorner) -> Unit,
     screenWidth: Int,
@@ -260,6 +273,29 @@ fun PlayerSheet(
     val showMini by remember { derivedStateOf { state.fraction < 1f } }
     val islandColor = MaterialTheme.colorScheme.secondaryContainer
     val pageColor = MaterialTheme.colorScheme.surface
+    val blurs = blur
+    // The blur's tint, so the page only shows through softly. Remembered:
+    // Haze compares styles by identity.
+    val blurStyle = remember(islandColor) {
+        HazeBlurStyle {
+            blurRadius(BLUR_RADIUS)
+            colorEffects(listOf(HazeColorEffect.tint(islandColor.copy(alpha = BLUR_TINT_ALPHA))))
+        }
+    }
+
+    // The island on screen (left and top in the full-screen content's
+    // coordinates, as drawn): inside its margins and gaps, which shrink to
+    // nothing as it opens, like its corners.
+    fun islandRect(): Rect {
+        val f = state.fraction
+        val side = with(density) { island.margin.toPx() } * (1f - f)
+        val gap = with(density) { island.gap.toPx() } * (1f - f)
+        return Rect(
+            Offset(left() + side, gap),
+            Size(visibleWidth() - 2 * side, (visibleHeight() - 2 * gap).coerceAtLeast(0f)),
+        )
+    }
+    fun islandCorner() = with(density) { island.corner.toPx() } * (1f - state.fraction)
 
     // Moving the card: it follows the finger (staying on screen, between the
     // bars), and when let go glides to the corner of the half it's in, or
@@ -330,16 +366,36 @@ fun PlayerSheet(
             // The background: the island, growing into the full screen.
             .drawBehind {
                 val f = state.fraction
-                val side = island.margin.toPx() * (1f - f)
-                val gap = island.gap.toPx() * (1f - f)
-                val corner = CornerRadius(island.corner.toPx() * (1f - f))
                 // Drawn on the full-screen content (placed at -left), so in screen
-                // coordinates: from the sheet's left edge, its visible width.
-                val topLeft = Offset(left() + side, gap)
-                val islandSize = Size(visibleWidth() - 2 * side, (visibleHeight() - 2 * gap).coerceAtLeast(0f))
-                drawRoundRect(lerp(islandColor, pageColor, f), topLeft, islandSize, corner)
+                // coordinates. Where it blurs, the blur (below) is the island's
+                // colour; this is only the page's colour coming in as it opens.
+                val rect = islandRect()
+                val color = if (blurs) pageColor.copy(alpha = f) else lerp(islandColor, pageColor, f)
+                drawRoundRect(color, rect.topLeft, rect.size, CornerRadius(islandCorner()))
             },
     ) {
+        if (blurs && showMini) {
+            // The page behind the island, blurred and tinted; fades out as it opens.
+            Box(
+                Modifier
+                    .layout { measurable, constraints ->
+                        val rect = islandRect()
+                        val placeable = measurable.measure(
+                            Constraints.fixed(rect.width.roundToInt().coerceAtLeast(0), rect.height.roundToInt().coerceAtLeast(0)),
+                        )
+                        // place, not placeRelative: the rect is in screen coordinates.
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            placeable.place(rect.left.roundToInt(), rect.top.roundToInt())
+                        }
+                    }
+                    .graphicsLayer {
+                        shape = RoundedCornerShape(islandCorner())
+                        clip = true
+                        alpha = 1f - state.fraction
+                    }
+                    .hazeBlur(HazeInput.Sources(haze), blurStyle),
+            )
+        }
         if (showFull) {
             Box(
                 Modifier
@@ -372,6 +428,10 @@ fun PlayerSheet(
         }
     }
 }
+
+/** How soft the page looks behind the mini player, and how much of the island's colour is over it. */
+private val BLUR_RADIUS = 24.dp
+private const val BLUR_TINT_ALPHA = 0.4f
 
 /** How far ahead a let-go card's speed is followed, to pick its corner. */
 private const val FLING_LOOKAHEAD_S = 0.15f

@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
+import com.example.audioplay.ui.common.rememberSystemBlurEnabled
+import com.example.audioplay.ui.navigation.StartScreen
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -106,7 +111,6 @@ import com.example.audioplay.ui.queue.QueueScreen
 import com.example.audioplay.ui.search.SearchScreen
 import com.example.audioplay.ui.settings.IncludeExcludeScreen
 import com.example.audioplay.ui.settings.SettingsScreen
-import com.example.audioplay.ui.settings.ThemeDialog
 import com.example.audioplay.ui.settings.lengthLimitLabel
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -132,14 +136,20 @@ fun AppShell() {
 
     // Saved across the app being killed in the background (routes are @Serializable).
     val backStack = rememberNavBackStack(HomeRoute)
-    var currentTab by rememberSaveable { mutableStateOf(Tab.LIBRARY) }
+    val context = LocalContext.current
+    var currentTab by rememberSaveable { mutableStateOf(StartScreen.tab(context)) }
+    LaunchedEffect(currentTab) { StartScreen.remember(context, currentTab) }
+    // Settings → Start screen: a tab, or null = the last one used.
+    var startScreen by remember { mutableStateOf(StartScreen.get(context)) }
+    // Back from another tab goes here before leaving the app: the start
+    // screen's tab (Library when that's "last used").
+    val homeTab = startScreen ?: Tab.LIBRARY
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
-    var themeDialogOpen by rememberSaveable { mutableStateOf(false) }
     // The song whose options are open (any screen can open them).
     var songOptions by remember { mutableStateOf<SongOptionsRequest?>(null) }
     val openOptions: (SongOptionsRequest) -> Unit = { songOptions = it }
@@ -257,6 +267,9 @@ fun AppShell() {
     val miniStyle by library.miniPlayerStyle.collectAsStateWithLifecycle()
     val cardCorner by library.cardCorner.collectAsStateWithLifecycle()
     val density = LocalDensity.current
+    val haze = rememberHazeState()
+    val miniBlur by library.miniPlayerBlur.collectAsStateWithLifecycle()
+    val systemBlur = rememberSystemBlurEnabled()
     // The card in a top corner floats over the page, leaving its bottom free.
     val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
     val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniStyle.space() else 0.dp, label = "miniSpace")
@@ -269,10 +282,6 @@ fun AppShell() {
                 AppDrawer(
                     onFavorites = { openFromDrawer(FavoritesRoute) },
                     onQueue = { openFromDrawer(QueueRoute) },
-                    onTheme = {
-                        scope.launch { drawerState.close() }
-                        themeDialogOpen = true
-                    },
                     onSettings = { openFromDrawer(SettingsRoute) },
                     onEqualizer = { openFromDrawer(EqualizerRoute) },
                     onAbout = { openFromDrawer(AboutRoute) },
@@ -288,6 +297,8 @@ fun AppShell() {
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 Scaffold(
+                    // What the mini player blurs behind it: the whole page, bars included.
+                    modifier = Modifier.hazeSource(haze),
                     bottomBar = {
                         if (!playerCovered) Column {
                             NavigationBar(Modifier.onSizeChanged { bottomBarHeight = it.height }) {
@@ -475,6 +486,14 @@ fun AppShell() {
                                 SettingsScreen(
                                     onBack = ::back,
                                     miniPlayerStyle = miniStyle,
+                                    miniPlayerBlur = miniBlur,
+                                    blurAvailable = systemBlur,
+                                    onMiniPlayerBlur = library::setMiniPlayerBlur,
+                                    startScreen = startScreen,
+                                    onStartScreen = { tab ->
+                                        StartScreen.set(context, tab)
+                                        startScreen = tab
+                                    },
                                     onMiniPlayerStyle = library::setMiniPlayerStyle,
                                     onIncludeExclude = { open(IncludeExcludeRoute) },
                                     includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
@@ -491,6 +510,8 @@ fun AppShell() {
                     PlayerSheet(
                         state = playerSheet,
                         style = miniStyle,
+                        haze = haze,
+                        blur = miniBlur && systemBlur,
                         corner = cardCorner,
                         onCorner = library::setCardCorner,
                         screenWidth = constraints.maxWidth,
@@ -540,7 +561,6 @@ fun AppShell() {
         snackbar = snackbar,
     )
 
-    if (themeDialogOpen) ThemeDialog(onDismiss = { themeDialogOpen = false })
 
     if (sleepDialogOpen && connection != null) {
         SleepDialog(
@@ -572,8 +592,7 @@ fun AppShell() {
         )
     }
 
-    // Back from a tab other than Library goes to Library before leaving the app.
-    BackHandler(enabled = backStack.size == 1 && currentTab != Tab.LIBRARY) { selectTab(Tab.LIBRARY) }
+    BackHandler(enabled = backStack.size == 1 && currentTab != homeTab) { selectTab(homeTab) }
     // Back shrinks the full player back to the mini player.
     BackHandler(enabled = showPlayer && playerSheet.isExpanded) { scope.launch { playerSheet.collapse() } }
     // Back closes the sidebar first.

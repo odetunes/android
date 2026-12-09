@@ -70,6 +70,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.reorderable)
+    // Blur of the page behind the mini player (Android 12+; a solid colour before).
+    implementation(libs.haze)
+    implementation(libs.haze.blur)
     // Home-screen widget, written in Compose style (Glance turns it into RemoteViews).
     implementation(libs.androidx.glance.appwidget)
     testImplementation(libs.junit)

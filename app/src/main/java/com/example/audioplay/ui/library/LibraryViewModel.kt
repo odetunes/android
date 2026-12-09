@@ -116,6 +116,13 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setMiniPlayerStyle(style) }
     }
 
+    val miniPlayerBlur: StateFlow<Boolean> =
+        settings.miniPlayerBlur.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setMiniPlayerBlur(on: Boolean) {
+        viewModelScope.launch { settings.setMiniPlayerBlur(on) }
+    }
+
     /** The card mini player's corner; saved across launches. */
     val cardCorner: StateFlow<CardCorner> =
         settings.cardCorner.stateIn(viewModelScope, SharingStarted.Eagerly, CardCorner.BOTTOM_END)

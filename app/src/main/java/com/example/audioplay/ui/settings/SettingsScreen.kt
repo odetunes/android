@@ -10,6 +10,11 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.scale
+import com.example.audioplay.ui.navigation.Tab
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -20,18 +25,24 @@ import com.example.audioplay.R
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.theme.ThemePreference
 
-/** App settings: the theme, the mini player's look, and what the library includes. */
+/** App settings: the theme, the start screen, the mini player, and what the library includes. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    startScreen: Tab?,
+    onStartScreen: (Tab?) -> Unit,
     miniPlayerStyle: MiniPlayerStyle,
     onMiniPlayerStyle: (MiniPlayerStyle) -> Unit,
+    miniPlayerBlur: Boolean,
+    blurAvailable: Boolean,
+    onMiniPlayerBlur: (Boolean) -> Unit,
     onIncludeExclude: () -> Unit,
     includeExcludeSummary: String,
 ) {
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
     var miniStyleOpen by rememberSaveable { mutableStateOf(false) }
+    var startOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
         Column(Modifier.padding(padding)) {
@@ -41,10 +52,39 @@ fun SettingsScreen(
                 supportingContent = { activity?.let { Text(ThemePreference.get(it).label) } },
             ) { Text("Theme") }
             ListItem(
+                onClick = { startOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_home), contentDescription = null) },
+                supportingContent = { Text(startScreenLabel(startScreen)) },
+            ) { Text("Start screen") }
+            ListItem(
                 onClick = { miniStyleOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_play), contentDescription = null) },
                 supportingContent = { Text(miniPlayerStyle.label) },
             ) { Text("Mini player style") }
+            // The switch is the row: a tap anywhere on it flips it. Where
+            // Android doesn't allow blurs now, it's off and says why.
+            ListItem(
+                modifier = Modifier.toggleable(
+                    value = miniPlayerBlur && blurAvailable,
+                    enabled = blurAvailable,
+                    role = Role.Switch,
+                    onValueChange = onMiniPlayerBlur,
+                ),
+                leadingContent = { Icon(painterResource(R.drawable.ic_blur_on), contentDescription = null) },
+                supportingContent = {
+                    Text(if (blurAvailable) "Soften the page behind the mini player" else "Not available now (Android 12+, off in battery saver)")
+                },
+                trailingContent = {
+                    // Material's switch comes in one size; smaller here, to sit
+                    // lightly in the row (the whole row is the touch target).
+                    Switch(
+                        checked = miniPlayerBlur && blurAvailable,
+                        onCheckedChange = null,
+                        enabled = blurAvailable,
+                        modifier = Modifier.scale(SWITCH_SCALE),
+                    )
+                },
+            ) { Text("Blur behind mini player") }
             ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
@@ -54,6 +94,16 @@ fun SettingsScreen(
     }
 
     if (themeOpen) ThemeDialog(onDismiss = { themeOpen = false })
+    if (startOpen) {
+        ChoiceDialog(
+            title = "Start screen",
+            options = Tab.entries + listOf(null),
+            selected = startScreen,
+            label = ::startScreenLabel,
+            onSelect = onStartScreen,
+            onDismiss = { startOpen = false },
+        )
+    }
     if (miniStyleOpen) {
         ChoiceDialog(
             title = "Mini player style",
@@ -65,3 +115,8 @@ fun SettingsScreen(
         )
     }
 }
+
+/** A tab's name, or "Last used" for null. */
+private fun startScreenLabel(tab: Tab?): String = tab?.label ?: "Last used"
+
+private const val SWITCH_SCALE = 0.7f
