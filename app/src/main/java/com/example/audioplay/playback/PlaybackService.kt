@@ -79,6 +79,15 @@ class PlaybackService : MediaSessionService() {
     private var guestIndex: Int? = null
 
     /**
+     * Where the list was started from (see SourceProtocol); null = unknown.
+     * It stays with the list: through a queue and back, until another list
+     * is loaded or the player is closed. [pendingSource] is the one sent for
+     * the list about to load.
+     */
+    private var source: String? = null
+    private var pendingSource: String? = null
+
+    /**
      * Where music was playing when a call (or other short interruption)
      * took the sound; null when none is under way. See [onCallRoutePause].
      */
@@ -105,6 +114,7 @@ class PlaybackService : MediaSessionService() {
     private var savedQueueKeys: List<String>? = null
     private var savedListKeys: List<String>? = null
     private var savedAnchor: Int? = null
+    private var savedSource: String? = null
 
     // setShuffleOrder is @UnstableApi.
     @OptIn(UnstableApi::class)
@@ -254,6 +264,8 @@ class PlaybackService : MediaSessionService() {
         savedQueueKeys = saved.songs.map { it.key }
         savedListKeys = saved.list?.songs?.map { it.key }.orEmpty()
         savedAnchor = saved.list?.anchor
+        savedSource = saved.source
+        source = saved.source
         list = saved.list?.map { it.toMediaItem() }
         scoped.refresh()
         publishExtras()
@@ -278,10 +290,11 @@ class PlaybackService : MediaSessionService() {
         session?.setMediaButtonPreferences(MediaButtons.preferences(lockScreenButtons, exo.shuffleModeEnabled, exo.repeatMode))
     }
 
-    /** The extras every controller sees: the sleep timer and whether a queue is active. */
+    /** The extras every controller sees: the sleep timer, whether a queue is active, and where the list is from. */
     private fun publishExtras() {
         val extras = Bundle(SleepProtocol.toExtras(sleep))
         QueueProtocol.putActive(extras, list != null)
+        SourceProtocol.put(extras, source)
         session?.setSessionExtras(extras)
     }
 
@@ -393,7 +406,9 @@ class PlaybackService : MediaSessionService() {
 
     /** ✕ (mini player or system controls): stop, empty the player, drop the queue. */
     private fun close() {
+        source = null
         setList(null)
+        publishExtras()
         exo.stop()
         exo.clearMediaItems()
     }
@@ -426,8 +441,9 @@ class PlaybackService : MediaSessionService() {
         speed = player.playbackParameters.speed,
         // As last saved with the lists (saveQueue): a position save between
         // a queue change and its delayed save must not pair a new anchor
-        // with the old list.
+        // with the old list. The same for where the list is from.
         queueAnchor = savedAnchor,
+        source = savedSource,
     )
 
     private fun saveState(player: Player) {
@@ -456,13 +472,14 @@ class PlaybackService : MediaSessionService() {
         val keys = List(player.mediaItemCount) { player.getMediaItemAt(it).mediaId }
         val listKeys = list?.songs?.map { it.mediaId }.orEmpty()
         val anchor = list?.anchor
-        if (keys == savedQueueKeys && listKeys == savedListKeys && anchor == savedAnchor) {
+        if (keys == savedQueueKeys && listKeys == savedListKeys && anchor == savedAnchor && source == savedSource) {
             val state = state(player)
             app.appScope.launch { store.saveState(state) }
         } else {
             savedQueueKeys = keys
             savedListKeys = listKeys
             savedAnchor = anchor
+            savedSource = source
             val state = state(player)
             app.appScope.launch { store.saveQueue(keys, listKeys, state) }
         }
@@ -610,6 +627,7 @@ class PlaybackService : MediaSessionService() {
                 .add(SleepProtocol.CANCEL)
                 .apply { MediaButtons.commands.forEach(::add) }
                 .apply { QueueProtocol.commands.forEach(::add) }
+                .add(SourceProtocol.SET)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(commands)
@@ -674,6 +692,7 @@ class PlaybackService : MediaSessionService() {
                     session.player.repeatMode = nextRepeatMode(session.player.repeatMode)
                 MediaButtons.CLOSE.customAction -> close()
                 QueueProtocol.CLEAR.customAction -> clearQueue()
+                SourceProtocol.SET.customAction -> pendingSource = args.getString(SourceProtocol.ARG_SOURCE)
                 else -> return super.onCustomCommand(session, controller, customCommand, args)
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -688,7 +707,8 @@ class PlaybackService : MediaSessionService() {
          */
         /**
          * A controller loads a new list (a song tapped, Play all, Shuffle):
-         * that starts a new scope, so any queue is thrown away.
+         * that starts a new scope, so any queue is thrown away. The list's
+         * source is the one sent just before (none if it wasn't).
          */
         @OptIn(UnstableApi::class)
         override fun onSetMediaItems(
@@ -698,7 +718,10 @@ class PlaybackService : MediaSessionService() {
             startIndex: Int,
             startPositionMs: Long,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            source = pendingSource
+            pendingSource = null
             setList(null) // also forgets a leftover song from a cleared queue
+            publishExtras()
             return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
         }
 

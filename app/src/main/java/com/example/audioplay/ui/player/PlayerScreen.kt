@@ -72,7 +72,13 @@ import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberRepeatButtonState
 import androidx.media3.ui.compose.state.rememberShuffleButtonState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.audioplay.R
+import com.example.audioplay.ui.navigation.PlayingFrom
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredMessage
@@ -82,7 +88,8 @@ import com.example.audioplay.ui.common.formatDuration
 /**
  * The full player: artwork, title and artist, favourite, a seek bar, and the
  * controls (shuffle, previous, play/pause, next, repeat). The ⋯ menu opens
- * the queue, the equalizer and the sleep timer.
+ * the queue, the equalizer and the sleep timer. The header says where the
+ * list is from ([playingFrom]); tapping it goes there ([onPlayingFrom]).
  *
  * Every control uses Media3's Compose state holders: each knows from the
  * player whether it applies right now (e.g. Previous with nothing before) and
@@ -100,6 +107,8 @@ fun PlayerScreen(
     onQueue: () -> Unit,
     onEqualizer: () -> Unit,
     onSleep: () -> Unit,
+    playingFrom: PlayingFrom?,
+    onPlayingFrom: () -> Unit,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
@@ -118,7 +127,7 @@ fun PlayerScreen(
                         Icon(painterResource(R.drawable.ic_expand_more), contentDescription = "Close player")
                     }
                 },
-                title = { Text("Now playing", style = MaterialTheme.typography.titleMedium) },
+                title = { PlayingFromTitle(playingFrom, onPlayingFrom) },
                 actions = {
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
@@ -469,3 +478,48 @@ private fun MenuItem(label: String, icon: Int, onClick: () -> Unit) {
     )
 }
 
+
+/**
+ * "Now playing", or where the list is from: its kind ("Playing from album")
+ * over its name, with a › to say it leads there. The tap area is padded,
+ * and pulled back by as much so the text lines up where "Now playing" was.
+ */
+@Composable
+private fun PlayingFromTitle(playingFrom: PlayingFrom?, onClick: () -> Unit) {
+    if (playingFrom == null) {
+        Text("Now playing", style = MaterialTheme.typography.titleMedium)
+        return
+    }
+    Column(
+        Modifier
+            .offset(x = -TITLE_TAP_PADDING)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClickLabel = "Go to the list", onClick = onClick)
+            .padding(horizontal = TITLE_TAP_PADDING, vertical = 2.dp)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Text(
+            playingFrom.kind.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                playingFrom.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            Icon(
+                painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+private val TITLE_TAP_PADDING = 8.dp

@@ -28,6 +28,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +45,7 @@ import coil3.compose.AsyncImage
 import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
+import com.example.audioplay.ui.navigation.PlaySource
 
 /**
  * A list of songs; tapping one plays the whole list from that song, a long
@@ -51,7 +53,8 @@ import com.example.audioplay.data.SongArt
  * / Shuffle); left out while there are no songs. [songs] null = not read
  * yet: shows nothing, rather than the [empty] message for a moment.
  * Long lists get a fast scroller; [sectionLabel] (see SortOrder.sectionLabel)
- * gives its bubble, e.g. the letter of an A–Z list.
+ * gives its bubble, e.g. the letter of an A–Z list. [source]: the list this
+ * is, for the player to lead back to (see Reveal).
  */
 @Composable
 fun SongList(
@@ -63,7 +66,11 @@ fun SongList(
     state: LazyListState = rememberLazyListState(),
     header: (@Composable () -> Unit)? = null,
     sectionLabel: ((Song) -> String)? = null,
+    source: PlaySource? = null,
 ) {
+    // Where the player leads back to this list (see Reveal): the song shown and flashed.
+    val keys = remember(songs) { songs?.map { it.key } }
+    val flash = rememberSongReveal(source, state, keys, firstSongIndex = if (header != null) 1 else 0)
     if (songs.isNullOrEmpty()) {
         // In a list, not on its own: so a pull-to-refresh around it still
         // gets the pull (nothing to pull in a plain message).
@@ -78,7 +85,12 @@ fun SongList(
             // key: keeps each row attached to its song when the list changes
             // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
             itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
-                SongRow(song, onClick = { onPlay(songs, index) }, onOptions = { onOptions(song) })
+                SongRow(
+                    song,
+                    onClick = { onPlay(songs, index) },
+                    onOptions = { onOptions(song) },
+                    modifier = Modifier.songFlash(flash, song.key),
+                )
             }
         }
         val headerCount = if (header != null) 1 else 0

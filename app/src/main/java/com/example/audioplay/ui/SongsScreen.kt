@@ -1,5 +1,6 @@
 package com.example.audioplay.ui
 
+import com.example.audioplay.ui.navigation.PlaySource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -45,6 +46,7 @@ fun SongsScreen(
     detail: String? = null,
     empty: String = "No songs here.",
     header: (@Composable (songs: List<Song>) -> Unit)? = null,
+    source: PlaySource? = null,
 ) {
     // null until the first list arrives: see SongList.
     val loaded by songs.collectAsStateWithLifecycle<List<Song>?>(initialValue = null)
@@ -75,6 +77,7 @@ fun SongsScreen(
                 onOptions = { onOptions(SongOptionsRequest(it, place)) },
                 empty = empty,
                 state = listState,
+                source = source,
                 header = {
                     Column {
                         header?.invoke(list)

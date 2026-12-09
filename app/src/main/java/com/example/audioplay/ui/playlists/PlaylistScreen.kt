@@ -1,5 +1,8 @@
 package com.example.audioplay.ui.playlists
 
+import com.example.audioplay.ui.common.songFlash
+import com.example.audioplay.ui.common.rememberSongReveal
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.common.miniPlayerPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -87,6 +90,13 @@ fun PlaylistScreen(
         }
     }
     val buttonsAway by rememberButtonsScrolledAway(listState)
+    // Where the player leads back to this playlist (see Reveal). Item 0 is the Play all / Shuffle buttons.
+    val flash = rememberSongReveal(
+        PlaySource.Playlist(playlistId, name),
+        listState,
+        keys = remember(saved) { saved?.map { it.song.key } },
+        firstSongIndex = 1,
+    )
     // Tints the top bar while the list is scrolled under it.
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playAll = { shuffle: Boolean -> onPlayAll(items.map { it.song }, shuffle) }
@@ -147,6 +157,7 @@ fun PlaylistScreen(
                                 onOptions = {
                                     onOptions(SongOptionsRequest(item.song, SongPlace.Playlist(playlistId, name, item.entryId)))
                                 },
+                                modifier = Modifier.songFlash(flash, item.song.key),
                                 trailing = {
                                     IconButton(
                                         onClick = {},

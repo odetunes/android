@@ -64,6 +64,12 @@ import com.example.audioplay.playback.playNow
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.ui.common.LocalPlayingSongKey
+import com.example.audioplay.ui.common.LocalReveal
+import com.example.audioplay.ui.common.RevealRequest
+import com.example.audioplay.ui.common.Reveal
+import com.example.audioplay.ui.navigation.route
+import com.example.audioplay.ui.navigation.playingFrom
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.playback.rememberPlaybackConnection
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.SleepDialog
@@ -240,8 +246,35 @@ fun AppShell() {
     val playlistFiles = rememberPlaylistFiles(playlists, onOpen = ::open) { scope.tell(snackbar, it) }
     val backupFiles = rememberBackupFiles(library, onStartScreen = { startScreen = it }) { scope.tell(snackbar, it) }
 
-    val play: (List<Song>, Int) -> Unit = { songs, index -> connection?.controller?.playNow(songs, index) }
-    val playAll: (List<Song>, Boolean) -> Unit = { songs, shuffle -> connection?.controller?.playAll(songs, shuffle) }
+    // Playing a list from somewhere in the app: [source] goes with it, so
+    // the player can lead back there (see PlaySource). null: from nowhere to go back to.
+    fun playFrom(source: PlaySource?): (List<Song>, Int) -> Unit = { songs, index ->
+        connection?.controller?.playNow(songs, index, source?.let(PlaySource::encode))
+    }
+    fun playAllFrom(source: PlaySource?): (List<Song>, Boolean) -> Unit = { songs, shuffle ->
+        connection?.controller?.playAll(songs, shuffle, source?.let(PlaySource::encode))
+    }
+
+    // Where the list playing is from, as the player's header says it (null:
+    // unknown, or the list is gone: plain "Now playing"), and going there.
+    val reveal = remember { Reveal() }
+    val playSource = remember(connection?.source) { PlaySource.decode(connection?.source) }
+    val allPlaylists by playlists.playlists.collectAsStateWithLifecycle()
+    val playlistNames = remember(allPlaylists) { allPlaylists.associate { it.playlist.id to it.playlist.name } }
+    val librarySongs = (libraryState as? LibraryState.Ready)?.songs
+    val playingFrom = remember(playSource, librarySongs, playlistNames) {
+        playSource?.playingFrom(librarySongs.orEmpty(), playlistNames, "Top ${PlaylistsViewModel.TOP_N}")
+    }
+    // The player steps down and the list opens (on top, unless it's already
+    // the page there), scrolled to the song, which flashes (see Reveal).
+    fun openPlayingFrom() {
+        val source = playSource ?: return
+        val songKey = nowPlaying?.key ?: return
+        scope.launch { playerSheet.collapse() }
+        val route = source.route(playlistNames)
+        if (route == null) selectTab(Tab.LIBRARY) else if (backStack.lastOrNull() != route) open(route)
+        reveal.request = RevealRequest(source, songKey)
+    }
     // Rescanning the device: the top bar's Refresh and pull-to-refresh on
     // every list. One at a time; the spinner shows while it runs.
     var refreshing by remember { mutableStateOf(false) }
@@ -277,7 +310,11 @@ fun AppShell() {
     // The card in a top corner floats over the page, leaving its bottom free.
     val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
     val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniStyle.space() else 0.dp, label = "miniSpace")
-    CompositionLocalProvider(LocalPlayingSongKey provides nowPlaying?.key, LocalMiniPlayerSpace provides miniSpace) {
+    CompositionLocalProvider(
+        LocalPlayingSongKey provides nowPlaying?.key,
+        LocalMiniPlayerSpace provides miniSpace,
+        LocalReveal provides reveal,
+    ) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             // No edge-swipe into the sidebar from the full player.
@@ -360,8 +397,8 @@ fun AppShell() {
                                     sleep = connection?.sleep ?: SleepState.Off,
                                     onOpenDrawer = { scope.launch { drawerState.open() } },
                                     onOpen = ::open,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Library),
+                                    onPlayAll = playAllFrom(PlaySource.Library),
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     onFolderAction = { folder, action ->
@@ -388,8 +425,9 @@ fun AppShell() {
                                     title = route.name ?: "Unknown artist",
                                     songs = remember(route) { library.artistSongs(route.name) },
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Artist(route.name)),
+                                    onPlayAll = playAllFrom(PlaySource.Artist(route.name)),
+                                    source = PlaySource.Artist(route.name),
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     header = { ArtistHeader(route.name ?: "Unknown artist", it) },
@@ -400,8 +438,9 @@ fun AppShell() {
                                     title = route.title ?: "Unknown album",
                                     songs = remember(route) { library.albumSongs(route.albumId) },
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Album(route.albumId, route.title)),
+                                    onPlayAll = playAllFrom(PlaySource.Album(route.albumId, route.title)),
+                                    source = PlaySource.Album(route.albumId, route.title),
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     header = { songs ->
@@ -414,8 +453,9 @@ fun AppShell() {
                                     title = route.path.trimEnd('/').substringAfterLast('/').ifEmpty { route.path },
                                     songs = remember(route) { library.folderSongs(route.path) },
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Folder(route.path)),
+                                    onPlayAll = playAllFrom(PlaySource.Folder(route.path)),
+                                    source = PlaySource.Folder(route.path),
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     detail = route.path,
@@ -426,8 +466,9 @@ fun AppShell() {
                                     title = "Favorite",
                                     songs = remember { playlists.favorites() },
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Favorites),
+                                    onPlayAll = playAllFrom(PlaySource.Favorites),
+                                    source = PlaySource.Favorites,
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     empty = "Songs you mark as favorite will show here.",
@@ -438,8 +479,9 @@ fun AppShell() {
                                     title = "Recent",
                                     songs = remember { playlists.recent() },
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Recent),
+                                    onPlayAll = playAllFrom(PlaySource.Recent),
+                                    source = PlaySource.Recent,
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     empty = "Songs you play will show here.",
@@ -450,8 +492,9 @@ fun AppShell() {
                                     title = "Top ${PlaylistsViewModel.TOP_N}",
                                     songs = remember { playlists.top() },
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Top),
+                                    onPlayAll = playAllFrom(PlaySource.Top),
+                                    source = PlaySource.Top,
                                     onOptions = openOptions,
                                     refresh = refresh,
                                     empty = "Your most played songs will show here.",
@@ -463,19 +506,26 @@ fun AppShell() {
                                     initialName = route.name,
                                     viewModel = playlists,
                                     onBack = ::back,
-                                    onPlay = play,
-                                    onPlayAll = playAll,
+                                    onPlay = playFrom(PlaySource.Playlist(route.playlistId, route.name)),
+                                    onPlayAll = playAllFrom(PlaySource.Playlist(route.playlistId, route.name)),
                                     onOptions = openOptions,
                                     onExport = { name -> playlistFiles.export(route.playlistId, name) },
                                     refresh = refresh,
                                 )
                             }
                             entry<IncludeExcludeRoute> {
-                                IncludeExcludeScreen(library, onBack = ::back, onPlay = play, onOptions = openOptions)
+                                IncludeExcludeScreen(library, onBack = ::back, onPlay = playFrom(null), onOptions = openOptions)
                             }
-                            entry<SearchRoute> {
+                            entry<SearchRoute> { route ->
                                 val index by library.searchIndex.collectAsStateWithLifecycle()
-                                SearchScreen(index, onBack = ::back, onOpen = ::open, onPlay = play, onOptions = openOptions)
+                                SearchScreen(
+                                    index,
+                                    onBack = ::back,
+                                    onOpen = ::open,
+                                    onPlay = { songs, i, source -> playFrom(source)(songs, i) },
+                                    onOptions = openOptions,
+                                    initialQuery = route.query,
+                                )
                             }
                             entry<EqualizerRoute> {
                                 EqualizerScreen(onBack = ::back)
@@ -555,6 +605,8 @@ fun AppShell() {
                                 onQueue = { openFromPlayer(QueueRoute) },
                                 onEqualizer = { openFromPlayer(EqualizerRoute) },
                                 onSleep = { sleepDialogOpen = true },
+                                playingFrom = playingFrom,
+                                onPlayingFrom = ::openPlayingFrom,
                             )
                         },
                     )

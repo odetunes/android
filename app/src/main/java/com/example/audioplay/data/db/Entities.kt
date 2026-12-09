@@ -166,6 +166,12 @@ data class PlaybackStateEntity(
      */
     @ColumnInfo(defaultValue = "1")
     val speed: Float = 1f,
+    /**
+     * Where the saved list was started from (a list in the app), as the UI
+     * wrote it; null = unknown. The service keeps it without reading it.
+     * Added in schema version 9.
+     */
+    val source: String? = null,
 )
 
 /** A queue (or queue_list) row joined with its song. */

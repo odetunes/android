@@ -29,7 +29,7 @@ import androidx.room.RoomDatabase
         FolderRuleEntity::class,
         LibraryOptionsEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -37,7 +37,8 @@ import androidx.room.RoomDatabase
     // 2 → 3 adds a new table (hidden_songs), 3 → 4 another (eq_presets),
     // 4 → 5 two more (folder_rules, library_options),
     // 5 → 6 one more (queue_list) and a nullable column (playback_state.queueAnchor),
-    // 7 → 8 a column with a default (library_options.maxDurationMs, 0 = off).
+    // 7 → 8 a column with a default (library_options.maxDurationMs, 0 = off),
+    // 8 → 9 a nullable column (playback_state.source).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -46,6 +47,7 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

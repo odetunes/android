@@ -55,7 +55,8 @@ enum class Tab(val label: String, @DrawableRes val icon: Int, val defaultView: V
 
 @Serializable data object QueueRoute : Route
 
-@Serializable data object SearchRoute : Route
+/** [query]: what the search starts with (reopened from the player: the search a song was played from). */
+@Serializable data class SearchRoute(val query: String = "") : Route
 
 /** Settings → Include & exclude (folders, hidden songs, short audio). */
 @Serializable data object IncludeExcludeRoute : Route

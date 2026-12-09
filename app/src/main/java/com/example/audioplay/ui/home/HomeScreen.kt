@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.home
 
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.common.plusMiniPlayer
 import com.example.audioplay.ui.common.miniPlayerPadding
 import com.example.audioplay.ui.common.sectionLabel
@@ -153,7 +154,7 @@ fun HomeScreen(
             MainTopBar(
                 title = tab.label,
                 onOpenDrawer = onOpenDrawer,
-                onSearch = { onOpen(SearchRoute) },
+                onSearch = { onOpen(SearchRoute()) },
                 onSort = { sortOpen = true },
                 view = library.views[tab]?.collectAsStateWithLifecycle()?.value,
                 onView = { library.setView(tab, it) },
@@ -181,6 +182,7 @@ fun HomeScreen(
                         onOptions = { onOptions(SongOptionsRequest(it)) },
                         empty = "No music found on this device.",
                         state = libraryList,
+                        source = PlaySource.Library,
                         header = { PlayAllButtons(playAll) },
                         // This page's own sort: during a swipe it isn't the shown tab.
                         sectionLabel = library.sorts.getValue(Tab.LIBRARY).collectAsStateWithLifecycle().value

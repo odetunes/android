@@ -1,5 +1,9 @@
 package com.example.audioplay.ui.search
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import com.example.audioplay.ui.common.songFlash
+import com.example.audioplay.ui.common.rememberSongReveal
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.common.plusMiniPlayer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,24 +53,42 @@ import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Search across songs, albums and artists, updating as you type. */
+/**
+ * Search across songs, albums and artists, updating as you type.
+ * [initialQuery]: what it starts with (the player leading back to the search
+ * a song was played from; the keyboard then stays down).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     index: SearchIndex?,
     onBack: () -> Unit,
     onOpen: (Route) -> Unit,
-    onPlay: (List<Song>, Int) -> Unit,
+    /** [source]: this search, as it is when the song is tapped. */
+    onPlay: (songs: List<Song>, index: Int, source: PlaySource) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    initialQuery: String = "",
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
     // Matching runs off the main thread; typing stays smooth on large libraries.
-    val results by produceState(SearchResults.NONE, index, query) {
-        value = withContext(Dispatchers.Default) { index?.query(query) ?: SearchResults.NONE }
+    // With the query they're for: the last results stay up while the next run.
+    val found by produceState<Pair<String, SearchResults>?>(null, index, query) {
+        value = query to withContext(Dispatchers.Default) { index?.query(query) ?: SearchResults.NONE }
     }
+    val results = found?.second ?: SearchResults.NONE
     val focus = remember { FocusRequester() }
     // Open the keyboard straight away: the user came here to type.
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    LaunchedEffect(Unit) { if (initialQuery.isEmpty()) focus.requestFocus() }
+    val listState = rememberLazyListState()
+    // Where the player leads back to this search (see Reveal): the songs
+    // come after the artists and albums, each section under its title.
+    val flash = rememberSongReveal(
+        PlaySource.Search(query),
+        listState,
+        // null until this query's results are in.
+        keys = remember(found, query) { found?.takeIf { it.first == query }?.second?.songs?.map { it.key } },
+        firstSongIndex = sectionSize(results.artists.size) + sectionSize(results.albums.size) + 1,
+    )
 
     Scaffold(
         topBar = {
@@ -107,7 +129,7 @@ fun SearchScreen(
         when {
             query.isBlank() -> Unit
             results.isEmpty -> CenteredMessage("No results for “$query”.", Modifier.padding(padding))
-            else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = padding.plusMiniPlayer()) {
+            else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusMiniPlayer()) {
                 section("Artists", results.artists.isNotEmpty())
                 items(results.artists, key = { "artist:${it.name}" }) { artist ->
                     GroupRow(
@@ -128,12 +150,20 @@ fun SearchScreen(
                 }
                 section("Songs", results.songs.isNotEmpty())
                 itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
-                    SongRow(song, onClick = { onPlay(results.songs, i) }, onOptions = { onOptions(SongOptionsRequest(song)) })
+                    SongRow(
+                        song,
+                        onClick = { onPlay(results.songs, i, PlaySource.Search(query)) },
+                        onOptions = { onOptions(SongOptionsRequest(song)) },
+                        modifier = Modifier.songFlash(flash, song.key),
+                    )
                 }
             }
         }
     }
 }
+
+/** How many list items a section of [count] takes: its title and rows, none when empty (see [section]). */
+private fun sectionSize(count: Int) = if (count > 0) count + 1 else 0
 
 private fun LazyListScope.section(title: String, visible: Boolean) {
     if (!visible) return

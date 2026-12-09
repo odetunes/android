@@ -14,6 +14,8 @@ data class SavedPlayback(
     val repeatMode: Int,
     /** The list behind the queue, if one was active (then [songs] is the queue). */
     val list: ListContext<Song>? = null,
+    /** Where the list was started from (see PlaybackService.source). */
+    val source: String? = null,
 )
 
 /** Persists the play queue and position, and records counted plays. */
@@ -55,6 +57,7 @@ class PlaybackStore(db: AppDatabase) {
                 val listRows = queue.loadList()
                 ListContext(listRows.map { it.song.toSong() }, ListContext.remapAnchor(listRows.map { it.idx }, anchor))
             },
+            source = state.source,
         )
     }
 
