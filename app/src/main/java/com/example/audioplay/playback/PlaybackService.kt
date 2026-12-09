@@ -23,6 +23,7 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
+import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.SavedPlayback
 import com.example.audioplay.data.db.PlaybackStateEntity
@@ -75,6 +76,12 @@ class PlaybackService : MediaSessionService() {
      * playback moves off it: its index then, null if there's none.
      */
     private var guestIndex: Int? = null
+
+    /**
+     * Where music was playing when a call (or other short interruption)
+     * took the sound; null when none is under way. See [onCallRoutePause].
+     */
+    private var interruptedOn: AudioOutput? = null
 
     /** The sleep timer's state, published with the queue's in the session extras. */
     private var sleep: SleepState = SleepState.Off
@@ -348,6 +355,24 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    /**
+     * "Headphones gone" during a call. Bluetooth headphones moving over to
+     * the call look to Android just like being disconnected, and that pause
+     * would outlast the call. So if the headphones music was playing on are
+     * still connected, playing is asked for again: Android hands the sound
+     * back when the call ends (the player accepts focus late), and music
+     * resumes. Truly disconnected (or disconnected later in the call: this
+     * runs again) it stays paused, so nothing starts on the speaker.
+     */
+    private fun onCallRoutePause(playingOn: AudioOutput) {
+        if (!app.audioOutputs.isConnected(playingOn)) {
+            interruptedOn = null
+            return
+        }
+        // Posted, not changed from inside the player's own callback.
+        serviceScope.launch(Dispatchers.Main) { exo.playWhenReady = true }
+    }
+
     /** ✕ (mini player or system controls): stop, empty the player, drop the queue. */
     private fun close() {
         setList(null)
@@ -527,6 +552,21 @@ class PlaybackService : MediaSessionService() {
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             sleepTimer.onPlayWhenReadyChanged(playWhenReady, reason)
+            if (playWhenReady) return
+            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
+                interruptedOn?.let(::onCallRoutePause)
+            } else {
+                interruptedOn = null // paused for real: the user, the sleep timer, the end
+            }
+        }
+
+        override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+            when {
+                reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS ->
+                    if (interruptedOn == null) interruptedOn = app.audioOutputs.current.value
+                // The sound came back on its own, still meant to play: over.
+                exo.playWhenReady -> interruptedOn = null
+            }
         }
     }
 

@@ -10,6 +10,10 @@ import androidx.compose.material3.Snackbar
 import androidx.activity.compose.BackHandler
 import com.example.audioplay.ui.common.BlurBehind
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -228,7 +232,11 @@ fun AppShell() {
     // lists leave this much room at their end (see LocalMiniPlayerSpace).
     // Grows and shrinks with it, so lists don't jump.
     val miniStyle by library.miniPlayerStyle.collectAsStateWithLifecycle()
-    val miniSpace by animateDpAsState(if (showPlayer) miniStyle.space() else 0.dp, label = "miniSpace")
+    val cardCorner by library.cardCorner.collectAsStateWithLifecycle()
+    val density = LocalDensity.current
+    // The card in a top corner floats over the page, leaving its bottom free.
+    val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
+    val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniStyle.space() else 0.dp, label = "miniSpace")
     CompositionLocalProvider(LocalPlayingSongKey provides nowPlaying?.key, LocalMiniPlayerSpace provides miniSpace) {
         ModalNavigationDrawer(
             drawerState = drawerState,
@@ -460,17 +468,23 @@ fun AppShell() {
                     PlayerSheet(
                         state = playerSheet,
                         style = miniStyle,
+                        corner = cardCorner,
+                        onCorner = library::setCardCorner,
                         screenWidth = constraints.maxWidth,
                         screenHeight = constraints.maxHeight,
+                        // Every page's top bar is Material's standard one, under the status bar.
+                        topBarBottom = WindowInsets.statusBars.getTop(density) +
+                            with(density) { TopAppBarDefaults.TopAppBarExpandedHeight.roundToPx() },
                         bottomBarHeight = bottomBarHeight,
                         onClose = ::requestClosePlayer,
                         mini = {
                             val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
+                            val queueActive = connection?.queueActive == true
                             // Slides away first, as a swipe down does; arriving there asks to close.
                             val dismissPlayer = { scope.launch { playerSheet.dismiss() }; Unit }
                             when (miniStyle) {
-                                MiniPlayerStyle.BAR -> MiniPlayer(player, onOpen = openPlayer, onClose = dismissPlayer)
-                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.BAR -> MiniPlayer(player, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
                             }
                         },
                         full = {

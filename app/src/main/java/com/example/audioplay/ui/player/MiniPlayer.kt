@@ -77,7 +77,7 @@ import com.example.audioplay.ui.common.formatDuration
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun MiniPlayer(player: Player, queueActive: Boolean, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val nowPlaying = rememberNowPlaying(player) ?: return
 
     // Tapping anywhere but the buttons opens the full player. No colour of
@@ -113,7 +113,7 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Subtitle(player, nowPlaying.artist)
+                Subtitle(player, nowPlaying.artist, queueActive)
             }
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides BUTTON_SIZE) {
             PlaybackButtons(player)
@@ -142,7 +142,7 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier
 }
 
 /**
- * The mini player as a card in the bottom-right corner: the artwork (its
+ * The mini player as a card in a corner (dragged between them): the artwork (its
  * corners rounded, a tile in the card) with the ✕ in a curved corner of it
  * and the song's name and the bar's time · artist line over its bottom; then
  * the buttons and the progress line. Like the bar, a tap
@@ -151,7 +151,7 @@ fun MiniPlayer(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun MiniPlayerCard(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun MiniPlayerCard(player: Player, queueActive: Boolean, onOpen: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val nowPlaying = rememberNowPlaying(player) ?: return
     // The card's colour (PlayerSheet draws it), for the fade under the name.
     val scrim = MaterialTheme.colorScheme.secondaryContainer
@@ -208,7 +208,7 @@ fun MiniPlayerCard(player: Player, onOpen: () -> Unit, onClose: () -> Unit, modi
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Subtitle(player, nowPlaying.artist)
+                        Subtitle(player, nowPlaying.artist, queueActive)
                     }
                 }
                 Box(Modifier.padding(vertical = 4.dp)) { PlaybackButtons(player) }
@@ -364,25 +364,40 @@ private class CapShape(private val side: CapSide) : Shape {
 }
 
 /**
- * "0:42 | 3:15 · Artist". The time comes first so a long artist name is what
+ * "0:42 | 3:15 · Artist", led by "≡ Queue ·" while a queue is active: so
+ * it's clear why Next plays a song that isn't the next one in the list on
+ * screen. Clearing it is in the full player. The time comes first so a long artist name is what
  * gets cut off, never the time. Its own composable so the once-a-second tick
  * redraws only this line, not the whole bar.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun Subtitle(player: Player, artist: String?) {
+private fun Subtitle(player: Player, artist: String?, queueActive: Boolean) {
     val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = 1_000)
     val duration = progress.durationMs.takeIf { it != C.TIME_UNSET && it > 0 }
     val time = duration?.let { "${formatDuration(progress.currentPositionMs)} | ${formatDuration(it)}" }
-    val text = listOfNotNull(time, artist).joinToString(" · ")
+    val text = listOfNotNull(if (queueActive) "Queue" else null, time, artist).joinToString(" · ")
     if (text.isNotEmpty()) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall,
-            // Dimmer than the title: read second.
-            color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // Dimmer than the title: read second.
+        val color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (queueActive) {
+                Icon(
+                    painterResource(R.drawable.ic_queue_music),
+                    contentDescription = null, // the word "Queue" says it
+                    tint = color,
+                    modifier = Modifier.padding(end = 4.dp).size(QUEUE_ICON_SIZE),
+                )
+            }
+            Text(
+                text,
+                style = MaterialTheme.typography.bodySmall,
+                color = color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
+
+private val QUEUE_ICON_SIZE = 14.dp

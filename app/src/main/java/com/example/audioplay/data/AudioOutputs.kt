@@ -69,6 +69,13 @@ class AudioOutputs(context: Context) {
         return pickOutput(connected) ?: AudioOutput.SPEAKER
     }
 
+    /**
+     * Whether [output] is still plugged in or paired. Unlike [current], which
+     * says where music goes now: during a call that's the call's own route.
+     */
+    fun isConnected(output: AudioOutput): Boolean =
+        isAmong(output, audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.toOutputDevice() })
+
     private fun AudioDeviceInfo.toOutputDevice() = OutputDevice(type, productName?.toString().orEmpty())
 
     companion object {
@@ -79,6 +86,10 @@ class AudioOutputs(context: Context) {
          */
         fun pickOutput(devices: List<OutputDevice>): AudioOutput? =
             devices.mapNotNull { it.toOutput() }.minByOrNull { (rank, _) -> rank }?.second
+
+        /** Whether one of [devices] is [output]. */
+        fun isAmong(output: AudioOutput, devices: List<OutputDevice>): Boolean =
+            devices.any { it.toOutput()?.second == output }
 
         /** (preference rank, output); null for devices music doesn't play through. */
         private fun OutputDevice.toOutput(): Pair<Int, AudioOutput>? {

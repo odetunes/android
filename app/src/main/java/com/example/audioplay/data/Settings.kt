@@ -72,6 +72,16 @@ class Settings(context: Context) {
         store.edit { it[MINI_PLAYER_STYLE] = style.name }
     }
 
+    /** The corner the card mini player sits in (dragged there). */
+    val cardCorner: Flow<CardCorner> =
+        store.data
+            .map { prefs -> CardCorner.entries.firstOrNull { it.name == prefs[CARD_CORNER] } ?: CardCorner.BOTTOM_END }
+            .distinctUntilChanged()
+
+    suspend fun setCardCorner(corner: CardCorner) {
+        store.edit { it[CARD_CORNER] = corner.name }
+    }
+
     private fun viewKey(list: String) = stringPreferencesKey("view.$list")
 
     private fun eqKey(outputKey: String) = stringPreferencesKey("equalizer.$outputKey")
@@ -79,7 +89,25 @@ class Settings(context: Context) {
 
 private val MINI_PLAYER_STYLE = stringPreferencesKey("miniPlayer.style")
 
-/** The mini player as a bar along the bottom, or a card in the bottom-right corner. */
+private val CARD_CORNER = stringPreferencesKey("miniPlayer.corner")
+
+/**
+ * A corner of the page, for the card mini player. Start and end follow the
+ * reading direction: end is the right in left-to-right languages.
+ */
+enum class CardCorner(val top: Boolean, val end: Boolean) {
+    TOP_START(top = true, end = false),
+    TOP_END(top = true, end = true),
+    BOTTOM_START(top = false, end = false),
+    BOTTOM_END(top = false, end = true),
+    ;
+
+    companion object {
+        fun of(top: Boolean, end: Boolean) = entries.first { it.top == top && it.end == end }
+    }
+}
+
+/** The mini player as a bar along the bottom, or a card in a corner. */
 enum class MiniPlayerStyle(val label: String) { BAR("Bar"), CARD("Card") }
 
 /** A list shown as rows, or as a grid of covers. */

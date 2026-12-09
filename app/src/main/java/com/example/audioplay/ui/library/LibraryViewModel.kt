@@ -23,6 +23,7 @@ import com.example.audioplay.data.SongRepository
 import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
 import com.example.audioplay.data.ViewMode
+import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
@@ -112,6 +113,14 @@ class LibraryViewModel(
 
     fun setMiniPlayerStyle(style: MiniPlayerStyle) {
         viewModelScope.launch { settings.setMiniPlayerStyle(style) }
+    }
+
+    /** The card mini player's corner; saved across launches. */
+    val cardCorner: StateFlow<CardCorner> =
+        settings.cardCorner.stateIn(viewModelScope, SharingStarted.Eagerly, CardCorner.BOTTOM_END)
+
+    fun setCardCorner(corner: CardCorner) {
+        viewModelScope.launch { settings.setCardCorner(corner) }
     }
 
     /** List or Grid, for the tabs that offer the choice (see [Tab.defaultView]); saved across launches. */

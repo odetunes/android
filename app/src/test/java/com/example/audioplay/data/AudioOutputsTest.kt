@@ -42,4 +42,12 @@ class AudioOutputsTest {
     fun `a nameless bluetooth device still gets a label`() {
         assertEquals("Bluetooth device", pick(AudioDeviceInfo.TYPE_BLE_HEADSET to " ")?.name)
     }
+
+    @Test
+    fun `an output is found among the connected devices by its key`() {
+        val buds = AudioOutput("bt:Buds", "Buds")
+        val devices = listOf(OutputDevice(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "Buds"), OutputDevice(speaker.first, speaker.second))
+        assertEquals(true, AudioOutputs.isAmong(buds, devices))
+        assertEquals(false, AudioOutputs.isAmong(buds, devices.drop(1)))
+    }
 }

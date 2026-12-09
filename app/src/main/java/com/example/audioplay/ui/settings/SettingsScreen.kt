@@ -59,7 +59,7 @@ fun SettingsScreen(
             title = "Mini player style",
             options = MiniPlayerStyle.entries,
             selected = miniPlayerStyle,
-            label = { if (it == MiniPlayerStyle.BAR) "Bar (along the bottom)" else "Card (bottom-right corner)" },
+            label = { if (it == MiniPlayerStyle.BAR) "Bar (along the bottom)" else "Card (in a corner, drag to move)" },
             onSelect = onMiniPlayerStyle,
             onDismiss = { miniStyleOpen = false },
         )
