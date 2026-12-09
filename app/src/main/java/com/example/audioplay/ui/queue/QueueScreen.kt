@@ -37,6 +37,8 @@ import androidx.media3.common.util.Util
 import com.example.audioplay.R
 import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.QueueItem
+import com.example.audioplay.playback.QueueSnapshot
+import androidx.compose.foundation.layout.Row
 import com.example.audioplay.playback.rememberQueue
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredMessage
@@ -55,21 +57,61 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
  * off: a drag there would move the song in the original order, not where the
  * user dropped it.
  */
-@OptIn(UnstableApi::class) // Util.handlePlayButtonAction
 @Composable
 fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
+    val queue = activeQueue(connection)
+    Scaffold(
+        topBar = {
+            DetailTopBar("Queue", queue?.let(::queueSummary), onBack) {
+                // The song playing plays on; the list continues after it.
+                if (queue != null && connection != null) TextButton(onClick = connection::clearQueue) { Text("Clear") }
+            }
+        },
+    ) { padding -> QueueList(connection, queue, Modifier.padding(padding)) }
+}
+
+/** The queue as a page in the bottom bar: under the shared top bar, so its count and Clear head the list. */
+@Composable
+fun QueuePage(connection: PlaybackConnection?) {
+    val queue = activeQueue(connection)
+    Column(Modifier.fillMaxSize()) {
+        if (queue != null && connection != null && queue.items.isNotEmpty()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+            ) {
+                Text(
+                    queueSummary(queue),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = connection::clearQueue) { Text("Clear") }
+            }
+        }
+        QueueList(connection, queue)
+    }
+}
+
+/** The queue while there is one; null without a connection or a queue. */
+@Composable
+private fun activeQueue(connection: PlaybackConnection?): QueueSnapshot? =
+    connection?.takeIf { it.queueActive }?.let { rememberQueue(it.controller) }
+
+private fun queueSummary(queue: QueueSnapshot) = songCount(queue.items.size) + if (queue.shuffled) " · shuffled" else ""
+
+@OptIn(UnstableApi::class) // Util.handlePlayButtonAction
+@Composable
+private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, modifier: Modifier = Modifier) {
     if (connection == null) {
-        Scaffold(topBar = { DetailTopBar("Queue", null, onBack) }) { CenteredMessage("Connecting…", Modifier.padding(it)) }
+        CenteredMessage("Connecting…", modifier)
         return
     }
-    if (!connection.queueActive) {
-        Scaffold(topBar = { DetailTopBar("Queue", null, onBack) }) {
-            CenteredMessage("Nothing queued. Use Play next or Add to queue on any song.", Modifier.padding(it))
-        }
+    if (queue == null || queue.items.isEmpty()) {
+        CenteredMessage("Nothing queued. Use Play next or Add to queue on any song.", modifier)
         return
     }
     val player = connection.controller
-    val queue = rememberQueue(player)
 
     // A local copy that follows the finger during a drag; the player is told
     // once, when the drag ends. Any change from the player replaces it.
@@ -89,53 +131,40 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
         if (at > 0) listState.scrollToItem(at)
     }
 
-    Scaffold(
-        topBar = {
-            DetailTopBar("Queue", songCount(items.size) + if (queue.shuffled) " · shuffled" else "", onBack) {
-                // The song playing plays on; the list continues after it.
-                TextButton(onClick = connection::clearQueue) { Text("Clear") }
-            }
-        },
-    ) { padding ->
-        if (items.isEmpty()) {
-            CenteredMessage("Nothing queued. Use Play next or Add to queue on any song.", Modifier.padding(padding))
-            return@Scaffold
+    Column(modifier) {
+        if (queue.shuffled) {
+            Text(
+                "Showing the shuffled play order. Turn shuffle off to reorder.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
         }
-        Column(Modifier.padding(padding)) {
-            if (queue.shuffled) {
-                Text(
-                    "Showing the shuffled play order. Turn shuffle off to reorder.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-            }
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
-                items(items, key = { it.key }) { item ->
-                    ReorderableItem(reorderState, key = item.key) {
-                        QueueRow(
-                            item = item,
-                            isCurrent = item.index == queue.currentIndex,
-                            reorderable = !queue.shuffled,
-                            onClick = {
-                                player.seekToDefaultPosition(item.index)
-                                // Also prepares a stopped player (e.g. after ✕ in
-                                // the system's media controls); play() alone wouldn't.
-                                Util.handlePlayButtonAction(player)
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
+            items(items, key = { it.key }) { item ->
+                ReorderableItem(reorderState, key = item.key) {
+                    QueueRow(
+                        item = item,
+                        isCurrent = item.index == queue.currentIndex,
+                        reorderable = !queue.shuffled,
+                        onClick = {
+                            player.seekToDefaultPosition(item.index)
+                            // Also prepares a stopped player (e.g. after ✕ in
+                            // the system's media controls); play() alone wouldn't.
+                            Util.handlePlayButtonAction(player)
+                        },
+                        onRemove = { player.removeMediaItem(item.index) },
+                        handle = Modifier.draggableHandle(
+                            onDragStarted = { dragFrom = item.index },
+                            onDragStopped = {
+                                val from = dragFrom
+                                val to = latestItems.indexOfFirst { it.key == item.key }
+                                dragFrom = null
+                                // Unshuffled, list position == queue position.
+                                if (from != null && to >= 0 && from != to) player.moveMediaItem(from, to)
                             },
-                            onRemove = { player.removeMediaItem(item.index) },
-                            handle = Modifier.draggableHandle(
-                                onDragStarted = { dragFrom = item.index },
-                                onDragStopped = {
-                                    val from = dragFrom
-                                    val to = latestItems.indexOfFirst { it.key == item.key }
-                                    dragFrom = null
-                                    // Unshuffled, list position == queue position.
-                                    if (from != null && to >= 0 && from != to) player.moveMediaItem(from, to)
-                                },
-                            ),
-                        )
-                    }
+                        ),
+                    )
                 }
             }
         }

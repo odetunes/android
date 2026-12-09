@@ -92,42 +92,63 @@ import com.example.audioplay.ui.navigation.FolderRoute
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.RecentRoute
 import com.example.audioplay.ui.navigation.Route
-import com.example.audioplay.ui.navigation.SearchRoute
 import com.example.audioplay.ui.navigation.Tab
+import com.example.audioplay.ui.navigation.HeaderButton
+import com.example.audioplay.ui.queue.QueuePage
+import com.example.audioplay.ui.search.SearchPage
+import com.example.audioplay.playback.PlaybackConnection
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.key
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.launch
 
-/** Which sort options make sense for each tab. */
+/** Which sort options make sense for each page; none: no Sort in the ⋯ menu. */
 private fun Tab.sortFields(): List<SortField> = when (this) {
     Tab.LIBRARY -> SortField.entries
     Tab.ALBUMS -> listOf(SortField.DATE_ADDED, SortField.ALPHABETICAL, SortField.RELEASE_DATE)
     Tab.ARTISTS, Tab.FOLDERS, Tab.PLAYLISTS -> listOf(SortField.DATE_ADDED, SortField.ALPHABETICAL)
+    Tab.FAVORITES, Tab.QUEUE, Tab.SEARCH -> emptyList()
 }
 
+/** What the pages need from the app's frame (see AppShell). */
+class PageContext(
+    val library: LibraryViewModel,
+    val playlists: PlaylistsViewModel,
+    val connection: PlaybackConnection?,
+    val onOpen: (Route) -> Unit,
+    val playFrom: (PlaySource?) -> (List<Song>, Int) -> Unit,
+    val playAllFrom: (PlaySource?) -> (List<Song>, shuffle: Boolean) -> Unit,
+    val onOptions: (SongOptionsRequest) -> Unit,
+    val onFolderAction: (FolderGroup, FolderAction) -> Unit,
+    val onImportPlaylist: () -> Unit,
+)
+
 /**
- * The five tabs under one shared top bar, side by side in a pager: swipe left
- * or right to change tab, or tap one in the bottom bar.
+ * The bottom bar's pages ([tabs], see NavLayout) under one shared top bar,
+ * side by side in a pager: swipe left or right to change page, or tap one in
+ * the bottom bar.
+ *
+ * With [onBack], a page that isn't in the bottom bar, opened on its own:
+ * the same page and top bar, with Back instead of ☰ (see MainTopBar).
  */
 @Composable
 fun HomeScreen(
+    tabs: List<Tab>,
     tab: Tab,
     onTabChange: (Tab) -> Unit,
-    library: LibraryViewModel,
-    playlists: PlaylistsViewModel,
+    header: HeaderButton,
+    onHeader: (HeaderButton) -> Unit,
+    pages: PageContext,
     loading: Boolean,
     sleep: SleepState,
     onOpenDrawer: () -> Unit,
-    onOpen: (Route) -> Unit,
-    onPlay: (List<Song>, Int) -> Unit,
-    onPlayAll: (List<Song>, shuffle: Boolean) -> Unit,
-    onOptions: (SongOptionsRequest) -> Unit,
     refresh: LibraryRefresh,
-    onFolderAction: (FolderGroup, FolderAction) -> Unit,
-    onImportPlaylist: () -> Unit,
     onSleep: () -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
+    val library = pages.library
     var sortOpen by rememberSaveable { mutableStateOf(false) }
     val sort by library.sorts.getValue(tab).collectAsStateWithLifecycle()
 
@@ -136,34 +157,42 @@ fun HomeScreen(
     // to rest the tab is reported. "At rest" (settledPage), not the page under
     // the finger: a tap from Library to Folder slides past the tabs between,
     // and reporting those would restart the slide each time.
-    val pager = rememberPagerState(initialPage = tab.ordinal) { Tab.entries.size }
-    LaunchedEffect(tab) {
-        if (pager.settledPage != tab.ordinal) pager.animateScrollToPage(tab.ordinal)
+    // A new set or order of pages (Settings → Navigation) starts a new pager
+    // at the current page: a saved page number would now be another page.
+    val currentTabs by rememberUpdatedState(tabs)
+    val reportTab by rememberUpdatedState(onTabChange)
+    val pager = key(tabs) { rememberPagerState(initialPage = tabs.indexOf(tab).coerceAtLeast(0)) { currentTabs.size } }
+    LaunchedEffect(tab, pager) {
+        val page = tabs.indexOf(tab)
+        if (page >= 0 && pager.settledPage != page) pager.animateScrollToPage(page)
     }
     LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.collect { onTabChange(Tab.entries[it]) }
+        snapshotFlow { pager.settledPage }.collect { page -> currentTabs.getOrNull(page)?.let(reportTab) }
     }
 
-    // The Library tab's list, here rather than in its page: the shared top
+    // The Library page's list, here rather than in its page: the shared top
     // bar shows its Play all / Shuffle once they scroll away (see PlayAll.kt).
     val loadedSongs by library.sortedSongs.collectAsStateWithLifecycle()
     val songs = loadedSongs.orEmpty()
     val libraryList = rememberLazyListState()
     val buttonsAway by rememberButtonsScrolledAway(libraryList)
-    val playAll = { shuffle: Boolean -> onPlayAll(songs, shuffle) }
+    val playAll = { shuffle: Boolean -> pages.playAllFrom(PlaySource.Library)(songs, shuffle) }
 
     Scaffold(
         topBar = {
             MainTopBar(
                 title = tab.label,
                 onOpenDrawer = onOpenDrawer,
-                onSearch = { onOpen(SearchRoute()) },
-                onSort = { sortOpen = true },
+                // Not on the header button's own page (opened on its own).
+                header = header.takeIf { it != HeaderButton.Page(tab) },
+                onHeader = onHeader,
+                onSort = if (tab.sortFields().isEmpty()) null else ({ sortOpen = true }),
                 view = library.views[tab]?.collectAsStateWithLifecycle()?.value,
                 onView = { library.setView(tab, it) },
                 onRefresh = refresh.onRefresh,
                 onSleep = onSleep,
                 sleep = sleep,
+                onBack = onBack,
             ) {
                 PlayAllActions(visible = tab == Tab.LIBRARY && buttonsAway && songs.isNotEmpty(), onPlayAll = playAll)
             }
@@ -174,74 +203,10 @@ fun HomeScreen(
         } else RefreshBox(refresh, Modifier.padding(padding)) {
             HorizontalPager(
                 pager,
-                key = { Tab.entries[it] },
-                modifier = Modifier.nestedScroll(rememberSwipeToOpenDrawer(pager, onOpenDrawer)),
+                key = { currentTabs[it] },
+                modifier = if (onBack == null) Modifier.nestedScroll(rememberSwipeToOpenDrawer(pager, onOpenDrawer)) else Modifier,
             ) { page ->
-                val pageTab = Tab.entries[page]
-                when (pageTab) {
-                    Tab.LIBRARY -> SongList(
-                        loadedSongs,
-                        onPlay,
-                        onOptions = { onOptions(SongOptionsRequest(it)) },
-                        empty = "No music found on this device.",
-                        state = libraryList,
-                        source = PlaySource.Library,
-                        header = { PlayAllButtons(playAll) },
-                        // This page's own sort: during a swipe it isn't the shown tab.
-                        sectionLabel = library.sorts.getValue(Tab.LIBRARY).collectAsStateWithLifecycle().value
-                            .sectionLabel(SortKeysFor.songs),
-                    )
-                    Tab.PLAYLISTS -> {
-                        // This page's own sort: during a swipe it isn't the shown tab.
-                        val playlistSort by library.sorts.getValue(Tab.PLAYLISTS).collectAsStateWithLifecycle()
-                        PlaylistsTab(playlists, playlistSort, onOpen, onImportPlaylist)
-                    }
-                    Tab.ARTISTS -> {
-                        val artists by library.artists.collectAsStateWithLifecycle()
-                        val artistSort by library.sorts.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
-                        val artistView by library.views.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
-                        CoverCollection(
-                            artists,
-                            artistView,
-                            key = { "artist:${it.name}" },
-                            label = artistSort.sectionLabel(SortKeysFor.artists),
-                            title = { it.name ?: UNKNOWN_ARTIST },
-                            subtitle = { songCount(it.songCount) },
-                            art = { SongArt(it.cover) },
-                            round = true,
-                            onClick = { onOpen(ArtistRoute(it.name)) },
-                        )
-                    }
-                    Tab.ALBUMS -> {
-                        val albums by library.albums.collectAsStateWithLifecycle()
-                        val albumSort by library.sorts.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
-                        val albumView by library.views.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
-                        CoverCollection(
-                            albums,
-                            albumView,
-                            key = { it.albumId },
-                            label = albumSort.sectionLabel(SortKeysFor.albums),
-                            title = { it.title ?: UNKNOWN_ALBUM },
-                            subtitle = { listOfNotNull(it.artist ?: VARIOUS_ARTISTS, it.year?.toString()).joinToString(" · ") },
-                            art = { SongArt(it.cover) },
-                            onClick = { onOpen(AlbumRoute(it.albumId, it.title)) },
-                        )
-                    }
-                    Tab.FOLDERS -> {
-                        val folders by library.folders.collectAsStateWithLifecycle()
-                        val folderSort by library.sorts.getValue(Tab.FOLDERS).collectAsStateWithLifecycle()
-                        val label = folderSort.sectionLabel(SortKeysFor.folders)
-                        val list = rememberLazyListState()
-                        Box(Modifier.fillMaxSize()) {
-                            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = miniPlayerPadding()) {
-                                items(folders, key = { it.path }) { folder ->
-                                    FolderRow(folder, onOpen = { onOpen(FolderRoute(folder.path)) }, onAction = { onFolderAction(folder, it) })
-                                }
-                            }
-                            FastScroller(rememberFastScrollTarget(list)) { i -> folders.getOrNull(i)?.let { label?.invoke(it) } }
-                        }
-                    }
-                }
+                Page(currentTabs[page], pages, loadedSongs, libraryList, playAll, visible = pager.settledPage == page)
             }
         }
     }
@@ -253,6 +218,111 @@ fun HomeScreen(
             onChange = { library.setSort(tab, it) },
             onDismiss = { sortOpen = false },
         )
+    }
+}
+
+/** One page's content. [visible]: the page shown, not one beside it during a swipe. */
+@Composable
+private fun Page(
+    tab: Tab,
+    pages: PageContext,
+    librarySongs: List<Song>?,
+    libraryList: LazyListState,
+    libraryPlayAll: (Boolean) -> Unit,
+    visible: Boolean,
+) {
+    val library = pages.library
+    val onOpen = pages.onOpen
+    when (tab) {
+        Tab.LIBRARY -> SongList(
+            librarySongs,
+            pages.playFrom(PlaySource.Library),
+            onOptions = { pages.onOptions(SongOptionsRequest(it)) },
+            empty = "No music found on this device.",
+            state = libraryList,
+            source = PlaySource.Library,
+            header = { PlayAllButtons(libraryPlayAll) },
+            // This page's own sort: during a swipe it isn't the shown tab.
+            sectionLabel = library.sorts.getValue(Tab.LIBRARY).collectAsStateWithLifecycle().value
+                .sectionLabel(SortKeysFor.songs),
+        )
+        Tab.PLAYLISTS -> {
+            // This page's own sort: during a swipe it isn't the shown tab.
+            val playlistSort by library.sorts.getValue(Tab.PLAYLISTS).collectAsStateWithLifecycle()
+            PlaylistsTab(pages.playlists, playlistSort, onOpen, pages.onImportPlaylist)
+        }
+        Tab.ARTISTS -> {
+            val artists by library.artists.collectAsStateWithLifecycle()
+            val artistSort by library.sorts.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
+            val artistView by library.views.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
+            CoverCollection(
+                artists,
+                artistView,
+                key = { "artist:${it.name}" },
+                label = artistSort.sectionLabel(SortKeysFor.artists),
+                title = { it.name ?: UNKNOWN_ARTIST },
+                subtitle = { songCount(it.songCount) },
+                art = { SongArt(it.cover) },
+                round = true,
+                onClick = { onOpen(ArtistRoute(it.name)) },
+            )
+        }
+        Tab.ALBUMS -> {
+            val albums by library.albums.collectAsStateWithLifecycle()
+            val albumSort by library.sorts.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
+            val albumView by library.views.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
+            CoverCollection(
+                albums,
+                albumView,
+                key = { it.albumId },
+                label = albumSort.sectionLabel(SortKeysFor.albums),
+                title = { it.title ?: UNKNOWN_ALBUM },
+                subtitle = { listOfNotNull(it.artist ?: VARIOUS_ARTISTS, it.year?.toString()).joinToString(" · ") },
+                art = { SongArt(it.cover) },
+                onClick = { onOpen(AlbumRoute(it.albumId, it.title)) },
+            )
+        }
+        Tab.FOLDERS -> {
+            val folders by library.folders.collectAsStateWithLifecycle()
+            val folderSort by library.sorts.getValue(Tab.FOLDERS).collectAsStateWithLifecycle()
+            val label = folderSort.sectionLabel(SortKeysFor.folders)
+            val list = rememberLazyListState()
+            Box(Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = miniPlayerPadding()) {
+                    items(folders, key = { it.path }) { folder ->
+                        FolderRow(
+                            folder,
+                            onOpen = { onOpen(FolderRoute(folder.path)) },
+                            onAction = { pages.onFolderAction(folder, it) },
+                        )
+                    }
+                }
+                FastScroller(rememberFastScrollTarget(list)) { i -> folders.getOrNull(i)?.let { label?.invoke(it) } }
+            }
+        }
+        Tab.FAVORITES -> {
+            val favorites by remember { pages.playlists.favorites() }.collectAsStateWithLifecycle<List<Song>?>(null)
+            val playAll = pages.playAllFrom(PlaySource.Favorites)
+            SongList(
+                favorites,
+                pages.playFrom(PlaySource.Favorites),
+                onOptions = { pages.onOptions(SongOptionsRequest(it)) },
+                empty = "Songs you mark as favorite will show here.",
+                source = PlaySource.Favorites,
+                header = { PlayAllButtons(onPlayAll = { shuffle -> playAll(favorites.orEmpty(), shuffle) }) },
+            )
+        }
+        Tab.QUEUE -> QueuePage(pages.connection)
+        Tab.SEARCH -> {
+            val index by library.searchIndex.collectAsStateWithLifecycle()
+            SearchPage(
+                index,
+                visible = visible,
+                onOpen = onOpen,
+                onPlay = { songs, i, source -> pages.playFrom(source)(songs, i) },
+                onOptions = pages.onOptions,
+            )
+        }
     }
 }
 

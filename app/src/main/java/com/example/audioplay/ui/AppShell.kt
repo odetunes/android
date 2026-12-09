@@ -106,6 +106,14 @@ import com.example.audioplay.ui.about.SupportScreen
 import com.example.audioplay.ui.about.ProjectLinks
 import androidx.compose.ui.platform.LocalUriHandler
 import com.example.audioplay.ui.navigation.Tab
+import com.example.audioplay.ui.navigation.HeaderButton
+import com.example.audioplay.ui.navigation.NavLayout
+import com.example.audioplay.ui.navigation.NavLayoutStore
+import com.example.audioplay.ui.navigation.NavigationRoute
+import com.example.audioplay.ui.navigation.PageRoute
+import com.example.audioplay.ui.navigation.pageRoute
+import com.example.audioplay.ui.home.PageContext
+import com.example.audioplay.ui.settings.NavigationScreen
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.player.space
 import com.example.audioplay.ui.player.MiniPlayerCard
@@ -152,13 +160,25 @@ fun AppShell() {
     // Saved across the app being killed in the background (routes are @Serializable).
     val backStack = rememberNavBackStack(HomeRoute)
     val context = LocalContext.current
+    // Settings → Navigation: the bottom bar's pages and the header button.
+    var navLayout by remember { mutableStateOf(NavLayoutStore.get(context)) }
+    fun setNavLayout(layout: NavLayout) {
+        NavLayoutStore.set(context, layout)
+        navLayout = layout
+    }
+    val bar = navLayout.bar
     var currentTab by rememberSaveable { mutableStateOf(StartScreen.tab(context)) }
-    LaunchedEffect(currentTab) { StartScreen.remember(context, currentTab) }
+    // A page no longer in the bar (or a start page that isn't): the bar's first.
+    val shownTab = if (currentTab in bar) currentTab else bar.first()
+    LaunchedEffect(shownTab) {
+        currentTab = shownTab
+        StartScreen.remember(context, shownTab)
+    }
     // Settings → Start screen: a tab, or null = the last one used.
     var startScreen by remember { mutableStateOf(StartScreen.get(context)) }
     // Back from another tab goes here before leaving the app: the start
-    // screen's tab (Library when that's "last used").
-    val homeTab = startScreen ?: Tab.LIBRARY
+    // screen's tab (the bar's first when that's "last used" or not in the bar).
+    val homeTab = startScreen?.takeIf { it in bar } ?: bar.first()
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val uriHandler = LocalUriHandler.current
@@ -191,6 +211,15 @@ fun AppShell() {
         scope.launch { drawerState.close() }
         open(route)
         if (leftTabsAt == null) leftTabsAt = backStack.size
+    }
+    // A page: its tab when it's in the bar, else on its own.
+    fun openPage(tab: Tab) {
+        if (tab in navLayout.bar) selectTab(tab) else open(tab.pageRoute())
+    }
+    fun onHeader(button: HeaderButton) = when (button) {
+        is HeaderButton.Page -> open(button.tab.pageRoute())
+        // As from the sidebar: Settings isn't part of any tab.
+        HeaderButton.Settings -> openFromDrawer(SettingsRoute)
     }
 
     // The player: one sheet over the app, collapsed to the mini player above
@@ -252,7 +281,11 @@ fun AppShell() {
     }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
     val playlistFiles = rememberPlaylistFiles(playlists, onOpen = ::open) { scope.tell(snackbar, it) }
-    val backupFiles = rememberBackupFiles(library, onStartScreen = { startScreen = it }) { scope.tell(snackbar, it) }
+    val backupFiles = rememberBackupFiles(
+        library,
+        onStartScreen = { startScreen = it },
+        onNavLayout = { navLayout = it },
+    ) { scope.tell(snackbar, it) }
 
     // Playing a list from somewhere in the app: [source] goes with it, so
     // the player can lead back there (see PlaySource). null: from nowhere to go back to.
@@ -280,7 +313,7 @@ fun AppShell() {
         val songKey = nowPlaying?.key ?: return
         scope.launch { playerSheet.collapse() }
         val route = source.route(playlistNames)
-        if (route == null) selectTab(Tab.LIBRARY) else if (backStack.lastOrNull() != route) open(route)
+        if (route == null) openPage(Tab.LIBRARY) else if (backStack.lastOrNull() != route) open(route)
         reveal.request = RevealRequest(source, songKey)
     }
     // Rescanning the device: the top bar's Refresh and pull-to-refresh on
@@ -330,9 +363,9 @@ fun AppShell() {
             gesturesEnabled = !(showPlayer && playerSheet.isExpanded),
             drawerContent = {
                 AppDrawer(
-                    onFavorites = { openFromDrawer(FavoritesRoute) },
-                    onQueue = { openFromDrawer(QueueRoute) },
-                    onSettings = { openFromDrawer(SettingsRoute) },
+                    pages = navLayout.sidebarPages,
+                    onPage = { openFromDrawer(it.pageRoute()) },
+                    onSettings = if (navLayout.settingsInSidebar) ({ openFromDrawer(SettingsRoute) }) else null,
                     onEqualizer = { openFromDrawer(EqualizerRoute) },
                     onAbout = { openFromDrawer(AboutRoute) },
                     onSupport = { openFromDrawer(SupportRoute) },
@@ -352,9 +385,9 @@ fun AppShell() {
                     bottomBar = {
                         if (!playerCovered) Column {
                             NavigationBar(Modifier.onSizeChanged { bottomBarHeight = it.height }) {
-                                Tab.entries.forEach { tab ->
+                                bar.forEach { tab ->
                                     NavigationBarItem(
-                                        selected = inTab && tab == currentTab,
+                                        selected = inTab && tab == shownTab,
                                         onClick = { selectTab(tab) },
                                         icon = { Icon(painterResource(tab.icon), contentDescription = null) },
                                         label = { Text(tab.label) },
@@ -404,39 +437,66 @@ fun AppShell() {
                         modifier = area,
                         onBack = { back() },
                         entryProvider = entryProvider<NavKey> {
+                            // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
+                            val pages = PageContext(
+                                library = library,
+                                playlists = playlists,
+                                connection = connection,
+                                onOpen = ::open,
+                                playFrom = ::playFrom,
+                                playAllFrom = ::playAllFrom,
+                                onOptions = openOptions,
+                                onFolderAction = { folder, action ->
+                                    scope.launch {
+                                        val before = when (action) {
+                                            FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
+                                            FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
+                                        }
+                                        scope.tell(
+                                            snackbar,
+                                            when (action) {
+                                                FolderAction.SHOW_ONLY -> "Showing only “${folder.name}”."
+                                                FolderAction.EXCLUDE -> "“${folder.name}” excluded."
+                                            },
+                                        ) { library.restoreFolderRules(before) }
+                                    }
+                                },
+                                onImportPlaylist = playlistFiles.import,
+                            )
                             entry<HomeRoute> {
                                 HomeScreen(
-                                    tab = currentTab,
+                                    tabs = bar,
+                                    tab = shownTab,
                                     // A swipe only changes the tab: home is already on top.
                                     onTabChange = { currentTab = it },
-                                    library = library,
-                                    playlists = playlists,
+                                    header = navLayout.header,
+                                    onHeader = ::onHeader,
+                                    pages = pages,
                                     loading = libraryState == LibraryState.Loading,
                                     sleep = connection?.sleep ?: SleepState.Off,
                                     onOpenDrawer = { scope.launch { drawerState.open() } },
-                                    onOpen = ::open,
-                                    onPlay = playFrom(PlaySource.Library),
-                                    onPlayAll = playAllFrom(PlaySource.Library),
-                                    onOptions = openOptions,
                                     refresh = refresh,
-                                    onFolderAction = { folder, action ->
-                                        scope.launch {
-                                            val before = when (action) {
-                                                FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
-                                                FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
-                                            }
-                                            scope.tell(
-                                                snackbar,
-                                                when (action) {
-                                                    FolderAction.SHOW_ONLY -> "Showing only “${folder.name}”."
-                                                    FolderAction.EXCLUDE -> "“${folder.name}” excluded."
-                                                },
-                                            ) { library.restoreFolderRules(before) }
-                                        }
-                                    },
-                                    onImportPlaylist = playlistFiles.import,
                                     onSleep = { sleepDialogOpen = true },
                                 )
+                            }
+                            entry<PageRoute> { route ->
+                                HomeScreen(
+                                    tabs = listOf(route.tab),
+                                    tab = route.tab,
+                                    onTabChange = {},
+                                    header = navLayout.header,
+                                    onHeader = ::onHeader,
+                                    pages = pages,
+                                    loading = libraryState == LibraryState.Loading,
+                                    sleep = connection?.sleep ?: SleepState.Off,
+                                    onOpenDrawer = {},
+                                    refresh = refresh,
+                                    onSleep = { sleepDialogOpen = true },
+                                    onBack = ::back,
+                                )
+                            }
+                            entry<NavigationRoute> {
+                                NavigationScreen(navLayout, onChange = ::setNavLayout, onBack = ::back)
                             }
                             entry<ArtistRoute> { route ->
                                 SongsScreen(
@@ -581,6 +641,8 @@ fun AppShell() {
                                         StartScreen.set(context, tab)
                                         startScreen = tab
                                     },
+                                    barTabs = bar,
+                                    onNavigation = { open(NavigationRoute) },
                                     onMiniPlayerStyle = library::setMiniPlayerStyle,
                                     onIncludeExclude = { open(IncludeExcludeRoute) },
                                     includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
@@ -688,7 +750,7 @@ fun AppShell() {
         )
     }
 
-    BackHandler(enabled = backStack.size == 1 && currentTab != homeTab) { selectTab(homeTab) }
+    BackHandler(enabled = backStack.size == 1 && shownTab != homeTab) { selectTab(homeTab) }
     // Back shrinks the full player back to the mini player.
     BackHandler(enabled = showPlayer && playerSheet.isExpanded) { scope.launch { playerSheet.collapse() } }
     // Back closes the sidebar first.

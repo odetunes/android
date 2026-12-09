@@ -5,7 +5,6 @@ import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -25,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.example.audioplay.ui.common.ScrollingContent
 import androidx.compose.ui.res.painterResource
 import com.example.audioplay.R
 import com.example.audioplay.ui.common.DetailTopBar
@@ -36,6 +36,9 @@ fun SettingsScreen(
     onBack: () -> Unit,
     startScreen: Tab?,
     onStartScreen: (Tab?) -> Unit,
+    /** The bottom bar's pages: the start screen is one of them. */
+    barTabs: List<Tab>,
+    onNavigation: () -> Unit,
     miniPlayerStyle: MiniPlayerStyle,
     onMiniPlayerStyle: (MiniPlayerStyle) -> Unit,
     lockScreenButtons: LockScreenButtons,
@@ -67,7 +70,7 @@ fun SettingsScreen(
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
-        Column(Modifier.padding(padding)) {
+        ScrollingContent(padding) {
             ListItem(
                 onClick = { themeOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_brightness_6), contentDescription = null) },
@@ -76,8 +79,14 @@ fun SettingsScreen(
             ListItem(
                 onClick = { startOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_home), contentDescription = null) },
-                supportingContent = { Text(startScreenLabel(startScreen)) },
+                // A start page since taken out of the bar: the app opens on the bar's first.
+                supportingContent = { Text(startScreenLabel(startScreen?.let { if (it in barTabs) it else barTabs.first() })) },
             ) { Text("Start screen") }
+            ListItem(
+                onClick = onNavigation,
+                leadingContent = { Icon(painterResource(R.drawable.ic_bottom_bar), contentDescription = null) },
+                supportingContent = { Text("Choose and order the bottom bar, and the header button") },
+            ) { Text("Navigation") }
             ListItem(
                 onClick = { miniStyleOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_play), contentDescription = null) },
@@ -152,8 +161,8 @@ fun SettingsScreen(
     if (startOpen) {
         ChoiceDialog(
             title = "Start screen",
-            options = Tab.entries + listOf(null),
-            selected = startScreen,
+            options = barTabs + listOf(null),
+            selected = startScreen?.let { if (it in barTabs) it else barTabs.first() },
             label = ::startScreenLabel,
             onSelect = onStartScreen,
             onDismiss = { startOpen = false },

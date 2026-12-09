@@ -66,11 +66,15 @@ private fun ButtonIcon(icon: Int) {
     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
 }
 
-/** The same two as top-bar icons, faded in while [visible] (the buttons are out of sight). */
+/**
+ * The same two as top-bar icons, faded in while [visible] (the buttons are
+ * out of sight). A small gap after them parts them from the next icon, or
+ * from the screen's edge when they come last; it goes with them when hidden.
+ */
 @Composable
 fun RowScope.PlayAllActions(visible: Boolean, onPlayAll: (shuffle: Boolean) -> Unit) {
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        Row {
+        Row(Modifier.padding(end = 8.dp)) {
             FilledTonalIconButton(onClick = { onPlayAll(true) }) {
                 Icon(painterResource(R.drawable.ic_shuffle), contentDescription = "Shuffle")
             }

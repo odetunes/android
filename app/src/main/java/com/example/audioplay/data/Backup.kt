@@ -81,12 +81,13 @@ data class BackupEqPreset(val name: String, val preampDb: Float, val gainsDb: St
 data class BackupFolderRule(val folder: String, val include: Boolean, val addedAtMs: Long = 0)
 
 /**
- * The settings read before the first frame (theme, start screen), which
- * live outside DataStore. Names of ThemeMode and Tab; startScreen
- * [LAST_USED] = the last tab used. null = not in the backup.
+ * The settings read before the first frame (theme, start screen, bottom bar
+ * and header button), which live outside DataStore. Names of ThemeMode and
+ * Tab; startScreen [LAST_USED] = the last tab used; navLayout as
+ * NavLayout.encode writes it. null = not in the backup.
  */
 @Serializable
-data class BackupUi(val theme: String? = null, val startScreen: String? = null) {
+data class BackupUi(val theme: String? = null, val startScreen: String? = null, val navLayout: String? = null) {
     companion object {
         const val LAST_USED = "LAST_USED"
     }

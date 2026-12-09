@@ -14,6 +14,8 @@ import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.StartScreen
+import com.example.audioplay.ui.navigation.NavLayout
+import com.example.audioplay.ui.navigation.NavLayoutStore
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.theme.ThemeMode
 import com.example.audioplay.ui.theme.ThemePreference
@@ -31,15 +33,22 @@ class BackupFiles internal constructor(val backup: () -> Unit, val restore: () -
 /**
  * Backup and restore. Android's own screens pick where to save and what to
  * open, so no storage permission is needed. [onStartScreen] is told the
- * restored start screen (null = last used); [tell] reports how it went.
+ * restored start screen (null = last used), [onNavLayout] the restored
+ * bottom bar and header button; [tell] reports how it went.
  */
 @Composable
-fun rememberBackupFiles(viewModel: LibraryViewModel, onStartScreen: (Tab?) -> Unit, tell: (String) -> Unit): BackupFiles {
+fun rememberBackupFiles(
+    viewModel: LibraryViewModel,
+    onStartScreen: (Tab?) -> Unit,
+    onNavLayout: (NavLayout) -> Unit,
+    tell: (String) -> Unit,
+): BackupFiles {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     val currentTell by rememberUpdatedState(tell)
     val currentOnStartScreen by rememberUpdatedState(onStartScreen)
+    val currentOnNavLayout by rememberUpdatedState(onNavLayout)
 
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(JSON_TYPE)) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult // cancelled
@@ -48,6 +57,7 @@ fun rememberBackupFiles(viewModel: LibraryViewModel, onStartScreen: (Tab?) -> Un
                 val ui = BackupUi(
                     theme = ThemePreference.get(context).name,
                     startScreen = StartScreen.get(context)?.name ?: BackupUi.LAST_USED,
+                    navLayout = NavLayoutStore.get(context).encode(),
                 )
                 val text = viewModel.backup(ui)
                 withContext(Dispatchers.IO) {
@@ -83,6 +93,11 @@ fun rememberBackupFiles(viewModel: LibraryViewModel, onStartScreen: (Tab?) -> Un
                             StartScreen.set(context, tab)
                             currentOnStartScreen(tab)
                         }
+                    }
+                    result.ui.navLayout?.let { saved ->
+                        val layout = NavLayout.decode(saved)
+                        NavLayoutStore.set(context, layout)
+                        currentOnNavLayout(layout)
                     }
                     // Last: a new theme may recreate the screen.
                     val theme = ThemeMode.entries.firstOrNull { it.name == result.ui.theme }

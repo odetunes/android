@@ -1,6 +1,6 @@
 package com.example.audioplay.ui.about
 
-import com.example.audioplay.ui.common.miniPlayerSpace
+import com.example.audioplay.ui.common.ScrollingContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,12 +35,7 @@ fun AboutScreen(onBack: () -> Unit) {
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
 
     Scaffold(topBar = { DetailTopBar("About Us", null, onBack) }) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = miniPlayerSpace),
-        ) {
+        ScrollingContent(padding) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier

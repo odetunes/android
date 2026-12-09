@@ -1,19 +1,15 @@
 package com.example.audioplay.ui.equalizer
 
-import com.example.audioplay.ui.common.miniPlayerSpace
+import com.example.audioplay.ui.common.ScrollingContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,14 +76,7 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
             }
         },
     ) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = miniPlayerSpace)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
+        ScrollingContent(padding, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text("Tuning for ${state.output.name}", style = MaterialTheme.typography.titleMedium)
             Text(
                 if (state.ownSettings) {

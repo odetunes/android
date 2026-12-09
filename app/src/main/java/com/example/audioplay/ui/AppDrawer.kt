@@ -29,21 +29,25 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
+import com.example.audioplay.ui.navigation.Tab
 
 /** How much of the app stays visible beside the open sidebar (Material: 56dp). */
 private val VISIBLE_APP_STRIP = 56.dp
 
 /**
- * The sidebar: quick shortcuts (Favorite, Queue), then
- * Equalizer and Settings (the theme is in Settings: rarely changed), then About Us, Support Us and Report Issue.
+ * The sidebar: the [pages] in neither the bottom bar nor the header (see
+ * NavLayout; Favorite and Queue unless changed), then Equalizer and Settings
+ * (the theme is in Settings: rarely changed; not here while it's the header
+ * button), then About Us, Support Us and Report Issue.
  * [onReportIssue] null = no address for it yet (see ProjectLinks): shown disabled.
  */
 @Composable
 fun AppDrawer(
-    onFavorites: () -> Unit,
-    onQueue: () -> Unit,
+    pages: List<Tab>,
+    onPage: (Tab) -> Unit,
     onEqualizer: () -> Unit,
-    onSettings: () -> Unit,
+    /** null: Settings is the header button. */
+    onSettings: (() -> Unit)?,
     onAbout: () -> Unit,
     onSupport: () -> Unit,
     onReportIssue: (() -> Unit)?,
@@ -69,11 +73,12 @@ fun AppDrawer(
                 Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
             }
-            DrawerItem("Favorite", R.drawable.ic_favorite, onFavorites)
-            DrawerItem("Queue", R.drawable.ic_queue_music, onQueue)
-            HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+            if (pages.isNotEmpty()) {
+                pages.forEach { page -> DrawerItem(page.label, page.icon) { onPage(page) } }
+                HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
+            }
             DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
-            DrawerItem("Settings", R.drawable.ic_settings, onSettings)
+            if (onSettings != null) DrawerItem("Settings", R.drawable.ic_settings, onSettings)
             HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
             DrawerItem("About Us", R.drawable.ic_info, onAbout)
             DrawerItem("Support Us", R.drawable.ic_volunteer_activism, onSupport)

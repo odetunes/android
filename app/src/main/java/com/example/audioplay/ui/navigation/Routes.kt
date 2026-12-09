@@ -17,18 +17,32 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Route : NavKey
 
-/** The five bottom tabs, side by side in one pager on [HomeRoute]. */
-@Serializable
 /**
- * [defaultView]: how the tab shows until the user picks List or Grid in the ⋯
+ * The pages the bottom bar can hold (see NavLayout): those in it sit side by
+ * side in one pager on [HomeRoute]; the rest open on their own (see
+ * [pageRoute]). In this order in the sidebar and in Settings → Navigation.
+ *
+ * [defaultView]: how the page shows until the user picks List or Grid in the ⋯
  * menu; null = always a list, with no choice (no covers worth a grid).
  */
+@Serializable
 enum class Tab(val label: String, @DrawableRes val icon: Int, val defaultView: ViewMode? = null) {
     LIBRARY("Library", R.drawable.ic_library_music),
     PLAYLISTS("Playlists", R.drawable.ic_playlist_play),
     ARTISTS("Artist", R.drawable.ic_person, ViewMode.LIST),
     ALBUMS("Album", R.drawable.ic_album, ViewMode.GRID),
     FOLDERS("Folder", R.drawable.ic_folder),
+    FAVORITES("Favorite", R.drawable.ic_favorite),
+    QUEUE("Queue", R.drawable.ic_queue_music),
+    SEARCH("Search", R.drawable.ic_search),
+}
+
+/** Where [tab] opens when it isn't in the bottom bar: a screen of its own, with Back. */
+fun Tab.pageRoute(): Route = when (this) {
+    Tab.FAVORITES -> FavoritesRoute
+    Tab.QUEUE -> QueueRoute
+    Tab.SEARCH -> SearchRoute()
+    else -> PageRoute(this)
 }
 
 /**
@@ -37,6 +51,9 @@ enum class Tab(val label: String, @DrawableRes val icon: Int, val defaultView: V
  * swipe) isn't navigation history, so it isn't in the back stack.
  */
 @Serializable data object HomeRoute : Route
+
+/** A page that isn't in the bottom bar, on its own (see [pageRoute]). */
+@Serializable data class PageRoute(val tab: Tab) : Route
 
 /** [name] null = songs with no artist tag. */
 @Serializable data class ArtistRoute(val name: String?) : Route
@@ -62,6 +79,9 @@ enum class Tab(val label: String, @DrawableRes val icon: Int, val defaultView: V
 @Serializable data object IncludeExcludeRoute : Route
 
 @Serializable data object SettingsRoute : Route
+
+/** Settings → Navigation: the bottom bar's pages and the header button. */
+@Serializable data object NavigationRoute : Route
 
 @Serializable data object EqualizerRoute : Route
 

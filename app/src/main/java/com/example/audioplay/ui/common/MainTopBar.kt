@@ -29,12 +29,16 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.ViewMode
 import com.example.audioplay.playback.SleepState
+import com.example.audioplay.ui.navigation.HeaderButton
 import kotlinx.coroutines.delay
 
 /**
- * The tabs' top bar: ☰ (opens the sidebar), the app name, Search, and the
- * ⋯ menu with Sort, List/Grid view (when the tab offers it), Refresh and Sleep. [extraActions] go before Search (e.g.
- * the Library tab's Play all / Shuffle once scrolled away).
+ * The pages' top bar: ☰ (opens the sidebar), the logo and page name, the
+ * header button (Search unless changed, see NavLayout), and the ⋯ menu with
+ * Sort, List/Grid view (when the page offers it), Refresh and Sleep.
+ * [extraActions] go before the header button (e.g. the Library page's Play
+ * all / Shuffle once scrolled away). With [onBack] (a page opened on its own,
+ * not in the bottom bar), Back instead of ☰ and no logo, as on other screens.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,7 +46,9 @@ fun MainTopBar(
     /** The current tab's name, shown after the logo. */
     title: String,
     onOpenDrawer: () -> Unit,
-    onSearch: () -> Unit,
+    /** null: none (the page is the header button's own). */
+    header: HeaderButton?,
+    onHeader: (HeaderButton) -> Unit,
     onSort: (() -> Unit)?,
     /** The tab's view, null when it has no choice; the item switches to the other one. */
     view: ViewMode?,
@@ -50,6 +56,7 @@ fun MainTopBar(
     onRefresh: () -> Unit,
     onSleep: () -> Unit,
     sleep: SleepState,
+    onBack: (() -> Unit)? = null,
     extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
@@ -58,26 +65,36 @@ fun MainTopBar(
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         navigationIcon = {
-            IconButton(onClick = onOpenDrawer) {
-                Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
+            if (onBack != null) {
+                IconButton(onClick = onBack) {
+                    Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                }
+            } else {
+                IconButton(onClick = onOpenDrawer) {
+                    Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
+                }
             }
         },
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    painterResource(R.drawable.ic_logo),
-                    contentDescription = stringResource(R.string.app_name),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
-                )
-                Spacer(Modifier.width(12.dp))
+                if (onBack == null) {
+                    Icon(
+                        painterResource(R.drawable.ic_logo),
+                        contentDescription = stringResource(R.string.app_name),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                }
                 OneLine(title)
             }
         },
         actions = {
             extraActions()
-            IconButton(onClick = onSearch) {
-                Icon(painterResource(R.drawable.ic_search), contentDescription = "Search")
+            if (header != null) {
+                IconButton(onClick = { onHeader(header) }) {
+                    Icon(painterResource(header.icon), contentDescription = header.label)
+                }
             }
             var menuOpen by rememberSaveable { mutableStateOf(false) }
             Box {

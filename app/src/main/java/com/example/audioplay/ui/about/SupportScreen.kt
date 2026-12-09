@@ -1,10 +1,7 @@
 package com.example.audioplay.ui.about
 
-import com.example.audioplay.ui.common.miniPlayerSpace
-import androidx.compose.foundation.layout.Column
+import com.example.audioplay.ui.common.ScrollingContent
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -18,12 +15,7 @@ import com.example.audioplay.ui.common.DetailTopBar
 @Composable
 fun SupportScreen(onBack: () -> Unit) {
     Scaffold(topBar = { DetailTopBar("Support Us", null, onBack) }) { padding ->
-        Column(
-            Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = miniPlayerSpace),
-        ) {
+        ScrollingContent(padding) {
             Text(
                 "Ode Tunes is free, with no ads and no tracking. If you enjoy it, you can help keep it going.",
                 style = MaterialTheme.typography.bodyMedium,

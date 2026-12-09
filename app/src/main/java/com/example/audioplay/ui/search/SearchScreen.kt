@@ -9,6 +9,10 @@ import com.example.audioplay.ui.common.rememberSongReveal
 import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.common.plusMiniPlayer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,25 +77,9 @@ fun SearchScreen(
     initialQuery: String = "",
 ) {
     var query by rememberSaveable { mutableStateOf(initialQuery) }
-    // Matching runs off the main thread; typing stays smooth on large libraries.
-    // With the query they're for: the last results stay up while the next run.
-    val found by produceState<Pair<String, SearchResults>?>(null, index, query) {
-        value = query to withContext(Dispatchers.Default) { index?.query(query) ?: SearchResults.NONE }
-    }
-    val results = found?.second ?: SearchResults.NONE
     val focus = remember { FocusRequester() }
     // Open the keyboard straight away: the user came here to type.
     LaunchedEffect(Unit) { if (initialQuery.isEmpty()) focus.requestFocus() }
-    val listState = rememberLazyListState()
-    // Where the player leads back to this search (see Reveal): the songs
-    // come after the artists and albums, each section under its title.
-    val flash = rememberSongReveal(
-        PlaySource.Search(query),
-        listState,
-        // null until this query's results are in.
-        keys = remember(found, query) { found?.takeIf { it.first == query }?.second?.songs?.map { it.key } },
-        firstSongIndex = sectionSize(results.artists.size) + sectionSize(results.albums.size) + 1,
-    )
 
     Scaffold(
         topBar = {
@@ -105,7 +93,7 @@ fun SearchScreen(
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Songs, albums, artists") },
+                        placeholder = { Text(PLACEHOLDER) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         colors = TextFieldDefaults.colors(
@@ -128,38 +116,113 @@ fun SearchScreen(
                 },
             )
         },
-    ) { padding ->
-        when {
-            query.isBlank() -> Unit
-            results.isEmpty -> CenteredMessage("No results for “$query”.", Modifier.padding(padding))
-            else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusMiniPlayer()) {
-                section("Artists", results.artists.isNotEmpty())
-                items(results.artists, key = { "artist:${it.name}" }) { artist ->
-                    GroupRow(
-                        artist.name ?: UNKNOWN_ARTIST,
-                        songCount(artist.songCount),
-                        art = SongArt(artist.cover),
-                        onClick = { onOpen(ArtistRoute(artist.name)) },
-                    )
+    ) { padding -> SearchResultsList(index, query, onOpen, onPlay, onOptions, padding) }
+}
+
+/**
+ * Search as a page in the bottom bar: the field heads the page, under the
+ * shared top bar. The keyboard opens only when the field is tapped, not on
+ * swiping past, and goes down once the page is left ([visible]).
+ */
+@Composable
+fun SearchPage(
+    index: SearchIndex?,
+    visible: Boolean,
+    onOpen: (Route) -> Unit,
+    onPlay: (songs: List<Song>, index: Int, source: PlaySource) -> Unit,
+    onOptions: (SongOptionsRequest) -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(visible) { if (!visible) focusManager.clearFocus() }
+    Column(Modifier.fillMaxSize()) {
+        TextField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = { Text(PLACEHOLDER) },
+            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search")
+                    }
                 }
-                section("Albums", results.albums.isNotEmpty())
-                items(results.albums, key = { "album:${it.albumId}" }) { album ->
-                    GroupRow(
-                        album.title ?: UNKNOWN_ALBUM,
-                        album.artist ?: VARIOUS_ARTISTS,
-                        art = SongArt(album.cover),
-                        onClick = { onOpen(AlbumRoute(album.albumId, album.title)) },
-                    )
-                }
-                section("Songs", results.songs.isNotEmpty())
-                itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
-                    SongRow(
-                        song,
-                        onClick = { onPlay(results.songs, i, PlaySource.Search(query)) },
-                        onOptions = { onOptions(SongOptionsRequest(song)) },
-                        modifier = Modifier.songFlash(flash, song.key),
-                    )
-                }
+            } else {
+                null
+            },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            shape = CircleShape,
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        SearchResultsList(index, query, onOpen, onPlay, onOptions, PaddingValues())
+    }
+}
+
+private const val PLACEHOLDER = "Songs, albums, artists"
+
+/** What [query] finds, as artists, albums and songs, each under its title. */
+@Composable
+private fun SearchResultsList(
+    index: SearchIndex?,
+    query: String,
+    onOpen: (Route) -> Unit,
+    onPlay: (songs: List<Song>, index: Int, source: PlaySource) -> Unit,
+    onOptions: (SongOptionsRequest) -> Unit,
+    padding: PaddingValues,
+) {
+    // Matching runs off the main thread; typing stays smooth on large libraries.
+    // With the query they're for: the last results stay up while the next run.
+    val found by produceState<Pair<String, SearchResults>?>(null, index, query) {
+        value = query to withContext(Dispatchers.Default) { index?.query(query) ?: SearchResults.NONE }
+    }
+    val results = found?.second ?: SearchResults.NONE
+    val listState = rememberLazyListState()
+    // Where the player leads back to this search (see Reveal): the songs
+    // come after the artists and albums, each section under its title.
+    val flash = rememberSongReveal(
+        PlaySource.Search(query),
+        listState,
+        // null until this query's results are in.
+        keys = remember(found, query) { found?.takeIf { it.first == query }?.second?.songs?.map { it.key } },
+        firstSongIndex = sectionSize(results.artists.size) + sectionSize(results.albums.size) + 1,
+    )
+    when {
+        query.isBlank() -> Unit
+        results.isEmpty -> CenteredMessage("No results for “$query”.", Modifier.padding(padding))
+        else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusMiniPlayer()) {
+            section("Artists", results.artists.isNotEmpty())
+            items(results.artists, key = { "artist:${it.name}" }) { artist ->
+                GroupRow(
+                    artist.name ?: UNKNOWN_ARTIST,
+                    songCount(artist.songCount),
+                    art = SongArt(artist.cover),
+                    onClick = { onOpen(ArtistRoute(artist.name)) },
+                )
+            }
+            section("Albums", results.albums.isNotEmpty())
+            items(results.albums, key = { "album:${it.albumId}" }) { album ->
+                GroupRow(
+                    album.title ?: UNKNOWN_ALBUM,
+                    album.artist ?: VARIOUS_ARTISTS,
+                    art = SongArt(album.cover),
+                    onClick = { onOpen(AlbumRoute(album.albumId, album.title)) },
+                )
+            }
+            section("Songs", results.songs.isNotEmpty())
+            itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
+                SongRow(
+                    song,
+                    onClick = { onPlay(results.songs, i, PlaySource.Search(query)) },
+                    onOptions = { onOptions(SongOptionsRequest(song)) },
+                    modifier = Modifier.songFlash(flash, song.key),
+                )
             }
         }
     }
