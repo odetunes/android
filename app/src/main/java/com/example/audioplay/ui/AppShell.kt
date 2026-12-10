@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
@@ -45,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
@@ -191,17 +193,25 @@ fun AppShell() {
     val context = LocalContext.current
     // Settings → Navigation: the bottom bar's pages and the header button.
     var navLayout by remember { mutableStateOf(NavLayoutStore.get(context)) }
+    val bar = navLayout.bar
+    // The bar's pages, side by side: the one record of which page is open.
+    // The bar, the rail and the top bar show the page it's heading to; a tap
+    // in the bar moves it there, and so does a swipe. Saved with the screen.
+    val tabPager = rememberPagerState(initialPage = bar.indexOf(StartScreen.tab(context)).coerceAtLeast(0)) { navLayout.bar.size }
+    // Read from the pager when called: a tap handler may come from an earlier
+    // composition, whose values are out of date by then.
+    fun currentOpenTab() = navLayout.bar.getOrElse(tabPager.targetPage) { navLayout.bar.first() }
+    val openTab = currentOpenTab()
+    LaunchedEffect(tabPager) {
+        snapshotFlow { tabPager.settledPage }.collect { page -> navLayout.bar.getOrNull(page)?.let { StartScreen.remember(context, it) } }
+    }
     fun setNavLayout(layout: NavLayout) {
+        // Pages added, removed or reordered: the open one stays open (the
+        // first, if it was removed).
+        val open = currentOpenTab()
         NavLayoutStore.set(context, layout)
         navLayout = layout
-    }
-    val bar = navLayout.bar
-    var currentTab by rememberSaveable { mutableStateOf(StartScreen.tab(context)) }
-    // A page no longer in the bar (or a start page that isn't): the bar's first.
-    val shownTab = if (currentTab in bar) currentTab else bar.first()
-    LaunchedEffect(shownTab) {
-        currentTab = shownTab
-        StartScreen.remember(context, shownTab)
+        tabPager.requestScrollToPage(layout.bar.indexOf(open).coerceAtLeast(0))
     }
     // Settings → Start screen: a tab, or null = the last one used.
     var startScreen by remember { mutableStateOf(StartScreen.get(context)) }
@@ -223,8 +233,14 @@ fun AppShell() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
     fun selectTab(tab: Tab) {
+        val page = navLayout.bar.indexOf(tab)
+        if (page < 0) return
+        val covered = backStack.size > 1
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-        currentTab = tab
+        if (!covered && tab == currentOpenTab()) return
+        // From a page over the tabs, closing it is the change shown; on the
+        // tabs, the pages slide there. A tap during the slide redirects it.
+        if (covered) tabPager.requestScrollToPage(page) else scope.launch { tabPager.animateScrollToPage(page) }
     }
     // A page opened from the sidebar (Settings, Equalizer...) isn't part of
     // any tab, so no tab shows as current there, or on pages opened from it.
@@ -452,7 +468,7 @@ fun AppShell() {
                         if (railShown) {
                             AppNavigationRail(
                                 tabs = bar,
-                                selected = shownTab.takeIf { inTab },
+                                selected = openTab.takeIf { inTab },
                                 onSelect = ::selectTab,
                                 modifier = Modifier.onSizeChanged { railWidth = it.width },
                             )
@@ -470,7 +486,7 @@ fun AppShell() {
                                 if (barShown) Column {
                                     AppNavigationBar(
                                         tabs = bar,
-                                        selected = shownTab.takeIf { inTab },
+                                        selected = openTab.takeIf { inTab },
                                         onSelect = ::selectTab,
                                         compact = navLayout.compactBar,
                                         modifier = Modifier
@@ -577,9 +593,7 @@ fun AppShell() {
                                     entry<HomeRoute> {
                                         HomeScreen(
                                             tabs = bar,
-                                            tab = shownTab,
-                                            // A swipe only changes the tab: home is already on top.
-                                            onTabChange = { currentTab = it },
+                                            pager = tabPager,
                                             header = navLayout.header,
                                             onHeader = ::onHeader,
                                             pages = pages,
@@ -594,8 +608,7 @@ fun AppShell() {
                                     entry<PageRoute> { route ->
                                         HomeScreen(
                                             tabs = listOf(route.tab),
-                                            tab = route.tab,
-                                            onTabChange = {},
+                                            pager = rememberPagerState { 1 },
                                             header = navLayout.header,
                                             onHeader = ::onHeader,
                                             pages = pages,
@@ -893,7 +906,7 @@ fun AppShell() {
         }
     }
 
-    BackHandler(enabled = backStack.size == 1 && shownTab != homeTab) { selectTab(homeTab) }
+    BackHandler(enabled = backStack.size == 1 && openTab != homeTab) { selectTab(homeTab) }
     // Back shrinks the full player back to the mini player.
     BackHandler(enabled = showPlayer && playerSheet.isExpanded) { scope.launch { playerSheet.collapse() } }
     // Back closes the sidebar first.

@@ -36,7 +36,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +43,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -141,8 +139,9 @@ class PageContext(
 
 /**
  * The bottom bar's pages ([tabs], see NavLayout) under one shared top bar,
- * side by side in a pager: swipe left or right to change page, or tap one in
- * the bottom bar.
+ * side by side in [pager]: swipe left or right to change page, or tap one in
+ * the bottom bar (which moves [pager]). The top bar is the page [pager] is
+ * heading to.
  *
  * With [onBack], a page that isn't in the bottom bar, opened on its own:
  * the same page and top bar, with Back instead of ☰ (see MainTopBar).
@@ -154,8 +153,7 @@ class PageContext(
 @Composable
 fun HomeScreen(
     tabs: List<Tab>,
-    tab: Tab,
-    onTabChange: (Tab) -> Unit,
+    pager: PagerState,
     header: HeaderButton,
     onHeader: (HeaderButton) -> Unit,
     pages: PageContext,
@@ -167,30 +165,12 @@ fun HomeScreen(
     blurTopBar: Boolean,
     onBack: (() -> Unit)? = null,
 ) {
+    val tab = tabs.getOrElse(pager.targetPage) { tabs.first() }
     val library = pages.library
     var sortOpen by rememberSaveable { mutableStateOf(false) }
     val sort by library.sorts.getValue(tab).collectAsStateWithLifecycle()
 
-    // The pager and [tab] follow each other. A bottom-bar tap changes [tab],
-    // so the pager slides there; a swipe moves the pager, and once it comes
-    // to rest the tab is reported. "At rest" (settledPage), not the page under
-    // the finger: a tap from Library to Folder slides past the tabs between,
-    // and reporting those would restart the slide each time.
-    // [tab] is the one saved state: the pager always starts at it and keeps
-    // no page number of its own. A saved one would be stale on coming back
-    // (e.g. a bar tap from Settings: [tab] is the tapped page, the saved page
-    // the one left), and reported at once, it would undo the tap. A new set
-    // or order of pages (Settings → Navigation) starts a new pager too.
     val currentTabs by rememberUpdatedState(tabs)
-    val reportTab by rememberUpdatedState(onTabChange)
-    val pager = remember(tabs) { PagerState(currentPage = tabs.indexOf(tab).coerceAtLeast(0)) { currentTabs.size } }
-    LaunchedEffect(tab, pager) {
-        val page = tabs.indexOf(tab)
-        if (page >= 0 && pager.settledPage != page) pager.animateScrollToPage(page)
-    }
-    LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.collect { page -> currentTabs.getOrNull(page)?.let(reportTab) }
-    }
 
     // The Library page's list, here rather than in its page: the shared top
     // bar shows its Play all / Shuffle once they scroll away (see PlayAll.kt).
