@@ -21,6 +21,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -55,10 +56,13 @@ class CompactBarTest {
         }
     }
 
-    private fun item(tab: Tab): SemanticsNodeInteraction = compose.onNode(hasContentDescription(tab.label) and isSelectable())
+    /** [tab]'s name in the device's language, as [Tab.label] gives it on screen. */
+    private fun name(tab: Tab): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(tab.labelRes)
+
+    private fun item(tab: Tab): SemanticsNodeInteraction = compose.onNode(hasContentDescription(name(tab)) and isSelectable())
 
     private fun iconCentres(): List<Float> = tabs.map {
-        compose.onNode(hasContentDescription(it.label), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x
+        compose.onNode(hasContentDescription(name(it)), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.center.x
     }
 
     /** Opens [to], recording every icon's centre on each frame until it settles. */
@@ -114,7 +118,7 @@ class CompactBarTest {
         showBar()
         tabs.forEach { tab ->
             val config = item(tab).fetchSemanticsNode().config
-            assertEquals(listOf(tab.label), config.getOrNull(SemanticsProperties.ContentDescription))
+            assertEquals(listOf(name(tab)), config.getOrNull(SemanticsProperties.ContentDescription))
             assertNull("$tab's name isn't read a second time", config.getOrNull(SemanticsProperties.Text))
         }
         item(Tab.LIBRARY).assertIsSelected()

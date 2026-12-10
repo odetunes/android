@@ -5,8 +5,12 @@
      song or play state changes. Its picture in the widget list: generated
      from PlayerWidget on Android 15+ (WidgetPreview), previewLayout on
      12-14, the app icon before. Its settings screen (configure) opens when
-     it's added, and again from its long-press menu (reconfigurable). -->
+     it's added, and again from its long-press menu (reconfigurable).
+     previewLayout, targetCell* (Android 12+) and widgetFeatures (9+) are
+     skipped by older versions, which use minWidth / minHeight and the app
+     icon instead. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:configure="com.example.audioplay.widget.WidgetSettingsActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
@@ -20,4 +24,5 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
-    android:widgetFeatures="reconfigurable" />
+    android:widgetFeatures="reconfigurable"
+    tools:ignore="UnusedAttribute" />

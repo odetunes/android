@@ -35,7 +35,6 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.AudioPlay"
             android:windowSoftInputMode="adjustResize">
@@ -53,11 +52,15 @@
         </activity>
 
         <!-- exported: other apps and devices (Bluetooth, Android Auto, Wear,
-             the system media controls) connect to this session. -->
+             the system media controls) connect to this session. Without a
+             permission, as Media3 requires: the session decides per caller
+             (PlaybackService's onConnect; apps it doesn't trust can only
+             browse). -->
         <service
             android:name=".playback.PlaybackService"
             android:exported="true"
-            android:foregroundServiceType="mediaPlayback">
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
             <!-- A media library: Android Auto and other media browsers list
                  the music through it (the older MediaBrowserService action
                  is what Android Auto looks for). -->
