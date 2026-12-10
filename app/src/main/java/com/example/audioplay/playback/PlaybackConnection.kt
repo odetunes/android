@@ -31,6 +31,7 @@ class PlaybackConnection internal constructor(
     private val sleepState: MutableState<SleepState>,
     private val queueState: MutableState<Boolean>,
     private val sourceState: MutableState<String?>,
+    private val restoringState: MutableState<Boolean>,
 ) {
     /** The sleep timer, as the service last reported it. */
     val sleep: SleepState by sleepState
@@ -40,6 +41,12 @@ class PlaybackConnection internal constructor(
 
     /** Where the list playing was started from, as sent with it (see PlaySource); null = unknown. */
     val source: String? by sourceState
+
+    /**
+     * Whether the service is still loading the saved playback (see
+     * RestoreProtocol): the player is empty meanwhile, but not closed.
+     */
+    val restoring: Boolean by restoringState
 
     /** Plays [songs] right after the current song; the first add starts the queue (the service's rules). */
     fun playNext(songs: List<Song>) {
@@ -95,6 +102,7 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
     val sleepState = remember { mutableStateOf<SleepState>(SleepState.Off) }
     val queueState = remember { mutableStateOf(false) }
     val sourceState = remember { mutableStateOf<String?>(null) }
+    val restoringState = remember { mutableStateOf(false) }
     // Bumped when the link drops by itself: restarts the effect, which connects anew.
     var attempt by remember { mutableIntStateOf(0) }
 
@@ -109,6 +117,7 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
                     sleepState.value = SleepProtocol.fromExtras(extras)
                     queueState.value = QueueProtocol.isActive(extras)
                     sourceState.value = SourceProtocol.from(extras)
+                    restoringState.value = RestoreProtocol.isRestoring(extras)
                 }
 
                 @OptIn(UnstableApi::class) // SessionError
@@ -131,7 +140,8 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
                 sleepState.value = SleepProtocol.fromExtras(controller.sessionExtras)
                 queueState.value = QueueProtocol.isActive(controller.sessionExtras)
                 sourceState.value = SourceProtocol.from(controller.sessionExtras)
-                connection = PlaybackConnection(controller, sleepState, queueState, sourceState)
+                restoringState.value = RestoreProtocol.isRestoring(controller.sessionExtras)
+                connection = PlaybackConnection(controller, sleepState, queueState, sourceState, restoringState)
             },
             ContextCompat.getMainExecutor(context),
         )

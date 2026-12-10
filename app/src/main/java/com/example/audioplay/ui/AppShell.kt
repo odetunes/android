@@ -302,10 +302,12 @@ fun AppShell() {
         closing = true
         connection?.close()
     }
-    // Whether a song is in the player; null while not connected (at launch,
-    // and whenever the app is in the background), when that isn't known: the
-    // sheet keeps where it was, so coming back shows it as it was left.
-    val hasSong = player?.let { nowPlaying != null }
+    // Whether a song is in the player; null while that isn't known: not
+    // connected (at launch, and whenever the app is in the background), or
+    // the service still loading the saved playback (coming back restarts one
+    // that stopped in the background). The sheet keeps where it was, so
+    // coming back shows it as it was left.
+    val hasSong = connection?.takeUnless { it.restoring }?.let { nowPlaying != null }
     // The mini player is in view while there's a song, unless it's being closed.
     val miniShown = hasSong == true && !closing && !closeConfirmOpen
     // Once the song is gone (closed here, or ✕ in the system's media

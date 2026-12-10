@@ -202,9 +202,18 @@ class PlaybackService : MediaLibraryService() {
             .setSessionActivity(openApp)
             .setMediaButtonPreferences(MediaButtons.preferences(this, lockScreenButtons, player.shuffleModeEnabled, player.repeatMode))
             .build()
-        publishExtras()
 
-        restoring = serviceScope.launch { restore(player) }
+        // Published while it loads (see RestoreProtocol), before any controller
+        // can connect: connections are handled on this thread, after onCreate.
+        restoring = serviceScope.launch {
+            try {
+                restore(player)
+            } finally {
+                restoring = null
+                publishExtras()
+            }
+        }
+        publishExtras()
         serviceScope.launch { dropMissingSongs() }
         // The system controls' two buttons, as chosen in Settings.
         serviceScope.launch {
@@ -669,11 +678,18 @@ class PlaybackService : MediaLibraryService() {
         session?.setMediaButtonPreferences(MediaButtons.preferences(this, lockScreenButtons, exo.shuffleModeEnabled, exo.repeatMode))
     }
 
-    /** The extras every controller sees: the sleep timer, whether a queue is active, and where the list is from. */
+    /**
+     * The extras every controller sees: the sleep timer, whether a queue is
+     * active, where the list is from, and whether the saved playback is still
+     * loading.
+     */
     private fun publishExtras() {
         val extras = Bundle(SleepProtocol.toExtras(sleep))
         QueueProtocol.putActive(extras, list != null)
         SourceProtocol.put(extras, source)
+        // Active, not just set: a loading that ended before launch returned
+        // (nothing to read) leaves its finished job in [restoring].
+        RestoreProtocol.putRestoring(extras, restoring?.isActive == true)
         session?.setSessionExtras(extras)
     }
 
