@@ -12,7 +12,7 @@ class BackupTest {
         val backup = Backup(
             createdAtMs = 5,
             songs = listOf(BackupSong("k1", "external_primary/Music/a.mp3", "A")),
-            playlists = listOf(BackupPlaylist("Road", 1, listOf("k1", "k1"))),
+            playlists = listOf(BackupPlaylist("Road", 1, listOf("k1", "k1"), cover = "/9j/4AAQSkZJRg=="), BackupPlaylist("Empty")),
             favorites = listOf(BackupMark("k1", 2)),
             plays = listOf(BackupPlays("k1", 2, 4)),
             eqPresets = listOf(BackupEqPreset("Bass", -1f, "3,2,0,0,0", 6)),

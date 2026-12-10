@@ -105,6 +105,15 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.MINI_PLAYER_BLUR] = on }
     }
 
+    /** Where the playing song's cover colours the app (see ArtworkTheme). The players, by default. */
+    val artworkColors: Flow<ArtworkColors> = data
+        .map { prefs -> ArtworkColors.entries.firstOrNull { it.name == prefs[SettingKeys.ARTWORK_COLORS] } ?: ArtworkColors.PLAYER }
+        .distinctUntilChanged()
+
+    suspend fun setArtworkColors(where: ArtworkColors) {
+        store.edit { it[SettingKeys.ARTWORK_COLORS] = where.name }
+    }
+
     /** Whether song lists show each song's bitrate (where Android has it: see BITRATE_AVAILABLE). On by default. */
     val showBitrate: Flow<Boolean> = data.map { it[SettingKeys.SHOW_BITRATE] ?: true }.distinctUntilChanged()
 
@@ -217,6 +226,7 @@ internal object SettingKeys {
     val CARD_CORNER = text("miniPlayer.corner")
     val MINI_PLAYER_BLUR = switch("miniPlayer.blur")
     val SHOW_BITRATE = switch("songs.bitrate")
+    val ARTWORK_COLORS = text("player.artworkColors")
     val LYRICS_ON = switch("player.lyrics")
     val SKIP_SILENCE = switch("player.skipSilence")
     val VOLUME_LEVELLING = text("player.volumeLevelling")
@@ -291,6 +301,9 @@ enum class CardCorner(val top: Boolean, val end: Boolean) {
 
 /** The mini player as a bar along the bottom, or a card in a corner. */
 enum class MiniPlayerStyle(val label: String) { BAR("Bar"), CARD("Card") }
+
+/** Where the playing song's cover colours the app: nowhere, the mini and full player, or every screen. */
+enum class ArtworkColors(val label: String) { OFF("Off"), PLAYER("Player only"), APP("Whole app") }
 
 /** A list shown as rows, or as a grid of covers. */
 enum class ViewMode { LIST, GRID }

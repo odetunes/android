@@ -10,8 +10,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * Everything the user made in the app, as one JSON file: playlists,
- * favourites, hidden songs, play history, equalizer presets, what the library
+ * Everything the user made in the app, as one JSON file: playlists (with
+ * their cover pictures), favourites, hidden songs, play history, equalizer presets, what the library
  * includes, and the settings. Music files aren't in it: they stay where they
  * are, and a restore finds them again by their path (see [resolveSongs]).
  *
@@ -92,9 +92,18 @@ sealed interface BackupText {
 @Serializable
 data class BackupSong(val id: String, val path: String, val title: String = "")
 
-/** A playlist: its songs' ids in order (a song may appear twice). */
+/**
+ * A playlist: its songs' ids in order (a song may appear twice), and the
+ * picture chosen as its cover (the image file's bytes in Base64; null = the
+ * automatic cover).
+ */
 @Serializable
-data class BackupPlaylist(val name: String, val createdAtMs: Long = 0, val songs: List<String> = emptyList())
+data class BackupPlaylist(
+    val name: String,
+    val createdAtMs: Long = 0,
+    val songs: List<String> = emptyList(),
+    val cover: String? = null,
+)
 
 /** A song and a time: when it was made a favourite, hidden, or (in older backups) played. */
 @Serializable

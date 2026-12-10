@@ -48,10 +48,11 @@ data class Song(
      * out on first use, so code that never plays (sorting, search) and unit
      * tests running without Android never touch it.
      */
-    val uri: Uri by lazy(LazyThreadSafetyMode.PUBLICATION) {
-        ContentUris.withAppendedId(AUDIO_COLLECTION, mediaStoreId)
-    }
+    val uri: Uri by lazy(LazyThreadSafetyMode.PUBLICATION) { songUri(mediaStoreId) }
 }
+
+/** The content:// address of the song MediaStore knows as [mediaStoreId]. */
+fun songUri(mediaStoreId: Long): Uri = ContentUris.withAppendedId(AUDIO_COLLECTION, mediaStoreId)
 
 fun SongEntity.toSong() = Song(
     key = key,

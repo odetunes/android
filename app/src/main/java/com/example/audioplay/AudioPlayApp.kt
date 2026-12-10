@@ -13,6 +13,8 @@ import com.example.audioplay.data.EqualizerRepository
 import com.example.audioplay.data.LibraryFilters
 import com.example.audioplay.data.LyricsRepository
 import com.example.audioplay.data.PlaybackStore
+import com.example.audioplay.data.PlaylistCoverFetcher
+import com.example.audioplay.data.PlaylistCovers
 import com.example.audioplay.data.PlaylistRepository
 import com.example.audioplay.data.Settings
 import com.example.audioplay.data.SongArtFetcher
@@ -23,6 +25,7 @@ import com.example.audioplay.widget.WidgetState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Created once per process, before any screen or service. Holds the app-wide
@@ -37,12 +40,13 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
     val storagePaths by lazy { StoragePaths(primaryStorageRoot()) }
     val songRepository by lazy { SongRepository(this, database, storagePaths) }
     val libraryFilters by lazy { LibraryFilters(database) }
-    val playlistRepository by lazy { PlaylistRepository(database, storagePaths) }
+    val playlistCovers by lazy { PlaylistCovers(this) }
+    val playlistRepository by lazy { PlaylistRepository(database, storagePaths, playlistCovers) }
     val playbackStore by lazy { PlaybackStore(database, appScope) }
     val settings by lazy { Settings(this) }
     val audioOutputs by lazy { AudioOutputs(this) }
     val equalizerRepository by lazy { EqualizerRepository(settings, database, audioOutputs) }
-    val backupRepository by lazy { BackupRepository(database, settings, storagePaths) }
+    val backupRepository by lazy { BackupRepository(database, settings, storagePaths, playlistCovers) }
     val lyricsRepository by lazy { LyricsRepository(this, songRepository) }
 
     /**
@@ -57,6 +61,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
         // left by one that was killed (onDestroy never ran), so the widget
         // would keep showing Pause.
         WidgetState.showStopped(this, appScope)
+        appScope.launch { playlistRepository.deleteUnusedCovers() }
     }
 
     /** The app-wide image loader (Coil asks for it on first use). */
@@ -65,6 +70,8 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
             .components {
                 add(SongArtFetcher.Factory())
                 add(SongArtFetcher.Key())
+                add(PlaylistCoverFetcher.Factory())
+                add(PlaylistCoverFetcher.Key())
             }
             .build()
 

@@ -55,6 +55,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.example.audioplay.data.ArtworkColors
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
 import com.example.audioplay.data.LengthLimit
@@ -143,6 +144,7 @@ import com.example.audioplay.ui.settings.rememberBackupFiles
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.tell
+import com.example.audioplay.ui.theme.ArtworkTheme
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.filterNotNull
@@ -362,458 +364,469 @@ fun AppShell() {
     val density = LocalDensity.current
     val haze = rememberHazeState()
     val miniBlur by library.miniPlayerBlur.collectAsStateWithLifecycle()
+    val artworkColors by library.artworkColors.collectAsStateWithLifecycle()
     val showBitrate by library.showBitrate.collectAsStateWithLifecycle()
     val systemBlur = rememberSystemBlurEnabled()
     // The card in a top corner floats over the page, leaving its bottom free.
     val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
     val miniCovers = with(density) { playerSheet.collapsedSize.height.toDp() }
     val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniCovers else 0.dp, label = "miniSpace")
-    CompositionLocalProvider(
-        LocalPlayingSongKey provides nowPlaying?.key,
-        LocalIsPlaying provides isPlaying,
-        LocalShowBitrate provides showBitrate,
-        LocalMiniPlayerSpace provides miniSpace,
-        LocalReveal provides reveal,
-    ) {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            // No edge-swipe into the sidebar from the full player.
-            gesturesEnabled = !(showPlayer && playerSheet.isExpanded),
-            drawerContent = {
-                AppDrawer(
-                    pages = navLayout.sidebarPages,
-                    onPage = { openFromDrawer(it.pageRoute()) },
-                    onSettings = if (navLayout.settingsInSidebar) ({ openFromDrawer(SettingsRoute) }) else null,
-                    onEqualizer = { openFromDrawer(EqualizerRoute) },
-                    onAbout = { openFromDrawer(AboutRoute) },
-                    onSupport = { openFromDrawer(SupportRoute) },
-                    onReportIssue = ProjectLinks.GITHUB_ISSUES?.let { url ->
-                        {
-                            scope.launch { drawerState.close() }
-                            uriHandler.openUri(url)
-                        }
-                    },
-                )
-            },
+    // With Whole app, every screen in colours from the playing song's cover,
+    // switched at once (the player fades on its own, below).
+    ArtworkTheme(art = shownSong?.art?.takeIf { artworkColors == ArtworkColors.APP }, fade = false) {
+        CompositionLocalProvider(
+            LocalPlayingSongKey provides nowPlaying?.key,
+            LocalIsPlaying provides isPlaying,
+            LocalShowBitrate provides showBitrate,
+            LocalMiniPlayerSpace provides miniSpace,
+            LocalReveal provides reveal,
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                // Wide windows (landscape, tablets): the pages in a rail down the
-                // side instead of the bottom bar; hidden with it when a page covers
-                // the player. What the mini player blurs behind it: the whole page,
-                // bars and rail included. Behind the open full player it's out
-                // of sight, so out of TalkBack's reach too: swiping stays in the
-                // player.
-                val pageCovered = showPlayer && playerSheet.isExpanded
-                Row(
-                    Modifier
-                        .fillMaxSize()
-                        .hazeSource(haze)
-                        .semantics { if (pageCovered) hideFromAccessibility() },
-                ) {
-                    if (railShown) {
-                        AppNavigationRail(
-                            tabs = bar,
-                            selected = shownTab.takeIf { inTab },
-                            onSelect = ::selectTab,
-                            modifier = Modifier.onSizeChanged { railWidth = it.width },
-                        )
-                    }
-                    Scaffold(
-                        // Beside the rail, the page no longer meets the start edge:
-                        // the rail made room for the system bars there.
-                        modifier = Modifier
-                            .weight(1f)
-                            .then(
-                                if (railShown) Modifier.consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start))
-                                else Modifier,
-                            ),
-                        bottomBar = {
-                            if (!railMode && !playerCovered) Column {
-                                AppNavigationBar(
-                                    tabs = bar,
-                                    selected = shownTab.takeIf { inTab },
-                                    onSelect = ::selectTab,
-                                    compact = navLayout.compactBar,
-                                    modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
-                                )
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                // No edge-swipe into the sidebar from the full player.
+                gesturesEnabled = !(showPlayer && playerSheet.isExpanded),
+                drawerContent = {
+                    AppDrawer(
+                        pages = navLayout.sidebarPages,
+                        onPage = { openFromDrawer(it.pageRoute()) },
+                        onSettings = if (navLayout.settingsInSidebar) ({ openFromDrawer(SettingsRoute) }) else null,
+                        onEqualizer = { openFromDrawer(EqualizerRoute) },
+                        onAbout = { openFromDrawer(AboutRoute) },
+                        onSupport = { openFromDrawer(SupportRoute) },
+                        onReportIssue = ProjectLinks.GITHUB_ISSUES?.let { url ->
+                            {
+                                scope.launch { drawerState.close() }
+                                uriHandler.openUri(url)
                             }
-                        },
-                        // A message can be swiped away sideways (Material's
-                        // snackbar doesn't do it by itself). Keyed per message, so
-                        // each new one starts back in place.
-                        snackbarHost = {
-                            // Above the mini player, not under it.
-                            SnackbarHost(snackbar, Modifier.padding(bottom = miniSpace)) { data ->
-                                key(data) {
-                                    SwipeToDismissBox(
-                                        state = rememberSwipeToDismissBoxState(),
-                                        backgroundContent = {},
-                                        onDismiss = { data.dismiss() },
-                                    ) {
-                                        // The theme's soft accent fill, not Material's inverted box.
-                                        Snackbar(
-                                            data,
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            actionColor = MaterialTheme.colorScheme.primary,
-                                            dismissActionContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        )
-                                    }
-                                }
-                            }
-                        },
-                    ) { padding ->
-                        // consumeWindowInsets: this frame already made room for the system
-                        // bars, so screens inside must not add that space again. With
-                        // the keyboard up, the page ends above it (by as much as the
-                        // keyboard rises past the bars), so a list's last rows (search
-                        // results) can still scroll into view.
-                        val area = Modifier
-                            .padding(padding)
-                            .consumeWindowInsets(padding)
-                            .imePadding()
-
-                        if (libraryState == LibraryState.NeedsPermission) {
-                            PermissionPrompt(library::onPermissionChecked, area)
-                            return@Scaffold
-                        }
-
-                        NavDisplay(
-                            backStack = backStack,
-                            modifier = area,
-                            onBack = { back() },
-                            entryProvider = entryProvider<NavKey> {
-                                // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
-                                val pages = PageContext(
-                                    library = library,
-                                    playlists = playlists,
-                                    connection = connection,
-                                    onOpen = ::open,
-                                    playFrom = ::playFrom,
-                                    playAllFrom = ::playAllFrom,
-                                    onOptions = openOptions,
-                                    onFolderAction = { folder, action ->
-                                        scope.launch {
-                                            val before = when (action) {
-                                                FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
-                                                FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
-                                            }
-                                            scope.tell(
-                                                snackbar,
-                                                when (action) {
-                                                    FolderAction.SHOW_ONLY -> "Showing only “${folder.name}”."
-                                                    FolderAction.EXCLUDE -> "“${folder.name}” excluded."
-                                                },
-                                            ) { library.restoreFolderRules(before) }
-                                        }
-                                    },
-                                    onImportPlaylist = playlistFiles.import,
-                                )
-                                entry<HomeRoute> {
-                                    HomeScreen(
-                                        tabs = bar,
-                                        tab = shownTab,
-                                        // A swipe only changes the tab: home is already on top.
-                                        onTabChange = { currentTab = it },
-                                        header = navLayout.header,
-                                        onHeader = ::onHeader,
-                                        pages = pages,
-                                        loading = libraryState == LibraryState.Loading,
-                                        sleep = connection?.sleep ?: SleepState.Off,
-                                        onOpenDrawer = { scope.launch { drawerState.open() } },
-                                        refresh = refresh,
-                                        onSleep = { sleepDialogOpen = true },
-                                    )
-                                }
-                                entry<PageRoute> { route ->
-                                    HomeScreen(
-                                        tabs = listOf(route.tab),
-                                        tab = route.tab,
-                                        onTabChange = {},
-                                        header = navLayout.header,
-                                        onHeader = ::onHeader,
-                                        pages = pages,
-                                        loading = libraryState == LibraryState.Loading,
-                                        sleep = connection?.sleep ?: SleepState.Off,
-                                        onOpenDrawer = {},
-                                        refresh = refresh,
-                                        onSleep = { sleepDialogOpen = true },
-                                        onBack = ::back,
-                                    )
-                                }
-                                entry<NavigationRoute> {
-                                    NavigationScreen(navLayout, onChange = ::setNavLayout, onBack = ::back)
-                                }
-                                entry<ArtistRoute> { route ->
-                                    SongsScreen(
-                                        title = route.name ?: UNKNOWN_ARTIST,
-                                        songs = remember(route) { library.artistSongs(route.name) },
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Artist(route.name)),
-                                        onPlayAll = playAllFrom(PlaySource.Artist(route.name)),
-                                        source = PlaySource.Artist(route.name),
-                                        onOptions = openOptions,
-                                        refresh = refresh,
-                                        header = { ArtistHeader(route.name ?: UNKNOWN_ARTIST, it) },
-                                    )
-                                }
-                                entry<AlbumRoute> { route ->
-                                    SongsScreen(
-                                        title = route.title ?: UNKNOWN_ALBUM,
-                                        songs = remember(route) { library.albumSongs(route.albumId) },
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Album(route.albumId, route.title)),
-                                        onPlayAll = playAllFrom(PlaySource.Album(route.albumId, route.title)),
-                                        source = PlaySource.Album(route.albumId, route.title),
-                                        onOptions = openOptions,
-                                        refresh = refresh,
-                                        header = { songs ->
-                                            AlbumHeader(route.title ?: UNKNOWN_ALBUM, songs, onArtist = { open(ArtistRoute(it)) })
-                                        },
-                                    )
-                                }
-                                entry<FolderRoute> { route ->
-                                    SongsScreen(
-                                        title = FolderTree.nameOf(route.path),
-                                        songs = remember(route) { library.folderSongs(route.path) },
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Folder(route.path)),
-                                        onPlayAll = playAllFrom(PlaySource.Folder(route.path)),
-                                        source = PlaySource.Folder(route.path),
-                                        onOptions = openOptions,
-                                        refresh = refresh,
-                                        detail = route.path,
-                                    )
-                                }
-                                entry<FavoritesRoute> {
-                                    SongsScreen(
-                                        title = "Favorite",
-                                        songs = remember { playlists.favorites.filterNotNull() },
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Favorites),
-                                        onPlayAll = playAllFrom(PlaySource.Favorites),
-                                        source = PlaySource.Favorites,
-                                        onOptions = openOptions,
-                                        refresh = refresh,
-                                        empty = "Songs you mark as favorite will show here.",
-                                    )
-                                }
-                                entry<RecentRoute> {
-                                    SongsScreen(
-                                        title = "Recent",
-                                        songs = remember { playlists.recent() },
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Recent),
-                                        onPlayAll = playAllFrom(PlaySource.Recent),
-                                        source = PlaySource.Recent,
-                                        onOptions = openOptions,
-                                        refresh = refresh,
-                                        empty = "Songs you play will show here.",
-                                    )
-                                }
-                                entry<TopRoute> {
-                                    SongsScreen(
-                                        title = "Top ${PlaylistsViewModel.TOP_N}",
-                                        songs = remember { playlists.top() },
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Top),
-                                        onPlayAll = playAllFrom(PlaySource.Top),
-                                        source = PlaySource.Top,
-                                        onOptions = openOptions,
-                                        refresh = refresh,
-                                        empty = "Your most played songs will show here.",
-                                    )
-                                }
-                                entry<PlaylistRoute> { route ->
-                                    PlaylistScreen(
-                                        playlistId = route.playlistId,
-                                        initialName = route.name,
-                                        viewModel = playlists,
-                                        onBack = ::back,
-                                        onPlay = playFrom(PlaySource.Playlist(route.playlistId, route.name)),
-                                        onPlayAll = playAllFrom(PlaySource.Playlist(route.playlistId, route.name)),
-                                        onOptions = openOptions,
-                                        onExport = { name -> playlistFiles.export(route.playlistId, name) },
-                                        refresh = refresh,
-                                    )
-                                }
-                                entry<IncludeExcludeRoute> {
-                                    IncludeExcludeScreen(library, onBack = ::back, onPlay = playFrom(null), onOptions = openOptions)
-                                }
-                                entry<SearchRoute> { route ->
-                                    val index by library.searchIndex.collectAsStateWithLifecycle()
-                                    SearchScreen(
-                                        index,
-                                        onBack = ::back,
-                                        onOpen = ::open,
-                                        onPlay = { songs, i, source -> playFrom(source)(songs, i) },
-                                        onOptions = openOptions,
-                                        initialQuery = route.query,
-                                    )
-                                }
-                                entry<EqualizerRoute> {
-                                    EqualizerScreen(onBack = ::back)
-                                }
-                                entry<AboutRoute> {
-                                    AboutScreen(onBack = ::back)
-                                }
-                                entry<SupportRoute> {
-                                    SupportScreen(onBack = ::back)
-                                }
-                                entry<SettingsRoute> {
-                                    val rules by library.folderRules.collectAsStateWithLifecycle()
-                                    val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
-                                    val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
-                                    val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
-                                    val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
-                                    val crossfade by library.crossfade.collectAsStateWithLifecycle()
-                                    val seekStep by library.seekStep.collectAsStateWithLifecycle()
-                                    val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
-                                    SettingsScreen(
-                                        onBack = ::back,
-                                        miniPlayerStyle = miniStyle,
-                                        lockScreenButtons = lockButtons,
-                                        onLockScreenButtons = library::setLockScreenButtons,
-                                        miniPlayerBlur = miniBlur,
-                                        showBitrate = showBitrate,
-                                        onShowBitrate = library::setShowBitrate,
-                                        blurAvailable = systemBlur,
-                                        onMiniPlayerBlur = library::setMiniPlayerBlur,
-                                        skipSilence = skipSilence,
-                                        onSkipSilence = library::setSkipSilence,
-                                        volumeLevelling = levelling,
-                                        onVolumeLevelling = library::setVolumeLevelling,
-                                        crossfade = crossfade,
-                                        onCrossfade = library::setCrossfade,
-                                        seekStep = seekStep,
-                                        onSeekStep = library::setSeekStep,
-                                        startScreen = startScreen,
-                                        onStartScreen = { tab ->
-                                            StartScreen.set(context, tab)
-                                            startScreen = tab
-                                        },
-                                        barTabs = bar,
-                                        onNavigation = { open(NavigationRoute) },
-                                        onMiniPlayerStyle = library::setMiniPlayerStyle,
-                                        onIncludeExclude = { open(IncludeExcludeRoute) },
-                                        includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
-                                        onBackup = backupFiles.backup,
-                                        onRestore = backupFiles.restore,
-                                        lyricsFolders = lyricsFolders.takeIf { lyrics.needsFolders },
-                                        onAddLyricsFolder = lyrics::addFolder,
-                                        onRemoveLyricsFolder = lyrics::removeFolder,
-                                    )
-                                }
-                                entry<QueueRoute> {
-                                    QueueScreen(connection, onBack = ::back)
-                                }
-                            },
-                        )
-                    }
-                }
-
-                if (showPlayer) {
-                    val direction = LocalLayoutDirection.current
-                    val pageEndInset = WindowInsets.systemBars.only(WindowInsetsSides.End).let {
-                        it.getLeft(density, direction) + it.getRight(density, direction)
-                    }
-                    PlayerSheet(
-                        state = playerSheet,
-                        style = miniStyle,
-                        haze = haze,
-                        blur = miniBlur && systemBlur,
-                        corner = cardCorner,
-                        onCorner = library::setCardCorner,
-                        screenWidth = constraints.maxWidth,
-                        screenHeight = constraints.maxHeight,
-                        // Every page's top bar is Material's standard one, under the status bar.
-                        topBarBottom = WindowInsets.statusBars.getTop(density) +
-                            with(density) { TopAppBarDefaults.TopAppBarExpandedHeight.roundToPx() },
-                        // The page's edges: the rail at its start, the system bars
-                        // at its end, the bottom bar (or without it the system
-                        // bars) at its bottom.
-                        startInset = if (railShown) railWidth else 0,
-                        endInset = pageEndInset,
-                        bottomInset = if (railMode) WindowInsets.systemBars.getBottom(density) else bottomBarHeight,
-                        shown = miniShown,
-                        onClose = ::requestClosePlayer,
-                        mini = {
-                            val song = shownSong ?: return@PlayerSheet
-                            val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
-                            val queueActive = connection?.queueActive == true
-                            // Slides away first, as a swipe down does, then asks to close.
-                            val dismissPlayer = {
-                                scope.launch {
-                                    playerSheet.dismiss()
-                                    requestClosePlayer()
-                                }
-                                Unit
-                            }
-                            when (miniStyle) {
-                                MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
-                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
-                            }
-                        },
-                        full = {
-                            val song = shownSong ?: return@PlayerSheet
-                            val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
-                            PlayerScreen(
-                                nowPlaying = song,
-                                player = player,
-                                isFavorite = { it in favorites },
-                                onToggleFavorite = { key -> scope.launch { playlists.toggleFavorite(key) } },
-                                queueActive = connection?.queueActive == true,
-                                onClearQueue = { connection?.clearQueue() },
-                                onClose = { scope.launch { playerSheet.collapse() } },
-                                onQueue = { openFromPlayer(QueueRoute) },
-                                onEqualizer = { openFromPlayer(EqualizerRoute) },
-                                onSleep = { sleepDialogOpen = true },
-                                playingFrom = playingFrom,
-                                onPlayingFrom = ::openPlayingFrom,
-                                lyricsViewModel = lyrics,
-                            )
                         },
                     )
+                },
+            ) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Wide windows (landscape, tablets): the pages in a rail down the
+                    // side instead of the bottom bar; hidden with it when a page covers
+                    // the player. What the mini player blurs behind it: the whole page,
+                    // bars and rail included. Behind the open full player it's out
+                    // of sight, so out of TalkBack's reach too: swiping stays in the
+                    // player.
+                    val pageCovered = showPlayer && playerSheet.isExpanded
+                    Row(
+                        Modifier
+                            .fillMaxSize()
+                            .hazeSource(haze)
+                            .semantics { if (pageCovered) hideFromAccessibility() },
+                    ) {
+                        if (railShown) {
+                            AppNavigationRail(
+                                tabs = bar,
+                                selected = shownTab.takeIf { inTab },
+                                onSelect = ::selectTab,
+                                modifier = Modifier.onSizeChanged { railWidth = it.width },
+                            )
+                        }
+                        Scaffold(
+                            // Beside the rail, the page no longer meets the start edge:
+                            // the rail made room for the system bars there.
+                            modifier = Modifier
+                                .weight(1f)
+                                .then(
+                                    if (railShown) Modifier.consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start))
+                                    else Modifier,
+                                ),
+                            bottomBar = {
+                                if (!railMode && !playerCovered) Column {
+                                    AppNavigationBar(
+                                        tabs = bar,
+                                        selected = shownTab.takeIf { inTab },
+                                        onSelect = ::selectTab,
+                                        compact = navLayout.compactBar,
+                                        modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
+                                    )
+                                }
+                            },
+                            // A message can be swiped away sideways (Material's
+                            // snackbar doesn't do it by itself). Keyed per message, so
+                            // each new one starts back in place.
+                            snackbarHost = {
+                                // Above the mini player, not under it.
+                                SnackbarHost(snackbar, Modifier.padding(bottom = miniSpace)) { data ->
+                                    key(data) {
+                                        SwipeToDismissBox(
+                                            state = rememberSwipeToDismissBoxState(),
+                                            backgroundContent = {},
+                                            onDismiss = { data.dismiss() },
+                                        ) {
+                                            // The theme's soft accent fill, not Material's inverted box.
+                                            Snackbar(
+                                                data,
+                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                actionColor = MaterialTheme.colorScheme.primary,
+                                                dismissActionContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        ) { padding ->
+                            // consumeWindowInsets: this frame already made room for the system
+                            // bars, so screens inside must not add that space again. With
+                            // the keyboard up, the page ends above it (by as much as the
+                            // keyboard rises past the bars), so a list's last rows (search
+                            // results) can still scroll into view.
+                            val area = Modifier
+                                .padding(padding)
+                                .consumeWindowInsets(padding)
+                                .imePadding()
+
+                            if (libraryState == LibraryState.NeedsPermission) {
+                                PermissionPrompt(library::onPermissionChecked, area)
+                                return@Scaffold
+                            }
+
+                            NavDisplay(
+                                backStack = backStack,
+                                modifier = area,
+                                onBack = { back() },
+                                entryProvider = entryProvider<NavKey> {
+                                    // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
+                                    val pages = PageContext(
+                                        library = library,
+                                        playlists = playlists,
+                                        connection = connection,
+                                        onOpen = ::open,
+                                        playFrom = ::playFrom,
+                                        playAllFrom = ::playAllFrom,
+                                        onOptions = openOptions,
+                                        onFolderAction = { folder, action ->
+                                            scope.launch {
+                                                val before = when (action) {
+                                                    FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
+                                                    FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
+                                                }
+                                                scope.tell(
+                                                    snackbar,
+                                                    when (action) {
+                                                        FolderAction.SHOW_ONLY -> "Showing only “${folder.name}”."
+                                                        FolderAction.EXCLUDE -> "“${folder.name}” excluded."
+                                                    },
+                                                ) { library.restoreFolderRules(before) }
+                                            }
+                                        },
+                                        onImportPlaylist = playlistFiles.import,
+                                    )
+                                    entry<HomeRoute> {
+                                        HomeScreen(
+                                            tabs = bar,
+                                            tab = shownTab,
+                                            // A swipe only changes the tab: home is already on top.
+                                            onTabChange = { currentTab = it },
+                                            header = navLayout.header,
+                                            onHeader = ::onHeader,
+                                            pages = pages,
+                                            loading = libraryState == LibraryState.Loading,
+                                            sleep = connection?.sleep ?: SleepState.Off,
+                                            onOpenDrawer = { scope.launch { drawerState.open() } },
+                                            refresh = refresh,
+                                            onSleep = { sleepDialogOpen = true },
+                                        )
+                                    }
+                                    entry<PageRoute> { route ->
+                                        HomeScreen(
+                                            tabs = listOf(route.tab),
+                                            tab = route.tab,
+                                            onTabChange = {},
+                                            header = navLayout.header,
+                                            onHeader = ::onHeader,
+                                            pages = pages,
+                                            loading = libraryState == LibraryState.Loading,
+                                            sleep = connection?.sleep ?: SleepState.Off,
+                                            onOpenDrawer = {},
+                                            refresh = refresh,
+                                            onSleep = { sleepDialogOpen = true },
+                                            onBack = ::back,
+                                        )
+                                    }
+                                    entry<NavigationRoute> {
+                                        NavigationScreen(navLayout, onChange = ::setNavLayout, onBack = ::back)
+                                    }
+                                    entry<ArtistRoute> { route ->
+                                        SongsScreen(
+                                            title = route.name ?: UNKNOWN_ARTIST,
+                                            songs = remember(route) { library.artistSongs(route.name) },
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Artist(route.name)),
+                                            onPlayAll = playAllFrom(PlaySource.Artist(route.name)),
+                                            source = PlaySource.Artist(route.name),
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            header = { ArtistHeader(route.name ?: UNKNOWN_ARTIST, it) },
+                                        )
+                                    }
+                                    entry<AlbumRoute> { route ->
+                                        SongsScreen(
+                                            title = route.title ?: UNKNOWN_ALBUM,
+                                            songs = remember(route) { library.albumSongs(route.albumId) },
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Album(route.albumId, route.title)),
+                                            onPlayAll = playAllFrom(PlaySource.Album(route.albumId, route.title)),
+                                            source = PlaySource.Album(route.albumId, route.title),
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            header = { songs ->
+                                                AlbumHeader(route.title ?: UNKNOWN_ALBUM, songs, onArtist = { open(ArtistRoute(it)) })
+                                            },
+                                        )
+                                    }
+                                    entry<FolderRoute> { route ->
+                                        SongsScreen(
+                                            title = FolderTree.nameOf(route.path),
+                                            songs = remember(route) { library.folderSongs(route.path) },
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Folder(route.path)),
+                                            onPlayAll = playAllFrom(PlaySource.Folder(route.path)),
+                                            source = PlaySource.Folder(route.path),
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            detail = route.path,
+                                        )
+                                    }
+                                    entry<FavoritesRoute> {
+                                        SongsScreen(
+                                            title = "Favorite",
+                                            songs = remember { playlists.favorites.filterNotNull() },
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Favorites),
+                                            onPlayAll = playAllFrom(PlaySource.Favorites),
+                                            source = PlaySource.Favorites,
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            empty = "Songs you mark as favorite will show here.",
+                                        )
+                                    }
+                                    entry<RecentRoute> {
+                                        SongsScreen(
+                                            title = "Recent",
+                                            songs = remember { playlists.recent() },
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Recent),
+                                            onPlayAll = playAllFrom(PlaySource.Recent),
+                                            source = PlaySource.Recent,
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            empty = "Songs you play will show here.",
+                                        )
+                                    }
+                                    entry<TopRoute> {
+                                        SongsScreen(
+                                            title = "Top ${PlaylistsViewModel.TOP_N}",
+                                            songs = remember { playlists.top() },
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Top),
+                                            onPlayAll = playAllFrom(PlaySource.Top),
+                                            source = PlaySource.Top,
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            empty = "Your most played songs will show here.",
+                                        )
+                                    }
+                                    entry<PlaylistRoute> { route ->
+                                        PlaylistScreen(
+                                            playlistId = route.playlistId,
+                                            initialName = route.name,
+                                            viewModel = playlists,
+                                            onBack = ::back,
+                                            onPlay = playFrom(PlaySource.Playlist(route.playlistId, route.name)),
+                                            onPlayAll = playAllFrom(PlaySource.Playlist(route.playlistId, route.name)),
+                                            onOptions = openOptions,
+                                            onExport = { name -> playlistFiles.export(route.playlistId, name) },
+                                            refresh = refresh,
+                                            onMessage = { scope.tell(snackbar, it) },
+                                        )
+                                    }
+                                    entry<IncludeExcludeRoute> {
+                                        IncludeExcludeScreen(library, onBack = ::back, onPlay = playFrom(null), onOptions = openOptions)
+                                    }
+                                    entry<SearchRoute> { route ->
+                                        val index by library.searchIndex.collectAsStateWithLifecycle()
+                                        SearchScreen(
+                                            index,
+                                            onBack = ::back,
+                                            onOpen = ::open,
+                                            onPlay = { songs, i, source -> playFrom(source)(songs, i) },
+                                            onOptions = openOptions,
+                                            initialQuery = route.query,
+                                        )
+                                    }
+                                    entry<EqualizerRoute> {
+                                        EqualizerScreen(onBack = ::back)
+                                    }
+                                    entry<AboutRoute> {
+                                        AboutScreen(onBack = ::back)
+                                    }
+                                    entry<SupportRoute> {
+                                        SupportScreen(onBack = ::back)
+                                    }
+                                    entry<SettingsRoute> {
+                                        val rules by library.folderRules.collectAsStateWithLifecycle()
+                                        val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
+                                        val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
+                                        val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
+                                        val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
+                                        val crossfade by library.crossfade.collectAsStateWithLifecycle()
+                                        val seekStep by library.seekStep.collectAsStateWithLifecycle()
+                                        val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
+                                        SettingsScreen(
+                                            onBack = ::back,
+                                            miniPlayerStyle = miniStyle,
+                                            lockScreenButtons = lockButtons,
+                                            onLockScreenButtons = library::setLockScreenButtons,
+                                            miniPlayerBlur = miniBlur,
+                                            artworkColors = artworkColors,
+                                            showBitrate = showBitrate,
+                                            onShowBitrate = library::setShowBitrate,
+                                            blurAvailable = systemBlur,
+                                            onMiniPlayerBlur = library::setMiniPlayerBlur,
+                                            onArtworkColors = library::setArtworkColors,
+                                            skipSilence = skipSilence,
+                                            onSkipSilence = library::setSkipSilence,
+                                            volumeLevelling = levelling,
+                                            onVolumeLevelling = library::setVolumeLevelling,
+                                            crossfade = crossfade,
+                                            onCrossfade = library::setCrossfade,
+                                            seekStep = seekStep,
+                                            onSeekStep = library::setSeekStep,
+                                            startScreen = startScreen,
+                                            onStartScreen = { tab ->
+                                                StartScreen.set(context, tab)
+                                                startScreen = tab
+                                            },
+                                            barTabs = bar,
+                                            onNavigation = { open(NavigationRoute) },
+                                            onMiniPlayerStyle = library::setMiniPlayerStyle,
+                                            onIncludeExclude = { open(IncludeExcludeRoute) },
+                                            includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
+                                            onBackup = backupFiles.backup,
+                                            onRestore = backupFiles.restore,
+                                            lyricsFolders = lyricsFolders.takeIf { lyrics.needsFolders },
+                                            onAddLyricsFolder = lyrics::addFolder,
+                                            onRemoveLyricsFolder = lyrics::removeFolder,
+                                        )
+                                    }
+                                    entry<QueueRoute> {
+                                        QueueScreen(connection, onBack = ::back)
+                                    }
+                                },
+                            )
+                        }
+                    }
+
+                    if (showPlayer) {
+                        val direction = LocalLayoutDirection.current
+                        val pageEndInset = WindowInsets.systemBars.only(WindowInsetsSides.End).let {
+                            it.getLeft(density, direction) + it.getRight(density, direction)
+                        }
+                        // The mini and full player in colours from the song's cover (unless off).
+                        ArtworkTheme(art = shownSong?.art?.takeIf { artworkColors != ArtworkColors.OFF }) {
+                            PlayerSheet(
+                                state = playerSheet,
+                                style = miniStyle,
+                                haze = haze,
+                                blur = miniBlur && systemBlur,
+                                corner = cardCorner,
+                                onCorner = library::setCardCorner,
+                                screenWidth = constraints.maxWidth,
+                                screenHeight = constraints.maxHeight,
+                                // Every page's top bar is Material's standard one, under the status bar.
+                                topBarBottom = WindowInsets.statusBars.getTop(density) +
+                                    with(density) { TopAppBarDefaults.TopAppBarExpandedHeight.roundToPx() },
+                                // The page's edges: the rail at its start, the system bars
+                                // at its end, the bottom bar (or without it the system
+                                // bars) at its bottom.
+                                startInset = if (railShown) railWidth else 0,
+                                endInset = pageEndInset,
+                                bottomInset = if (railMode) WindowInsets.systemBars.getBottom(density) else bottomBarHeight,
+                                shown = miniShown,
+                                onClose = ::requestClosePlayer,
+                                mini = {
+                                    val song = shownSong ?: return@PlayerSheet
+                                    val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
+                                    val queueActive = connection?.queueActive == true
+                                    // Slides away first, as a swipe down does, then asks to close.
+                                    val dismissPlayer = {
+                                        scope.launch {
+                                            playerSheet.dismiss()
+                                            requestClosePlayer()
+                                        }
+                                        Unit
+                                    }
+                                    when (miniStyle) {
+                                        MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                        MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                    }
+                                },
+                                full = {
+                                    val song = shownSong ?: return@PlayerSheet
+                                    val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
+                                    PlayerScreen(
+                                        nowPlaying = song,
+                                        player = player,
+                                        isFavorite = { it in favorites },
+                                        onToggleFavorite = { key -> scope.launch { playlists.toggleFavorite(key) } },
+                                        queueActive = connection?.queueActive == true,
+                                        onClearQueue = { connection?.clearQueue() },
+                                        onClose = { scope.launch { playerSheet.collapse() } },
+                                        onQueue = { openFromPlayer(QueueRoute) },
+                                        onEqualizer = { openFromPlayer(EqualizerRoute) },
+                                        onSleep = { sleepDialogOpen = true },
+                                        playingFrom = playingFrom,
+                                        onPlayingFrom = ::openPlayingFrom,
+                                        lyricsViewModel = lyrics,
+                                    )
+                                },
+                            )
+                        }
+                    }
                 }
             }
         }
-    }
 
-    SongOptionsHost(
-        request = songOptions,
-        onDismiss = { songOptions = null },
-        connection = connection,
-        library = library,
-        playlists = playlists,
-        snackbar = snackbar,
-    )
-
-
-    if (sleepDialogOpen && connection != null) {
-        SleepDialog(
-            current = connection.sleep,
-            onMinutes = { connection.sleepAfter(it); sleepDialogOpen = false },
-            onEndOfSong = { connection.sleepAtEndOfSong(); sleepDialogOpen = false },
-            onCancelTimer = { connection.cancelSleep(); sleepDialogOpen = false },
-            onDismiss = { sleepDialogOpen = false },
+        SongOptionsHost(
+            request = songOptions,
+            onDismiss = { songOptions = null },
+            connection = connection,
+            library = library,
+            playlists = playlists,
+            snackbar = snackbar,
         )
-    }
 
-    if (closeConfirmOpen) {
-        // Kept or cancelled: the mini player slides back up (see miniShown).
-        val keep = { closeConfirmOpen = false }
-        AppDialog(
-            title = "Close the player?",
-            onDismissRequest = { keep() },
-            text = { Text("This stops playback and clears the queue (${songCount(player?.mediaItemCount ?: 0)}).") },
-            confirmButton = {
-                TextButton(onClick = {
-                    closeConfirmOpen = false
-                    closePlayer()
-                }) { Text("Close") }
-            },
-            dismissButton = { TextButton(onClick = { keep() }) { Text("Cancel") } },
-        )
+
+        if (sleepDialogOpen && connection != null) {
+            SleepDialog(
+                current = connection.sleep,
+                onMinutes = { connection.sleepAfter(it); sleepDialogOpen = false },
+                onEndOfSong = { connection.sleepAtEndOfSong(); sleepDialogOpen = false },
+                onCancelTimer = { connection.cancelSleep(); sleepDialogOpen = false },
+                onDismiss = { sleepDialogOpen = false },
+            )
+        }
+
+        if (closeConfirmOpen) {
+            // Kept or cancelled: the mini player slides back up (see miniShown).
+            val keep = { closeConfirmOpen = false }
+            AppDialog(
+                title = "Close the player?",
+                onDismissRequest = { keep() },
+                text = { Text("This stops playback and clears the queue (${songCount(player?.mediaItemCount ?: 0)}).") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        closeConfirmOpen = false
+                        closePlayer()
+                    }) { Text("Close") }
+                },
+                dismissButton = { TextButton(onClick = { keep() }) { Text("Cancel") } },
+            )
+        }
     }
 
     BackHandler(enabled = backStack.size == 1 && shownTab != homeTab) { selectTab(homeTab) }

@@ -49,6 +49,12 @@ data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val createdAtMs: Long,
+    /**
+     * The picture the user chose for it: a file name in PlaylistCovers' folder,
+     * new for every picture. null = the automatic cover, made from its songs'
+     * artwork. Added in schema version 12.
+     */
+    val cover: String? = null,
 )
 
 /**
@@ -191,6 +197,9 @@ data class PlaylistSummary(
     @Embedded val playlist: PlaylistEntity,
     val songCount: Int,
 )
+
+/** A listed song of a playlist, in playlist order, for its automatic cover. */
+data class PlaylistCoverSong(val playlistId: Long, val songKey: String, val mediaStoreId: Long)
 
 /** An entry's place in its playlist. */
 data class EntryPosition(val id: Long, val position: String)

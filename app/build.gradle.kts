@@ -62,6 +62,8 @@ dependencies {
     // ListenableFuture <-> coroutines: future {} for session callbacks, await() for Media3 futures.
     implementation(libs.kotlinx.coroutines.guava)
     implementation(libs.coil.compose)
+    // Google's Material colour code (Kotlin port): a colour scheme from a cover's colour.
+    implementation(libs.material.color.utilities)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.ui.compose)

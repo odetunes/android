@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.settings
 
+import com.example.audioplay.data.ArtworkColors
 import com.example.audioplay.data.BITRATE_AVAILABLE
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
@@ -41,8 +42,10 @@ fun SettingsScreen(
     lockScreenButtons: LockScreenButtons,
     onLockScreenButtons: (LockScreenButtons) -> Unit,
     miniPlayerBlur: Boolean,
+    artworkColors: ArtworkColors,
     blurAvailable: Boolean,
     onMiniPlayerBlur: (Boolean) -> Unit,
+    onArtworkColors: (ArtworkColors) -> Unit,
     showBitrate: Boolean,
     onShowBitrate: (Boolean) -> Unit,
     skipSilence: Boolean,
@@ -64,6 +67,7 @@ fun SettingsScreen(
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
     var miniStyleOpen by rememberSaveable { mutableStateOf(false) }
+    var artworkColorsOpen by rememberSaveable { mutableStateOf(false) }
     var startOpen by rememberSaveable { mutableStateOf(false) }
     var lockOpen by rememberSaveable { mutableStateOf(false) }
     var levellingOpen by rememberSaveable { mutableStateOf(false) }
@@ -103,6 +107,11 @@ fun SettingsScreen(
                 enabled = blurAvailable,
                 onCheckedChange = onMiniPlayerBlur,
             )
+            ListItem(
+                onClick = { artworkColorsOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_palette), contentDescription = null) },
+                supportingContent = { Text(artworkColors.label) },
+            ) { Text("Colours from artwork") }
             // Only where Android has songs' bitrate: elsewhere there's nothing to show.
             if (BITRATE_AVAILABLE) {
                 SwitchRow(
@@ -233,6 +242,22 @@ fun SettingsScreen(
             label = { if (it == MiniPlayerStyle.BAR) "Bar (along the bottom)" else "Card (in a corner, drag to move)" },
             onSelect = onMiniPlayerStyle,
             onDismiss = { miniStyleOpen = false },
+        )
+    }
+    if (artworkColorsOpen) {
+        ChoiceDialog(
+            title = "Colours from artwork",
+            options = ArtworkColors.entries,
+            selected = artworkColors,
+            label = {
+                when (it) {
+                    ArtworkColors.OFF -> "Off (your theme's colours)"
+                    ArtworkColors.PLAYER -> "Player only (mini and full player)"
+                    ArtworkColors.APP -> "Whole app (every screen)"
+                }
+            },
+            onSelect = onArtworkColors,
+            onDismiss = { artworkColorsOpen = false },
         )
     }
 }

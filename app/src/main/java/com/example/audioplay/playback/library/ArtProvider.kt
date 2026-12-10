@@ -9,8 +9,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.core.net.toUri
-import com.example.audioplay.data.AUDIO_COLLECTION
 import com.example.audioplay.data.loadSongArt
+import com.example.audioplay.data.songUri
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -33,7 +33,7 @@ class ArtProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException(uri.toString())
         val id = uri.lastPathSegment?.toLongOrNull() ?: throw FileNotFoundException(uri.toString())
-        val cover = loadSongArt(context, ContentUris.withAppendedId(AUDIO_COLLECTION, id), SIZE_PX)
+        val cover = loadSongArt(context, songUri(id), SIZE_PX)
             ?: throw FileNotFoundException("No cover: $uri")
         // The reader gets one end of a pipe; a thread writes the JPEG into the other.
         val (read, write) = ParcelFileDescriptor.createPipe()

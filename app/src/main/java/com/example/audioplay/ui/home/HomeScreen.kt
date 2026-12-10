@@ -464,6 +464,7 @@ private fun PlaylistsTab(
     onImport: () -> Unit,
 ) {
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val covers by viewModel.covers.collectAsStateWithLifecycle()
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -523,6 +524,7 @@ private fun PlaylistsTab(
             GroupRow(
                 summary.playlist.name,
                 songCount(summary.songCount),
+                art = covers[summary.playlist.id],
                 icon = R.drawable.ic_queue_music,
                 onClick = { onOpen(PlaylistRoute(summary.playlist.id, summary.playlist.name)) },
             )

@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.AlbumGroup
 import com.example.audioplay.data.ArtistGroup
+import com.example.audioplay.data.ArtworkColors
 import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.CardCorner
@@ -140,6 +141,13 @@ class LibraryViewModel(
 
     fun setMiniPlayerBlur(on: Boolean) {
         viewModelScope.launch { settings.setMiniPlayerBlur(on) }
+    }
+
+    val artworkColors: StateFlow<ArtworkColors> =
+        settings.artworkColors.stateIn(viewModelScope, SharingStarted.Eagerly, ArtworkColors.PLAYER)
+
+    fun setArtworkColors(where: ArtworkColors) {
+        viewModelScope.launch { settings.setArtworkColors(where) }
     }
 
     val showBitrate: StateFlow<Boolean> =

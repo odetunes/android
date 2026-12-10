@@ -20,6 +20,9 @@ import kotlinx.coroutines.Dispatchers
 import java.io.IOException
 import kotlinx.coroutines.withContext
 
+/** A picture the app loads for a row or a screen: a song's artwork, or a playlist's cover. */
+sealed interface Art
+
 /**
  * Request type for a song's artwork, so Coil routes it to [SongArtFetcher].
  * Holds only what loading needs, so the library list and the player (which
@@ -29,7 +32,7 @@ data class SongArt(
     /** Identifies the song for the memory cache: the song's stable key. */
     val cacheKey: String,
     val uri: Uri,
-) {
+) : Art {
     constructor(song: Song) : this(song.key, song.uri)
 }
 

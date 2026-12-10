@@ -6,7 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
+import android.net.Uri
 import com.example.audioplay.data.M3uImport
+import com.example.audioplay.data.PlaylistCover
 import com.example.audioplay.data.PlaylistItem
 import com.example.audioplay.data.PlaylistRepository
 import com.example.audioplay.data.Song
@@ -15,6 +17,8 @@ import com.example.audioplay.data.db.PlaylistSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -25,6 +29,12 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     /** The user's playlists; null until first read (not the same as none). */
     val playlists: StateFlow<List<PlaylistSummary>?> =
         repository.playlists().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Each playlist's cover, by playlist id. */
+    val covers: StateFlow<Map<Long, PlaylistCover>> =
+        combine(playlists.filterNotNull(), repository.coverSongs()) { list, songs ->
+            list.associate { it.playlist.id to repository.cover(it.playlist, songs[it.playlist.id].orEmpty()) }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Eagerly: the song options sheet reads it the moment it opens. */
     val favoriteKeys: StateFlow<Set<String>> =
@@ -63,6 +73,13 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
 
     fun rename(playlistId: Long, name: String) {
         viewModelScope.launch { repository.rename(playlistId, name) }
+    }
+
+    /** @return false if [picture] can't be read as a picture. */
+    suspend fun setCover(playlistId: Long, picture: Uri): Boolean = repository.setCover(playlistId, picture)
+
+    fun removeCover(playlistId: Long) {
+        viewModelScope.launch { repository.removeCover(playlistId) }
     }
 
     fun delete(playlistId: Long) {

@@ -1,5 +1,6 @@
 package com.example.audioplay.data
 
+import android.net.Uri
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.PlaylistEntity
 import com.example.audioplay.data.db.PlaylistEntryEntity
@@ -22,7 +23,7 @@ data class M3uImport(val playlistId: Long?, val name: String, val found: Int, va
  * Playlists (user-made, custom order), Favourites, and the automatic lists
  * built from play history: Recent and Top N.
  */
-class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths) {
+class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, private val covers: PlaylistCovers) {
 
     private val playlists = db.playlists()
     private val favorites = db.favorites()
@@ -42,7 +43,36 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths) {
 
     suspend fun rename(playlistId: Long, name: String) = playlists.rename(playlistId, name.trim())
 
-    suspend fun delete(playlistId: Long) = playlists.delete(playlistId)
+    suspend fun delete(playlistId: Long) {
+        playlists.delete(playlistId)?.let { covers.delete(it) }
+    }
+
+    /**
+     * Each playlist's listed songs' artwork in playlist order, by playlist id
+     * (playlists with none are left out), for the automatic covers.
+     */
+    fun coverSongs(): Flow<Map<Long, List<SongArt>>> = playlists.observeCoverSongs().map { rows ->
+        rows.groupBy({ it.playlistId }) { SongArt(it.songKey, songUri(it.mediaStoreId)) }
+    }
+
+    /** [playlist]'s cover: its chosen picture, else one made from [songs] (see [coverSongs]). */
+    fun cover(playlist: PlaylistEntity, songs: List<SongArt>): PlaylistCover =
+        PlaylistCover(playlist.id, playlist.cover?.let(covers::file), songs)
+
+    /** Makes the picture at [picture] the playlist's cover. @return false if it can't be read as a picture. */
+    suspend fun setCover(playlistId: Long, picture: Uri): Boolean = covers.recording {
+        val name = covers.save(picture) ?: return@recording false
+        playlists.setCover(playlistId, name)?.let { covers.delete(it) }
+        true
+    }
+
+    /** Back to the automatic cover. */
+    suspend fun removeCover(playlistId: Long) {
+        playlists.setCover(playlistId, null)?.let { covers.delete(it) }
+    }
+
+    /** Deletes picture files no playlist uses (see [PlaylistCovers]). */
+    suspend fun deleteUnusedCovers() = covers.deleteUnused { playlists.covers().toSet() }
 
     /** Adds songs to the end, in the given order. */
     suspend fun add(playlistId: Long, songKeys: List<String>) = playlists.append(playlistId, songKeys)

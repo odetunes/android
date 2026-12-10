@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.example.audioplay.R
+import com.example.audioplay.data.Art
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.data.UNKNOWN_ARTIST
@@ -168,16 +169,18 @@ fun SongRow(
 }
 
 /**
- * A row for an artist, album, folder or playlist. [trailing] is an icon button
- * (e.g. a folder's ⋯): the row then has little padding on the right, as the
- * button's own space pads that side.
+ * A row for an artist, album, folder or playlist. Its picture is [art] over
+ * [icon], which shows while the picture loads and when there is none; with
+ * no [icon], [art] over a music note (see [Artwork]). [trailing] is an icon
+ * button (e.g. a folder's ⋯): the row then has little padding on the right,
+ * as the button's own space pads that side.
  */
 @Composable
 fun GroupRow(
     title: String,
     subtitle: String?,
     onClick: () -> Unit,
-    art: SongArt? = null,
+    art: Art? = null,
     icon: Int? = null,
     onLongClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
@@ -196,7 +199,13 @@ fun GroupRow(
                         .clip(RoundedCornerShape(6.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
-                ) { Icon(painterResource(icon), contentDescription = null) }
+                ) {
+                    Icon(painterResource(icon), contentDescription = null)
+                    // Covers the icon once loaded; nothing shows if there's no picture.
+                    if (art != null) {
+                        AsyncImage(art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    }
+                }
                 else -> Artwork(art)
             }
         },
@@ -286,15 +295,15 @@ private val TEXT_GAP = 12.dp
 private val TRAILING_GAP = 4.dp
 
 /**
- * Cover art; the plain [background] (with a note in [noteColor]) shows when a
- * song has none. [noteSpaceBelow]: room kept clear under the note (it moves
+ * Cover art; the plain [background] (with a note in [noteColor]) shows when
+ * there is none. [noteSpaceBelow]: room kept clear under the note (it moves
  * up by half), e.g. where text lies over the artwork's bottom. [playing]:
  * sound bars on it, in place of the music note (over the cover, dimmed so
  * they show on any picture). [moving]: the bars move (the song is sounding, see SoundBars).
  */
 @Composable
 fun Artwork(
-    art: SongArt?,
+    art: Art?,
     modifier: Modifier = Modifier,
     size: Dp? = 48.dp,
     corner: Dp = 6.dp,

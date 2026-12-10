@@ -1,5 +1,8 @@
 package com.example.audioplay.ui.playlists
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,12 +51,14 @@ import com.example.audioplay.ui.common.songFlash
 import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
+import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
  * One playlist: tap to play from a song, ⋯ or long-press for its options, drag the
- * handle to reorder. The ⋯ menu renames, exports (as an M3U file) or deletes the playlist. Play all /
+ * handle to reorder. The ⋯ menu renames, sets or removes its cover picture, exports (as an M3U file) or
+ * deletes the playlist. Play all /
  * Shuffle head the list, and move to the top bar once scrolled away.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,11 +74,21 @@ fun PlaylistScreen(
     /** With the playlist's current name, for the file. */
     onExport: (name: String) -> Unit,
     refresh: LibraryRefresh,
+    /** Shows a short message (e.g. that a picture couldn't be read). */
+    onMessage: (String) -> Unit,
 ) {
     val saved by remember(playlistId) { viewModel.playlistSongs(playlistId) }.collectAsStateWithLifecycle(null)
     val all by viewModel.playlists.collectAsStateWithLifecycle()
     // The name from the database, so a rename shows straight away.
-    val name = all?.firstOrNull { it.playlist.id == playlistId }?.playlist?.name ?: initialName
+    val playlist = all?.firstOrNull { it.playlist.id == playlistId }?.playlist
+    val name = playlist?.name ?: initialName
+    val scope = rememberCoroutineScope()
+    val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picture ->
+        if (picture == null) return@rememberLauncherForActivityResult // cancelled
+        scope.launch {
+            if (!viewModel.setCover(playlistId, picture)) onMessage("Couldn't use this picture.")
+        }
+    }
 
     // A local copy that follows the finger during a drag; the database is
     // written once, on drop. A new list from the database replaces it.
@@ -122,6 +138,22 @@ fun PlaylistScreen(
                             leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
                             onClick = { menuOpen = false; renaming = true },
                         )
+                        DropdownMenuItem(
+                            text = { Text("Change cover") },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_image), contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                pickCover.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            },
+                        )
+                        // Only while a chosen picture replaces the automatic cover.
+                        if (playlist?.cover != null) {
+                            DropdownMenuItem(
+                                text = { Text("Remove cover") },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_image_remove), contentDescription = null) },
+                                onClick = { menuOpen = false; viewModel.removeCover(playlistId) },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text("Export") },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },

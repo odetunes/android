@@ -156,7 +156,37 @@ abstract class PlaylistDao {
     abstract suspend fun rename(id: Long, name: String)
 
     @Query("DELETE FROM playlists WHERE id = :id")
-    abstract suspend fun delete(id: Long)
+    protected abstract suspend fun deleteRow(id: Long)
+
+    /** Deletes a playlist and its entries. @return its picture's file name, for the caller to delete. */
+    @Transaction
+    open suspend fun delete(id: Long): String? = cover(id).also { deleteRow(id) }
+
+    @Query("SELECT cover FROM playlists WHERE id = :id")
+    abstract suspend fun cover(id: Long): String?
+
+    @Query("UPDATE playlists SET cover = :cover WHERE id = :id")
+    protected abstract suspend fun updateCover(id: Long, cover: String?)
+
+    /** Sets a playlist's picture (null: the automatic cover). @return the one it replaces, for the caller to delete. */
+    @Transaction
+    open suspend fun setCover(id: Long, cover: String?): String? = cover(id).also { updateCover(id, cover) }
+
+    /** Every picture a playlist uses. */
+    @Query("SELECT cover FROM playlists WHERE cover IS NOT NULL")
+    abstract suspend fun covers(): List<String>
+
+    /** Every playlist's listed songs in playlist order, for the automatic covers (see PLAYLIST_SONGS). */
+    @Query(
+        """
+        SELECT e.playlistId, s.key AS songKey, s.mediaStoreId
+        FROM playlist_entries e
+        JOIN songs s ON s.key = e.songKey
+        WHERE $LISTED_SONG
+        ORDER BY e.playlistId, e.position, e.id
+        """,
+    )
+    abstract fun observeCoverSongs(): Flow<List<PlaylistCoverSong>>
 
     /** The last position in a playlist, or null if it's empty. */
     @Query("SELECT position FROM playlist_entries WHERE playlistId = :playlistId ORDER BY position DESC LIMIT 1")
