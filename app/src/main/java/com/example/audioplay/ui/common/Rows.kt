@@ -49,6 +49,7 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.ui.navigation.PlaySource
+import java.text.NumberFormat
 
 /**
  * A list of songs; tapping one plays the whole list from that song, a long
@@ -392,8 +393,15 @@ fun OneLine(
 
 fun songCount(n: Int) = countOf(n, "song")
 
-/** "1 album", "3 albums": for a [noun] whose plural adds an s. */
-fun countOf(n: Int, noun: String) = if (n == 1) "1 $noun" else "$n ${noun}s"
+/** "1 album", "1,248 albums": for a [noun] whose plural adds an s. */
+fun countOf(n: Int, noun: String) = if (n == 1) "1 $noun" else "${formatCount(n)} ${noun}s"
+
+/**
+ * [n] as the phone writes whole numbers ("1,248", "1.248", "12,480"; its
+ * digits and Regional preferences too). The default locale is the system's:
+ * a language change restarts the activity, so every count is formatted again.
+ */
+fun formatCount(n: Int): String = NumberFormat.getIntegerInstance().format(n)
 
 /** 320000 bits per second → "320 kbps" (to the nearest one). */
 fun bitrateLabel(bitsPerSecond: Int): String = "${(bitsPerSecond + 500) / 1000} kbps"

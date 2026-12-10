@@ -96,6 +96,7 @@ import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.PlayPosition
 import com.example.audioplay.playback.rememberPlayPosition
+import com.example.audioplay.ui.common.formatCount
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.ValueSlider
 import com.example.audioplay.ui.common.formatDuration
@@ -300,7 +301,7 @@ private fun SongName(title: String, artist: String?, queueActive: Boolean, posit
                 .clearAndSetSemantics {
                     contentDescription = listOfNotNull(
                         "Queue".takeIf { queueActive },
-                        position?.let { "song ${it.number} of ${it.count}" },
+                        position?.let { "song ${formatCount(it.number)} of ${formatCount(it.count)}" },
                         shownArtist,
                     ).joinToString(", ")
                 },
@@ -317,7 +318,7 @@ private fun SongName(title: String, artist: String?, queueActive: Boolean, posit
             Text(
                 listOfNotNull(
                     "Queue".takeIf { queueActive },
-                    position?.let { "${it.number} / ${it.count}" },
+                    position?.let { "${formatCount(it.number)} / ${formatCount(it.count)}" },
                     shownArtist,
                 ).joinToString(" · "),
                 style = style,
