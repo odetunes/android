@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -30,11 +32,32 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The upload key that signs release builds for Google Play. Its location
+    // and passwords live in keystore.properties at the project root, kept out
+    // of git (storeFile, storePassword, keyAlias, keyPassword). Without that
+    // file, release builds come out unsigned.
+    val keystore = providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties"))
+        .asText.orNull?.let { text -> Properties().apply { load(text.reader()) } }
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = rootProject.file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // R8 shrinks, optimises and renames all code, the app's included,
+            // and drops unused resources. Classes found by name at run time
+            // (Room, Glance actions, workers, serializers) are kept by the
+            // rules their libraries ship.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
