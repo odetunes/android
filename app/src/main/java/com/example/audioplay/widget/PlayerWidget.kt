@@ -378,9 +378,9 @@ class PlayerWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.fillMaxWidth().height(LARGE_PLAY),
             ) {
                 MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
-                Spacer(GlanceModifier.width(4.dp))
+                Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
                 PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
-                Spacer(GlanceModifier.width(4.dp))
+                Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
                 MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
             }
             Row(
@@ -705,13 +705,12 @@ private val MODE_BUTTON = 40.dp
 private val MODE_ICON = 20.dp
 
 /**
- * In the circle: from the play button to the title above it, and to the
- * shuffle and repeat icons below. The title's is larger: it spans the
- * button's top, while the icons sit off to its sides, so an equal gap looks
- * tighter above.
+ * In the circle, from the play button: to the title above it, to the shuffle
+ * and repeat icons below it, and to previous and next beside it.
  */
 private val CIRCLE_TITLE_GAP = 16.dp
-private val CIRCLE_MODES_GAP = 12.dp
+private val CIRCLE_MODES_GAP = 16.dp
+private val CIRCLE_KEYS_GAP = 10.dp
 
 /** In the circle: the least room between its text and its edge. */
 private val CIRCLE_TEXT_MARGIN = 8.dp
