@@ -390,7 +390,10 @@ fun OneLine(
     Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style, color = color, modifier = modifier)
 }
 
-fun songCount(n: Int) = if (n == 1) "1 song" else "$n songs"
+fun songCount(n: Int) = countOf(n, "song")
+
+/** "1 album", "3 albums": for a [noun] whose plural adds an s. */
+fun countOf(n: Int, noun: String) = if (n == 1) "1 $noun" else "$n ${noun}s"
 
 /** 320000 bits per second → "320 kbps" (to the nearest one). */
 fun bitrateLabel(bitsPerSecond: Int): String = "${(bitsPerSecond + 500) / 1000} kbps"

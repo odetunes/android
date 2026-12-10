@@ -206,17 +206,18 @@ class LibraryViewModel(
         .flowOn(Dispatchers.Default)
         .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
-    val artists: StateFlow<List<ArtistGroup>> = groups.combine(sorts.getValue(Tab.ARTISTS)) { g, order ->
+    // The tabs' groups: each null until first made, like sortedSongs.
+    val artists: StateFlow<List<ArtistGroup>?> = groups.combine(sorts.getValue(Tab.ARTISTS)) { g, order ->
         g.artists.sortedBy(order, SortKeysFor.artists)
-    }.derived(emptyList())
+    }.derived(null)
 
-    val albums: StateFlow<List<AlbumGroup>> = groups.combine(sorts.getValue(Tab.ALBUMS)) { g, order ->
+    val albums: StateFlow<List<AlbumGroup>?> = groups.combine(sorts.getValue(Tab.ALBUMS)) { g, order ->
         g.albums.sortedBy(order, SortKeysFor.albums)
-    }.derived(emptyList())
+    }.derived(null)
 
-    val folders: StateFlow<List<FolderGroup>> = songs.combine(sorts.getValue(Tab.FOLDERS)) { list, order ->
+    val folders: StateFlow<List<FolderGroup>?> = songs.combine(sorts.getValue(Tab.FOLDERS)) { list, order ->
         groupFolders(list).sortedBy(order, SortKeysFor.folders)
-    }.derived(emptyList())
+    }.derived(null)
 
     val searchIndex: StateFlow<SearchIndex?> = groups.map { g -> SearchIndex(g.songs, g.albums, g.artists) }.derived(null)
 

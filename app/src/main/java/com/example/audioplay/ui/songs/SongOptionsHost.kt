@@ -105,7 +105,7 @@ fun SongOptionsHost(
         Stage.PICK_PLAYLIST -> {
             val all by playlists.playlists.collectAsStateWithLifecycle()
             AddToPlaylistSheet(
-                playlists = all,
+                playlists = all.orEmpty(),
                 onPick = { summary ->
                     scope.launch {
                         playlists.add(summary.playlist.id, listOf(song))

@@ -86,6 +86,7 @@ import com.example.audioplay.ui.common.plusMiniPlayer
 import com.example.audioplay.ui.common.rememberButtonsScrolledAway
 import com.example.audioplay.ui.common.rememberFastScrollTarget
 import com.example.audioplay.ui.common.sectionLabel
+import com.example.audioplay.ui.common.countOf
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.AlbumRoute
@@ -186,8 +187,7 @@ fun HomeScreen(
         topBar = {
             MainTopBar(
                 title = tab.label,
-                // Once read: never "0 songs" while the library is still loading.
-                subtitle = loadedSongs?.takeIf { tab == Tab.LIBRARY }?.let { songCount(it.size) },
+                subtitle = tabCount(tab, pages, loadedSongs),
                 onOpenDrawer = onOpenDrawer,
                 // Not on the header button's own page (opened on its own).
                 header = header.takeIf { it != HeaderButton.Page(tab) },
@@ -227,6 +227,23 @@ fun HomeScreen(
     }
 }
 
+/**
+ * The count under [tab]'s name in the top bar, of what its page lists. null
+ * until that's read (never "0 songs" while loading), and for Queue (its page
+ * opens with its own count) and Search (nothing listed until you type).
+ */
+@Composable
+private fun tabCount(tab: Tab, pages: PageContext, librarySongs: List<Song>?): String? = when (tab) {
+    Tab.LIBRARY -> librarySongs?.let { songCount(it.size) }
+    // The user's own; not the built-in Favorite, Recent and Top above them.
+    Tab.PLAYLISTS -> pages.playlists.playlists.collectAsStateWithLifecycle().value?.let { countOf(it.size, "playlist") }
+    Tab.ARTISTS -> pages.library.artists.collectAsStateWithLifecycle().value?.let { countOf(it.size, "artist") }
+    Tab.ALBUMS -> pages.library.albums.collectAsStateWithLifecycle().value?.let { countOf(it.size, "album") }
+    Tab.FOLDERS -> pages.library.folders.collectAsStateWithLifecycle().value?.let { countOf(it.size, "folder") }
+    Tab.FAVORITES -> pages.playlists.favorites.collectAsStateWithLifecycle().value?.let { songCount(it.size) }
+    Tab.QUEUE, Tab.SEARCH -> null
+}
+
 /** One page's content. [visible]: the page shown, not one beside it during a swipe. */
 @Composable
 private fun Page(
@@ -258,7 +275,7 @@ private fun Page(
             PlaylistsTab(pages.playlists, playlistSort, onOpen, pages.onImportPlaylist)
         }
         Tab.ARTISTS -> {
-            val artists by library.artists.collectAsStateWithLifecycle()
+            val artists = library.artists.collectAsStateWithLifecycle().value.orEmpty()
             val artistSort by library.sorts.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
             val artistView by library.views.getValue(Tab.ARTISTS).collectAsStateWithLifecycle()
             CoverCollection(
@@ -274,7 +291,7 @@ private fun Page(
             )
         }
         Tab.ALBUMS -> {
-            val albums by library.albums.collectAsStateWithLifecycle()
+            val albums = library.albums.collectAsStateWithLifecycle().value.orEmpty()
             val albumSort by library.sorts.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
             val albumView by library.views.getValue(Tab.ALBUMS).collectAsStateWithLifecycle()
             CoverCollection(
@@ -289,7 +306,7 @@ private fun Page(
             )
         }
         Tab.FOLDERS -> {
-            val folders by library.folders.collectAsStateWithLifecycle()
+            val folders = library.folders.collectAsStateWithLifecycle().value.orEmpty()
             val folderSort by library.sorts.getValue(Tab.FOLDERS).collectAsStateWithLifecycle()
             val label = folderSort.sectionLabel(SortKeysFor.folders)
             val list = rememberLazyListState()
@@ -307,7 +324,7 @@ private fun Page(
             }
         }
         Tab.FAVORITES -> {
-            val favorites by remember { pages.playlists.favorites() }.collectAsStateWithLifecycle<List<Song>?>(null)
+            val favorites by pages.playlists.favorites.collectAsStateWithLifecycle()
             val playAll = pages.playAllFrom(PlaySource.Favorites)
             SongList(
                 favorites,
@@ -450,8 +467,9 @@ private fun PlaylistsTab(
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    // null until read: the "make a playlist" hint only once there are none.
     val sorted = remember(playlists, sort) {
-        playlists.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
+        playlists?.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
     }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
@@ -493,7 +511,7 @@ private fun PlaylistsTab(
                 }
             }
         }
-        if (sorted.isEmpty()) {
+        if (sorted?.isEmpty() == true) {
             item(key = "empty") {
                 CenteredMessage(
                     "Make a playlist here, or tap ⋯ on any song and choose Add to playlist.",
@@ -501,7 +519,7 @@ private fun PlaylistsTab(
                 )
             }
         }
-        items(sorted, key = { "playlist:${it.playlist.id}" }) { summary ->
+        items(sorted.orEmpty(), key = { "playlist:${it.playlist.id}" }) { summary ->
             GroupRow(
                 summary.playlist.name,
                 songCount(summary.songCount),

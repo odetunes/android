@@ -145,6 +145,7 @@ import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.tell
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 /**
@@ -315,7 +316,7 @@ fun AppShell() {
     val reveal = remember { Reveal() }
     val playSource = remember(connection?.source) { PlaySource.decode(connection?.source) }
     val allPlaylists by playlists.playlists.collectAsStateWithLifecycle()
-    val playlistNames = remember(allPlaylists) { allPlaylists.associate { it.playlist.id to it.playlist.name } }
+    val playlistNames = remember(allPlaylists) { allPlaylists.orEmpty().associate { it.playlist.id to it.playlist.name } }
     val librarySongs = (libraryState as? LibraryState.Ready)?.songs
     val playingFrom = remember(playSource, librarySongs, playlistNames) {
         playSource?.playingFrom(librarySongs.orEmpty(), playlistNames, "Top ${PlaylistsViewModel.TOP_N}")
@@ -587,7 +588,7 @@ fun AppShell() {
                                 entry<FavoritesRoute> {
                                     SongsScreen(
                                         title = "Favorite",
-                                        songs = remember { playlists.favorites() },
+                                        songs = remember { playlists.favorites.filterNotNull() },
                                         onBack = ::back,
                                         onPlay = playFrom(PlaySource.Favorites),
                                         onPlayAll = playAllFrom(PlaySource.Favorites),

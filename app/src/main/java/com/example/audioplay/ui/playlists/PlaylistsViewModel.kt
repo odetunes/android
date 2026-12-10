@@ -22,8 +22,9 @@ import kotlinx.coroutines.launch
 /** The Playlists tab: Favourite, Recent, Top [TOP_N], and the user's playlists. */
 class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel() {
 
-    val playlists: StateFlow<List<PlaylistSummary>> =
-        repository.playlists().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** The user's playlists; null until first read (not the same as none). */
+    val playlists: StateFlow<List<PlaylistSummary>?> =
+        repository.playlists().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Eagerly: the song options sheet reads it the moment it opens. */
     val favoriteKeys: StateFlow<Set<String>> =
@@ -32,7 +33,9 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     val favoriteCount: StateFlow<Int> = favoriteKeys.map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    fun favorites(): Flow<List<Song>> = repository.favoriteSongs()
+    /** The favorite songs on the device; null until first read. */
+    val favorites: StateFlow<List<Song>?> =
+        repository.favoriteSongs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun recent(): Flow<List<Song>> = repository.recent(RECENT_LIMIT)
 

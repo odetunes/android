@@ -72,7 +72,7 @@ fun PlaylistScreen(
     val saved by remember(playlistId) { viewModel.playlistSongs(playlistId) }.collectAsStateWithLifecycle(null)
     val all by viewModel.playlists.collectAsStateWithLifecycle()
     // The name from the database, so a rename shows straight away.
-    val name = all.firstOrNull { it.playlist.id == playlistId }?.playlist?.name ?: initialName
+    val name = all?.firstOrNull { it.playlist.id == playlistId }?.playlist?.name ?: initialName
 
     // A local copy that follows the finger during a drag; the database is
     // written once, on drop. A new list from the database replaces it.

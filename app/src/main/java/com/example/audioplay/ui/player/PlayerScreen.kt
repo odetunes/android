@@ -633,8 +633,8 @@ private fun SeekButton(
     val seconds = (stepMs / 1000).toString()
     val colors = IconButtonDefaults.iconButtonColors()
     val color = if (enabled) colors.contentColor else colors.disabledContentColor
-    // The number a softer accent than the arrow, which stays the button's shape; dimmed alike when off.
-    val numberColor = if (enabled) MaterialTheme.colorScheme.secondary else colors.disabledContentColor
+    // The number quieter than the arrow, which stays the button's shape (as a song row's length); dimmed alike when off.
+    val numberColor = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else colors.disabledContentColor
     val touch = LocalMinimumInteractiveComponentSize.current
     val style = MaterialTheme.typography.titleMedium
     // Down to Material's smallest text as it is at normal text size: with large
