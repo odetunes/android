@@ -1,4 +1,4 @@
-<!-- Hugeicons "playlist-03" (MIT), via Iconify: a list of songs. -->
+<!-- UIX Icons "queue-music" (MIT), via Iconify: a list of songs. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -11,5 +11,5 @@
       android:strokeWidth="1.5"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"
-      android:pathData="M2 3h18M2 10h13M2 17h7m9.25 2c0 1.657-1.4 3-3.125 3S12 20.657 12 19s1.4-3 3.125-3s3.125 1.343 3.125 3m0 0v-9c.417.6.75 3.12 3.75 3.6"/>
+      android:pathData="M3.5 6h9m-9 5h9m-9 5h5m2.5 2a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0m5 0V6l4.5 1.5"/>
 </vector>
