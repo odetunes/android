@@ -1,4 +1,4 @@
-<!-- Material icon "expand_more" (Apache 2.0), from Android Studio's icon set. -->
+<!-- Hugeicons "arrow-down-01" (MIT), via Iconify. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -6,6 +6,9 @@
     android:viewportHeight="24"
     android:tint="?android:attr/colorControlNormal">
   <path
-      android:fillColor="@android:color/white"
-      android:pathData="M16.59,8.59L12,13.17 7.41,8.59 6,10l6,6 6,-6z"/>
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M18 9s-4.419 6-6 6s-6-6-6-6"/>
 </vector>

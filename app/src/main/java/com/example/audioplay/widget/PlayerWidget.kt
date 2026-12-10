@@ -82,7 +82,7 @@ class PlayerWidget : GlanceAppWidget() {
                 .cornerRadius(16.dp)
                 .padding(8.dp),
         ) {
-            val cover = if (art != null) ImageProvider(art) else ImageProvider(R.drawable.ic_library_music)
+            val cover = if (art != null) ImageProvider(art) else ImageProvider(R.drawable.ic_music_note)
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = GlanceModifier

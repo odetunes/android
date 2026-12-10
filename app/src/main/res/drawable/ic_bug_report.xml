@@ -1,4 +1,4 @@
-<!-- Material icon "bug_report" (Apache 2.0), from Android Studio's icon set. -->
+<!-- Hugeicons "bug-01" (MIT), via Iconify. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -6,6 +6,17 @@
     android:viewportHeight="24"
     android:tint="?android:attr/colorControlNormal">
   <path
-      android:fillColor="@android:color/white"
-      android:pathData="M20,8h-2.81c-0.45,-0.78 -1.07,-1.45 -1.82,-1.96L17,4.41 15.59,3l-2.17,2.17C12.96,5.06 12.49,5 12,5c-0.49,0 -0.96,0.06 -1.41,0.17L8.41,3 7,4.41l1.62,1.63C7.88,6.55 7.26,7.22 6.81,8L4,8v2h2.09c-0.05,0.33 -0.09,0.66 -0.09,1v1L4,12v2h2v1c0,0.34 0.04,0.67 0.09,1L4,16v2h2.81c1.04,1.79 2.97,3 5.19,3s4.15,-1.21 5.19,-3L20,18v-2h-2.09c0.05,-0.33 0.09,-0.66 0.09,-1v-1h2v-2h-2v-1c0,-0.34 -0.04,-0.67 -0.09,-1L20,10L20,8zM14,16h-4v-2h4v2zM14,12h-4v-2h4v2z"/>
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:pathData="M3.013 4.99c-.12 1.06.54 3.433 3.476 3.433m11.106-.043c1.24.199 3.518-.881 3.4-3.377m-.002 15.996c.06-1.056-.815-3.444-3.394-3.576m-11.147.047c-.802-.24-3.439.865-3.439 3.529"/>
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:pathData="M9.33 6.119c.024-1.02.515-3.12 2.673-3.12c1.918 0 2.583 1.62 2.673 3.12m-8.415 3.3c.12-.78 1.031-2.604 3.105-2.784c2.098-.08 4.974-.048 5.514.036c.707.063 2.415.768 2.87 2.748c.162 1.02.078 2.46.102 3.3c-.035.84.069 2.543-.096 3.42c-.12.96-.767 2.328-1.654 3.168c-1.318 1.416-4.938 2.904-8.067.144c-1.618-1.56-1.726-3.072-1.846-3.672c-.032-.322-.03-1.903-.024-3.42c-.024-1.313.007-2.578.096-2.94Z"/>
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:pathData="M3.013 12.899H5.95m15.043 0h-2.877m-6.113 3.6v3.78"/>
 </vector>

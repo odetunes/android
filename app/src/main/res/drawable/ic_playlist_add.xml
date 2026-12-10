@@ -1,4 +1,4 @@
-<!-- Material icon "playlist_add" (Apache 2.0), from Android Studio's icon set. -->
+<!-- Hugeicons "play-list-add" (MIT), via Iconify. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,6 +7,13 @@
     android:tint="?android:attr/colorControlNormal"
     android:autoMirrored="true">
   <path
-      android:fillColor="@android:color/white"
-      android:pathData="M14,10H3v2h11V10zM14,6H3v2h11V6zM18,14v-4h-2v4h-4v2h4v4h2v-4h4v-2H18zM3,16h7v-2H3V16z"/>
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineJoin="round"
+      android:pathData="M2 7h19m-4.5-5l-3 5m-4-5l-3 5"/>
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:pathData="M11.5 21c-4.478 0-6.717 0-8.109-1.391c-1.39-1.392-1.39-3.63-1.39-8.109c0-4.478 0-6.718 1.39-8.109C4.783 2 7.021 2 11.501 2c4.477 0 6.717 0 8.108 1.391S21 7.021 21 11.5M14 18h8m-4 4v-8"/>
 </vector>

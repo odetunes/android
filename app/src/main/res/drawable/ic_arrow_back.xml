@@ -1,4 +1,4 @@
-<!-- Material icon "arrow_back" (Apache 2.0), from Android Studio's icon set. -->
+<!-- Hugeicons "arrow-left-02" (MIT), via Iconify. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -7,6 +7,9 @@
     android:tint="?android:attr/colorControlNormal"
     android:autoMirrored="true">
   <path
-      android:fillColor="@android:color/white"
-      android:pathData="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z"/>
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M5.5 12.002H19m-8 6s-6-4.419-6-6s6-6 6-6"/>
 </vector>

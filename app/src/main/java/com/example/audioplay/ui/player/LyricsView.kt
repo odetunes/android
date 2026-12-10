@@ -1,9 +1,13 @@
 package com.example.audioplay.ui.player
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,8 +37,11 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
@@ -147,7 +154,7 @@ fun LyricsCard(lyrics: Lyrics?, player: Player?, modifier: Modifier = Modifier) 
 private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player?) {
     // Without a player (not connected yet), where it was.
     var current by remember(lyrics) { mutableIntStateOf(player?.let { lyrics.lineAt(it.currentPosition) } ?: -1) }
-    // Checked often enough that a line lights up as it starts; only while shown.
+    // Checked only while shown (see TICK_MS).
     LaunchedEffect(lyrics, player) {
         if (player == null) return@LaunchedEffect
         while (true) {
@@ -168,35 +175,63 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player?) {
     }
     LaunchedEffect(current, following) {
         if (!following) return@LaunchedEffect
-        // The current line about a third of the way down.
-        val third = list.layoutInfo.viewportSize.height / 3
-        list.animateScrollToItem(current.coerceAtLeast(0), -third)
+        // The current line about a third of the way down: one smooth glide
+        // when it's on screen, a jump when it's far (a seek, back from a drag).
+        val target = current.coerceAtLeast(0)
+        val anchor = list.layoutInfo.viewportSize.height / 3
+        val shown = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == target }
+        if (shown == null) list.scrollToItem(target, -anchor)
+        else list.animateScrollBy((shown.offset - anchor).toFloat(), tween(SCROLL_MS, easing = FastOutSlowInEasing))
     }
 
+    // Lines grow from their start edge: the left, or the right in right-to-left languages.
+    val growOrigin = TransformOrigin(if (LocalLayoutDirection.current == LayoutDirection.Ltr) 0f else 1f, 0.5f)
     // Lines read as titles: the theme's title style, at the user's text size.
     val lineStyle = MaterialTheme.typography.titleLarge
     LazyColumn(state = list, contentPadding = PaddingValues(vertical = FADE), modifier = Modifier.fillMaxSize()) {
         itemsIndexed(lyrics.lines) { i, line ->
-            val color = when {
-                i == current -> MaterialTheme.colorScheme.onSurface
-                i < current -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PAST_ALPHA)
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            }
-            // The line being sung grows a little, eased in so the change isn't a jump.
-            val grow by animateFloatAsState(if (i == current) CURRENT_SCALE else 1f, label = "lyricGrow")
-            Text(
-                line.text.ifEmpty { "♪" },
-                color = color,
-                style = lineStyle.copy(fontSize = lineStyle.fontSize * grow, lineHeight = lineStyle.lineHeight * grow),
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
+            // The line being sung brightens and grows a little, both eased over
+            // the same time, so a change reads as one movement.
+            val color by animateColorAsState(
+                when {
+                    i == current -> MaterialTheme.colorScheme.onSurface
+                    i < current -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = PAST_ALPHA)
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                tween(CHANGE_MS, easing = FastOutSlowInEasing),
+                label = "lyricColor",
+            )
+            val grow by animateFloatAsState(
+                if (i == current) CURRENT_SCALE else 1f,
+                tween(CHANGE_MS, easing = FastOutSlowInEasing),
+                label = "lyricGrow",
+            )
+            Box(
+                Modifier
                     .fillMaxWidth()
                     .clickable(enabled = player != null) {
                         player?.seekTo(line.timeMs)
                         following = true
                     }
                     .padding(horizontal = 4.dp, vertical = 6.dp),
-            )
+            ) {
+                // Grown in drawing only, from its start edge: the text isn't laid
+                // out again, so it never rewraps and the rows below never move.
+                // Every line wraps short of the edge by as much as it grows.
+                Text(
+                    line.text.ifEmpty { "♪" },
+                    color = color,
+                    style = lineStyle,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .fillMaxWidth(1f / CURRENT_SCALE)
+                        .graphicsLayer {
+                            scaleX = grow
+                            scaleY = grow
+                            transformOrigin = growOrigin
+                        },
+                )
+            }
         }
     }
 }
@@ -204,5 +239,8 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player?) {
 private val FADE = 32.dp
 private const val PAST_ALPHA = 0.45f
 private const val CURRENT_SCALE = 1.1f
-private const val TICK_MS = 200L
+// Often enough that a line lights up with its first word.
+private const val TICK_MS = 50L
+private const val CHANGE_MS = 300
+private const val SCROLL_MS = 500
 private const val RESUME_MS = 3_000L

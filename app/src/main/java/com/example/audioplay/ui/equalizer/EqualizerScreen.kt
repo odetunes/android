@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +49,7 @@ import com.example.audioplay.R
 import com.example.audioplay.playback.eq.EqPreset
 import com.example.audioplay.playback.eq.EqPresets
 import com.example.audioplay.playback.eq.EqSettings
+import com.example.audioplay.ui.common.SmallSwitch
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.NameDialog
@@ -74,7 +74,7 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
     Scaffold(
         topBar = {
             DetailTopBar("Equalizer", null, onBack) {
-                Switch(
+                SmallSwitch(
                     checked = settings.enabled,
                     onCheckedChange = viewModel::setEnabled,
                     modifier = Modifier
