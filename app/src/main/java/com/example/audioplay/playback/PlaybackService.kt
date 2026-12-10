@@ -57,6 +57,7 @@ import com.example.audioplay.widget.WidgetTime
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -67,6 +68,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
  * Owns the player. Runs independently of the UI, so playback continues with
@@ -572,9 +574,10 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * Applies a shuffle or repeat press once the saved playback has loaded.
-     * Loading sets both modes too: a press arriving first (the widget or the
-     * lock screen with the app closed starts the service) would be undone.
+     * Applies a press (shuffle, repeat, the widget's previous and next) once
+     * the saved playback has loaded. A press arriving first (the widget or
+     * the lock screen with the app closed starts the service) would act on
+     * an empty player, or be undone by the loading (it sets both modes too).
      */
     private fun afterRestore(change: () -> Unit) = serviceScope.future {
         restoring?.join()
@@ -582,7 +585,10 @@ class PlaybackService : MediaLibraryService() {
         SessionResult(SessionResult.RESULT_SUCCESS)
     }
 
-    /** Loads the saved playlist (and queue), paused at the saved position. */
+    /**
+     * Loads the saved playlist (and queue), paused at the saved position.
+     * Returns once the session's player shows it (see [awaitSessionPlayer]).
+     */
     // MediaItemsWithStartPosition is @UnstableApi.
     @OptIn(UnstableApi::class)
     private suspend fun restore(player: Player) {
@@ -593,6 +599,31 @@ class PlaybackService : MediaLibraryService() {
         val resumed = resume(saved, player)
         player.setMediaItems(resumed.mediaItems, resumed.startIndex, resumed.startPositionMs)
         player.prepare()
+        awaitSessionPlayer()
+    }
+
+    /**
+     * Waits until the session's player (ScopedPlayer) shows the playlist just
+     * loaded into ExoPlayer. It re-reads ExoPlayer's state only when
+     * ExoPlayer's change events arrive, which ExoPlayer posts for a moment
+     * later: a command sent before then acts on the old, empty playlist
+     * (Next isn't available there, so it's ignored).
+     */
+    private suspend fun awaitSessionPlayer() {
+        val shown = session?.player ?: return
+        fun caughtUp() = shown.mediaItemCount == exo.mediaItemCount && shown.currentMediaItemIndex == exo.currentMediaItemIndex
+        if (caughtUp()) return
+        suspendCancellableCoroutine { done ->
+            val listener = object : Player.Listener {
+                override fun onEvents(player: Player, events: Player.Events) {
+                    if (!caughtUp()) return
+                    shown.removeListener(this)
+                    done.resume(Unit)
+                }
+            }
+            shown.addListener(listener)
+            done.invokeOnCancellation { shown.removeListener(listener) }
+        }
     }
 
     /**
@@ -1058,6 +1089,7 @@ class PlaybackService : MediaLibraryService() {
                 .add(SleepProtocol.CANCEL)
                 .apply { MediaButtons.commands.forEach(::add) }
                 .apply { QueueProtocol.commands.forEach(::add) }
+                .apply { WidgetProtocol.commands.forEach(::add) }
                 .add(SourceProtocol.SET)
                 .add(SearchProtocol.PLAY)
                 .build()
@@ -1098,11 +1130,11 @@ class PlaybackService : MediaLibraryService() {
                 SleepProtocol.CANCEL.customAction -> sleepTimer.cancel()
                 MediaButtons.SHUFFLE_ON.customAction -> return afterRestore { session.player.shuffleModeEnabled = true }
                 MediaButtons.SHUFFLE_OFF.customAction -> return afterRestore { session.player.shuffleModeEnabled = false }
-                // The mode after the active player's own: just after loading, the
-                // session's player (ScopedPlayer) hasn't caught up on it yet.
                 MediaButtons.REPEAT.customAction ->
-                    return afterRestore { session.player.repeatMode = nextRepeatMode(exo.repeatMode) }
+                    return afterRestore { session.player.repeatMode = nextRepeatMode(session.player.repeatMode) }
                 MediaButtons.CLOSE.customAction -> close()
+                WidgetProtocol.PREVIOUS.customAction -> return afterRestore { session.player.seekToPrevious() }
+                WidgetProtocol.NEXT.customAction -> return afterRestore { session.player.seekToNext() }
                 QueueProtocol.CLEAR.customAction -> clearQueue()
                 SourceProtocol.SET.customAction -> pendingSource = args.getString(SourceProtocol.ARG_SOURCE)
                 SearchProtocol.PLAY.customAction -> return playSearch(session, controller, args.getString(SearchProtocol.ARG_QUERY).orEmpty())

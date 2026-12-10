@@ -86,6 +86,7 @@ import com.example.audioplay.MainActivity
 import com.example.audioplay.R
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.playback.MediaButtons
+import com.example.audioplay.playback.WidgetProtocol
 import com.example.audioplay.playback.nextRepeatMode
 import com.example.audioplay.playback.sendCommand
 
@@ -110,12 +111,12 @@ import com.example.audioplay.playback.sendCommand
  * So it can't hold live player state; the playback service writes what to
  * show (WidgetState) and asks for a redraw when it changes.
  *
- * Previous, play and next send media-button presses to Media3's
- * MediaButtonReceiver, the same path a headset button takes. That works with
- * the app closed: Play starts the service and resumes the saved queue
- * (playback resumption). Media buttons have no shuffle or repeat, so those
- * send the player's own commands, as the lock screen's buttons do
- * ([PlayerCommand]).
+ * Play/pause sends a headset's play/pause press to Media3's
+ * MediaButtonReceiver. That works with the app closed: it starts the service,
+ * which resumes the saved queue (playback resumption). The receiver passes on
+ * only play keys (Android 8+), so previous, next, shuffle and repeat send the
+ * service commands instead ([PlayerCommand]), which it applies once the saved
+ * queue has loaded.
  */
 class PlayerWidget : GlanceAppWidget() {
 
@@ -283,9 +284,9 @@ class PlayerWidget : GlanceAppWidget() {
                 if (time != null) TimeText(context, time, ink) else Artist(context, song, ink)
             }
             if (withModes) ShuffleButton(context, song, ink)
-            MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+            SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
             PlayButton(context, song, size = 46.dp, iconSize = 24.dp)
-            MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+            SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             if (withModes) RepeatButton(context, song, ink)
         }
     }
@@ -310,11 +311,11 @@ class PlayerWidget : GlanceAppWidget() {
                 SongText(context, song, time, ink)
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
-                MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(GlanceModifier.defaultWeight())
                 PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(GlanceModifier.defaultWeight())
-                MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             }
         }
     }
@@ -341,11 +342,11 @@ class PlayerWidget : GlanceAppWidget() {
                 val gap = GlanceModifier.width(10.dp)
                 ShuffleButton(context, song, ink)
                 Spacer(gap)
-                MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(gap)
                 PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(gap)
-                MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
                 Spacer(gap)
                 RepeatButton(context, song, ink)
             }
@@ -379,11 +380,11 @@ class PlayerWidget : GlanceAppWidget() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = GlanceModifier.fillMaxWidth().height(LARGE_PLAY),
             ) {
-                MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
                 PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
-                MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             }
             Row(
                 verticalAlignment = Alignment.Top,
@@ -498,7 +499,9 @@ class PlayerWidget : GlanceAppWidget() {
             modifier = GlanceModifier
                 .size(size)
                 .background(ImageProvider(R.drawable.widget_circle), colorFilter = ColorFilter.tint(GlanceTheme.colors.primary))
-                .clickable(mediaKey(context, if (playing) KeyEvent.KEYCODE_MEDIA_PAUSE else KeyEvent.KEYCODE_MEDIA_PLAY)),
+                // The player's own play/pause, not the one drawn: a drawing
+                // that is behind never sends the wrong one.
+                .clickable(mediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)),
         ) {
             Image(
                 provider = ImageProvider(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
@@ -510,10 +513,10 @@ class PlayerWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun MediaKey(context: Context, @DrawableRes icon: Int, label: Int, keyCode: Int, ink: Ink) {
+    private fun SkipButton(context: Context, @DrawableRes icon: Int, label: Int, command: SessionCommand, ink: Ink) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = GlanceModifier.size(40.dp).clickable(mediaKey(context, keyCode)),
+            modifier = GlanceModifier.size(40.dp).clickable(playerCommand(command)),
         ) {
             Image(
                 provider = ImageProvider(icon),
@@ -567,7 +570,7 @@ class PlayerWidget : GlanceAppWidget() {
             contentAlignment = Alignment.Center,
             modifier = GlanceModifier
                 .size(MODE_BUTTON)
-                .clickable(actionRunCallback<PlayerCommand>(actionParametersOf(PlayerCommand.ACTION to command.customAction))),
+                .clickable(playerCommand(command)),
         ) {
             Image(
                 provider = ImageProvider(icon),
@@ -587,6 +590,10 @@ class PlayerWidget : GlanceAppWidget() {
             }
         }
     }
+
+    /** A press sending the service [command], through [PlayerCommand]. */
+    private fun playerCommand(command: SessionCommand): Action =
+        actionRunCallback<PlayerCommand>(actionParametersOf(PlayerCommand.ACTION to command.customAction))
 
     /** A media-button press, as a headset button sends it (see [mediaButton]). */
     private fun mediaKey(context: Context, keyCode: Int): Action = actionSendBroadcast(mediaButton(context, keyCode))
@@ -759,9 +766,9 @@ private const val TIME_SIZE = 13f
 private const val SMALL_TIME_SIZE = 12f
 
 /**
- * A shuffle or repeat press: sends the player's own command (MediaButtons),
- * starting the playback service if it isn't running. The service applies it
- * once the saved queue has loaded, then redraws the widget.
+ * A previous, next, shuffle or repeat press: sends the service its command
+ * (WidgetProtocol, MediaButtons), starting it if it isn't running. The
+ * service applies it once the saved queue has loaded, then redraws the widget.
  */
 class PlayerCommand : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
