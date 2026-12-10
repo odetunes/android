@@ -530,6 +530,22 @@
 <string name="widget_nothing_playing">Nothing playing</string>
 <!-- %1$s: the app's name -->
 <string name="widget_tap_to_open">Tap to open %1$s</string>
+<!-- Home screen widget: its settings screen (per widget, opened when it's added and from its long-press menu) -->
+<string name="widget_settings_title">Widget settings</string>
+<!-- The widget drawn as it will look, at the top of its settings screen -->
+<string name="widget_settings_preview">Preview</string>
+<!-- Slider: how solid the widget's background is, shown with a percentage -->
+<string name="widget_settings_background">Background</string>
+<string name="widget_settings_background_summary">How solid the cover or colour behind the buttons is</string>
+<!-- Choice between the two below -->
+<string name="widget_settings_shape">Shape</string>
+<string name="widget_settings_shape_summary">Round: a pill, or a circle when 2 × 2</string>
+<string name="widget_shape_rounded">Rounded</string>
+<!-- A pill, or a circle at 2 x 2 cells -->
+<string name="widget_shape_round">Round</string>
+<!-- Switch: the song's elapsed time and length, e.g. 01:23 / 03:45 -->
+<string name="widget_settings_live_time">Live time</string>
+<string name="widget_settings_live_time_summary">Shows how far into the song, counting while it plays</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

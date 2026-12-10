@@ -407,6 +407,16 @@
     <!-- Home screen widget -->
     <string name="widget_nothing_playing">Không có gì đang phát</string>
     <string name="widget_tap_to_open">Nhấn để mở %1$s</string>
+    <string name="widget_settings_title">Cài đặt tiện ích</string>
+    <string name="widget_settings_preview">Xem trước</string>
+    <string name="widget_settings_background">Nền</string>
+    <string name="widget_settings_background_summary">Độ đậm của ảnh bìa hoặc màu phía sau các nút</string>
+    <string name="widget_settings_shape">Hình dạng</string>
+    <string name="widget_settings_shape_summary">Tròn: hình viên thuốc, hoặc hình tròn khi 2 × 2</string>
+    <string name="widget_shape_rounded">Bo góc</string>
+    <string name="widget_shape_round">Tròn</string>
+    <string name="widget_settings_live_time">Thời gian trực tiếp</string>
+    <string name="widget_settings_live_time_summary">Hiện vị trí trong bài hát, chạy theo khi đang phát</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <string name="shell_library_read_failed">Không thể đọc thư viện nhạc.</string>

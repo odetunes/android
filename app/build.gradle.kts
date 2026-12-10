@@ -90,6 +90,8 @@ dependencies {
     implementation(libs.haze.blur)
     // Home-screen widget, written in Compose style (Glance turns it into RemoteViews).
     implementation(libs.androidx.glance.appwidget)
+    // Background jobs that survive the app closing (the widget preview's retry).
+    implementation(libs.androidx.work.runtime)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(platform(libs.androidx.compose.bom))

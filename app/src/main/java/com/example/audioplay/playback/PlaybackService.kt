@@ -53,6 +53,7 @@ import com.example.audioplay.playback.library.PlaylistRef
 import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.widget.WidgetSong
 import com.example.audioplay.widget.WidgetState
+import com.example.audioplay.widget.WidgetTime
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -151,6 +152,9 @@ class PlaybackService : MediaLibraryService() {
     /** Timers and delays that belong to this service; cancelled when it stops. */
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + logBackgroundFailures(TAG))
     private var queueSaveJob: Job? = null
+
+    /** Loading the saved playback at start-up (see [afterRestore]). */
+    private var restoring: Job? = null
     private var tickJob: Job? = null
 
     /** The playlist, list and anchor as last saved, so unchanged ones aren't rewritten. */
@@ -195,7 +199,7 @@ class PlaybackService : MediaLibraryService() {
             .build()
         publishExtras()
 
-        serviceScope.launch { restore(player) }
+        restoring = serviceScope.launch { restore(player) }
         serviceScope.launch { dropMissingSongs() }
         // The system controls' two buttons, as chosen in Settings.
         serviceScope.launch {
@@ -532,7 +536,8 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Tells the home-screen widget what's playing. It only redraws when
-     * something it shows changed (not on every position tick).
+     * something it shows changed (not on every position tick: while playing
+     * at normal speed, its live time counts by itself from here).
      */
     @OptIn(UnstableApi::class)
     private fun updateWidget(player: Player) {
@@ -545,9 +550,33 @@ class PlaybackService : MediaLibraryService() {
                 uri = it.requestMetadata.mediaUri,
                 // What the play/pause button would show: "ended" counts as not playing.
                 playing = !Util.shouldShowPlayButton(player),
+                shuffle = player.shuffleModeEnabled,
+                repeatMode = player.repeatMode,
+                time = widgetTime(player),
             )
         }
         WidgetState.show(this, song, app.appScope)
+    }
+
+    private fun widgetTime(player: Player): WidgetTime {
+        val counting = player.isPlaying && player.playbackParameters.speed == 1f
+        return WidgetTime(
+            position = player.currentPosition,
+            readAt = if (counting) SystemClock.elapsedRealtime() else 0,
+            duration = player.duration,
+            counting = counting,
+        )
+    }
+
+    /**
+     * Applies a shuffle or repeat press once the saved playback has loaded.
+     * Loading sets both modes too: a press arriving first (the widget or the
+     * lock screen with the app closed starts the service) would be undone.
+     */
+    private fun afterRestore(change: () -> Unit) = serviceScope.future {
+        restoring?.join()
+        change()
+        SessionResult(SessionResult.RESULT_SUCCESS)
     }
 
     /** Loads the saved playlist (and queue), paused at the saved position. */
@@ -834,6 +863,12 @@ class PlaybackService : MediaLibraryService() {
                     Player.EVENT_PLAY_WHEN_READY_CHANGED,
                     Player.EVENT_PLAYBACK_STATE_CHANGED,
                     Player.EVENT_TIMELINE_CHANGED,
+                    Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
+                    Player.EVENT_REPEAT_MODE_CHANGED,
+                    // The live time: it starts or stops counting, or jumps.
+                    Player.EVENT_IS_PLAYING_CHANGED,
+                    Player.EVENT_POSITION_DISCONTINUITY,
+                    Player.EVENT_PLAYBACK_PARAMETERS_CHANGED,
                 )
             ) {
                 updateWidget(player)
@@ -1040,10 +1075,12 @@ class PlaybackService : MediaLibraryService() {
                         sleepTimer.startMinutes(args.getInt(SleepProtocol.ARG_MINUTES).coerceAtLeast(1))
                     }
                 SleepProtocol.CANCEL.customAction -> sleepTimer.cancel()
-                MediaButtons.SHUFFLE_ON.customAction -> session.player.shuffleModeEnabled = true
-                MediaButtons.SHUFFLE_OFF.customAction -> session.player.shuffleModeEnabled = false
+                MediaButtons.SHUFFLE_ON.customAction -> return afterRestore { session.player.shuffleModeEnabled = true }
+                MediaButtons.SHUFFLE_OFF.customAction -> return afterRestore { session.player.shuffleModeEnabled = false }
+                // The mode after the active player's own: just after loading, the
+                // session's player (ScopedPlayer) hasn't caught up on it yet.
                 MediaButtons.REPEAT.customAction ->
-                    session.player.repeatMode = nextRepeatMode(session.player.repeatMode)
+                    return afterRestore { session.player.repeatMode = nextRepeatMode(exo.repeatMode) }
                 MediaButtons.CLOSE.customAction -> close()
                 QueueProtocol.CLEAR.customAction -> clearQueue()
                 SourceProtocol.SET.customAction -> pendingSource = args.getString(SourceProtocol.ARG_SOURCE)

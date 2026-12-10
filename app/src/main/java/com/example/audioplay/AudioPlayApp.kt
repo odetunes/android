@@ -1,6 +1,7 @@
 package com.example.audioplay
 
 import android.app.Application
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageManager
@@ -21,6 +22,7 @@ import com.example.audioplay.data.SongArtFetcher
 import com.example.audioplay.data.SongRepository
 import com.example.audioplay.data.StoragePaths
 import com.example.audioplay.data.db.AppDatabase
+import com.example.audioplay.widget.WidgetPreview
 import com.example.audioplay.widget.WidgetState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +63,14 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
         // left by one that was killed (onDestroy never ran), so the widget
         // would keep showing Pause.
         WidgetState.showStopped(this, appScope)
+        WidgetPreview.refresh(this, appScope)
         appScope.launch { playlistRepository.deleteUnusedCovers() }
+    }
+
+    /** The phone's or the app's language may have changed: the widget preview's text with it. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        WidgetPreview.refresh(this, appScope)
     }
 
     /** The app-wide image loader (Coil asks for it on first use). */

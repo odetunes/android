@@ -503,6 +503,16 @@
     <string name="widget_nothing_playing">Tidak ada yang diputar</string>
     <!-- %1$s: the app's name -->
     <string name="widget_tap_to_open">Ketuk untuk membuka %1$s</string>
+    <string name="widget_settings_title">Setelan widget</string>
+    <string name="widget_settings_preview">Pratinjau</string>
+    <string name="widget_settings_background">Latar belakang</string>
+    <string name="widget_settings_background_summary">Seberapa pekat sampul atau warna di belakang tombol</string>
+    <string name="widget_settings_shape">Bentuk</string>
+    <string name="widget_settings_shape_summary">Bulat: pil, atau lingkaran saat 2 × 2</string>
+    <string name="widget_shape_rounded">Sudut membulat</string>
+    <string name="widget_shape_round">Bulat</string>
+    <string name="widget_settings_live_time">Waktu langsung</string>
+    <string name="widget_settings_live_time_summary">Menampilkan posisi lagu, terus berjalan saat diputar</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

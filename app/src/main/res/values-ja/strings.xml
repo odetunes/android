@@ -502,6 +502,16 @@
     <string name="widget_nothing_playing">再生中の曲はありません</string>
     <!-- %1$s: the app's name -->
     <string name="widget_tap_to_open">タップして %1$s を開く</string>
+    <string name="widget_settings_title">ウィジェットの設定</string>
+    <string name="widget_settings_preview">プレビュー</string>
+    <string name="widget_settings_background">背景</string>
+    <string name="widget_settings_background_summary">ボタンの後ろのカバー画像や色の濃さ</string>
+    <string name="widget_settings_shape">形</string>
+    <string name="widget_settings_shape_summary">丸形：ピル形、2 × 2 では円形</string>
+    <string name="widget_shape_rounded">角丸</string>
+    <string name="widget_shape_round">丸形</string>
+    <string name="widget_settings_live_time">再生時間</string>
+    <string name="widget_settings_live_time_summary">曲の再生位置を表示し、再生中は進みます</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

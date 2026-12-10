@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A circle for the widget's play button and on/off dots; tinted where used,
+     so it takes the theme's colour (a widget can't round corners before Android 12). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@android:color/white" />
+</shape>

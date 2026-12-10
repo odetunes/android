@@ -565,6 +565,16 @@
     <string name="widget_nothing_playing">لا شيء قيد التشغيل</string>
     <!-- %1$s: the app's name -->
     <string name="widget_tap_to_open">انقر لفتح %1$s</string>
+    <string name="widget_settings_title">إعدادات الأداة</string>
+    <string name="widget_settings_preview">معاينة</string>
+    <string name="widget_settings_background">الخلفية</string>
+    <string name="widget_settings_background_summary">مدى عتامة الغلاف أو اللون خلف الأزرار</string>
+    <string name="widget_settings_shape">الشكل</string>
+    <string name="widget_settings_shape_summary">دائري: شكل كبسولة، أو دائرة عند ‎2 × 2</string>
+    <string name="widget_shape_rounded">حواف مستديرة</string>
+    <string name="widget_shape_round">دائري</string>
+    <string name="widget_settings_live_time">الوقت المباشر</string>
+    <string name="widget_settings_live_time_summary">يعرض موضع الأغنية، ويتقدّم أثناء تشغيلها</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

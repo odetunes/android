@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's live time while a song plays: a Chronometer counts the
+     seconds itself, in the launcher, so the app never redraws the widget to
+     move it. Glance has no counting text; PlayerWidget sets its start, its
+     format (the song's length after the count) and, over a cover, its colour. -->
+<Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_time"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:maxLines="1"
+    android:textColor="@color/widget_on_surface_variant"
+    android:textSize="13sp" />

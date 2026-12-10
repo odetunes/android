@@ -530,6 +530,16 @@
 <string name="widget_nothing_playing">Çalan bir şey yok</string>
 <!-- %1$s: the app's name -->
 <string name="widget_tap_to_open">%1$s uygulamasını açmak için dokunun</string>
+<string name="widget_settings_title">Widget ayarları</string>
+<string name="widget_settings_preview">Önizleme</string>
+<string name="widget_settings_background">Arka plan</string>
+<string name="widget_settings_background_summary">Düğmelerin arkasındaki kapağın veya rengin ne kadar opak olduğu</string>
+<string name="widget_settings_shape">Şekil</string>
+<string name="widget_settings_shape_summary">Yuvarlak: hap biçimi, 2 × 2 iken daire</string>
+<string name="widget_shape_rounded">Köşeleri yuvarlak</string>
+<string name="widget_shape_round">Yuvarlak</string>
+<string name="widget_settings_live_time">Canlı süre</string>
+<string name="widget_settings_live_time_summary">Şarkının neresinde olduğunu gösterir, çalarken ilerler</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

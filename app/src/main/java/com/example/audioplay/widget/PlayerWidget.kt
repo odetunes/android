@@ -4,9 +4,38 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Bundle
 import android.view.KeyEvent
+import android.text.TextPaint
+import android.text.format.DateUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.widget.RemoteViews
+import androidx.annotation.ColorInt
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.currentState
+import androidx.glance.layout.height
+import androidx.glance.layout.width
+import androidx.glance.layout.wrapContentHeight
+import androidx.glance.text.TextAlign
+import androidx.media3.common.C
+import kotlin.math.sqrt
+import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
@@ -16,28 +45,39 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
+import androidx.glance.action.Action
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
+import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionSendBroadcast
-import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
-import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaButtonReceiver
+import androidx.media3.session.SessionCommand
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -45,103 +85,492 @@ import coil3.toBitmap
 import com.example.audioplay.MainActivity
 import com.example.audioplay.R
 import com.example.audioplay.data.SongArt
+import com.example.audioplay.playback.MediaButtons
+import com.example.audioplay.playback.nextRepeatMode
+import com.example.audioplay.playback.sendCommand
 
 /**
- * The home-screen widget: cover, title and artist, and previous /
- * play-pause / next. Tapping the cover or title opens the app.
+ * The home-screen widget: the song's cover filling the background, its title
+ * and artist, and the player's buttons. Tapping anywhere but a button opens
+ * the app.
+ *
+ * One widget, several layouts by its size on the home screen ([Layout]):
+ * - one cell tall and wide enough: shuffle, previous, play, next, repeat;
+ * - one cell tall but narrower (2 x 1, 3 x 1): previous, play, next;
+ * - two cells tall but narrow (2 x 2): shuffle and repeat in the top
+ *   corners, the title above previous, play and next; with the round shape,
+ *   a circle instead, play at its centre;
+ * - two cells tall and wide (4 x 2): the title above all five buttons.
+ *
+ * Each widget has its own look ([WidgetLook], set on its settings screen):
+ * how solid its background is, its shape, and a live time.
  *
  * Glance lets it be written like Compose, but it isn't drawn by the app: it
  * becomes RemoteViews, a description the launcher draws in its own process.
  * So it can't hold live player state; the playback service writes what to
  * show (WidgetState) and asks for a redraw when it changes.
  *
- * The buttons send media-button presses to Media3's MediaButtonReceiver, the
- * same path a headset button takes. That works with the app closed: Play
- * starts the service and resumes the saved queue (playback resumption).
+ * Previous, play and next send media-button presses to Media3's
+ * MediaButtonReceiver, the same path a headset button takes. That works with
+ * the app closed: Play starts the service and resumes the saved queue
+ * (playback resumption). Media buttons have no shuffle or repeat, so those
+ * send the player's own commands, as the lock screen's buttons do
+ * ([PlayerCommand]).
  */
 class PlayerWidget : GlanceAppWidget() {
 
+    // Drawn for the widget's exact size, so the layout follows [Layout]'s rule
+    // on every launcher. (Given a few fixed sizes instead, launchers differ in
+    // which one they pick: some take the closest, not the largest that fits.)
+    override val sizeMode = SizeMode.Exact
+
+    // The widget list's picture: one per layout; the launcher shows the one
+    // for the size it previews (the default 4 x 1).
+    override val previewSizeMode = SizeMode.Responsive(Layout.entries.map { it.example }.toSet())
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // Loaded before drawing: Glance content can't wait for images.
-        val song = WidgetState.read(context)
-        val art = song?.uri?.let { loadArt(context, song.key, it) }
+        // The first drawing has its cover from the start: loaded before it.
+        val first = WidgetState.read(context)
+        val firstCover = Cover(first?.key, first?.uri?.let { loadArt(context, first.key, it) })
         provideContent {
-            GlanceTheme { Content(context, song, art) }
+            val look = WidgetLook.from(currentState<Preferences>())
+            val song by remember { WidgetState.updates(context) }.collectAsState(first)
+            var cover by remember { mutableStateOf(firstCover) }
+            LaunchedEffect(song?.key) {
+                val now = song
+                if (now?.key != cover.key) cover = Cover(now?.key, now?.uri?.let { loadArt(context, now.key, it) })
+            }
+            // Another song's cover is never shown: none until this one's has loaded.
+            val art = cover.art.takeIf { cover.key == song?.key }
+            GlanceTheme { Content(context, song, art, look) }
+        }
+    }
+
+    /** A loaded cover and the song it's for. */
+    private class Cover(val key: String?, val art: Bitmap?)
+
+    /**
+     * The widget's picture in the launcher's widget list (Android 15+; sent by
+     * WidgetPreview): the widget itself, as it looks with nothing playing.
+     */
+    override suspend fun providePreview(context: Context, widgetCategory: Int) {
+        provideContent {
+            GlanceTheme { Content(context, song = null, art = null, look = WidgetLook()) }
         }
     }
 
     @Composable
-    private fun Content(context: Context, song: WidgetSong?, art: Bitmap?) {
-        val openApp = actionStartActivity<MainActivity>()
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = GlanceModifier
-                .fillMaxSize()
-                .background(GlanceTheme.colors.widgetBackground)
-                .cornerRadius(16.dp)
-                .padding(8.dp),
-        ) {
-            val cover = if (art != null) ImageProvider(art) else ImageProvider(R.drawable.ic_music_note)
+    private fun Content(context: Context, song: WidgetSong?, art: Bitmap?, look: WidgetLook) {
+        val size = LocalSize.current
+        val layout = Layout.of(size)
+        val circle = layout == Layout.SQUARE && look.isRound
+        // The circle: the largest the widget's cell holds, in its middle.
+        val diameter = min(size.width, size.height)
+        val frame = if (circle) DpSize(diameter, diameter) else size
+        val outline = Outline(
+            height = frame.height,
+            // Round: a pill (ends of half its height), or the circle.
+            radius = if (look.isRound) min(frame.width, frame.height) / 2 else CORNER_RADIUS,
+        )
+        val ink = if (art != null) Ink.onCover() else Ink.onTheme()
+        val time = song?.time?.takeIf { look.liveTime }
+        Box(contentAlignment = Alignment.Center, modifier = GlanceModifier.fillMaxSize()) {
             Box(
-                contentAlignment = Alignment.Center,
                 modifier = GlanceModifier
-                    .size(48.dp)
-                    .cornerRadius(8.dp)
-                    .background(GlanceTheme.colors.secondaryContainer)
-                    .clickable(openApp),
+                    .run { if (circle) size(diameter) else fillMaxSize() }
+                    .cornerRadius(outline.radius)
+                    .clickable(actionStartActivity<MainActivity>()),
+            ) {
+                Background(
+                    art = art,
+                    alpha = look.opacity / 100f,
+                    shade = when {
+                        circle -> R.drawable.widget_shade_flat
+                        layout.tall -> R.drawable.widget_shade_square
+                        else -> R.drawable.widget_shade_row
+                    },
+                    note = when {
+                        circle -> NotePlace(Alignment.Center, diameter * 0.6f, 0.dp)
+                        layout.tall -> NotePlace(Alignment.TopEnd, 130.dp, 0.dp)
+                        // In the row, between the title and the buttons.
+                        else -> NotePlace(Alignment.CenterEnd, 96.dp, 120.dp)
+                    },
+                )
+                when {
+                    circle -> CircleLayout(context, song, time, ink, outline)
+                    layout == Layout.SQUARE -> SquareLayout(context, song, time, ink, outline)
+                    layout == Layout.LARGE -> LargeLayout(context, song, time, ink, outline)
+                    else -> RowLayout(context, song, time, ink, outline, withModes = layout == Layout.ROW)
+                }
+            }
+        }
+    }
+
+    /** Where the faint music note goes when there's no cover. */
+    private class NotePlace(val alignment: Alignment, val size: Dp, val endPadding: Dp)
+
+    /**
+     * The cover under its shade, or with no cover the theme's colour and a
+     * large, faint music note; all faded to [alpha], the widget's opacity
+     * setting (the text and buttons stay solid).
+     */
+    @Composable
+    private fun Background(art: Bitmap?, alpha: Float, @DrawableRes shade: Int, note: NotePlace) {
+        if (alpha == 0f) return
+        if (art != null) {
+            Image(
+                provider = ImageProvider(art),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                alpha = alpha,
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+            // Darkens the cover so the white text and buttons read on any cover.
+            Image(
+                provider = ImageProvider(shade),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                alpha = alpha,
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+        } else {
+            Image(
+                provider = ImageProvider(R.drawable.widget_fill),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                alpha = alpha,
+                colorFilter = ColorFilter.tint(GlanceTheme.colors.widgetBackground),
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+            Box(
+                contentAlignment = note.alignment,
+                modifier = GlanceModifier.fillMaxSize().padding(end = note.endPadding),
             ) {
                 Image(
-                    provider = cover,
+                    provider = ImageProvider(R.drawable.ic_music_note),
                     contentDescription = null,
-                    colorFilter = if (art == null) ColorFilter.tint(GlanceTheme.colors.onSecondaryContainer) else null,
-                    modifier = GlanceModifier.size(if (art != null) 48.dp else 28.dp),
+                    alpha = 0.1f * alpha,
+                    colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface),
+                    modifier = GlanceModifier.size(note.size),
                 )
             }
-            Spacer(GlanceModifier.width(10.dp))
-            Column(GlanceModifier.defaultWeight().clickable(openApp)) {
-                Text(
-                    song?.title?.ifEmpty { null } ?: context.getString(R.string.widget_nothing_playing),
-                    maxLines = 1,
-                    style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
-                )
-                Text(
-                    song?.artist ?: if (song == null) context.getString(R.string.widget_tap_to_open, context.getString(R.string.app_name)) else context.getString(R.string.unknown_artist),
-                    maxLines = 1,
-                    style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
-                )
-            }
-            Control(context, R.drawable.ic_skip_previous, context.getString(R.string.action_previous), KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-            if (song?.playing == true) {
-                Control(context, R.drawable.ic_pause, context.getString(R.string.action_pause), KeyEvent.KEYCODE_MEDIA_PAUSE)
-            } else {
-                Control(context, R.drawable.ic_play, context.getString(R.string.action_play), KeyEvent.KEYCODE_MEDIA_PLAY)
-            }
-            Control(context, R.drawable.ic_skip_next, context.getString(R.string.action_next), KeyEvent.KEYCODE_MEDIA_NEXT)
-        }
-    }
-
-    @Composable
-    private fun Control(context: Context, icon: Int, label: String, keyCode: Int) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = GlanceModifier
-                .size(44.dp)
-                .cornerRadius(22.dp)
-                .clickable(actionSendBroadcast(mediaButton(context, keyCode))),
-        ) {
-            Image(
-                provider = ImageProvider(icon),
-                contentDescription = label,
-                colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface),
-                modifier = GlanceModifier.size(28.dp),
-            )
         }
     }
 
     /**
+     * One row; [withModes]: shuffle and repeat around the main buttons. With
+     * the live time on, it takes the artist's line.
+     */
+    @Composable
+    private fun RowLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline, withModes: Boolean) {
+        // The text, in the middle of the height; it moves in from a rounded
+        // outline. (The buttons' icons sit well inside their touch areas, so
+        // the outline never reaches them.)
+        val textHeight = lineHeight(context, TITLE_SIZE) + lineHeight(context, if (time != null) TIME_SIZE else ARTIST_SIZE)
+        val textTop = (outline.height - textHeight) / 2
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = GlanceModifier.fillMaxSize().padding(start = 18.dp + outline.cutInto(textTop, textTop + textHeight), end = 8.dp),
+        ) {
+            Column(GlanceModifier.defaultWeight()) {
+                Title(context, song, ink)
+                if (time != null) TimeText(context, time, ink) else Artist(context, song, ink)
+            }
+            if (withModes) ShuffleButton(context, song, ink)
+            MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+            PlayButton(context, song, size = 46.dp, iconSize = 24.dp)
+            MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+            if (withModes) RepeatButton(context, song, ink)
+        }
+    }
+
+    /** Shuffle and repeat in the top corners; the title above the main buttons. */
+    @Composable
+    private fun SquareLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
+        val bottomPadding = 12.dp
+        val textGap = 8.dp
+        val textBottom = outline.height - bottomPadding - LARGE_PLAY - textGap
+        val cut = outline.cutInto(textBottom - textHeight(context, time), textBottom)
+        Column(GlanceModifier.fillMaxSize().padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = bottomPadding)) {
+            Row(GlanceModifier.fillMaxWidth()) {
+                ShuffleButton(context, song, ink)
+                Spacer(GlanceModifier.defaultWeight())
+                RepeatButton(context, song, ink)
+            }
+            Column(
+                verticalAlignment = Alignment.Bottom,
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(start = 6.dp + cut, end = 6.dp + cut, bottom = textGap),
+            ) {
+                SongText(context, song, time, ink)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
+                MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+                Spacer(GlanceModifier.defaultWeight())
+                PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                Spacer(GlanceModifier.defaultWeight())
+                MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+            }
+        }
+    }
+
+    /** The title above all five buttons, in one row around play. */
+    @Composable
+    private fun LargeLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
+        val bottomPadding = 14.dp
+        val textGap = 10.dp
+        val textBottom = outline.height - bottomPadding - LARGE_PLAY - textGap
+        val cut = outline.cutInto(textBottom - textHeight(context, time), textBottom)
+        Column(GlanceModifier.fillMaxSize().padding(start = 18.dp + cut, top = 16.dp, end = 14.dp + cut, bottom = bottomPadding)) {
+            Column(
+                verticalAlignment = Alignment.Bottom,
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(bottom = textGap),
+            ) {
+                SongText(context, song, time, ink)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = GlanceModifier.fillMaxWidth(),
+            ) {
+                val gap = GlanceModifier.width(10.dp)
+                ShuffleButton(context, song, ink)
+                Spacer(gap)
+                MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+                Spacer(gap)
+                PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                Spacer(gap)
+                MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+                Spacer(gap)
+                RepeatButton(context, song, ink)
+            }
+        }
+    }
+
+    /**
+     * The circle: previous, play and next across the middle, play at the
+     * exact centre; the title above and shuffle and repeat below, as far from
+     * it on each side. With the live time on, it goes under the title.
+     */
+    @Composable
+    private fun CircleLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
+        val centre = outline.height / 2
+        // From the centre: the play button's edge, then the gap, then the text.
+        val textBottom = centre - LARGE_PLAY / 2 - CIRCLE_GAP
+        val timeTop = textBottom - if (time != null) lineHeight(context, SMALL_TIME_SIZE) else 0.dp
+        val titleTop = timeTop - lineHeight(context, TITLE_SIZE)
+        Column(GlanceModifier.fillMaxSize()) {
+            // The two halves around the middle row take equal shares of the
+            // rest, so the middle row sits at the centre.
+            Column(
+                verticalAlignment = Alignment.Bottom,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(bottom = CIRCLE_GAP),
+            ) {
+                // Each line as wide as the circle is at its height.
+                Title(context, song, ink, centred = true, modifier = GlanceModifier.padding(horizontal = CIRCLE_TEXT_MARGIN + outline.cutInto(titleTop, timeTop)))
+                if (time != null) {
+                    TimeText(context, time, ink, small = true, modifier = GlanceModifier.padding(horizontal = CIRCLE_TEXT_MARGIN + outline.cutInto(timeTop, textBottom)))
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = GlanceModifier.fillMaxWidth().height(LARGE_PLAY),
+            ) {
+                MediaKey(context, R.drawable.ic_skip_previous, R.string.action_previous, KeyEvent.KEYCODE_MEDIA_PREVIOUS, ink)
+                Spacer(GlanceModifier.width(4.dp))
+                PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                Spacer(GlanceModifier.width(4.dp))
+                MediaKey(context, R.drawable.ic_skip_next, R.string.action_next, KeyEvent.KEYCODE_MEDIA_NEXT, ink)
+            }
+            Row(
+                verticalAlignment = Alignment.Top,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                // As far below as the title is above: measured to the icons,
+                // which sit in the middle of their touch areas.
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(top = CIRCLE_GAP - (MODE_BUTTON - MODE_ICON) / 2),
+            ) {
+                ShuffleButton(context, song, ink)
+                Spacer(GlanceModifier.width(16.dp))
+                RepeatButton(context, song, ink)
+            }
+        }
+    }
+
+    /** The title, the artist, and (on) the live time under them. */
+    @Composable
+    private fun SongText(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink) {
+        Title(context, song, ink)
+        Artist(context, song, ink)
+        if (time != null) TimeText(context, time, ink)
+    }
+
+    /** How tall [SongText] is. */
+    private fun textHeight(context: Context, time: WidgetTime?) =
+        lineHeight(context, TITLE_SIZE) + lineHeight(context, ARTIST_SIZE) + if (time != null) lineHeight(context, TIME_SIZE) else 0.dp
+
+    /** The song's title; with nothing loaded, says so. */
+    @Composable
+    private fun Title(context: Context, song: WidgetSong?, ink: Ink, centred: Boolean = false, modifier: GlanceModifier = GlanceModifier) {
+        Text(
+            song?.title?.ifEmpty { null } ?: context.getString(R.string.widget_nothing_playing),
+            maxLines = 1,
+            style = TextStyle(
+                color = ink.text,
+                fontSize = TITLE_SIZE.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = if (centred) TextAlign.Center else TextAlign.Start,
+            ),
+            modifier = modifier.fillMaxWidth(),
+        )
+    }
+
+    /** The song's artist; with nothing loaded, how to start. */
+    @Composable
+    private fun Artist(context: Context, song: WidgetSong?, ink: Ink) {
+        Text(
+            song?.artist ?: if (song == null) context.getString(R.string.widget_tap_to_open, context.getString(R.string.app_name)) else context.getString(R.string.unknown_artist),
+            maxLines = 1,
+            style = TextStyle(color = ink.secondary, fontSize = ARTIST_SIZE.sp),
+        )
+    }
+
+    /**
+     * How far into the song, and its length ("01:23 / 03:45"). While it plays
+     * at normal speed, a Chronometer (layout/widget_time) counts on by itself;
+     * otherwise (paused, another speed) the time is written as it was last
+     * read, and the service redraws the widget at each change.
+     */
+    @Composable
+    private fun TimeText(context: Context, time: WidgetTime, ink: Ink, small: Boolean = false, modifier: GlanceModifier = GlanceModifier) {
+        val size = if (small) SMALL_TIME_SIZE else TIME_SIZE
+        // The same format both ways: the Chronometer's count is its "%s".
+        val format = if (time.duration == C.TIME_UNSET) "%s" else "%s / ${DateUtils.formatElapsedTime(time.duration / 1000)}"
+        if (time.counting) {
+            val views = RemoteViews(context.packageName, R.layout.widget_time).apply {
+                // It shows the time since its base: the moment the song was at 0.
+                setChronometer(R.id.widget_time, time.readAt - time.position, format, true)
+                setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, size)
+                if (small) setInt(R.id.widget_time, "setGravity", Gravity.CENTER_HORIZONTAL)
+                ink.timeColor?.let { setTextColor(R.id.widget_time, it) }
+            }
+            // Its own height, as a Text has (a plain view here fills the height it's given).
+            AndroidRemoteViews(views, modifier.fillMaxWidth().wrapContentHeight())
+        } else {
+            Text(
+                format.format(DateUtils.formatElapsedTime(time.position / 1000)),
+                maxLines = 1,
+                style = TextStyle(color = ink.secondary, fontSize = size.sp, textAlign = if (small) TextAlign.Center else TextAlign.Start),
+                modifier = modifier.fillMaxWidth(),
+            )
+        }
+    }
+
+    @Composable
+    private fun PlayButton(context: Context, song: WidgetSong?, size: Dp, iconSize: Dp) {
+        val playing = song?.playing == true
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = GlanceModifier
+                .size(size)
+                .background(ImageProvider(R.drawable.widget_circle), colorFilter = ColorFilter.tint(GlanceTheme.colors.primary))
+                .clickable(mediaKey(context, if (playing) KeyEvent.KEYCODE_MEDIA_PAUSE else KeyEvent.KEYCODE_MEDIA_PLAY)),
+        ) {
+            Image(
+                provider = ImageProvider(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
+                contentDescription = context.getString(if (playing) R.string.action_pause else R.string.action_play),
+                colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
+                modifier = GlanceModifier.size(iconSize),
+            )
+        }
+    }
+
+    @Composable
+    private fun MediaKey(context: Context, @DrawableRes icon: Int, label: Int, keyCode: Int, ink: Ink) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = GlanceModifier.size(40.dp).clickable(mediaKey(context, keyCode)),
+        ) {
+            Image(
+                provider = ImageProvider(icon),
+                contentDescription = context.getString(label),
+                colorFilter = ColorFilter.tint(ink.text),
+                modifier = GlanceModifier.size(24.dp),
+            )
+        }
+    }
+
+    @Composable
+    private fun ShuffleButton(context: Context, song: WidgetSong?, ink: Ink) {
+        val on = song?.shuffle == true
+        ModeButton(
+            icon = R.drawable.ic_shuffle,
+            label = context.getString(if (on) R.string.playback_shuffle_turn_off else R.string.playback_shuffle_turn_on),
+            command = if (on) MediaButtons.SHUFFLE_OFF else MediaButtons.SHUFFLE_ON,
+            on = on,
+            ink = ink,
+        )
+    }
+
+    @Composable
+    private fun RepeatButton(context: Context, song: WidgetSong?, ink: Ink) {
+        val mode = song?.repeatMode ?: Player.REPEAT_MODE_OFF
+        ModeButton(
+            icon = if (mode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
+            // Says what a press does, as the lock screen's button does.
+            label = context.getString(
+                when (nextRepeatMode(mode)) {
+                    Player.REPEAT_MODE_ONE -> R.string.playback_repeat_this_song
+                    Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
+                    else -> R.string.playback_repeat_turn_off
+                },
+            ),
+            command = MediaButtons.REPEAT,
+            on = mode != Player.REPEAT_MODE_OFF,
+            ink = ink,
+        )
+    }
+
+    /**
+     * Shuffle or repeat: smaller than the main buttons, with a dot under it
+     * while on. The icon is centred like the other buttons' icons; the dot
+     * sits over the button's lower edge, so it never moves the icon.
+     */
+    @Composable
+    private fun ModeButton(@DrawableRes icon: Int, label: String, command: SessionCommand, on: Boolean, ink: Ink) {
+        val color = if (on) ink.active else ink.inactive
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = GlanceModifier
+                .size(MODE_BUTTON)
+                .clickable(actionRunCallback<PlayerCommand>(actionParametersOf(PlayerCommand.ACTION to command.customAction))),
+        ) {
+            Image(
+                provider = ImageProvider(icon),
+                contentDescription = label,
+                colorFilter = ColorFilter.tint(color),
+                modifier = GlanceModifier.size(MODE_ICON),
+            )
+            if (on) {
+                Box(contentAlignment = Alignment.BottomCenter, modifier = GlanceModifier.fillMaxSize().padding(bottom = 3.dp)) {
+                    Image(
+                        provider = ImageProvider(R.drawable.widget_circle),
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(color),
+                        modifier = GlanceModifier.size(4.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    /** A media-button press, as a headset button sends it (see [mediaButton]). */
+    private fun mediaKey(context: Context, keyCode: Int): Action = actionSendBroadcast(mediaButton(context, keyCode))
+
+    /**
      * A media-button press for Media3's receiver. The data uri differs per
-     * key only so Android keeps the three buttons' PendingIntents apart
-     * (it ignores extras when telling them apart).
+     * key only so Android keeps the buttons' PendingIntents apart (it ignores
+     * extras when telling them apart).
      */
     @OptIn(UnstableApi::class)
     private fun mediaButton(context: Context, keyCode: Int) =
@@ -150,14 +579,158 @@ class PlayerWidget : GlanceAppWidget() {
             .setData("audioplay://widget/key/$keyCode".toUri())
             .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
 
-    /** The cover, small and in normal memory (widgets can't use GPU-only bitmaps). */
+    /**
+     * The cover, in normal memory (widgets can't use GPU-only bitmaps). Big
+     * enough to fill the widget's background without looking soft, small
+     * enough for the launcher's limit on a widget's pictures (each layout
+     * carries its own copy).
+     */
     private suspend fun loadArt(context: Context, key: String, uri: android.net.Uri): Bitmap? {
         val request = ImageRequest.Builder(context)
             .data(SongArt(key, uri))
-            .size(192)
+            .size(512)
             .allowHardware(false)
             .build()
         return SingletonImageLoader.get(context).execute(request).image?.toBitmap()
+    }
+
+    /**
+     * The colours of the text and buttons: white over a cover (always under
+     * the dark shade), the theme's own colours otherwise.
+     */
+    private class Ink(
+        val text: ColorProvider,
+        val secondary: ColorProvider,
+        /** Shuffle or repeat while off. */
+        val inactive: ColorProvider,
+        /** Shuffle or repeat while on. */
+        val active: ColorProvider,
+        /**
+         * The live time's colour when it isn't the theme's. (The counting
+         * time is a plain view, not Glance's: its layout has the theme's.)
+         */
+        @ColorInt val timeColor: Int?,
+    ) {
+        companion object {
+            private val secondaryOnCover = Color.White.copy(alpha = 0.8f)
+
+            fun onCover() = Ink(
+                text = ColorProvider(Color.White),
+                secondary = ColorProvider(secondaryOnCover),
+                inactive = ColorProvider(Color.White.copy(alpha = 0.6f)),
+                active = ColorProvider(Color.White),
+                timeColor = secondaryOnCover.toArgb(),
+            )
+
+            @Composable
+            fun onTheme() = Ink(
+                text = GlanceTheme.colors.onSurface,
+                secondary = GlanceTheme.colors.onSurfaceVariant,
+                inactive = GlanceTheme.colors.onSurfaceVariant,
+                active = GlanceTheme.colors.primary,
+                timeColor = null,
+            )
+        }
+    }
+
+    /** The widget's layouts by its size; [example]: the smallest size each is drawn at. */
+    private enum class Layout(val example: DpSize, val tall: Boolean) {
+        /** One cell tall, too narrow for shuffle and repeat (2 x 1, 3 x 1). */
+        NARROW(DpSize(140.dp, 40.dp), tall = false),
+
+        /** One cell tall, wide enough for all five buttons beside the title. */
+        ROW(DpSize(ROW_MIN_WIDTH, 40.dp), tall = false),
+
+        /** Two cells tall or more, too narrow for five buttons in a row (2 x 2). */
+        SQUARE(DpSize(140.dp, TALL_MIN_HEIGHT), tall = true),
+
+        /** Two cells tall or more, and wide enough for the five buttons in a row (4 x 2). */
+        LARGE(DpSize(ROW_MIN_WIDTH, TALL_MIN_HEIGHT), tall = true);
+
+        companion object {
+            fun of(size: DpSize) = when {
+                size.height < TALL_MIN_HEIGHT -> if (size.width >= ROW_MIN_WIDTH) ROW else NARROW
+                size.width >= ROW_MIN_WIDTH -> LARGE
+                else -> SQUARE
+            }
+        }
+    }
+
+    /**
+     * The widget's outline: [height] tall, its corners rounded by [radius]
+     * (half the height for a pill or the circle).
+     */
+    private class Outline(val height: Dp, val radius: Dp) {
+        /**
+         * How far the rounded corners cut in from the sides across a band of
+         * the widget, from [top] to [bottom] (from the widget's top): how far
+         * text in it must move in to be whole.
+         */
+        fun cutInto(top: Dp, bottom: Dp): Dp {
+            // The band's nearest point to the top or bottom edge.
+            val fromEdge = min(top, height - bottom).coerceAtLeast(0.dp)
+            if (fromEdge >= radius) return 0.dp
+            val r = radius.value
+            val rise = r - fromEdge.value
+            return (r - sqrt(r * r - rise * rise)).dp
+        }
+    }
+
+    /**
+     * How tall a line of text of [sp] is, measured with the system font as a
+     * widget's text draws it (TextView's line, with its font padding).
+     */
+    private fun lineHeight(context: Context, sp: Float): Dp {
+        val metrics = context.resources.displayMetrics
+        val paint = TextPaint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics) }
+        val font = paint.fontMetricsInt
+        return ((font.bottom - font.top) / metrics.density).dp
+    }
+}
+
+/** Room for the title beside shuffle, previous, play, next and repeat. */
+private val ROW_MIN_WIDTH = 300.dp
+
+/** Taller than one cell on any launcher: two cells tall. */
+private val TALL_MIN_HEIGHT = 130.dp
+
+/** The corners when the widget isn't round. */
+private val CORNER_RADIUS = 24.dp
+
+/** The play button in the two-cell layouts, and its icon. */
+private val LARGE_PLAY = 52.dp
+private val LARGE_PLAY_ICON = 26.dp
+
+/** Shuffle's and repeat's touch area, and their icons. */
+private val MODE_BUTTON = 40.dp
+private val MODE_ICON = 20.dp
+
+/** In the circle: from the play button to the title above it, and to the icons below. */
+private val CIRCLE_GAP = 12.dp
+
+/** In the circle: the least room between its text and its edge. */
+private val CIRCLE_TEXT_MARGIN = 8.dp
+
+private const val TITLE_SIZE = 15f
+private const val ARTIST_SIZE = 13f
+private const val TIME_SIZE = 13f
+
+/** The live time in the circle: a small line under the title. */
+private const val SMALL_TIME_SIZE = 12f
+
+/**
+ * A shuffle or repeat press: sends the player's own command (MediaButtons),
+ * starting the playback service if it isn't running. The service applies it
+ * once the saved queue has loaded, then redraws the widget.
+ */
+class PlayerCommand : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val action = parameters[ACTION] ?: return
+        sendCommand(context, SessionCommand(action, Bundle.EMPTY))
+    }
+
+    companion object {
+        val ACTION = ActionParameters.Key<String>("action")
     }
 }
 

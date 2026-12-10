@@ -466,6 +466,16 @@
     <string name="widget_nothing_playing">Aucune lecture en cours</string>
     <!-- %1$s: the app's name -->
     <string name="widget_tap_to_open">Appuyez pour ouvrir %1$s</string>
+    <string name="widget_settings_title">Paramètres du widget</string>
+    <string name="widget_settings_preview">Aperçu</string>
+    <string name="widget_settings_background">Arrière-plan</string>
+    <string name="widget_settings_background_summary">L\'opacité de la pochette ou de la couleur derrière les boutons</string>
+    <string name="widget_settings_shape">Forme</string>
+    <string name="widget_settings_shape_summary">Rond : une pilule, ou un cercle en 2 × 2</string>
+    <string name="widget_shape_rounded">Arrondi</string>
+    <string name="widget_shape_round">Rond</string>
+    <string name="widget_settings_live_time">Temps en direct</string>
+    <string name="widget_settings_live_time_summary">Affiche la position dans le titre, qui avance pendant la lecture</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <string name="shell_library_read_failed">Impossible de lire la bibliothèque musicale.</string>

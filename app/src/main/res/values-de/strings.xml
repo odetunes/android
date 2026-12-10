@@ -530,6 +530,16 @@
 <string name="widget_nothing_playing">Keine Wiedergabe</string>
 <!-- %1$s: the app's name -->
 <string name="widget_tap_to_open">Tippen, um %1$s zu öffnen</string>
+<string name="widget_settings_title">Widget-Einstellungen</string>
+<string name="widget_settings_preview">Vorschau</string>
+<string name="widget_settings_background">Hintergrund</string>
+<string name="widget_settings_background_summary">Wie deckend das Cover oder die Farbe hinter den Tasten ist</string>
+<string name="widget_settings_shape">Form</string>
+<string name="widget_settings_shape_summary">Rund: eine Pille oder bei 2 × 2 ein Kreis</string>
+<string name="widget_shape_rounded">Abgerundet</string>
+<string name="widget_shape_round">Rund</string>
+<string name="widget_settings_live_time">Live-Zeit</string>
+<string name="widget_settings_live_time_summary">Zeigt die Position im Song und zählt während der Wiedergabe mit</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

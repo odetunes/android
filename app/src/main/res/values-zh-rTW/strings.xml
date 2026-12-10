@@ -506,6 +506,16 @@
     <string name="widget_nothing_playing">目前沒有播放任何內容</string>
     <!-- %1$s: the app's name -->
     <string name="widget_tap_to_open">輕觸即可開啟 %1$s</string>
+    <string name="widget_settings_title">小工具設定</string>
+    <string name="widget_settings_preview">預覽</string>
+    <string name="widget_settings_background">背景</string>
+    <string name="widget_settings_background_summary">按鈕後方封面或顏色的不透明度</string>
+    <string name="widget_settings_shape">形狀</string>
+    <string name="widget_settings_shape_summary">圓形：膠囊形，2 × 2 時為圓形</string>
+    <string name="widget_shape_rounded">圓角</string>
+    <string name="widget_shape_round">圓形</string>
+    <string name="widget_settings_live_time">即時時間</string>
+    <string name="widget_settings_live_time_summary">顯示歌曲的播放位置，播放時會跟著走</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

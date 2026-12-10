@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget as the launcher's widget list shows it on Android 12-14: its
+     one-row layout with nothing playing. Android 15+ instead draws PlayerWidget
+     itself (PlayerWidget.providePreview), so keep this in step with
+     PlayerWidget's RowLayout and NoCover: same sizes, icons and colours.
+     Plain views only: the launcher draws it as RemoteViews. -->
+<!-- UseAppTint: app:tint is AppCompat's, read only by AppCompat views; the
+     launcher draws these plain framework views, which read android:tint. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    tools:ignore="UseAppTint">
+
+    <!-- No cover: a large, faint music note between the title and the buttons. -->
+    <ImageView
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_gravity="center_vertical|end"
+        android:layout_marginEnd="120dp"
+        android:alpha="0.1"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_music_note"
+        android:tint="@color/widget_on_surface" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:text="@string/widget_nothing_playing"
+                android:textColor="@color/widget_on_surface"
+                android:textSize="15sp" />
+
+            <!-- The widget says "Tap to open Ode Tunes"; a layout can't fill in
+                 a placeholder, so the preview names the app alone. -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/app_name"
+                android:textColor="@color/widget_on_surface_variant"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Shuffle, off: a 20dp icon in the middle of its 40dp button. -->
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:padding="10dp"
+            android:src="@drawable/ic_shuffle"
+            android:tint="@color/widget_on_surface_variant" />
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_skip_previous"
+            android:tint="@color/widget_on_surface" />
+
+        <ImageView
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/widget_circle"
+            android:backgroundTint="@color/widget_primary"
+            android:importantForAccessibility="no"
+            android:padding="11dp"
+            android:src="@drawable/ic_play"
+            android:tint="@color/widget_on_primary" />
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_skip_next"
+            android:tint="@color/widget_on_surface" />
+
+        <!-- Repeat, off: placed as shuffle. -->
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:padding="10dp"
+            android:src="@drawable/ic_repeat"
+            android:tint="@color/widget_on_surface_variant" />
+    </LinearLayout>
+</FrameLayout>

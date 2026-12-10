@@ -1,30 +1,22 @@
 package com.example.audioplay.playback
 
-import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
-import androidx.core.content.ContextCompat
-import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
-import androidx.media3.session.SessionToken
+import com.example.audioplay.AudioPlayApp
+import kotlinx.coroutines.launch
 
 /**
  * "Play … on Ode Tunes" said to the phone's assistant: Android opens the app
  * with the words (MEDIA_PLAY_FROM_SEARCH). Handed to the playback service as
- * one request (see [SearchProtocol]); the controller lets go once it's sent.
+ * one request (see [SearchProtocol]). Sent from the app's scope, so it still
+ * arrives if the screen closes first.
  */
 fun playFromSearch(context: Context, query: String) {
-    val app = context.applicationContext
-    val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
-    val future = MediaController.Builder(app, token).buildAsync()
-    future.addListener(
-        {
-            val controller = future.connectedOrNull() ?: return@addListener
-            controller.sendCustomCommand(SearchProtocol.PLAY, Bundle().apply { putString(SearchProtocol.ARG_QUERY, query) })
-            MediaController.releaseFuture(future)
-        },
-        ContextCompat.getMainExecutor(app),
-    )
+    val app = context.applicationContext as AudioPlayApp
+    app.appScope.launch {
+        sendCommand(app, SearchProtocol.PLAY, Bundle().apply { putString(SearchProtocol.ARG_QUERY, query) })
+    }
 }
 
 /**

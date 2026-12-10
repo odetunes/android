@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The home-screen widget: a 4 x 1 row by default, resizable. No timed
+<!-- The home-screen widget: a 4 x 1 row by default, resizable down to 2
+     cells wide (its square layout fits 2 x 2; see PlayerWidget). No timed
      updates (updatePeriodMillis 0): the playback service redraws it when the
-     song or play state changes. -->
+     song or play state changes. Its picture in the widget list: generated
+     from PlayerWidget on Android 15+ (WidgetPreview), previewLayout on
+     12-14, the app icon before. Its settings screen (configure) opens when
+     it's added, and again from its long-press menu (reconfigurable). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.example.audioplay.widget.WidgetSettingsActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
+    android:previewLayout="@layout/widget_preview"
     android:minWidth="250dp"
     android:minHeight="40dp"
-    android:minResizeWidth="180dp"
+    android:minResizeWidth="140dp"
     android:minResizeHeight="40dp"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

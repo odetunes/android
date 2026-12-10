@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's colours for its Android 12-14 picker preview (layout-v31/widget_preview).
+     The widget itself takes them from GlanceTheme, whose resources are private
+     to Glance; these are the same system colours it uses (light theme). -->
+<resources>
+    <color name="widget_background">@android:color/system_accent2_50</color>
+    <color name="widget_on_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_on_surface_variant">@android:color/system_neutral2_700</color>
+    <color name="widget_primary">@android:color/system_accent1_600</color>
+    <color name="widget_on_primary">@android:color/system_accent1_0</color>
+</resources>

@@ -527,6 +527,16 @@
     <string name="widget_nothing_playing">No se está reproduciendo nada</string>
     <!-- %1$s: the app's name -->
     <string name="widget_tap_to_open">Toca para abrir %1$s</string>
+    <string name="widget_settings_title">Configuración del widget</string>
+    <string name="widget_settings_preview">Vista previa</string>
+    <string name="widget_settings_background">Fondo</string>
+    <string name="widget_settings_background_summary">Qué tan opaca es la portada o el color detrás de los botones</string>
+    <string name="widget_settings_shape">Forma</string>
+    <string name="widget_settings_shape_summary">Redonda: una píldora, o un círculo en 2 × 2</string>
+    <string name="widget_shape_rounded">Redondeada</string>
+    <string name="widget_shape_round">Redonda</string>
+    <string name="widget_settings_live_time">Tiempo en vivo</string>
+    <string name="widget_settings_live_time_summary">Muestra por dónde va la canción y avanza mientras suena</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
