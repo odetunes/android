@@ -45,11 +45,12 @@ import com.example.audioplay.data.SongArt
 import com.example.audioplay.data.UNKNOWN_ALBUM
 import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.data.VARIOUS_ARTISTS
+import com.example.audioplay.ui.common.BelowTopCover
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.GroupRow
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongRow
-import com.example.audioplay.ui.common.plusMiniPlayer
+import com.example.audioplay.ui.common.plusPageCover
 import com.example.audioplay.ui.common.rememberSongReveal
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.common.songFlash
@@ -136,33 +137,36 @@ fun SearchPage(
     var query by rememberSaveable { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(visible) { if (!visible) focusManager.clearFocus() }
-    Column(Modifier.fillMaxSize()) {
-        TextField(
-            value = query,
-            onValueChange = { query = it },
-            placeholder = { Text(PLACEHOLDER) },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-            trailingIcon = if (query.isNotEmpty()) {
-                {
-                    IconButton(onClick = { query = "" }) {
-                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search")
+    // The field stays put: below a see-through top bar, not under it.
+    BelowTopCover {
+        Column(Modifier.fillMaxSize()) {
+            TextField(
+                value = query,
+                onValueChange = { query = it },
+                placeholder = { Text(PLACEHOLDER) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
+                trailingIcon = if (query.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search")
+                        }
                     }
-                }
-            } else {
-                null
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            shape = CircleShape,
-            colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-        SearchResultsList(index, query, onOpen, onPlay, onOptions, PaddingValues())
+                } else {
+                    null
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                shape = CircleShape,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            SearchResultsList(index, query, onOpen, onPlay, onOptions, PaddingValues())
+        }
     }
 }
 
@@ -197,7 +201,7 @@ private fun SearchResultsList(
     when {
         query.isBlank() -> Unit
         results.isEmpty -> CenteredMessage("No results for “$query”.", Modifier.padding(padding))
-        else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusMiniPlayer()) {
+        else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusPageCover()) {
             section("Artists", results.artists.isNotEmpty())
             items(results.artists, key = { "artist:${it.name}" }) { artist ->
                 GroupRow(

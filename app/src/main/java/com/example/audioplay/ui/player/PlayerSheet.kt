@@ -64,10 +64,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.MiniPlayerStyle
+import com.example.audioplay.ui.common.rememberBarBlurStyle
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -324,14 +323,7 @@ fun PlayerSheet(
     val islandColor = MaterialTheme.colorScheme.secondaryContainer
     val pageColor = MaterialTheme.colorScheme.surface
     val blurs = blur
-    // The blur's tint, so the page only shows through softly. Remembered:
-    // Haze compares styles by identity.
-    val blurStyle = remember(islandColor) {
-        HazeBlurStyle {
-            blurRadius(BLUR_RADIUS)
-            colorEffects(listOf(HazeColorEffect.tint(islandColor.copy(alpha = BLUR_TINT_ALPHA))))
-        }
-    }
+    val blurStyle = rememberBarBlurStyle(islandColor)
 
     // The island on screen (left and top in the full-screen content's
     // coordinates, as drawn): inside its margins and gaps, which shrink to
@@ -492,10 +484,6 @@ fun PlayerSheet(
         }
     }
 }
-
-/** How soft the page looks behind the mini player, and how much of the island's colour is over it. */
-private val BLUR_RADIUS = 24.dp
-private const val BLUR_TINT_ALPHA = 0.4f
 
 /** How far ahead a let-go card's speed is followed, to pick its corner. */
 private const val FLING_LOOKAHEAD_S = 0.15f

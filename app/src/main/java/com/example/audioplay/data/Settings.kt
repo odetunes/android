@@ -98,11 +98,11 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.LOCK_SCREEN_BUTTONS] = buttons.name }
     }
 
-    /** Whether the page behind the mini player is blurred (where Android allows it). */
-    val miniPlayerBlur: Flow<Boolean> = data.map { it[SettingKeys.MINI_PLAYER_BLUR] ?: true }.distinctUntilChanged()
+    /** Whether the page behind the mini player and the top and bottom bars is blurred (where Android allows it). */
+    val barsBlur: Flow<Boolean> = data.map { it[SettingKeys.BARS_BLUR] ?: true }.distinctUntilChanged()
 
-    suspend fun setMiniPlayerBlur(on: Boolean) {
-        store.edit { it[SettingKeys.MINI_PLAYER_BLUR] = on }
+    suspend fun setBarsBlur(on: Boolean) {
+        store.edit { it[SettingKeys.BARS_BLUR] = on }
     }
 
     /** Where the playing song's cover colours the app (see ArtworkTheme). The players, by default. */
@@ -112,6 +112,13 @@ class Settings(context: Context) {
 
     suspend fun setArtworkColors(where: ArtworkColors) {
         store.edit { it[SettingKeys.ARTWORK_COLORS] = where.name }
+    }
+
+    /** Whether seeing or changing what's hidden asks for the phone's screen lock (see HidingLock). Off by default. */
+    val lockHiding: Flow<Boolean> = data.map { it[SettingKeys.LOCK_HIDING] ?: false }.distinctUntilChanged()
+
+    suspend fun setLockHiding(on: Boolean) {
+        store.edit { it[SettingKeys.LOCK_HIDING] = on }
     }
 
     /** Whether song lists show each song's bitrate (where Android has it: see BITRATE_AVAILABLE). On by default. */
@@ -224,9 +231,11 @@ internal object SettingKeys {
 
     val MINI_PLAYER_STYLE = text("miniPlayer.style")
     val CARD_CORNER = text("miniPlayer.corner")
-    val MINI_PLAYER_BLUR = switch("miniPlayer.blur")
+    // Stored under its first name, from when only the mini player blurred: saved choices and backups still apply.
+    val BARS_BLUR = switch("miniPlayer.blur")
     val SHOW_BITRATE = switch("songs.bitrate")
     val ARTWORK_COLORS = text("player.artworkColors")
+    val LOCK_HIDING = switch("library.lockHiding")
     val LYRICS_ON = switch("player.lyrics")
     val SKIP_SILENCE = switch("player.skipSilence")
     val VOLUME_LEVELLING = text("player.volumeLevelling")

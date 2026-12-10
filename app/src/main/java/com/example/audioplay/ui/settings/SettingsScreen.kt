@@ -4,6 +4,7 @@ import com.example.audioplay.data.ArtworkColors
 import com.example.audioplay.data.BITRATE_AVAILABLE
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
+import com.example.audioplay.ui.common.LocalHidingLock
 import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
@@ -41,10 +42,10 @@ fun SettingsScreen(
     onMiniPlayerStyle: (MiniPlayerStyle) -> Unit,
     lockScreenButtons: LockScreenButtons,
     onLockScreenButtons: (LockScreenButtons) -> Unit,
-    miniPlayerBlur: Boolean,
+    barsBlur: Boolean,
     artworkColors: ArtworkColors,
     blurAvailable: Boolean,
-    onMiniPlayerBlur: (Boolean) -> Unit,
+    onBarsBlur: (Boolean) -> Unit,
     onArtworkColors: (ArtworkColors) -> Unit,
     showBitrate: Boolean,
     onShowBitrate: (Boolean) -> Unit,
@@ -57,6 +58,8 @@ fun SettingsScreen(
     seekStep: SeekStep,
     onSeekStep: (SeekStep) -> Unit,
     onIncludeExclude: () -> Unit,
+    lockHiding: Boolean,
+    onLockHiding: (Boolean) -> Unit,
     includeExcludeSummary: String,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
@@ -100,12 +103,12 @@ fun SettingsScreen(
             ) { Text("Mini player style") }
             // Where Android doesn't allow blurs now, it's off and says why.
             SwitchRow(
-                title = "Blur behind mini player",
-                summary = if (blurAvailable) "Soften the page behind the mini player" else "Not available now (Android 12+, off in battery saver)",
+                title = "Blur behind bars",
+                summary = if (blurAvailable) "Soften the page behind the top bar, bottom bar and mini player" else "Not available now (Android 12+, off in battery saver)",
                 icon = R.drawable.ic_blur_on,
-                checked = miniPlayerBlur && blurAvailable,
+                checked = barsBlur && blurAvailable,
                 enabled = blurAvailable,
-                onCheckedChange = onMiniPlayerBlur,
+                onCheckedChange = onBarsBlur,
             )
             ListItem(
                 onClick = { artworkColorsOpen = true },
@@ -154,6 +157,20 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                 supportingContent = { Text(includeExcludeSummary) },
             ) { Text("Include & exclude") }
+            // Changed only with the phone's screen lock, so it can't be switched off without it.
+            val hidingLock = LocalHidingLock.current
+            SwitchRow(
+                title = "Lock hidden songs",
+                summary = if (hidingLock.available) {
+                    "Ask for your screen lock to see or change what's excluded, back up or restore"
+                } else {
+                    "Needs a screen lock on this phone"
+                },
+                icon = R.drawable.ic_lock_password,
+                checked = lockHiding && hidingLock.available,
+                enabled = hidingLock.available,
+                onCheckedChange = { on -> hidingLock.confirm { onLockHiding(on) } },
+            )
             // null: Android before 10, where .lrc files need no folders picked.
             if (lyricsFolders != null) {
                 ListItem(

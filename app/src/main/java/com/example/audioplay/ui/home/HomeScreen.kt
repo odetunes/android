@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,6 +35,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,10 +48,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -72,6 +78,7 @@ import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.FastScroller
 import com.example.audioplay.ui.common.GroupRow
 import com.example.audioplay.ui.common.LibraryRefresh
+import com.example.audioplay.ui.common.LocalPageCover
 import com.example.audioplay.ui.common.MainTopBar
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.OneLine
@@ -81,12 +88,13 @@ import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.SortSheet
-import com.example.audioplay.ui.common.miniPlayerPadding
-import com.example.audioplay.ui.common.plusMiniPlayer
+import com.example.audioplay.ui.common.countOf
+import com.example.audioplay.ui.common.pageCoverPadding
+import com.example.audioplay.ui.common.plusPageCover
+import com.example.audioplay.ui.common.rememberBarBlurStyle
 import com.example.audioplay.ui.common.rememberButtonsScrolledAway
 import com.example.audioplay.ui.common.rememberFastScrollTarget
 import com.example.audioplay.ui.common.sectionLabel
-import com.example.audioplay.ui.common.countOf
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.AlbumRoute
@@ -104,6 +112,10 @@ import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.queue.QueuePage
 import com.example.audioplay.ui.search.SearchPage
 import com.example.audioplay.ui.songs.SongOptionsRequest
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 
 /** Which sort options make sense for each page; none: no Sort in the ⋯ menu. */
@@ -134,6 +146,10 @@ class PageContext(
  *
  * With [onBack], a page that isn't in the bottom bar, opened on its own:
  * the same page and top bar, with Back instead of ☰ (see MainTopBar).
+ *
+ * With [blurTopBar] (Blur behind bars, where Android allows it), the top bar
+ * is see-through: the pages run up under it and show through, blurred; their
+ * lists start below it (see PageCover).
  */
 @Composable
 fun HomeScreen(
@@ -148,6 +164,7 @@ fun HomeScreen(
     onOpenDrawer: () -> Unit,
     refresh: LibraryRefresh,
     onSleep: () -> Unit,
+    blurTopBar: Boolean,
     onBack: (() -> Unit)? = null,
 ) {
     val library = pages.library
@@ -183,6 +200,9 @@ fun HomeScreen(
     val buttonsAway by rememberButtonsScrolledAway(libraryList)
     val playAll = { shuffle: Boolean -> pages.playAllFrom(PlaySource.Library)(songs, shuffle) }
 
+    val topBarHaze = rememberHazeState()
+    val topBarColor = MaterialTheme.colorScheme.surface
+    val topBarBlur = rememberBarBlurStyle(topBarColor)
     Scaffold(
         topBar = {
             MainTopBar(
@@ -199,6 +219,8 @@ fun HomeScreen(
                 onSleep = onSleep,
                 sleep = sleep,
                 onBack = onBack,
+                containerColor = if (blurTopBar) Color.Transparent else topBarColor,
+                modifier = if (blurTopBar) Modifier.hazeBlur(HazeInput.Sources(topBarHaze), topBarBlur) else Modifier,
             ) {
                 PlayAllActions(visible = tab == Tab.LIBRARY && buttonsAway && songs.isNotEmpty(), onPlayAll = playAll)
             }
@@ -206,13 +228,34 @@ fun HomeScreen(
     ) { padding ->
         if (loading) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        } else RefreshBox(refresh, Modifier.padding(padding)) {
-            HorizontalPager(
-                pager,
-                key = { currentTabs[it] },
-                modifier = if (onBack == null) Modifier.nestedScroll(rememberSwipeToOpenDrawer(pager, onOpenDrawer)) else Modifier,
-            ) { page ->
-                Page(currentTabs[page], pages, loadedSongs, libraryList, playAll, visible = pager.settledPage == page)
+        } else {
+            // Under a see-through bar, its height moves from the frame into the page cover.
+            val underBar = if (blurTopBar) padding.calculateTopPadding() else 0.dp
+            val direction = LocalLayoutDirection.current
+            val frame = PaddingValues(
+                start = padding.calculateStartPadding(direction),
+                top = padding.calculateTopPadding() - underBar,
+                end = padding.calculateEndPadding(direction),
+                bottom = padding.calculateBottomPadding(),
+            )
+            val cover = LocalPageCover.current
+            CompositionLocalProvider(LocalPageCover provides cover.copy(top = cover.top + underBar)) {
+                RefreshBox(
+                    refresh,
+                    Modifier
+                        .padding(frame)
+                        // With the page's own fill inside what the bar blurs, the blur is
+                        // solid: the page behind the bar shows only blurred, never sharp.
+                        .then(if (blurTopBar) Modifier.hazeSource(topBarHaze).background(MaterialTheme.colorScheme.background) else Modifier),
+                ) {
+                    HorizontalPager(
+                        pager,
+                        key = { currentTabs[it] },
+                        modifier = if (onBack == null) Modifier.nestedScroll(rememberSwipeToOpenDrawer(pager, onOpenDrawer)) else Modifier,
+                    ) { page ->
+                        Page(currentTabs[page], pages, loadedSongs, libraryList, playAll, visible = pager.settledPage == page)
+                    }
+                }
             }
         }
     }
@@ -311,7 +354,7 @@ private fun Page(
             val label = folderSort.sectionLabel(SortKeysFor.folders)
             val list = rememberLazyListState()
             Box(Modifier.fillMaxSize()) {
-                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = miniPlayerPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pageCoverPadding()) {
                     items(folders, key = { it.path }) { folder ->
                         FolderRow(
                             folder,
@@ -410,7 +453,7 @@ private fun <T> CoverCollection(
         when (view) {
             ViewMode.LIST -> {
                 val list = rememberLazyListState()
-                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = miniPlayerPadding()) {
+                LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pageCoverPadding()) {
                     items(items, key = key) { item ->
                         GroupRow(title(item), subtitle(item), art = art(item), onClick = { onClick(item) })
                     }
@@ -423,7 +466,7 @@ private fun <T> CoverCollection(
                     columns = GridCells.Adaptive(minSize = 150.dp),
                     state = grid,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(8.dp).plusMiniPlayer(),
+                    contentPadding = PaddingValues(8.dp).plusPageCover(),
                 ) {
                     items(items, key = key) { item ->
                         CoverCard(art(item), title(item), subtitle(item), round, onClick = { onClick(item) })
@@ -473,7 +516,7 @@ private fun PlaylistsTab(
         playlists?.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
         item(key = "favorite") {
             GroupRow("Favorite", songCount(favoriteCount), icon = R.drawable.ic_favorite, onClick = { onOpen(FavoritesRoute) })
         }

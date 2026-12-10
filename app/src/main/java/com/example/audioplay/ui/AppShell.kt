@@ -5,8 +5,11 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -18,6 +21,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
@@ -41,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -77,14 +82,18 @@ import com.example.audioplay.ui.common.AlbumHeader
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.ArtistHeader
 import com.example.audioplay.ui.common.LibraryRefresh
+import com.example.audioplay.ui.common.LocalHidingLock
 import com.example.audioplay.ui.common.LocalIsPlaying
-import com.example.audioplay.ui.common.LocalShowBitrate
-import com.example.audioplay.ui.common.LocalMiniPlayerSpace
+import com.example.audioplay.ui.common.LocalPageCover
 import com.example.audioplay.ui.common.LocalPlayingSongKey
 import com.example.audioplay.ui.common.LocalReveal
+import com.example.audioplay.ui.common.LocalShowBitrate
+import com.example.audioplay.ui.common.PageCover
 import com.example.audioplay.ui.common.Reveal
 import com.example.audioplay.ui.common.RevealRequest
 import com.example.audioplay.ui.common.SleepDialog
+import com.example.audioplay.ui.common.rememberBarBlurStyle
+import com.example.audioplay.ui.common.rememberHidingLock
 import com.example.audioplay.ui.common.rememberSystemBlurEnabled
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.equalizer.EqualizerScreen
@@ -145,6 +154,8 @@ import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.tell
 import com.example.audioplay.ui.theme.ArtworkTheme
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.filterNotNull
@@ -357,20 +368,32 @@ fun AppShell() {
 
     // The playing song, for the song rows to mark (see SongRow).
     // The mini player floats over the bottom of the page (pages run under it);
-    // lists leave this much room at their end (see LocalMiniPlayerSpace).
+    // lists leave this much room at their end (see PageCover).
     // Grows and shrinks with it, so lists don't jump.
     val miniStyle by library.miniPlayerStyle.collectAsStateWithLifecycle()
     val cardCorner by library.cardCorner.collectAsStateWithLifecycle()
     val density = LocalDensity.current
     val haze = rememberHazeState()
-    val miniBlur by library.miniPlayerBlur.collectAsStateWithLifecycle()
+    val barsBlur by library.barsBlur.collectAsStateWithLifecycle()
     val artworkColors by library.artworkColors.collectAsStateWithLifecycle()
+    val lockHiding by library.lockHiding.collectAsStateWithLifecycle()
+    val hidingLock = rememberHidingLock(lockHiding)
     val showBitrate by library.showBitrate.collectAsStateWithLifecycle()
     val systemBlur = rememberSystemBlurEnabled()
     // The card in a top corner floats over the page, leaving its bottom free.
     val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
     val miniCovers = with(density) { playerSheet.collapsedSize.height.toDp() }
     val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniCovers else 0.dp, label = "miniSpace")
+    // Blur behind bars: the bottom bar and the main top bar are see-through,
+    // over a blur of the page, which runs on under them (the mini player
+    // blurs whenever this is on too). The bottom bar's height joins the cover.
+    val seeThroughBars = barsBlur && systemBlur
+    val barShown = !railMode && !playerCovered
+    val barsHaze = rememberHazeState()
+    val barColor = NavigationBarDefaults.containerColor
+    val barBlur = rememberBarBlurStyle(barColor)
+    val barSeeThrough = seeThroughBars && barShown
+    val barCover = if (barSeeThrough) with(density) { bottomBarHeight.toDp() } else 0.dp
     // With Whole app, every screen in colours from the playing song's cover,
     // switched at once (the player fades on its own, below).
     ArtworkTheme(art = shownSong?.art?.takeIf { artworkColors == ArtworkColors.APP }, fade = false) {
@@ -378,8 +401,9 @@ fun AppShell() {
             LocalPlayingSongKey provides nowPlaying?.key,
             LocalIsPlaying provides isPlaying,
             LocalShowBitrate provides showBitrate,
-            LocalMiniPlayerSpace provides miniSpace,
+            LocalPageCover provides PageCover(bottom = miniSpace + barCover),
             LocalReveal provides reveal,
+            LocalHidingLock provides hidingLock,
         ) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
@@ -434,13 +458,16 @@ fun AppShell() {
                                     else Modifier,
                                 ),
                             bottomBar = {
-                                if (!railMode && !playerCovered) Column {
+                                if (barShown) Column {
                                     AppNavigationBar(
                                         tabs = bar,
                                         selected = shownTab.takeIf { inTab },
                                         onSelect = ::selectTab,
                                         compact = navLayout.compactBar,
-                                        modifier = Modifier.onSizeChanged { bottomBarHeight = it.height },
+                                        modifier = Modifier
+                                            .onSizeChanged { bottomBarHeight = it.height }
+                                            .then(if (barSeeThrough) Modifier.hazeBlur(HazeInput.Sources(barsHaze), barBlur) else Modifier),
+                                        containerColor = if (barSeeThrough) Color.Transparent else barColor,
                                     )
                                 }
                             },
@@ -484,9 +511,31 @@ fun AppShell() {
                                 return@Scaffold
                             }
 
+                            // The pages run up under the status bar, as Material's screens do:
+                            // each page's top bar makes room for it, so a see-through one
+                            // blurs right up to the screen's edge. Under a see-through
+                            // bottom bar they run on to the screen's bottom too, its height
+                            // in the page cover instead. Either way that room is taken, so
+                            // screens inside don't add it again.
+                            val direction = LocalLayoutDirection.current
+                            val taken = PaddingValues(
+                                start = padding.calculateStartPadding(direction),
+                                end = padding.calculateEndPadding(direction),
+                                bottom = padding.calculateBottomPadding(),
+                            )
+                            val pagesArea = Modifier
+                                .padding(
+                                    start = padding.calculateStartPadding(direction),
+                                    end = padding.calculateEndPadding(direction),
+                                    bottom = if (barSeeThrough) 0.dp else padding.calculateBottomPadding(),
+                                )
+                                .consumeWindowInsets(taken)
+                                .imePadding()
+                                .then(if (barSeeThrough) Modifier.hazeSource(barsHaze) else Modifier)
+
                             NavDisplay(
                                 backStack = backStack,
-                                modifier = area,
+                                modifier = pagesArea,
                                 onBack = { back() },
                                 entryProvider = entryProvider<NavKey> {
                                     // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
@@ -529,6 +578,7 @@ fun AppShell() {
                                             onOpenDrawer = { scope.launch { drawerState.open() } },
                                             refresh = refresh,
                                             onSleep = { sleepDialogOpen = true },
+                                            blurTopBar = seeThroughBars,
                                         )
                                     }
                                     entry<PageRoute> { route ->
@@ -544,6 +594,7 @@ fun AppShell() {
                                             onOpenDrawer = {},
                                             refresh = refresh,
                                             onSleep = { sleepDialogOpen = true },
+                                            blurTopBar = seeThroughBars,
                                             onBack = ::back,
                                         )
                                     }
@@ -681,12 +732,12 @@ fun AppShell() {
                                             miniPlayerStyle = miniStyle,
                                             lockScreenButtons = lockButtons,
                                             onLockScreenButtons = library::setLockScreenButtons,
-                                            miniPlayerBlur = miniBlur,
+                                            barsBlur = barsBlur,
                                             artworkColors = artworkColors,
                                             showBitrate = showBitrate,
                                             onShowBitrate = library::setShowBitrate,
                                             blurAvailable = systemBlur,
-                                            onMiniPlayerBlur = library::setMiniPlayerBlur,
+                                            onBarsBlur = library::setBarsBlur,
                                             onArtworkColors = library::setArtworkColors,
                                             skipSilence = skipSilence,
                                             onSkipSilence = library::setSkipSilence,
@@ -704,10 +755,13 @@ fun AppShell() {
                                             barTabs = bar,
                                             onNavigation = { open(NavigationRoute) },
                                             onMiniPlayerStyle = library::setMiniPlayerStyle,
-                                            onIncludeExclude = { open(IncludeExcludeRoute) },
+                                            onIncludeExclude = { hidingLock.guard { open(IncludeExcludeRoute) } },
+                                            lockHiding = lockHiding,
+                                            onLockHiding = library::setLockHiding,
                                             includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
-                                            onBackup = backupFiles.backup,
-                                            onRestore = backupFiles.restore,
+                                            // A backup lists what's excluded; a restore can bring it back.
+                                            onBackup = { hidingLock.guard(backupFiles.backup) },
+                                            onRestore = { hidingLock.guard(backupFiles.restore) },
                                             lyricsFolders = lyricsFolders.takeIf { lyrics.needsFolders },
                                             onAddLyricsFolder = lyrics::addFolder,
                                             onRemoveLyricsFolder = lyrics::removeFolder,
@@ -732,7 +786,7 @@ fun AppShell() {
                                 state = playerSheet,
                                 style = miniStyle,
                                 haze = haze,
-                                blur = miniBlur && systemBlur,
+                                blur = seeThroughBars,
                                 corner = cardCorner,
                                 onCorner = library::setCardCorner,
                                 screenWidth = constraints.maxWidth,

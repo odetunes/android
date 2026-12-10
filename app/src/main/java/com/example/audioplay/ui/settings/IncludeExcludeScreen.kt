@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
@@ -49,11 +51,12 @@ import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.LocalHidingLock
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SheetTitle
 import com.example.audioplay.ui.common.SongRow
-import com.example.audioplay.ui.common.miniPlayerPadding
+import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -85,7 +88,9 @@ fun lengthLimitLabel(limit: LengthLimit): String {
 /**
  * What the library is made of: folders to show only, what to leave out
  * (folders and single songs), and the range of lengths to list. Changes apply
- * at once to every list.
+ * at once to every list. Behind the hiding lock when it's on (see
+ * HidingLock): locked again while open (the app left the screen), it shows
+ * only a way to unlock.
  */
 @Composable
 fun IncludeExcludeScreen(
@@ -94,6 +99,25 @@ fun IncludeExcludeScreen(
     onPlay: (List<Song>, Int) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
 ) {
+    val lock = LocalHidingLock.current
+    if (!lock.isOpen) {
+        Scaffold(topBar = { DetailTopBar("Include & exclude", null, onBack) }) { padding ->
+            Column(
+                Modifier.padding(padding).fillMaxSize().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) {
+                Text("Locked", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Unlock with your screen lock to see or change what's excluded.",
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(onClick = { lock.guard {} }) { Text("Unlock") }
+            }
+        }
+        return
+    }
     val rules by library.folderRules.collectAsStateWithLifecycle()
     val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
     val hidden by remember { library.hiddenSongs() }.collectAsStateWithLifecycle(emptyList())
@@ -105,7 +129,7 @@ fun IncludeExcludeScreen(
     val excludes = rules.filterNot { it.include }
 
     Scaffold(topBar = { DetailTopBar("Include & exclude", null, onBack) }) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = miniPlayerPadding()) {
+        LazyColumn(Modifier.padding(padding), contentPadding = pageCoverPadding()) {
             section(
                 title = "Only these folders",
                 caption = "Show only songs inside these folders and their subfolders.",

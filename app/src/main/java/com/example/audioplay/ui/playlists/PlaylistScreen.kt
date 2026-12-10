@@ -42,7 +42,7 @@ import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.ReorderHandle
 import com.example.audioplay.ui.common.SongRow
-import com.example.audioplay.ui.common.miniPlayerPadding
+import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.rememberButtonsScrolledAway
 import com.example.audioplay.ui.common.rememberSongReveal
 import com.example.audioplay.ui.common.reorderActions
@@ -181,7 +181,7 @@ fun PlaylistScreen(
                         )
                     }
                 }
-                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
+                else -> LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
                     item(key = "header") { PlayAllButtons(playAll) }
                     itemsIndexed(items, key = { _, item -> item.entryId }) { index, item ->
                         ReorderableItem(reorderState, key = item.entryId) {

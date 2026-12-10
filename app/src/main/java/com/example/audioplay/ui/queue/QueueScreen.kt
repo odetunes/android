@@ -36,12 +36,13 @@ import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.playback.QueueSnapshot
 import com.example.audioplay.playback.rememberQueue
 import com.example.audioplay.ui.common.Artwork
+import com.example.audioplay.ui.common.BelowTopCover
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.ReorderHandle
 import com.example.audioplay.ui.common.SectionHeading
-import com.example.audioplay.ui.common.miniPlayerPadding
+import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.reorderActions
 import com.example.audioplay.ui.common.songCount
 import sh.calvin.reorderable.ReorderableItem
@@ -69,21 +70,27 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
     ) { padding -> QueueList(connection, queue, Modifier.padding(padding)) }
 }
 
-/** The queue as a page in the bottom bar: under the shared top bar, so its count and Clear head the list. */
+/**
+ * The queue as a page in the bottom bar: under the shared top bar, so its
+ * count and Clear head the list. They stay put, so they sit below a
+ * see-through bar, not under it.
+ */
 @Composable
 fun QueuePage(connection: PlaybackConnection?) {
     val queue = activeQueue(connection)
-    Column(Modifier.fillMaxSize()) {
-        if (queue != null && connection != null && queue.items.isNotEmpty()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 16.dp, end = 8.dp),
-            ) {
-                SectionHeading(queueSummary(queue), Modifier.weight(1f))
-                TextButton(onClick = connection::clearQueue) { Text("Clear") }
+    BelowTopCover {
+        Column(Modifier.fillMaxSize()) {
+            if (queue != null && connection != null && queue.items.isNotEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(start = 16.dp, end = 8.dp),
+                ) {
+                    SectionHeading(queueSummary(queue), Modifier.weight(1f))
+                    TextButton(onClick = connection::clearQueue) { Text("Clear") }
+                }
             }
+            QueueList(connection, queue)
         }
-        QueueList(connection, queue)
     }
 }
 
@@ -134,7 +141,7 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
-        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = miniPlayerPadding()) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
             itemsIndexed(items, key = { _, item -> item.key }) { position, item ->
                 ReorderableItem(reorderState, key = item.key) {
                     val reorderable = !queue.shuffled

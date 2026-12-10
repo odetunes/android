@@ -136,11 +136,11 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setLockScreenButtons(buttons) }
     }
 
-    val miniPlayerBlur: StateFlow<Boolean> =
-        settings.miniPlayerBlur.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    val barsBlur: StateFlow<Boolean> =
+        settings.barsBlur.stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
-    fun setMiniPlayerBlur(on: Boolean) {
-        viewModelScope.launch { settings.setMiniPlayerBlur(on) }
+    fun setBarsBlur(on: Boolean) {
+        viewModelScope.launch { settings.setBarsBlur(on) }
     }
 
     val artworkColors: StateFlow<ArtworkColors> =
@@ -148,6 +148,13 @@ class LibraryViewModel(
 
     fun setArtworkColors(where: ArtworkColors) {
         viewModelScope.launch { settings.setArtworkColors(where) }
+    }
+
+    val lockHiding: StateFlow<Boolean> =
+        settings.lockHiding.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setLockHiding(on: Boolean) {
+        viewModelScope.launch { settings.setLockHiding(on) }
     }
 
     val showBitrate: StateFlow<Boolean> =

@@ -79,13 +79,13 @@ fun SongList(
     if (songs.isNullOrEmpty()) {
         // In a list, not on its own: so a pull-to-refresh around it still
         // gets the pull (nothing to pull in a plain message).
-        LazyColumn(modifier.fillMaxSize()) {
+        LazyColumn(modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
             if (songs != null) item { CenteredMessage(empty, Modifier.fillParentMaxSize()) }
         }
         return
     }
     Box(modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = miniPlayerPadding()) {
+        LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = pageCoverPadding()) {
             if (header != null) item(key = "header") { header() }
             // key: keeps each row attached to its song when the list changes
             // (like React keys), so rows aren't rebuilt or mixed up on re-sort.

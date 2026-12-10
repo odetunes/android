@@ -8,6 +8,7 @@ lifecycle = "2.11.1"
 activityCompose = "1.13.0"
 coil = "3.7.0"
 materialColorUtilities = "6.1.0"
+biometric = "1.4.0"
 coroutines = "1.11.0"
 media3 = "1.11.1"
 haze = "2.2.0"
@@ -49,6 +50,7 @@ androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidge
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "serialization" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+androidx-biometric-compose = { group = "androidx.biometric", name = "biometric-compose", version.ref = "biometric" }
 material-color-utilities = { group = "com.materialkolor", name = "material-color-utilities", version.ref = "materialColorUtilities" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-guava = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-guava", version.ref = "coroutines" }

@@ -1,9 +1,9 @@
 package com.example.audioplay.ui.common
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -59,12 +60,17 @@ fun MainTopBar(
     onRefresh: () -> Unit,
     onSleep: () -> Unit,
     sleep: SleepState,
+    modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    /** The bar's fill: transparent when it's see-through, over a blur ([modifier]). */
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
+        modifier = modifier,
         // ☰ in the same colour as Search and ⋯ (Material gives it the brighter title colour).
         colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = containerColor,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         navigationIcon = {

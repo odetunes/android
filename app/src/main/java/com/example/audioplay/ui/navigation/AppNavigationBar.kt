@@ -4,24 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ShortNavigationBarItemDefaults
-import androidx.compose.material3.ripple
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.lerp
-import androidx.compose.ui.unit.offset
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -30,26 +12,45 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.offset
 import com.example.audioplay.ui.common.OneLine
+import kotlin.math.roundToInt
 
 /**
  * The bottom bar: the pages in [tabs], [selected] the one open (null when
@@ -68,10 +69,12 @@ fun AppNavigationBar(
     onSelect: (Tab) -> Unit,
     compact: Boolean,
     modifier: Modifier = Modifier,
+    /** The bar's fill: transparent when it's see-through, over a blur ([modifier]). */
+    containerColor: Color = NavigationBarDefaults.containerColor,
 ) {
     BoxWithConstraints(modifier) {
         if (!compact && namesFitUnderIcons(tabs, maxWidth)) {
-            NavigationBar {
+            NavigationBar(containerColor = containerColor) {
                 tabs.forEach { tab ->
                     NavigationBarItem(
                         selected = tab == selected,
@@ -82,7 +85,7 @@ fun AppNavigationBar(
                 }
             }
         } else {
-            CompactBar(tabs, selected, onSelect)
+            CompactBar(tabs, selected, onSelect, containerColor)
         }
     }
 }
@@ -132,8 +135,8 @@ internal fun widestTabName(tabs: List<Tab>): Dp {
  * the pill never meets the screen edge.
  */
 @Composable
-private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit) {
-    Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
+private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, containerColor: Color) {
+    Surface(color = containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
         LeftoverShareRow(
             gap = ITEM_GAP,
             modifier = Modifier

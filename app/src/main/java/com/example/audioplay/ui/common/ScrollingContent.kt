@@ -13,8 +13,9 @@ import androidx.compose.ui.Modifier
 /**
  * A screen's content that isn't a list (Settings, About, Equalizer...): it
  * scrolls once it's taller than the screen (a small phone, landscape, large
- * text), and ends with room for the mini player, so its last row scrolls
- * clear of it. The column counterpart of [miniPlayerPadding] for lists.
+ * text), and starts and ends with the page cover, so its first and last rows
+ * scroll clear of what floats over the page. The column counterpart of
+ * [pageCoverPadding] for lists.
  *
  * [padding]: the Scaffold's. [modifier] applies inside the scrolling area
  * (e.g. the content's own margins).
@@ -25,12 +26,13 @@ fun ScrollingContent(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val cover = LocalPageCover.current
     Column(
         Modifier
             .padding(padding)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = miniPlayerSpace)
+            .padding(top = cover.top, bottom = cover.bottom)
             .then(modifier),
         content = content,
     )
