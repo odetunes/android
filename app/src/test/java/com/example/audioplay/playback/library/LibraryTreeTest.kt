@@ -9,7 +9,7 @@ import org.junit.Test
 class LibraryTreeTest {
 
     private fun song(key: String, title: String, artist: String? = null, album: String? = null, albumId: Long = 0, track: Int? = null) =
-        Song(key, 0, title, artist, album, albumId, 1000, 0, "Music/", null, track)
+        Song(key, 0, title, artist, album, albumId, 1000, 0, "Music/", null, track, null)
 
     private val a1 = song("k/1", "Zebra", "Queen", "Live", albumId = 7, track = 2)
     private val a2 = song("k|2", "Apple", "Queen", "Live", albumId = 7, track = 1)

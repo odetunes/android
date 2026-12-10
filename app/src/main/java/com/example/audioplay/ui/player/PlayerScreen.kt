@@ -25,7 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -36,12 +38,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,8 +66,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -69,43 +81,51 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.window.core.layout.WindowSizeClass
 import androidx.media3.ui.compose.state.rememberNextButtonState
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberPlaybackSpeedState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberRepeatButtonState
+import androidx.media3.ui.compose.state.rememberSeekBackButtonState
+import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import androidx.media3.ui.compose.state.rememberShuffleButtonState
+import androidx.window.core.layout.WindowSizeClass
 import com.example.audioplay.R
 import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.playback.rememberNowPlaying
+import com.example.audioplay.playback.NowPlaying
+import com.example.audioplay.playback.PlayPosition
+import com.example.audioplay.playback.rememberPlayPosition
 import com.example.audioplay.ui.common.Artwork
-import com.example.audioplay.ui.common.CenteredMessage
-import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.ValueSlider
 import com.example.audioplay.ui.common.formatDuration
 import com.example.audioplay.ui.common.windowSizeClass
 import com.example.audioplay.ui.navigation.PlayingFrom
+import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.abs
 
 /**
- * The full player: artwork, title and artist, favourite, a seek bar, and the
- * controls (shuffle, previous, play/pause, next, repeat); in one column, or
- * in a short window (a phone in landscape) the artwork beside the rest. The ⋯ menu opens
- * the queue, the equalizer and the sleep timer. The header says where the
+ * The full player: artwork, title and artist (led by where the song is in
+ * the list or queue, see SongName), shuffle, repeat and the rest of
+ * ExtraControls, a seek bar, and the controls (previous, back, play/pause,
+ * forward, next); in one column, or in a short window (a phone in landscape)
+ * the artwork beside the rest. The ⋯ menu opens the queue (and clears it,
+ * while there is one), the equalizer and the sleep timer. The header says where the
  * list is from ([playingFrom]); tapping it goes there ([onPlayingFrom]).
  *
  * Every control uses Media3's Compose state holders: each knows from the
  * player whether it applies right now (e.g. Previous with nothing before) and
  * does the standard thing when pressed.
+ *
+ * [nowPlaying] is the song shown; [player] null while not connected (coming
+ * back to the app): the song stays, and the controls wait for the player.
  */
 @OptIn(UnstableApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerScreen(
+    nowPlaying: NowPlaying,
     player: Player?,
     isFavorite: (String) -> Boolean,
     onToggleFavorite: (String) -> Unit,
@@ -144,6 +164,8 @@ fun PlayerScreen(
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             MenuItem("Queue", R.drawable.ic_queue_music) { menuOpen = false; onQueue() }
+                            // Always here while a queue is active; beside shuffle and repeat only when there's room.
+                            if (queueActive) MenuItem("Clear queue", R.drawable.ic_playlist_remove) { menuOpen = false; onClearQueue() }
                             MenuItem("Equalizer", R.drawable.ic_equalizer) { menuOpen = false; onEqualizer() }
                             MenuItem("Sleep timer", R.drawable.ic_bedtime) { menuOpen = false; onSleep() }
                         }
@@ -152,11 +174,7 @@ fun PlayerScreen(
             )
         },
     ) { padding ->
-        val nowPlaying = player?.let { rememberNowPlaying(it) }
-        if (player == null || nowPlaying == null) {
-            CenteredMessage("Nothing is playing. Pick a song from your library.", Modifier.padding(padding))
-            return@Scaffold
-        }
+        val position = rememberPlayPosition(player)
         val loaded = rememberLyrics(lyricsViewModel, nowPlaying)
         val lyricsOn by lyricsViewModel.on.collectAsStateWithLifecycle()
         // The previous song's while the new one's are read (see rememberLyrics).
@@ -173,7 +191,7 @@ fun PlayerScreen(
                 }
             }
         }
-        val name = @Composable { SongName(nowPlaying.title, nowPlaying.artist) }
+        val name = @Composable { SongName(nowPlaying.title, nowPlaying.artist, queueActive, position) }
         val controls = @Composable {
             ExtraControls(
                 player,
@@ -261,34 +279,72 @@ private fun FillOrScroll(
     }
 }
 
-/** The song's name over its artist; long ones scroll sideways instead of being cut off. */
+/**
+ * The song's name over a line with where it is and its artist: "3 / 123 ·
+ * Artist", led by "≡ Queue ·" while a queue is active (as in the mini
+ * player), so it's clear what Next and Previous move through. Long lines
+ * scroll sideways instead of being cut off.
+ */
 @Composable
-private fun SongName(title: String, artist: String?) {
+private fun SongName(title: String, artist: String?, queueActive: Boolean, position: PlayPosition?) {
+    val style = MaterialTheme.typography.bodyLarge
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val shownArtist = artist ?: UNKNOWN_ARTIST
     Column(Modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.basicMarquee())
-        Text(
-            artist ?: UNKNOWN_ARTIST,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            modifier = Modifier.basicMarquee(),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .basicMarquee()
+                // Read as words: "Queue, song 2 of 5, Artist", not "2 slash 5".
+                .clearAndSetSemantics {
+                    contentDescription = listOfNotNull(
+                        "Queue".takeIf { queueActive },
+                        position?.let { "song ${it.number} of ${it.count}" },
+                        shownArtist,
+                    ).joinToString(", ")
+                },
+        ) {
+            if (queueActive) {
+                Icon(
+                    painterResource(R.drawable.ic_queue_music),
+                    contentDescription = null,
+                    tint = color,
+                    // As tall as the letters, at any text size.
+                    modifier = Modifier.padding(end = QUEUE_ICON_GAP).size(with(LocalDensity.current) { style.fontSize.toDp() }),
+                )
+            }
+            Text(
+                listOfNotNull(
+                    "Queue".takeIf { queueActive },
+                    position?.let { "${it.number} / ${it.count}" },
+                    shownArtist,
+                ).joinToString(" · "),
+                style = style,
+                color = color,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
+
+private val QUEUE_ICON_GAP = 4.dp
 
 /** Between the two panes in landscape. */
 private val PANE_GAP = 32.dp
 
 /**
- * The row above the seek bar: playback speed on the left, Clear queue in the
- * middle (only while a queue is active, so it also shows that one is), the
- * favourite toggle on the right. The lyrics toggle joins them when the song
- * has lyrics ([lyricsOn] not null).
+ * The row above the seek bar: shuffle and repeat on the left, then Clear
+ * queue while a queue is active, in the room the rest leaves: with its name
+ * if that fits, else as its icon, else not at all (it's in the ⋯ menu too).
+ * On the right the lyrics toggle (when the song has lyrics: [lyricsOn] not
+ * null), playback speed and the favourite toggle.
  */
 @OptIn(UnstableApi::class)
 @Composable
 private fun ExtraControls(
-    player: Player,
+    player: Player?,
     favorite: Boolean,
     onToggleFavorite: () -> Unit,
     queueActive: Boolean,
@@ -296,18 +352,44 @@ private fun ExtraControls(
     lyricsOn: Boolean?,
     onToggleLyrics: () -> Unit,
 ) {
+    val shuffle = rememberShuffleButtonState(player)
+    val repeat = rememberRepeatButtonState(player)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        // Clear queue on the left, in the room the buttons on the right leave
-        // (they're measured first, so large text never pushes them off).
-        Box(Modifier.weight(1f)) {
-            if (queueActive) {
-                TextButton(onClick = onClearQueue) {
-                    Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    OneLine("Clear queue")
+        ToggleButton(
+            icon = R.drawable.ic_shuffle,
+            label = "Shuffle",
+            on = shuffle.shuffleOn,
+            enabled = shuffle.isEnabled,
+            onClick = shuffle::onClick,
+        )
+        // Off → one → all → off (Media3's order).
+        val repeatMode = repeat.repeatModeState
+        ToggleButton(
+            icon = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
+            label = when (repeatMode) {
+                Player.REPEAT_MODE_ONE -> "Repeat one"
+                Player.REPEAT_MODE_ALL -> "Repeat all"
+                else -> "Repeat"
+            },
+            on = repeatMode != Player.REPEAT_MODE_OFF,
+            enabled = repeat.isEnabled,
+            onClick = repeat::onClick,
+        )
+        // In the room between: the buttons on either side are measured first,
+        // so large text never pushes them off.
+        FirstThatFits(
+            Modifier.weight(1f),
+            {
+                if (queueActive) {
+                    TextButton(onClick = onClearQueue) {
+                        Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text("Clear queue", maxLines = 1, softWrap = false)
+                    }
                 }
-            }
-        }
+            },
+            { if (queueActive) ClearQueueIconButton(onClearQueue) },
+        )
         // Lyrics, speed and favourite together on the right.
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (lyricsOn != null) {
@@ -325,6 +407,22 @@ private fun ExtraControls(
     }
 }
 
+/** Clear queue without its name, where that doesn't fit: the tooltip (touch and hold) and TalkBack give it. */
+// Kotlin's own OptIn: Material's markers are Kotlin ones (the file's OptIn, androidx's, is for Media3's).
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ClearQueueIconButton(onClick: () -> Unit) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text("Clear queue") } },
+        state = rememberTooltipState(),
+    ) {
+        IconButton(onClick = onClick) {
+            Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = "Clear queue", tint = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
 /**
  * The current speed ("1×"); tapped, a menu of speeds. Media3's speed state:
  * follows the player's speed, from here or anywhere else. ExoPlayer keeps the
@@ -332,7 +430,7 @@ private fun ExtraControls(
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun SpeedButton(player: Player, modifier: Modifier = Modifier) {
+private fun SpeedButton(player: Player?, modifier: Modifier = Modifier) {
     val speed = rememberPlaybackSpeedState(player)
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -385,7 +483,7 @@ private fun speedLabel(speed: Float): String =
  */
 @Composable
 private fun SwipeableArtwork(
-    player: Player,
+    player: Player?,
     songKey: String,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
@@ -395,16 +493,16 @@ private fun SwipeableArtwork(
     var widthPx by remember { mutableIntStateOf(0) }
     val currentKey by rememberUpdatedState(songKey)
 
-    fun canGo(towardsNext: Boolean) = player.isCommandAvailable(
+    fun canGo(towardsNext: Boolean) = player?.isCommandAvailable(
         if (towardsNext) Player.COMMAND_SEEK_TO_NEXT else Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-    )
+    ) == true
 
     // Out one side, then (once the player has moved on) in from the other.
     suspend fun skip(towardsNext: Boolean) {
         val w = widthPx.toFloat()
         val from = currentKey
         offset.animateTo(if (towardsNext) -w else w)
-        if (towardsNext) player.seekToNext() else player.seekToPreviousMediaItem()
+        player?.run { if (towardsNext) seekToNext() else seekToPreviousMediaItem() }
         withTimeoutOrNull(SKIP_WAIT_MS) { snapshotFlow { currentKey }.first { it != from } }
         offset.snapTo(if (towardsNext) w else -w)
         offset.animateTo(0f)
@@ -454,7 +552,7 @@ private const val SKIP_WAIT_MS = 600L
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun SeekBar(player: Player) {
+private fun SeekBar(player: Player?) {
     // Ticks once a second: enough for a seconds display, and cheap.
     val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = 1_000)
     val duration = progress.durationMs.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L
@@ -466,7 +564,7 @@ private fun SeekBar(player: Player) {
         value = fraction.coerceIn(0f, 1f),
         onValueChange = { dragging = it },
         onValueChangeFinished = {
-            dragging?.let { player.seekTo((it * duration).toLong()) }
+            dragging?.let { player?.seekTo((it * duration).toLong()) }
             dragging = null
         },
         enabled = duration > 0,
@@ -485,28 +583,22 @@ private fun SeekBar(player: Player) {
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun Controls(player: Player) {
-    val shuffle = rememberShuffleButtonState(player)
+private fun Controls(player: Player?) {
     val previous = rememberPreviousButtonState(player)
+    val back = rememberSeekBackButtonState(player)
     val playPause = rememberPlayPauseButtonState(player)
+    val forward = rememberSeekForwardButtonState(player)
     val next = rememberNextButtonState(player)
-    val repeat = rememberRepeatButtonState(player)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceEvenly,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        ToggleButton(
-            icon = R.drawable.ic_shuffle,
-            label = "Shuffle",
-            on = shuffle.shuffleOn,
-            enabled = shuffle.isEnabled,
-            onClick = shuffle::onClick,
-        )
-        IconButton(onClick = previous::onClick, enabled = previous.isEnabled, modifier = Modifier.size(56.dp)) {
-            Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous", modifier = Modifier.size(36.dp))
+        IconButton(onClick = previous::onClick, enabled = previous.isEnabled, modifier = Modifier.size(SIDE_BUTTON_SIZE)) {
+            Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous", modifier = Modifier.size(SIDE_ICON_SIZE))
         }
+        SeekButton(R.drawable.ic_seek_back, "Back", back.seekBackAmountMs, back.isEnabled, numberFirst = true, back::onClick, Modifier.weight(1f, fill = false))
         FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled, modifier = Modifier.size(72.dp)) {
             Icon(
                 painterResource(if (playPause.showPlay) R.drawable.ic_play else R.drawable.ic_pause),
@@ -514,22 +606,100 @@ private fun Controls(player: Player) {
                 modifier = Modifier.size(40.dp),
             )
         }
-        IconButton(onClick = next::onClick, enabled = next.isEnabled, modifier = Modifier.size(56.dp)) {
-            Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next", modifier = Modifier.size(36.dp))
+        SeekButton(R.drawable.ic_seek_forward, "Forward", forward.seekForwardAmountMs, forward.isEnabled, numberFirst = false, forward::onClick, Modifier.weight(1f, fill = false))
+        IconButton(onClick = next::onClick, enabled = next.isEnabled, modifier = Modifier.size(SIDE_BUTTON_SIZE)) {
+            Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next", modifier = Modifier.size(SIDE_ICON_SIZE))
         }
-        // Off → one → all → off (Media3's order).
-        val repeatMode = repeat.repeatModeState
-        ToggleButton(
-            icon = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
-            label = when (repeatMode) {
-                Player.REPEAT_MODE_ONE -> "Repeat one"
-                Player.REPEAT_MODE_ALL -> "Repeat all"
-                else -> "Repeat"
-            },
-            on = repeatMode != Player.REPEAT_MODE_OFF,
-            enabled = repeat.isEnabled,
-            onClick = repeat::onClick,
+    }
+}
+
+/**
+ * Back or forward by the seek step (Settings), as the player reports it: the
+ * arrow, with the step's seconds on the side it goes towards ([numberFirst]:
+ * before it, for back). The seconds are text, at the user's text size; where
+ * the row is short of room (a narrow phone, large text) only they shrink, so
+ * every button stays (it's given at most its share of the row: see Controls).
+ */
+@Composable
+private fun SeekButton(
+    icon: Int,
+    label: String,
+    stepMs: Long,
+    enabled: Boolean,
+    numberFirst: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val seconds = (stepMs / 1000).toString()
+    val colors = IconButtonDefaults.iconButtonColors()
+    val color = if (enabled) colors.contentColor else colors.disabledContentColor
+    // The number a softer accent than the arrow, which stays the button's shape; dimmed alike when off.
+    val numberColor = if (enabled) MaterialTheme.colorScheme.secondary else colors.disabledContentColor
+    val touch = LocalMinimumInteractiveComponentSize.current
+    val style = MaterialTheme.typography.titleMedium
+    // Down to Material's smallest text as it is at normal text size: with large
+    // text on a narrow phone, smaller than the user's size rather than cut off.
+    val smallest = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.fontSize.value.dp.toSp() }
+    val number = @Composable { m: Modifier ->
+        Text(
+            seconds,
+            color = numberColor,
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize),
+            modifier = m.clearAndSetSemantics {},
         )
+    }
+    // The arrow as far in from its edge as an icon button's icon is; the
+    // number one gap from the arrow and one gap in from the other edge.
+    val iconSide = (touch - SIDE_ICON_SIZE) / 2
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(NUMBER_GAP),
+        modifier = modifier
+            .clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            // Named as one thing to TalkBack: "Back 10 seconds" (the number itself isn't read).
+            .semantics { contentDescription = "$label $seconds seconds" }
+            .heightIn(min = touch)
+            .padding(start = if (numberFirst) NUMBER_GAP else iconSide, end = if (numberFirst) iconSide else NUMBER_GAP),
+    ) {
+        // The number is measured last (weight), so the arrow always keeps its size.
+        if (numberFirst) number(Modifier.weight(1f, fill = false))
+        Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(SIDE_ICON_SIZE))
+        if (!numberFirst) number(Modifier.weight(1f, fill = false))
+    }
+}
+
+/**
+ * The buttons either side of play/pause (previous, back, forward, next), and
+ * their icons: all alike. Material's touch size, so the five buttons and the
+ * seek step's numbers fit a narrow phone.
+ */
+private val SIDE_BUTTON_SIZE = 48.dp
+private val SIDE_ICON_SIZE = 32.dp
+/** Between a seek button's number and its arrow, and the number and the button's edge. */
+private val NUMBER_GAP = 4.dp
+
+/**
+ * Lays out the first of [options] that fits the width it's given, at its
+ * start; none if none fits. Each option is measured for the width it needs
+ * (its intrinsic width), so the choice follows the text size and the room
+ * around it; the others are never placed, so they're neither seen nor read out.
+ */
+@Composable
+private fun FirstThatFits(modifier: Modifier, vararg options: @Composable () -> Unit) {
+    Layout(contents = options.toList(), modifier = modifier) { measurables, constraints ->
+        val chosen = measurables.firstOrNull { option ->
+            val part = option.firstOrNull()
+            part != null && part.maxIntrinsicWidth(constraints.maxHeight) <= constraints.maxWidth
+        }?.firstOrNull()
+        val placeable = chosen?.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val height = (placeable?.height ?: 0).coerceAtLeast(constraints.minHeight)
+        layout(constraints.minWidth, height) {
+            placeable?.placeRelative(0, (height - placeable.height) / 2)
+        }
     }
 }
 

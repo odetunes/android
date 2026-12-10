@@ -186,6 +186,8 @@ fun HomeScreen(
         topBar = {
             MainTopBar(
                 title = tab.label,
+                // Once read: never "0 songs" while the library is still loading.
+                subtitle = loadedSongs?.takeIf { tab == Tab.LIBRARY }?.let { songCount(it.size) },
                 onOpenDrawer = onOpenDrawer,
                 // Not on the header button's own page (opened on its own).
                 header = header.takeIf { it != HeaderButton.Page(tab) },

@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.settings
 
+import com.example.audioplay.data.BITRATE_AVAILABLE
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.ChoiceDialog
 import android.net.Uri
@@ -12,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.data.LockScreenButtons
+import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.VolumeLevelling
 import com.example.audioplay.data.Crossfade
 import androidx.compose.runtime.getValue
@@ -41,12 +43,16 @@ fun SettingsScreen(
     miniPlayerBlur: Boolean,
     blurAvailable: Boolean,
     onMiniPlayerBlur: (Boolean) -> Unit,
+    showBitrate: Boolean,
+    onShowBitrate: (Boolean) -> Unit,
     skipSilence: Boolean,
     onSkipSilence: (Boolean) -> Unit,
     volumeLevelling: VolumeLevelling,
     onVolumeLevelling: (VolumeLevelling) -> Unit,
     crossfade: Crossfade,
     onCrossfade: (Crossfade) -> Unit,
+    seekStep: SeekStep,
+    onSeekStep: (SeekStep) -> Unit,
     onIncludeExclude: () -> Unit,
     includeExcludeSummary: String,
     onBackup: () -> Unit,
@@ -62,6 +68,7 @@ fun SettingsScreen(
     var lockOpen by rememberSaveable { mutableStateOf(false) }
     var levellingOpen by rememberSaveable { mutableStateOf(false) }
     var crossfadeOpen by rememberSaveable { mutableStateOf(false) }
+    var seekStepOpen by rememberSaveable { mutableStateOf(false) }
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
@@ -96,6 +103,16 @@ fun SettingsScreen(
                 enabled = blurAvailable,
                 onCheckedChange = onMiniPlayerBlur,
             )
+            // Only where Android has songs' bitrate: elsewhere there's nothing to show.
+            if (BITRATE_AVAILABLE) {
+                SwitchRow(
+                    title = "Bitrate in song lists",
+                    summary = "Each song's kbps under its length",
+                    icon = R.drawable.ic_high_quality,
+                    checked = showBitrate,
+                    onCheckedChange = onShowBitrate,
+                )
+            }
             ListItem(
                 onClick = { lockOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
@@ -118,6 +135,11 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_crossfade), contentDescription = null) },
                 supportingContent = { Text(crossfade.label + " · each song fades into the next as it ends") },
             ) { Text("Crossfade") }
+            ListItem(
+                onClick = { seekStepOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_seek_back), contentDescription = null) },
+                supportingContent = { Text(seekStep.label + " · how far back and forward jump") },
+            ) { Text("Seek step") }
             ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
@@ -191,6 +213,16 @@ fun SettingsScreen(
             label = { it.label },
             onSelect = onCrossfade,
             onDismiss = { crossfadeOpen = false },
+        )
+    }
+    if (seekStepOpen) {
+        ChoiceDialog(
+            title = "Seek step",
+            options = SeekStep.entries,
+            selected = seekStep,
+            label = { it.label },
+            onSelect = onSeekStep,
+            onDismiss = { seekStepOpen = false },
         )
     }
     if (miniStyleOpen) {

@@ -105,6 +105,13 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.MINI_PLAYER_BLUR] = on }
     }
 
+    /** Whether song lists show each song's bitrate (where Android has it: see BITRATE_AVAILABLE). On by default. */
+    val showBitrate: Flow<Boolean> = data.map { it[SettingKeys.SHOW_BITRATE] ?: true }.distinctUntilChanged()
+
+    suspend fun setShowBitrate(on: Boolean) {
+        store.edit { it[SettingKeys.SHOW_BITRATE] = on }
+    }
+
     /** Whether silent stretches in songs are skipped. Off by default: songs play as they are. */
     val skipSilence: Flow<Boolean> = data.map { it[SettingKeys.SKIP_SILENCE] ?: false }.distinctUntilChanged()
 
@@ -130,6 +137,16 @@ class Settings(context: Context) {
 
     suspend fun setCrossfade(crossfade: Crossfade) {
         store.edit { it[SettingKeys.CROSSFADE] = crossfade.name }
+    }
+
+    /** How far the player's back and forward buttons jump. 10 seconds by default. */
+    val seekStep: Flow<SeekStep> =
+        data
+            .map { prefs -> SeekStep.entries.firstOrNull { it.name == prefs[SettingKeys.SEEK_STEP] } ?: SeekStep.S10 }
+            .distinctUntilChanged()
+
+    suspend fun setSeekStep(step: SeekStep) {
+        store.edit { it[SettingKeys.SEEK_STEP] = step.name }
     }
 
     /** The corner the card mini player sits in (dragged there). */
@@ -199,10 +216,12 @@ internal object SettingKeys {
     val MINI_PLAYER_STYLE = text("miniPlayer.style")
     val CARD_CORNER = text("miniPlayer.corner")
     val MINI_PLAYER_BLUR = switch("miniPlayer.blur")
+    val SHOW_BITRATE = switch("songs.bitrate")
     val LYRICS_ON = switch("player.lyrics")
     val SKIP_SILENCE = switch("player.skipSilence")
     val VOLUME_LEVELLING = text("player.volumeLevelling")
     val CROSSFADE = text("player.crossfade")
+    val SEEK_STEP = text("player.seekStep")
     val LOCK_SCREEN_BUTTONS = text("lockScreen.buttons")
     val SORT = textFamily("sort")
     val VIEW = textFamily("view")
@@ -231,6 +250,17 @@ enum class Crossfade(val seconds: Int) {
     OFF(0), S2(2), S4(4), S6(6), S8(8), S10(10), S12(12);
 
     val label: String get() = if (this == OFF) "Off" else "$seconds seconds"
+}
+
+/**
+ * How far back and forward jump: in the player, and in every other control
+ * that seeks (the system's media controls, headphones, cars).
+ */
+enum class SeekStep(val seconds: Int) {
+    S5(5), S10(10), S15(15), S30(30);
+
+    val label: String get() = "$seconds seconds"
+    val ms: Long get() = seconds * 1000L
 }
 
 /**

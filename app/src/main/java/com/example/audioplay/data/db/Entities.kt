@@ -38,6 +38,8 @@ data class SongEntity(
     val year: Int?,
     /** Track number from the tags, as disc * 1000 + track; null if unknown. Added in version 2. */
     val track: Int?,
+    /** Bits per second; null if unknown (MediaStore has it from Android 11). Added in version 11. */
+    val bitrate: Int?,
     /** null = the file is on the device now. */
     val removedAtMs: Long?,
 )

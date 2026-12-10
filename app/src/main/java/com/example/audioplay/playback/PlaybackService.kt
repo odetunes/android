@@ -35,6 +35,7 @@ import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.SavedPlayback
+import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.data.toSong
 import com.example.audioplay.logBackgroundFailures
@@ -100,6 +101,7 @@ class PlaybackService : MediaLibraryService() {
     /** The player fading out the song a crossfade left; null when none is. */
     private var tail: Voice? = null
     private var crossfade = Crossfade.OFF
+    private var seekStep = SeekStep.S10
     private var crossfadeWatch: Job? = null
     private var tailEnd: Job? = null
 
@@ -209,6 +211,13 @@ class PlaybackService : MediaLibraryService() {
         serviceScope.launch { app.settings.volumeLevelling.collect { mode -> voices.forEach { it.levelling.mode = mode } } }
         // Crossfade (Settings): from the next song that ends.
         serviceScope.launch { app.settings.crossfade.collect { crossfade = it } }
+        // Seek step (Settings): every controller's back and forward, from the next press.
+        serviceScope.launch {
+            app.settings.seekStep.collect { step ->
+                seekStep = step
+                voices.forEach { it.scoped.refresh() }
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -268,6 +277,7 @@ class PlaybackService : MediaLibraryService() {
             canLeaveQueue = ::canLeaveQueue,
             leaveQueue = { finishQueue(play = exo.playWhenReady) },
             addItems = ::enqueue,
+            seekStepMs = { seekStep.ms },
         )
     }
 

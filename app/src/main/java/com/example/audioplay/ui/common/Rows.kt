@@ -110,14 +110,21 @@ fun SongList(
  */
 val LocalPlayingSongKey = compositionLocalOf<String?> { null }
 
+/** Whether song rows show the bitrate (Settings). Provided with LocalPlayingSongKey. */
+val LocalShowBitrate = compositionLocalOf { true }
+
 /** Whether that song is sounding now (not paused): its mark's bars move. Provided with LocalPlayingSongKey. */
 val LocalIsPlaying = compositionLocalOf { false }
 
 /**
- * One song; marked when it's the one in the player (see LocalPlayingSongKey):
- * an accent-coloured title and sound bars on its artwork. Its options open from the ⋯ button or a long press (the same
- * sheet). [trailing] replaces the duration, e.g. a playlist's drag handle;
- * the ⋯ button always stays.
+ * One song: its title with its length at the line's end, over its artist and
+ * album with its bitrate at the end (when known, Android has it from 11 on,
+ * and shown: see LocalShowBitrate).
+ * Long names are cut off; the numbers never are, and line up down the list.
+ * Marked when it's the one in the player (see LocalPlayingSongKey): an
+ * accent-coloured title and sound bars on its artwork. Its options open from
+ * the ⋯ button or a long press (the same sheet). [trailing] goes before the
+ * ⋯ button, e.g. a playlist's drag handle.
  */
 @Composable
 fun SongRow(
@@ -138,10 +145,12 @@ fun SongRow(
         supporting = {
             OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { UNKNOWN_ARTIST })
         },
+        headlineEnd = { Text(formatDuration(song.durationMs)) },
+        supportingEnd = song.bitrate?.takeIf { LocalShowBitrate.current }?.let { bitrate -> { Text(bitrateLabel(bitrate)) } },
         leading = { Artwork(SongArt(song), playing = playing, moving = playing && LocalIsPlaying.current) },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (trailing != null) trailing() else Text(formatDuration(song.durationMs))
+                trailing?.invoke()
                 IconButton(onClick = onOptions) {
                     Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Options for ${song.title}")
                 }
@@ -195,8 +204,9 @@ fun GroupRow(
 
 /**
  * The row SongRow and GroupRow are built on: [leading] (the 48dp artwork or
- * icon), a title over a [supporting] line, and [trailing] (e.g. the duration
- * and ⋯). Material's list row in its look (text styles, colours, a solid
+ * icon), a title over a [supporting] line, each with an optional small number
+ * at its end ([headlineEnd], [supportingEnd]: a song's length and bitrate),
+ * and [trailing] (e.g. ⋯). Material's list row in its look (text styles, colours, a solid
  * background so a dragged row covers the ones under it), but 64dp tall where
  * Material's is fixed at 72dp: 8dp above and below the artwork.
  *
@@ -213,6 +223,8 @@ private fun ListRow(
     supporting: (@Composable () -> Unit)?,
     trailing: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    headlineEnd: (@Composable () -> Unit)? = null,
+    supportingEnd: (@Composable () -> Unit)? = null,
     headline: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -226,13 +238,17 @@ private fun ListRow(
             .padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
     ) {
         leading()
-        Column(Modifier.weight(1f).padding(start = 12.dp, end = if (trailing != null) 12.dp else 0.dp)) {
-            CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
-                ProvideTextStyle(type.bodyLarge, headline)
+        Column(Modifier.weight(1f).padding(start = TEXT_GAP, end = if (trailing != null) TRAILING_GAP else 0.dp)) {
+            TextLine(headlineEnd) {
+                CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
+                    ProvideTextStyle(type.bodyLarge, headline)
+                }
             }
             if (supporting != null) {
-                CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
-                    ProvideTextStyle(type.bodyMedium, supporting)
+                TextLine(supportingEnd) {
+                    CompositionLocalProvider(LocalContentColor provides colors.onSurfaceVariant) {
+                        ProvideTextStyle(type.bodyMedium, supporting)
+                    }
                 }
             }
         }
@@ -243,6 +259,30 @@ private fun ListRow(
         }
     }
 }
+
+/**
+ * One of a row's text lines: [text] in the room [end] (a small number, as the
+ * row's trailing text looks) leaves it, on the same baseline. [end] is
+ * measured first, so it's never cut off; the text is.
+ */
+@Composable
+private fun TextLine(end: (@Composable () -> Unit)?, text: @Composable () -> Unit) {
+    if (end == null) return text()
+    Row {
+        Box(Modifier.weight(1f).alignByBaseline()) { text() }
+        Box(Modifier.padding(start = TEXT_GAP).alignByBaseline()) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant) {
+                ProvideTextStyle(MaterialTheme.typography.labelSmall, end)
+            }
+        }
+    }
+}
+
+/** Between a row's artwork, its text, and the numbers at the text's end. */
+private val TEXT_GAP = 12.dp
+
+/** Between the text and [ListRow]'s trailing button, whose own space around its icon adds to it. */
+private val TRAILING_GAP = 4.dp
 
 /**
  * Cover art; the plain [background] (with a note in [noteColor]) shows when a
@@ -351,6 +391,9 @@ fun OneLine(
 }
 
 fun songCount(n: Int) = if (n == 1) "1 song" else "$n songs"
+
+/** 320000 bits per second → "320 kbps" (to the nearest one). */
+fun bitrateLabel(bitsPerSecond: Int): String = "${(bitsPerSecond + 500) / 1000} kbps"
 
 /** 3:07, or 1:02:05 for an hour or more. */
 fun formatDuration(ms: Long): String {

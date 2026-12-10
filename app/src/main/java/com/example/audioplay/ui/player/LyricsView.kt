@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -102,7 +101,7 @@ fun rememberLyrics(viewModel: LyricsViewModel, nowPlaying: NowPlaying): LoadedLy
 
 /** Lyrics in the artwork's place: a card the artwork's size, faded at the top and bottom. */
 @Composable
-fun LyricsCard(lyrics: Lyrics?, player: Player, modifier: Modifier = Modifier) {
+fun LyricsCard(lyrics: Lyrics?, player: Player?, modifier: Modifier = Modifier) {
     // The card behind; only the words fade.
     Box(modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
     Box(
@@ -145,10 +144,12 @@ fun LyricsCard(lyrics: Lyrics?, player: Player, modifier: Modifier = Modifier) {
  * [RESUME_MS] after the finger lifts. A tap on a line plays from there.
  */
 @Composable
-private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
-    var current by remember(lyrics) { mutableIntStateOf(lyrics.lineAt(player.currentPosition)) }
+private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player?) {
+    // Without a player (not connected yet), where it was.
+    var current by remember(lyrics) { mutableIntStateOf(player?.let { lyrics.lineAt(it.currentPosition) } ?: -1) }
     // Checked often enough that a line lights up as it starts; only while shown.
     LaunchedEffect(lyrics, player) {
+        if (player == null) return@LaunchedEffect
         while (true) {
             current = lyrics.lineAt(player.currentPosition)
             delay(TICK_MS)
@@ -172,6 +173,8 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
         list.animateScrollToItem(current.coerceAtLeast(0), -third)
     }
 
+    // Lines read as titles: the theme's title style, at the user's text size.
+    val lineStyle = MaterialTheme.typography.titleLarge
     LazyColumn(state = list, contentPadding = PaddingValues(vertical = FADE), modifier = Modifier.fillMaxSize()) {
         itemsIndexed(lyrics.lines) { i, line ->
             val color = when {
@@ -184,13 +187,12 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
             Text(
                 line.text.ifEmpty { "♪" },
                 color = color,
-                fontSize = LINE_SIZE * grow,
-                lineHeight = LINE_HEIGHT * grow,
+                style = lineStyle.copy(fontSize = lineStyle.fontSize * grow, lineHeight = lineStyle.lineHeight * grow),
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        player.seekTo(line.timeMs)
+                    .clickable(enabled = player != null) {
+                        player?.seekTo(line.timeMs)
                         following = true
                     }
                     .padding(horizontal = 4.dp, vertical = 6.dp),
@@ -201,8 +203,6 @@ private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player) {
 
 private val FADE = 32.dp
 private const val PAST_ALPHA = 0.45f
-private val LINE_SIZE = 20.sp
-private val LINE_HEIGHT = 27.sp
 private const val CURRENT_SCALE = 1.1f
 private const val TICK_MS = 200L
 private const val RESUME_MS = 3_000L

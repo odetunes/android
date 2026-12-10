@@ -2,6 +2,7 @@ package com.example.audioplay.ui.common
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -45,6 +46,8 @@ import kotlinx.coroutines.delay
 fun MainTopBar(
     /** The current tab's name, shown after the logo. */
     title: String,
+    /** A small line under [title] (e.g. the Library's song count); null: none. */
+    subtitle: String?,
     onOpenDrawer: () -> Unit,
     /** null: none (the page is the header button's own). */
     header: HeaderButton?,
@@ -86,7 +89,12 @@ fun MainTopBar(
                     )
                     Spacer(Modifier.width(12.dp))
                 }
-                OneLine(title)
+                Column {
+                    OneLine(title)
+                    subtitle?.let {
+                        OneLine(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         },
         actions = {

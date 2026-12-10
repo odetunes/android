@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -32,7 +33,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -48,6 +48,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -56,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -67,41 +69,34 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * The mini player bar: a pill floating above the tabs, full width, this tall
- * in one row (taller in two: see MiniPlayerLayout), [ISLAND_MARGIN] in from the
- * screen's sides.
+ * The mini player bar: a pill floating above the tabs, full width, [ISLAND_MARGIN]
+ * in from the screen's sides; this tall in one row (taller with large text,
+ * or in two rows: see MiniPlayer), with fully round ends.
  */
 internal val ISLAND_HEIGHT = 64.dp
 internal val ISLAND_CORNER = ISLAND_HEIGHT / 2
 internal val ISLAND_MARGIN = 8.dp
 
-/** The mini player card: artwork over the controls, in a corner; this wide or wider (see MiniPlayerLayout). */
+/** The mini player card: artwork over the controls, in a corner; this wide. */
 internal val CARD_WIDTH = 152.dp
 internal val CARD_CORNER = 16.dp
 
 /**
- * The collapsed player's island for a [MiniPlayerStyle]: its size (null
- * width = the screen's, less [margin] each side), corners, and the space
- * around it ([margin] at the sides, [gap] above and below).
+ * The collapsed player's island for a [MiniPlayerStyle]: its corners, and
+ * the space around it ([margin] at the sides, [gap] above and below). Its
+ * size is the mini player's own, as measured.
  */
-private class Island(val width: Dp?, val height: Dp, val corner: Dp, val margin: Dp, val gap: Dp)
+private class Island(val corner: Dp, val margin: Dp, val gap: Dp)
 
-private fun MiniPlayerStyle.island(layout: MiniPlayerLayout) = when (this) {
-    MiniPlayerStyle.BAR -> Island(width = null, height = layout.barHeight, corner = ISLAND_CORNER, margin = ISLAND_MARGIN, gap = 4.dp)
-    MiniPlayerStyle.CARD -> Island(width = layout.cardWidth, height = layout.cardHeight, corner = CARD_CORNER, margin = 8.dp, gap = 8.dp)
-}
-
-/**
- * How much of the screen's bottom (above the tabs) the collapsed player
- * covers there, sized as [layout] says; the card in a top corner covers
- * none of it.
- */
-fun MiniPlayerStyle.space(layout: MiniPlayerLayout): Dp = island(layout).let { it.height + it.gap * 2 }
+private val MiniPlayerStyle.island
+    get() = when (this) {
+        MiniPlayerStyle.BAR -> Island(corner = ISLAND_CORNER, margin = ISLAND_MARGIN, gap = 4.dp)
+        MiniPlayerStyle.CARD -> Island(corner = CARD_CORNER, margin = 8.dp, gap = 8.dp)
+    }
 
 /** Where the sheet rests: the mini player, the full player, or slid away below the mini player's spot. */
 enum class PlayerSheetValue { Collapsed, Expanded, Closed }
@@ -130,14 +125,16 @@ class PlayerSheetState(internal val drag: AnchoredDraggableState<PlayerSheetValu
 
     suspend fun collapse() = drag.animateTo(PlayerSheetValue.Collapsed)
 
-    /** Slides the mini player away behind the bottom bar, as a swipe down does; that asks to close. */
+    /** Slides the mini player away behind the bottom bar; the next one shown slides up from there. */
     suspend fun dismiss() = drag.animateTo(PlayerSheetValue.Closed)
 
     /**
-     * Once closed and gone: behind the bottom bar, without animating, so the
-     * next song's mini player slides up from there.
+     * The collapsed mini player with the space around it, as measured
+     * (0 before it's first measured, and while there's no song): how much of
+     * the page's bottom it covers when there.
      */
-    suspend fun reset() = drag.snapTo(PlayerSheetValue.Closed)
+    var collapsedSize by mutableStateOf(IntSize.Zero)
+        internal set
 }
 
 /** Remembered across rotation and the app being killed in the background. */
@@ -183,13 +180,17 @@ fun rememberPlayerSheetState(): PlayerSheetState {
  *   and bottom edges, in px: the navigation rail, the system bars, the
  *   bottom bar. The collapsed mini player stays within them; the full
  *   player covers them.
- * @param layout the mini player's size (the bar's height, the card's size).
- * @param loaded whether a song is in the player now (the sheet may still
- *   show the last one while sliding away after it's gone).
- * @param onClose called when the sheet is swiped away (it then rests at
- *   [PlayerSheetValue.Closed]), or when accessibility services ask to close.
- *   The caller closes the player, or calls [PlayerSheetState.collapse] to
- *   bring the mini player back.
+ * The sheet's resting places come from the mini player's measured size
+ * ([PlayerSheetState.collapsedSize]), as Material's bottom sheets take theirs
+ * from their content's: it's always laid out (under the full player while
+ * that shows), so the size is known wherever the sheet rests.
+ * @param shown whether the mini player should be in view: a song is in the
+ *   player, and it isn't being closed. Whenever it turns true with the sheet
+ *   slid away (or sliding away), the mini player slides up. While false the
+ *   sheet stays where it is; the caller slides it away ([PlayerSheetState.dismiss]).
+ * @param onClose called when the sheet is let go slid away (swiped down), or
+ *   when accessibility services ask to close. The caller closes the player,
+ *   or asks first; [shown] says what happens meanwhile.
  */
 @Composable
 fun PlayerSheet(
@@ -205,8 +206,7 @@ fun PlayerSheet(
     endInset: Int,
     bottomInset: Int,
     topBarBottom: Int,
-    layout: MiniPlayerLayout,
-    loaded: Boolean,
+    shown: Boolean,
     onClose: () -> Unit,
     mini: @Composable () -> Unit,
     full: @Composable () -> Unit,
@@ -215,14 +215,14 @@ fun PlayerSheet(
     val drag = state.drag
     val currentOnClose by rememberUpdatedState(onClose)
     val currentOnCorner by rememberUpdatedState(onCorner)
-    val island = style.island(layout)
+    val island = style.island
     val isCard = style == MiniPlayerStyle.CARD
     val density = LocalDensity.current
-    val miniHeight = with(density) { style.space(layout).roundToPx() }
+    val miniHeight = state.collapsedSize.height
     // The collapsed sheet's width: the page's (the screen's, within its
     // start and end edges) for the bar, the card and its margins for the card.
     val pageWidth = screenWidth - startInset - endInset
-    val collapsedWidth = island.width?.let { with(density) { (it + island.margin * 2).roundToPx() } } ?: pageWidth
+    val collapsedWidth = if (isCard) state.collapsedSize.width else pageWidth
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     val collapsedTop = (screenHeight - bottomInset - miniHeight).toFloat()
     // The card's top corners: just below the top bar, but never below the
@@ -239,7 +239,13 @@ fun PlayerSheet(
     // bar changes size (rotation); the sheet stays where it was. In every
     // corner the card opens and closes over this same distance: the full
     // player drags down the same way wherever the card is.
-    LaunchedEffect(collapsedTop, miniHeight) {
+    // Not before the mini player is measured (and not while there's no song
+    // to measure): the anchors stay where they were. Set as the composition
+    // is applied (an unchanged set is ignored), so they're in place before
+    // this frame is drawn and before any effect below moves the sheet.
+    val measured = miniHeight > 0
+    SideEffect {
+        if (!measured) return@SideEffect
         drag.updateAnchors(
             DraggableAnchors {
                 PlayerSheetValue.Expanded at 0f
@@ -250,17 +256,12 @@ fun PlayerSheet(
             drag.targetValue,
         )
     }
-    // A song loaded while slid away (at launch, a new song after closing, or
-    // one back after a moment without): slide up into view. Checked again on
-    // every change, so the sheet never stays hidden with a song in the player.
-    // After the anchors above, so there's somewhere to go.
-    LaunchedEffect(drag, loaded) {
-        if (loaded && drag.settledValue == PlayerSheetValue.Closed) drag.animateTo(PlayerSheetValue.Collapsed)
-    }
-    // Swiped (or ✕-ed) away: ask to close. Only on arriving there, not on
-    // being shown while still there (that's the slide up above).
-    LaunchedEffect(drag) {
-        snapshotFlow { drag.settledValue }.drop(1).collect { if (it == PlayerSheetValue.Closed) currentOnClose() }
+    // To be shown: slide up, from slid away (at launch, a song after closing,
+    // kept after asking to close) or from on the way there (a song back while
+    // the last one slides away). Already in view (collapsed, expanded, or on
+    // the way to either) it stays.
+    LaunchedEffect(drag, shown, measured) {
+        if (shown && measured && drag.targetValue == PlayerSheetValue.Closed) drag.animateTo(PlayerSheetValue.Collapsed)
     }
 
     // The card's corner as shown: set at once when it's let go, ahead of the
@@ -280,22 +281,43 @@ fun PlayerSheet(
     fun collapsed() = spot(placed) + moving.value
 
     // Past the collapsed spot, on the way to closed (0 when collapsed or above).
-    fun closing() = if (drag.offset.isNaN()) 0f else (drag.offset - collapsedTop).coerceAtLeast(0f)
+    // Before there are anchors (no offset yet), where it rests.
+    fun closing() = when {
+        !drag.offset.isNaN() -> (drag.offset - collapsedTop).coerceAtLeast(0f)
+        drag.currentValue == PlayerSheetValue.Closed -> miniHeight.toFloat()
+        else -> 0f
+    }
     // Closing slides the island down behind the bottom bar; from a top
     // corner, so far from it, the card fades out where it is instead.
     val slidesAway = !(isCard && placed.top)
 
     // The visible part, from the collapsed island to the whole screen.
     fun top() = lerp(collapsed().y, 0f, state.fraction) + if (slidesAway) closing() else 0f
-    fun visibleHeight() = lerp(miniHeight.toFloat(), screenHeight.toFloat(), state.fraction) - if (slidesAway) closing() else 0f
+    // How tall the island is: closing slides it down behind the bottom bar
+    // whole, which hides its lower part (the visible part ends at the bar);
+    // it doesn't squash it.
+    fun islandHeight() = lerp(miniHeight.toFloat(), screenHeight.toFloat(), state.fraction)
+    fun visibleHeight() = islandHeight() - if (slidesAway) closing() else 0f
     fun visibleWidth(): Int = lerp(collapsedWidth, screenWidth, state.fraction)
     fun start(): Int = lerp(collapsed().x, 0f, state.fraction).roundToInt()
     // The same left edge on screen, for drawing (which isn't mirrored).
     fun left(): Int = if (ltr) start() else screenWidth - start() - visibleWidth()
 
     // One fling for both ways in: a drag on the sheet itself, and a fling the
-    // full player's scrolling hands over (see sheetNestedScroll).
-    val fling = AnchoredDraggableDefaults.flingBehavior(drag)
+    // full player's scrolling hands over (see sheetNestedScroll). Let go to
+    // rest slid away asks to close, as Material's sheets ask to dismiss when
+    // let go hidden: on the gesture, not on the state, which the app's own
+    // moves change too.
+    val settle = AnchoredDraggableDefaults.flingBehavior(drag)
+    val fling = remember(drag, settle) {
+        object : FlingBehavior {
+            override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
+                val left = with(settle) { performFling(initialVelocity) }
+                if (drag.anchors.closestAnchor(drag.offset) == PlayerSheetValue.Closed) currentOnClose()
+                return left
+            }
+        }
+    }
 
     val showFull by remember { derivedStateOf { state.fraction > 0f } }
     val showMini by remember { derivedStateOf { state.fraction < 1f } }
@@ -320,7 +342,7 @@ fun PlayerSheet(
         val gap = with(density) { island.gap.toPx() } * (1f - f)
         return Rect(
             Offset(left() + side, gap),
-            Size(visibleWidth() - 2 * side, (visibleHeight() - 2 * gap).coerceAtLeast(0f)),
+            Size(visibleWidth() - 2 * side, (islandHeight() - 2 * gap).coerceAtLeast(0f)),
         )
     }
     fun islandCorner() = with(density) { island.corner.toPx() } * (1f - state.fraction)
@@ -424,36 +446,49 @@ fun PlayerSheet(
                     .hazeBlur(HazeInput.Sources(haze), blurStyle),
             )
         }
+        // Always laid out, so its size is known wherever the sheet rests;
+        // under the full player, which covers it as it opens. Gone by a third
+        // of the way up, so the two never muddle together.
+        Box(
+            Modifier
+                .offset { IntOffset(collapsed().x.roundToInt(), 0) }
+                // The bar spans the page; the card is its own width.
+                .then(if (isCard) Modifier else Modifier.width(with(density) { pageWidth.toDp() }))
+                .padding(horizontal = island.margin, vertical = island.gap)
+                .then(moveCard)
+                .graphicsLayer { alpha = (1f - state.fraction * 3f).coerceIn(0f, 1f) }
+                // Swiping and dragging aren't available to everyone (e.g.
+                // TalkBack): the same close and moves, as actions.
+                .semantics {
+                    customActions = listOf(CustomAccessibilityAction("Close player") { currentOnClose(); true }) +
+                        if (!isCard) emptyList() else CardCorner.entries.filter { it != placed }.map { c ->
+                            val side = if (c.end == ltr) "right" else "left"
+                            CustomAccessibilityAction("Move to ${if (c.top) "top" else "bottom"} $side") {
+                                placed = c
+                                currentOnCorner(c)
+                                true
+                            }
+                        }
+                },
+        ) {
+            Box(
+                Modifier.onSizeChanged { size ->
+                    // With its margins and gaps; nothing (no song) measures as nothing.
+                    state.collapsedSize = if (size.height == 0) IntSize.Zero else with(density) {
+                        IntSize(size.width + island.margin.roundToPx() * 2, size.height + island.gap.roundToPx() * 2)
+                    }
+                },
+            ) { mini() }
+        }
         if (showFull) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = state.fraction },
+                    .graphicsLayer { alpha = state.fraction }
+                    // A sheet over the page: every touch in it is the full
+                    // player's, none reaches the mini player laid out under it.
+                    .pointerInput(Unit) {},
             ) { full() }
-        }
-        if (showMini) {
-            // Gone by a third of the way up, so the two never muddle together.
-            Box(
-                Modifier
-                    .offset { IntOffset(collapsed().x.roundToInt(), 0) }
-                    .width(with(density) { collapsedWidth.toDp() })
-                    .padding(horizontal = island.margin, vertical = island.gap)
-                    .then(moveCard)
-                    .graphicsLayer { alpha = (1f - state.fraction * 3f).coerceIn(0f, 1f) }
-                    // Swiping and dragging aren't available to everyone (e.g.
-                    // TalkBack): the same close and moves, as actions.
-                    .semantics {
-                        customActions = listOf(CustomAccessibilityAction("Close player") { currentOnClose(); true }) +
-                            if (!isCard) emptyList() else CardCorner.entries.filter { it != placed }.map { c ->
-                                val side = if (c.end == ltr) "right" else "left"
-                                CustomAccessibilityAction("Move to ${if (c.top) "top" else "bottom"} $side") {
-                                    placed = c
-                                    currentOnCorner(c)
-                                    true
-                                }
-                            }
-                    },
-            ) { mini() }
         }
     }
 }

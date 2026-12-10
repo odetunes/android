@@ -17,6 +17,8 @@ data class ScannedFile(
     val folder: String?,
     val year: Int?,
     val track: Int?,
+    /** Bits per second; null if unknown (MediaStore has it from Android 11). */
+    val bitrate: Int?,
 )
 
 /**
@@ -115,6 +117,7 @@ object LibraryMatcher {
         folder = folder,
         year = year,
         track = track,
+        bitrate = bitrate,
         removedAtMs = null,
     )
 }

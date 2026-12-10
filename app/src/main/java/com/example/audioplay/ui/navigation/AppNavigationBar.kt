@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlin.math.roundToInt
@@ -27,10 +29,10 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -80,7 +82,7 @@ fun AppNavigationBar(
                 }
             }
         } else {
-            CompactBar(tabs, selected, onSelect, maxWidth)
+            CompactBar(tabs, selected, onSelect)
         }
     }
 }
@@ -130,13 +132,7 @@ internal fun widestTabName(tabs: List<Tab>): Dp {
  * the pill never meets the screen edge.
  */
 @Composable
-private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit, barWidth: Dp) {
-    val room = barContentWidth(barWidth) - ITEM_GAP * (tabs.size + 1)
-    // Material's pill padding, or less on a bar too narrow for every icon to have it.
-    val pillPadding = ((room / tabs.size - ICON_SIZE) / 2).coerceIn(0.dp, PILL_HORIZONTAL_PADDING)
-    // The widest the open name can be while every other page keeps its icon;
-    // a longer one is cut with "…".
-    val nameMaxWidth = (room - (ICON_SIZE + pillPadding * 2) * tabs.size - ICON_TO_NAME).coerceAtLeast(0.dp)
+private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit) {
     Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
         LeftoverShareRow(
             gap = ITEM_GAP,
@@ -148,7 +144,7 @@ private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit,
         ) {
             tabs.forEach { tab ->
                 key(tab) {
-                    CompactBarItem(tab, open = tab == selected, onClick = { onSelect(tab) }, pillPadding, nameMaxWidth)
+                    CompactBarItem(tab, open = tab == selected, onClick = { onSelect(tab) })
                 }
             }
         }
@@ -158,18 +154,21 @@ private fun CompactBar(tabs: List<Tab>, selected: Tab?, onSelect: (Tab) -> Unit,
 /**
  * One page of [CompactBar]: its icon, and while [open] its name beside it,
  * in Material's pill (the short navigation bar's horizontal item: its
- * colours, sizes, spacing and motion). The name opens and closes by width,
- * so the item's width follows it frame by frame. The icon names the page
- * for TalkBack, so it's read the same whether the name is showing or not.
+ * colours, sizes, spacing and motion). Closed, the icon fills a minimum
+ * touch target. The name opens and closes by width, so the item's width
+ * follows it frame by frame; it's cut with "…" when the bar can't give it
+ * all it needs. The icon names the page for TalkBack, so it's read the
+ * same whether the name is showing or not.
  */
 @Composable
-private fun CompactBarItem(tab: Tab, open: Boolean, onClick: () -> Unit, pillPadding: Dp, nameMaxWidth: Dp) {
+private fun CompactBarItem(tab: Tab, open: Boolean, onClick: () -> Unit) {
     val colors = ShortNavigationBarItemDefaults.colors()
     // Material's spatial motion is a spring, which passes 0 and 1 slightly
     // before settling; past either end there's nothing more to show or hide.
     val reveal by animateFloatAsState(if (open) 1f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec())
     val shown = { reveal.coerceIn(0f, 1f) }
     val interactions = remember { MutableInteractionSource() }
+    val closedPadding = (LocalMinimumInteractiveComponentSize.current - ICON_SIZE) / 2
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.selectable(
@@ -186,7 +185,8 @@ private fun CompactBarItem(tab: Tab, open: Boolean, onClick: () -> Unit, pillPad
                 .clip(CircleShape)
                 .drawBehind { drawRect(colors.selectedIndicatorColor, alpha = shown()) }
                 .indication(interactions, ripple())
-                .padding(horizontal = pillPadding, vertical = PILL_VERTICAL_PADDING),
+                .horizontalPadding { lerp(closedPadding, PILL_HORIZONTAL_PADDING, shown()) }
+                .padding(vertical = PILL_VERTICAL_PADDING),
         ) {
             Icon(
                 painterResource(tab.icon),
@@ -202,30 +202,40 @@ private fun CompactBarItem(tab: Tab, open: Boolean, onClick: () -> Unit, pillPad
                     .widthFraction(shown)
                     .graphicsLayer { alpha = shown() }
                     .clearAndSetSemantics {}
-                    .padding(start = ICON_TO_NAME)
-                    .widthIn(max = nameMaxWidth),
+                    .padding(start = ICON_TO_NAME),
             )
         }
     }
 }
 
 /**
- * Takes [fraction] of the width its content needs (the content keeps its
- * full width, from the start edge: clip what's past the end). The content
- * is measured at its own width, not the room it's in, so this matches the
- * width it reports to its row; it must set its own maximum. Read at layout,
- * so an animated fraction moves it without recomposing.
+ * Takes [fraction] of the width its content needs (the content keeps that
+ * full width, from the start edge: clip what's past the end), so it matches
+ * the width it reports to its row (its intrinsic width). Given less room
+ * than that, its content gets as much as makes [fraction] of it fit. Read
+ * at layout, so an animated fraction moves it without recomposing.
  */
 private fun Modifier.widthFraction(fraction: () -> Float): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
-    layout((placeable.width * fraction()).roundToInt(), placeable.height) { placeable.placeRelative(0, 0) }
+    val f = fraction()
+    val contentMax = if (constraints.hasBoundedWidth && f > 0f) (constraints.maxWidth / f).toInt() else Constraints.Infinity
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = contentMax))
+    layout((placeable.width * f).roundToInt().coerceAtMost(constraints.maxWidth), placeable.height) { placeable.placeRelative(0, 0) }
+}
+
+/** Padding either side, read at layout, so an animated one moves without recomposing. */
+private fun Modifier.horizontalPadding(padding: () -> Dp): Modifier = layout { measurable, constraints ->
+    val side = padding().roundToPx()
+    val placeable = measurable.measure(constraints.offset(horizontal = -side * 2))
+    layout(placeable.width + side * 2, placeable.height) { placeable.placeRelative(side, 0) }
 }
 
 /**
  * A row of items [gap] apart and from its edges, each as wide as it needs
  * plus an equal share of the room left over. As one item's need changes
  * (a name opening or closing), every position follows it on the same curve,
- * so nothing jumps or turns back.
+ * so nothing jumps or turns back. When they need more than the row has, the
+ * widest gives up the difference (in the compact bar the open page, whose
+ * name is cut to fit).
  */
 @Composable
 private fun LeftoverShareRow(gap: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -233,20 +243,25 @@ private fun LeftoverShareRow(gap: Dp, modifier: Modifier = Modifier, content: @C
         val count = measurables.size
         if (count == 0) return@Layout layout(constraints.maxWidth, constraints.minHeight) {}
         val gapPx = gap.roundToPx()
-        val needs = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }
+        val needs = measurables.map { it.maxIntrinsicWidth(constraints.maxHeight) }.toIntArray()
+        val over = gapPx * (count + 1) + needs.sum() - constraints.maxWidth
+        if (over > 0) needs.indices.maxBy { needs[it] }.let { needs[it] = (needs[it] - over).coerceAtLeast(0) }
         val leftover = (constraints.maxWidth - gapPx * (count + 1) - needs.sum()).coerceAtLeast(0)
+        // Each edge worked out exactly and rounded once, so as the shares
+        // change every edge moves steadily, not by pixels handed between items.
+        val share = leftover.toFloat() / count
+        val lefts = IntArray(count)
+        var edge = gapPx.toFloat()
         val placeables = measurables.mapIndexed { i, measurable ->
-            // The pixels that don't divide evenly go one each to the first items.
-            val width = needs[i] + leftover / count + if (i < leftover % count) 1 else 0
+            lefts[i] = edge.roundToInt()
+            edge += needs[i] + share
+            val width = edge.roundToInt() - lefts[i]
+            edge += gapPx
             measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
         }
         val height = maxOf(constraints.minHeight, placeables.maxOf { it.height })
         layout(constraints.maxWidth, height) {
-            var x = gapPx
-            placeables.forEach {
-                it.placeRelative(x, (height - it.height) / 2)
-                x += it.width + gapPx
-            }
+            placeables.forEachIndexed { i, it -> it.placeRelative(lefts[i], (height - it.height) / 2) }
         }
     }
 }

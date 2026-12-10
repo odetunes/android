@@ -15,6 +15,7 @@ import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.Crossfade
+import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
@@ -141,6 +142,13 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setMiniPlayerBlur(on) }
     }
 
+    val showBitrate: StateFlow<Boolean> =
+        settings.showBitrate.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setShowBitrate(on: Boolean) {
+        viewModelScope.launch { settings.setShowBitrate(on) }
+    }
+
     val skipSilence: StateFlow<Boolean> =
         settings.skipSilence.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -160,6 +168,13 @@ class LibraryViewModel(
 
     fun setCrossfade(crossfade: Crossfade) {
         viewModelScope.launch { settings.setCrossfade(crossfade) }
+    }
+
+    val seekStep: StateFlow<SeekStep> =
+        settings.seekStep.stateIn(viewModelScope, SharingStarted.Eagerly, SeekStep.S10)
+
+    fun setSeekStep(step: SeekStep) {
+        viewModelScope.launch { settings.setSeekStep(step) }
     }
 
     /** The card mini player's corner; saved across launches. */

@@ -164,6 +164,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
 
     private fun scan(): List<ScannedFile>? {
         val q = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+        val r = BITRATE_AVAILABLE
         val projection = buildList {
             add(MediaStore.Audio.Media._ID)
             add(MediaStore.Audio.Media.TITLE)
@@ -175,6 +176,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             add(MediaStore.Audio.Media.DATE_ADDED)
             add(MediaStore.Audio.Media.YEAR)
             add(MediaStore.Audio.Media.TRACK)
+            if (r) add(MediaStore.Audio.Media.BITRATE)
             if (q) {
                 add(MediaStore.Audio.Media.VOLUME_NAME)
                 add(MediaStore.Audio.Media.RELATIVE_PATH)
@@ -201,6 +203,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             val dateAdded = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
             val year = c.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val track = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
+            val bitrate = if (r) c.getColumnIndex(MediaStore.Audio.Media.BITRATE) else -1
             val volume = c.getColumnIndex(MediaStore.Audio.Media.VOLUME_NAME)
             val relativePath = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
             val displayName = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
@@ -232,6 +235,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
                     // MediaStore stores 0 for "unknown".
                     year = c.getInt(year).takeIf { it > 0 },
                     track = c.getInt(track).takeIf { it > 0 },
+                    bitrate = if (bitrate >= 0) c.getInt(bitrate).takeIf { it > 0 } else null,
                 )
             }
         }

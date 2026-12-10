@@ -27,9 +27,13 @@ import com.google.common.util.concurrent.ListenableFuture
  *   seconds, when Previous goes back a song rather than restarting it) goes
  *   to the last.
  *
+ * - Back and forward jump by the seek step in Settings ([seekStepMs]), not
+ *   ExoPlayer's own (fixed when it's built): every controller reads the
+ *   step from here, and every seek back or forward comes through here.
+ *
  * Media3's ForwardingSimpleBasePlayer: it forwards everything else and
  * re-reads [getState] whenever the wrapped player changes; call [refresh]
- * when the queue changes without the player changing.
+ * when the queue or the seek step changes without the player changing.
  */
 @OptIn(UnstableApi::class)
 class ScopedPlayer(
@@ -37,6 +41,7 @@ class ScopedPlayer(
     private val canLeaveQueue: () -> Boolean,
     private val leaveQueue: () -> Unit,
     private val addItems: (index: Int, items: List<MediaItem>) -> Unit,
+    private val seekStepMs: () -> Long,
 ) : ForwardingSimpleBasePlayer(player) {
 
     override fun handleAddMediaItems(index: Int, mediaItems: List<MediaItem>): ListenableFuture<*> {
@@ -46,13 +51,17 @@ class ScopedPlayer(
 
     override fun getState(): State {
         val state = super.getState()
+        val step = seekStepMs()
+        val built = state.buildUpon().setSeekBackIncrementMs(step).setSeekForwardIncrementMs(step)
         val wraps = wrapsAround(state.repeatMode, state.playlist.size)
-        if (!canLeaveQueue() && !wraps) return state
-        val commands = state.availableCommands.buildUpon()
-            .addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-            .apply { if (wraps) add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) }
-            .build()
-        return state.buildUpon().setAvailableCommands(commands).build()
+        if (canLeaveQueue() || wraps) {
+            val commands = state.availableCommands.buildUpon()
+                .addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+                .apply { if (wraps) add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) }
+                .build()
+            built.setAvailableCommands(commands)
+        }
+        return built.build()
     }
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
@@ -69,6 +78,11 @@ class ScopedPlayer(
         }
         if (wrapsAround(repeatMode, mediaItemCount) && isPreviousWithNoneBefore(mediaItemIndex, seekCommand)) {
             return seekToSong(currentTimeline.getLastWindowIndex(shuffleModeEnabled))
+        }
+        // Back and forward arrive here already worked out with our step (see
+        // getState); passed on as such, ExoPlayer would jump by its own.
+        if (seekCommand == Player.COMMAND_SEEK_BACK || seekCommand == Player.COMMAND_SEEK_FORWARD) {
+            return super.handleSeek(mediaItemIndex, positionMs, Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
         }
         return super.handleSeek(mediaItemIndex, positionMs, seekCommand)
     }
@@ -95,6 +109,6 @@ class ScopedPlayer(
     private fun wrapsAround(repeatMode: Int, songCount: Int) =
         repeatMode == Player.REPEAT_MODE_ONE && songCount > 0
 
-    /** The queue changed: re-read whether Next can leave it. */
+    /** The queue or the seek step changed: re-read whether Next can leave it, and the step. */
     fun refresh() = invalidateState()
 }

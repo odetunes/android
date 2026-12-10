@@ -1,5 +1,7 @@
 package com.example.audioplay.ui.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +16,9 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -34,15 +38,21 @@ class CompactBarTest {
 
     private val tabs = NavLayout.DEFAULT.bar
     private var nameWidths = emptyMap<Tab, Float>()
-    private var iconToNamePx = 0f
+    private var openExtraPx = 0f
 
-    private fun showBar() = compose.setContent {
+    /** The bar, [width] wide (the device's own width when null). */
+    private fun showBar(width: Dp? = null) = compose.setContent {
         var selected by remember { mutableStateOf(tabs.first()) }
         val measurer = rememberTextMeasurer()
         val style = MaterialTheme.typography.labelMedium
         nameWidths = tabs.associateWith { measurer.measure(it.label, style, maxLines = 1).size.width.toFloat() }
-        iconToNamePx = with(compose.density) { 4.dp.toPx() }
-        AppNavigationBar(tabs, selected, onSelect = { selected = it }, compact = true)
+        // Opening adds Material's 4dp before the name, and widens the pill
+        // from a closed page's 12dp either side to Material's 16dp; each in
+        // whole pixels, as layout takes them.
+        openExtraPx = with(compose.density) { 4.dp.roundToPx() + (16.dp.roundToPx() - 12.dp.roundToPx()) * 2 }.toFloat()
+        Box(if (width == null) Modifier else Modifier.width(width)) {
+            AppNavigationBar(tabs, selected, onSelect = { selected = it }, compact = true)
+        }
     }
 
     private fun item(tab: Tab): SemanticsNodeInteraction = compose.onNode(hasContentDescription(tab.label) and isSelectable())
@@ -68,6 +78,16 @@ class CompactBarTest {
     /** Changing page moves every icon smoothly, one way, and the name opens in full. */
     @Test fun changingPageMovesIconsSmoothlyAndOpensTheName() {
         showBar()
+        checkSwitches()
+    }
+
+    /** The same on a narrow phone (360dp), where the names have the least room. */
+    @Test fun onANarrowPhoneTheNameStillOpensInFull() {
+        showBar(360.dp)
+        checkSwitches()
+    }
+
+    private fun checkSwitches() {
         for (to in listOf(Tab.PLAYLISTS, Tab.FOLDERS, Tab.ARTISTS, Tab.LIBRARY)) {
             val frames = switchTo(to)
             assertEquals("settled", frames[frames.size - 2], frames.last())
@@ -75,16 +95,17 @@ class CompactBarTest {
                 val path = frames.map { it[i] }
                 val travel = path.last() - path.first()
                 path.zipWithNext { a, b -> b - a }.forEach { step ->
-                    // Never back the other way (a spring's last fraction of a pixel aside).
+                    // Never back the other way (beyond the pixel layout snaps to).
                     assertTrue("${tabs[i]} turned back by $step opening $to: $path", step * sign(travel) >= -TOLERANCE)
                     // No jump: no single frame covers most of the way.
                     assertTrue("${tabs[i]} jumped $step of $travel opening $to: $path", abs(step) <= abs(travel) / 2 + TOLERANCE)
                 }
             }
-            // The open page is wider than a closed one by exactly its name and Material's gap.
+            // The open page is wider than a closed one by its whole name and
+            // pill (each item's edges are rounded to pixels: within 2).
             val open = item(to).fetchSemanticsNode().boundsInRoot.width
             val closed = item(tabs.first { it != to }).fetchSemanticsNode().boundsInRoot.width
-            assertEquals("$to's name shown in full", nameWidths.getValue(to) + iconToNamePx, open - closed, 1f)
+            assertEquals("$to's name shown in full", nameWidths.getValue(to) + openExtraPx, open - closed, 2f)
         }
     }
 
@@ -105,6 +126,7 @@ class CompactBarTest {
     private companion object {
         /** About a second: well past the motion settling. */
         const val FRAMES = 60
-        const val TOLERANCE = 0.5f
+        /** One pixel: layout places on whole pixels, so an ideal path lands within one. */
+        const val TOLERANCE = 1f
     }
 }

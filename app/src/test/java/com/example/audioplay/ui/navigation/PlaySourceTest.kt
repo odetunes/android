@@ -11,7 +11,7 @@ class PlaySourceTest {
 
     private fun song(artist: String?, albumId: Long, folder: String) = Song(
         key = "k$albumId$folder", mediaStoreId = 0, title = "t", artist = artist, album = "a",
-        albumId = albumId, durationMs = 1000, dateAddedSec = 0, folder = folder, year = null, track = null,
+        albumId = albumId, durationMs = 1000, dateAddedSec = 0, folder = folder, year = null, track = null, bitrate = null,
     )
 
     private val library = listOf(song("M83", 7, "Music/Live/"), song(null, 8, "Music/"))

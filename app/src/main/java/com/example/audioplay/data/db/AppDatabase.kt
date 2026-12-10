@@ -29,7 +29,7 @@ import androidx.room.RoomDatabase
         FolderRuleEntity::class,
         LibraryOptionsEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -41,6 +41,7 @@ import androidx.room.RoomDatabase
     // 8 → 9 a nullable column (playback_state.source).
     // 9 → 10 turns play_history's row per play into song_plays' row per
     // song (counted from the plays), by hand: see Migrations.kt.
+    // 10 → 11 a nullable column (songs.bitrate; the next scan fills it).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -50,6 +51,7 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
+        AutoMigration(from = 10, to = 11),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.AppDialog
+import com.example.audioplay.ui.common.bitrateLabel
 import com.example.audioplay.ui.common.formatDuration
 import com.example.audioplay.ui.library.LibraryViewModel
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +37,8 @@ private data class FileFacts(
     val location: String? = null,
     val sizeBytes: Long? = null,
     val format: String? = null,
-    val bitrateKbps: Int? = null,
+    /** Bits per second. */
+    val bitrate: Int? = null,
     val sampleRateHz: Int? = null,
 )
 
@@ -63,7 +65,7 @@ fun SongDetailsDialog(song: Song, library: LibraryViewModel, onDismiss: () -> Un
                 FactPair("Artist" to song.artist, "Album" to song.album)
                 FactPair("Year" to song.year?.toString(), "Track" to song.track?.let(::trackLabel))
                 FactPair("Length" to formatDuration(song.durationMs), "Size" to facts.sizeBytes?.let { Formatter.formatShortFileSize(context, it) })
-                FactPair("Format" to facts.format, "Bitrate" to facts.bitrateKbps?.let { "$it kbps" })
+                FactPair("Format" to facts.format, "Bitrate" to facts.bitrate?.let(::bitrateLabel))
                 FactPair(
                     "Sample rate" to facts.sampleRateHz?.let(::sampleRateLabel),
                     "Added" to DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(song.dateAddedSec * 1000)),
@@ -144,7 +146,7 @@ private suspend fun readFacts(context: Context, song: Song, library: LibraryView
         location = file?.location,
         sizeBytes = file?.sizeBytes?.takeIf { it > 0 },
         format = file?.path?.let(::formatLabel),
-        bitrateKbps = bitrate?.let { (it + 500) / 1000 }?.takeIf { it > 0 },
+        bitrate = bitrate?.takeIf { it > 0 },
         sampleRateHz = sampleRate?.takeIf { it > 0 },
     )
 }

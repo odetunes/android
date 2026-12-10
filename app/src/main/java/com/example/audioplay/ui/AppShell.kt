@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationRailDefaults
@@ -47,7 +46,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -79,6 +77,7 @@ import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.ArtistHeader
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.LocalIsPlaying
+import com.example.audioplay.ui.common.LocalShowBitrate
 import com.example.audioplay.ui.common.LocalMiniPlayerSpace
 import com.example.audioplay.ui.common.LocalPlayingSongKey
 import com.example.audioplay.ui.common.LocalReveal
@@ -130,9 +129,7 @@ import com.example.audioplay.ui.player.MiniPlayer
 import com.example.audioplay.ui.player.MiniPlayerCard
 import com.example.audioplay.ui.player.PlayerScreen
 import com.example.audioplay.ui.player.PlayerSheet
-import com.example.audioplay.ui.player.rememberMiniPlayerLayout
 import com.example.audioplay.ui.player.rememberPlayerSheetState
-import com.example.audioplay.ui.player.space
 import com.example.audioplay.ui.playlists.PlaylistScreen
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.playlists.rememberPlaylistFiles
@@ -145,11 +142,9 @@ import com.example.audioplay.ui.settings.lengthLimitLabel
 import com.example.audioplay.ui.settings.rememberBackupFiles
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
-import com.example.audioplay.ui.songs.SongPlace
 import com.example.audioplay.ui.songs.tell
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -257,38 +252,42 @@ fun AppShell() {
     var lastSong by remember { mutableStateOf<NowPlaying?>(null) }
     LaunchedEffect(nowPlaying) { if (nowPlaying != null) lastSong = nowPlaying }
     val shownSong = nowPlaying ?: lastSong
-    val showPlayer = shownSong != null && player != null && !playerCovered
+    // Not waiting for the player: shown as it was while it connects (coming
+    // back to the app), its controls waiting for it.
+    val showPlayer = shownSong != null && !playerCovered
     // Closing the player (✕, or swiping the mini player down): stops
     // playback and empties the player. With a queue active it asks first:
     // the queue would be lost.
     var closeConfirmOpen by rememberSaveable { mutableStateOf(false) }
+    // Asked the player to close, until its song is gone. Per connection: a
+    // new one starts without the request.
+    var closing by remember(player) { mutableStateOf(false) }
     fun closePlayer() {
+        closing = true
         connection?.close()
     }
-    // Once closed (here, or ✕ in the system's media controls), the sheet is
-    // gone; next time it appears as the mini player again. Only on the
-    // change from a song to none: at launch, before the player connects,
-    // there's no song yet and the sheet keeps where it was.
-    val hasSong = nowPlaying != null
+    // Whether a song is in the player; null while not connected (at launch,
+    // and whenever the app is in the background), when that isn't known: the
+    // sheet keeps where it was, so coming back shows it as it was left.
+    val hasSong = player?.let { nowPlaying != null }
+    // The mini player is in view while there's a song, unless it's being closed.
+    val miniShown = hasSong == true && !closing && !closeConfirmOpen
+    // Once the song is gone (closed here, or ✕ in the system's media
+    // controls), the sheet slides away, still showing it; a song back on the
+    // way brings it up again (see PlayerSheet's shown).
     var hadSong by remember { mutableStateOf(false) }
     LaunchedEffect(hasSong) {
+        if (hasSong == null) return@LaunchedEffect
+        if (!hasSong) closing = false
         if (hadSong && !hasSong) {
-            // Already slid away when closed from here: dismiss() is then a no-op.
-            try {
-                playerSheet.dismiss()
-            } catch (e: CancellationException) {
-                // A new song started on the way out: back up as its mini player.
-                scope.launch { playerSheet.collapse() }
-                throw e
-            }
-            playerSheet.reset()
+            playerSheet.dismiss()
             lastSong = null
         }
         hadSong = hasSong
     }
     fun requestClosePlayer() {
-        // Slid away because it was closed already (see above): nothing to close.
-        if (!hasSong) return
+        // Nothing to close (already gone, or not connected).
+        if (hasSong != true) return
         if (connection?.queueActive == true) closeConfirmOpen = true else closePlayer()
     }
     var bottomBarHeight by remember { mutableIntStateOf(0) }
@@ -362,14 +361,16 @@ fun AppShell() {
     val density = LocalDensity.current
     val haze = rememberHazeState()
     val miniBlur by library.miniPlayerBlur.collectAsStateWithLifecycle()
+    val showBitrate by library.showBitrate.collectAsStateWithLifecycle()
     val systemBlur = rememberSystemBlurEnabled()
     // The card in a top corner floats over the page, leaving its bottom free.
     val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
-    val miniLayout = rememberMiniPlayerLayout(startInset = with(density) { (if (railShown) railWidth else 0).toDp() })
-    val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniStyle.space(miniLayout) else 0.dp, label = "miniSpace")
+    val miniCovers = with(density) { playerSheet.collapsedSize.height.toDp() }
+    val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniCovers else 0.dp, label = "miniSpace")
     CompositionLocalProvider(
         LocalPlayingSongKey provides nowPlaying?.key,
         LocalIsPlaying provides isPlaying,
+        LocalShowBitrate provides showBitrate,
         LocalMiniPlayerSpace provides miniSpace,
         LocalReveal provides reveal,
     ) {
@@ -665,6 +666,7 @@ fun AppShell() {
                                     val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
                                     val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
                                     val crossfade by library.crossfade.collectAsStateWithLifecycle()
+                                    val seekStep by library.seekStep.collectAsStateWithLifecycle()
                                     val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
                                     SettingsScreen(
                                         onBack = ::back,
@@ -672,6 +674,8 @@ fun AppShell() {
                                         lockScreenButtons = lockButtons,
                                         onLockScreenButtons = library::setLockScreenButtons,
                                         miniPlayerBlur = miniBlur,
+                                        showBitrate = showBitrate,
+                                        onShowBitrate = library::setShowBitrate,
                                         blurAvailable = systemBlur,
                                         onMiniPlayerBlur = library::setMiniPlayerBlur,
                                         skipSilence = skipSilence,
@@ -680,6 +684,8 @@ fun AppShell() {
                                         onVolumeLevelling = library::setVolumeLevelling,
                                         crossfade = crossfade,
                                         onCrossfade = library::setCrossfade,
+                                        seekStep = seekStep,
+                                        onSeekStep = library::setSeekStep,
                                         startScreen = startScreen,
                                         onStartScreen = { tab ->
                                             StartScreen.set(context, tab)
@@ -728,23 +734,30 @@ fun AppShell() {
                         startInset = if (railShown) railWidth else 0,
                         endInset = pageEndInset,
                         bottomInset = if (railMode) WindowInsets.systemBars.getBottom(density) else bottomBarHeight,
-                        layout = miniLayout,
-                        loaded = hasSong,
+                        shown = miniShown,
                         onClose = ::requestClosePlayer,
                         mini = {
                             val song = shownSong ?: return@PlayerSheet
                             val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
                             val queueActive = connection?.queueActive == true
-                            // Slides away first, as a swipe down does; arriving there asks to close.
-                            val dismissPlayer = { scope.launch { playerSheet.dismiss() }; Unit }
+                            // Slides away first, as a swipe down does, then asks to close.
+                            val dismissPlayer = {
+                                scope.launch {
+                                    playerSheet.dismiss()
+                                    requestClosePlayer()
+                                }
+                                Unit
+                            }
                             when (miniStyle) {
-                                MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, miniLayout, onOpen = openPlayer, onClose = dismissPlayer)
-                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, miniLayout, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
                             }
                         },
                         full = {
+                            val song = shownSong ?: return@PlayerSheet
                             val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
                             PlayerScreen(
+                                nowPlaying = song,
                                 player = player,
                                 isFavorite = { it in favorites },
                                 onToggleFavorite = { key -> scope.launch { playlists.toggleFavorite(key) } },
@@ -786,11 +799,8 @@ fun AppShell() {
     }
 
     if (closeConfirmOpen) {
-        // Kept or cancelled: the mini player slides back up.
-        val keep = {
-            closeConfirmOpen = false
-            scope.launch { playerSheet.collapse() }
-        }
+        // Kept or cancelled: the mini player slides back up (see miniShown).
+        val keep = { closeConfirmOpen = false }
         AppDialog(
             title = "Close the player?",
             onDismissRequest = { keep() },

@@ -15,6 +15,9 @@ internal val AUDIO_COLLECTION: Uri =
         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     }
 
+/** Whether Android tells songs' bitrate: MediaStore has it from Android 11. */
+val BITRATE_AVAILABLE: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
 /** One song on the device, as the app uses it. */
 @Serializable // saved with the screen state that holds one (an open song's options)
 data class Song(
@@ -37,6 +40,8 @@ data class Song(
     val year: Int?,
     /** disc * 1000 + track, so it sorts in album order across discs. */
     val track: Int?,
+    /** Bits per second; null if unknown (MediaStore has it from Android 11). */
+    val bitrate: Int?,
 ) {
     /**
      * content:// address used to play the file and load its artwork. Worked
@@ -60,6 +65,7 @@ fun SongEntity.toSong() = Song(
     folder = songFolder(folder, path),
     year = year,
     track = track,
+    bitrate = bitrate,
 )
 
 /**

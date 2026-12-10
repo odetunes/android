@@ -20,6 +20,7 @@ class BrowseTest {
     ) = Song(
         key = "k${nextId}", mediaStoreId = nextId++, title = title, artist = artist, album = album,
         albumId = albumId, durationMs = duration, dateAddedSec = added, folder = folder, year = year, track = track,
+        bitrate = null,
     )
 
     private fun List<Song>.titles() = map { it.title }
