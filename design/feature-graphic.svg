@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Play Store feature graphic (1024 x 500): the app logo in white on the
+     icon's #161616, with the name and the tagline beside it. The text is
+     Roboto (the phone's default font, as in the app); export with it
+     installed. Logo, text and gap are centred as one block, sized from the
+     measured text, so nothing sits near the edges Play may cover. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#161616"/>
+  <!-- The logo from app-icon/current.svg, 220 tall, centred at 244.5, 250. -->
+  <g fill="#fff" stroke="#fff" transform="translate(244.5,250) scale(5.8275) translate(-54,-54)">
+    <path d="M37.69,52.99 L39.7,37.12 L68.3,37.12 L70.31,52.99" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M37.69,52.99 L36.12,65.5 L46.46,70.88 L48.04,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M70.31,52.99 L71.88,65.5 L61.54,70.88 L59.96,58.38 Z" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <text x="421.5" y="251" font-family="Roboto" font-weight="500" font-size="92" fill="#fff">Ode Tunes</text>
+  <text x="421.5" y="311" font-family="Roboto" font-weight="400" font-size="34" fill="#fff" fill-opacity="0.72">No internet, no ads, no tracking.</text>
+</svg>

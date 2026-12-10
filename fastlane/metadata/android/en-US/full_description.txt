@@ -1,0 +1,33 @@
+Ode Tunes plays the music stored on your phone. It has no internet access at all: no accounts, no ads, no tracking. Everything stays on your phone.
+
+<b>Your library, your way</b>
+• Songs, albums, artists, folders and playlists, each with sort and search
+• Choose which folders count and hide songs you never want to see
+• Protect hidden songs with your screen lock
+• Recent and most-played lists, built from your own play history
+• Import and export playlists as M3U files
+
+<b>Playback</b>
+• 10-band equalizer with presets, remembered for each speaker or headphones
+• Crossfade, skip silence and volume levelling (ReplayGain)
+• Sleep timer, shuffle and repeat, and a queue you can reorder
+• Pauses when headphones are unplugged and never resumes on the speaker by surprise
+• Lyrics, synced or plain, from .lrc files or the song's own tags
+
+<b>Everywhere you listen</b>
+• Home-screen widget in several shapes, each with its own settings
+• Lock screen and notification controls
+• Android Auto: browse your library, search, and play by voice
+• A mini player that floats as a card you can drag to any corner
+
+<b>Made to fit you</b>
+• Light, dark or system theme, with colours from the cover art if you like
+• Customisable navigation tabs
+• 13 languages, with right-to-left layouts
+• Works with large text, screen readers and landscape
+
+<b>Your data is yours</b>
+• Back up your playlists, favourites, history and settings to a file you choose, and restore them on a new phone
+• No permission to use the internet, so nothing can leave your phone
+
+Ode Tunes is open source.

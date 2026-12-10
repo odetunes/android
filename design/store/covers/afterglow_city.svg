@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14002e"/><stop offset="0.6" stop-color="#6d0f86"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff4f8b"/></linearGradient>
+    <clipPath id="bands"><rect x="0" y="0" width="1000" height="440"/><rect y="452" width="1000" height="26"/><rect y="490" width="1000" height="22"/><rect y="524" width="1000" height="18"/><rect y="554" width="1000" height="14"/></clipPath>
+  </defs>
+  <rect width="1000" height="620" fill="url(#sky)"/>
+  <circle cx="500" cy="420" r="230" fill="url(#sun)" clip-path="url(#bands)"/>
+  <path d="M60,620 V520 H130 V470 H190 V540 H250 V430 H320 V560 H380 V500 H430 V620 Z M570,620 V490 H630 V540 H690 V440 H760 V510 H820 V460 H880 V560 H940 V620 Z" fill="#1d0533"/>
+  <rect y="620" width="1000" height="380" fill="#12002b"/>
+  <g stroke="#ff4fd8" stroke-width="3" opacity="0.8">
+    <path d="M0,640 H1000"/><path d="M0,670 H1000"/><path d="M0,712 H1000"/><path d="M0,770 H1000"/><path d="M0,850 H1000"/><path d="M0,960 H1000"/>
+    <path d="M500,620 V1000"/><path d="M440,620 L260,1000"/><path d="M560,620 L740,1000"/><path d="M380,620 L20,1000"/><path d="M620,620 L980,1000"/>
+    <path d="M320,620 L-220,1000"/><path d="M680,620 L1220,1000"/>
+  </g>
+</svg>

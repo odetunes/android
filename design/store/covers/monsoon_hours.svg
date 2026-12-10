@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs><linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe3d2"/><stop offset="1" stop-color="#7fb28e"/></linearGradient></defs>
+  <rect width="1000" height="1000" fill="url(#mist)"/>
+  <path d="M0,480 C180,360 320,440 470,360 C640,270 800,400 1000,330 V1000 H0 Z" fill="#5f9c72"/>
+  <path d="M0,620 C200,520 360,600 540,520 C720,440 860,560 1000,500 V1000 H0 Z" fill="#3f7d57"/>
+  <path d="M0,760 C220,680 400,760 600,690 C780,630 900,720 1000,680 V1000 H0 Z" fill="#245c3d"/>
+  <path d="M0,890 C240,830 420,900 640,850 C820,810 920,860 1000,840 V1000 H0 Z" fill="#123d27"/>
+  <g stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.35">
+    <path d="M120,60 l-40,120"/><path d="M260,140 l-40,120"/><path d="M400,40 l-40,120"/><path d="M540,180 l-40,120"/>
+    <path d="M680,70 l-40,120"/><path d="M820,150 l-40,120"/><path d="M950,50 l-40,120"/><path d="M200,330 l-40,120"/>
+    <path d="M620,330 l-40,120"/><path d="M880,360 l-40,120"/><path d="M380,420 l-40,120"/>
+  </g>
+</svg>
