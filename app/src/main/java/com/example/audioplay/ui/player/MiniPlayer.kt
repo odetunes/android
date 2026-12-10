@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -134,7 +135,7 @@ fun MiniPlayer(
                 SongLines(player, nowPlaying, queueActive, Modifier.layoutId(BarPart.Lines))
                 PlaybackButtons(player, Modifier.layoutId(BarPart.Buttons))
                 CloseCap(onClose, Modifier.layoutId(BarPart.Close))
-                ProgressLine(player, Modifier.layoutId(BarPart.Progress))
+                ProgressLine(player, nowPlaying.key, Modifier.layoutId(BarPart.Progress))
             },
         ) { measurables, constraints ->
             fun part(id: BarPart) = measurables.first { it.layoutId == id }
@@ -197,7 +198,7 @@ private fun ArtCap(nowPlaying: NowPlaying, modifier: Modifier = Modifier) {
 private fun SongLines(player: Player?, nowPlaying: NowPlaying, queueActive: Boolean, modifier: Modifier = Modifier) {
     Column(modifier) {
         Text(nowPlaying.title, style = titleStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Subtitle(player, nowPlaying.artist, queueActive)
+        Subtitle(player, nowPlaying, queueActive)
     }
 }
 
@@ -320,11 +321,11 @@ fun MiniPlayerCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Subtitle(player, nowPlaying.artist, queueActive)
+                    Subtitle(player, nowPlaying, queueActive)
                 }
             }
             PlaybackButtons(player)
-            ProgressLine(player, Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 6.dp))
+            ProgressLine(player, nowPlaying.key, Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 6.dp))
         }
     }
 }
@@ -400,12 +401,15 @@ private val CARD_PADDING = 12.dp
  * How far into the song: a thin line along the bottom of the mini player. Media3's progress state, updated about once
  * per pixel of the line's width (so it moves smoothly, never more often than
  * it can show). Only a picture: the time is in the subtitle for TalkBack.
+ * Until the player knows the song's length, it stays where it last was for
+ * this song ([songKey]; see [lastKnown]).
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun ProgressLine(player: Player?, modifier: Modifier = Modifier) {
+private fun ProgressLine(player: Player?, songKey: String, modifier: Modifier = Modifier) {
     var widthPx by remember { mutableIntStateOf(0) }
     val progress = rememberProgressStateWithTickCount(player, totalTickCount = widthPx.coerceAtLeast(1))
+    val fraction = lastKnown(songKey, progress.currentPositionProgress.takeIf { isKnownDuration(progress.durationMs) })
     val track = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.15f)
     val fill = MaterialTheme.colorScheme.primary
     Box(
@@ -416,7 +420,7 @@ private fun ProgressLine(player: Player?, modifier: Modifier = Modifier) {
             .drawBehind {
                 val y = size.height / 2
                 drawLine(track, Offset(0f, y), Offset(size.width, y), size.height, StrokeCap.Round)
-                val end = size.width * progress.currentPositionProgress.coerceIn(0f, 1f)
+                val end = size.width * (fraction ?: 0f).coerceIn(0f, 1f)
                 if (end > 0f) drawLine(fill, Offset(0f, y), Offset(end, y), size.height, StrokeCap.Round)
             },
     )
@@ -467,35 +471,61 @@ private const val SOFT_EDGE_START = 0.55f
  * screen. Clearing it is in the full player. The time comes first so a long artist name is what
  * gets cut off, never the time. Its own composable so the once-a-second tick
  * redraws only this line, not the whole bar.
+ *
+ * Until the player knows the song's length, the time stays as it last was
+ * for this song (see [lastKnown]). Always a line tall, even with nothing to
+ * show, so the song's name above it never moves.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun Subtitle(player: Player?, artist: String?, queueActive: Boolean) {
+private fun Subtitle(player: Player?, nowPlaying: NowPlaying, queueActive: Boolean) {
     val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = 1_000)
-    val duration = progress.durationMs.takeIf { it != C.TIME_UNSET && it > 0 }
-    val time = duration?.let { "${formatDuration(progress.currentPositionMs)} | ${formatDuration(it)}" }
-    val text = subtitleText(if (queueActive) stringResource(R.string.player_queue) else null, time, artist)
-    if (text.isNotEmpty()) {
-        // Dimmer than the title: read second.
-        val color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (queueActive) {
-                Icon(
-                    painterResource(R.drawable.ic_queue_music),
-                    contentDescription = null, // the word "Queue" says it
-                    tint = color,
-                    modifier = Modifier.padding(end = QUEUE_ICON_GAP).size(QUEUE_ICON_SIZE),
-                )
-            }
-            Text(
-                text,
-                style = MaterialTheme.typography.bodySmall,
-                color = color,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+    val time = lastKnown(
+        nowPlaying.key,
+        progress.durationMs.takeIf(::isKnownDuration)?.let { "${formatDuration(progress.currentPositionMs)} | ${formatDuration(it)}" },
+    )
+    val text = subtitleText(if (queueActive) stringResource(R.string.player_queue) else null, time, nowPlaying.artist)
+    // Dimmer than the title: read second.
+    val color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (queueActive) {
+            Icon(
+                painterResource(R.drawable.ic_queue_music),
+                contentDescription = null, // the word "Queue" says it
+                tint = color,
+                modifier = Modifier.padding(end = QUEUE_ICON_GAP).size(QUEUE_ICON_SIZE),
             )
         }
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
+}
+
+/** Whether the player knows the song's length (it doesn't while it connects or reads the file). */
+private fun isKnownDuration(durationMs: Long) = durationMs != C.TIME_UNSET && durationMs > 0
+
+/**
+ * [value] while it's known, otherwise the last known one for [key] (the
+ * song). Coming back to the app, the player connects, and may load the
+ * saved song again, a moment after the bar shows; meanwhile the song's time
+ * and progress show as they were left instead of blanking for a moment.
+ * The last value is kept in a plain holder, not state: keeping it must not
+ * recompose on every tick.
+ */
+@Composable
+private fun <T : Any> lastKnown(key: String, value: T?): T? {
+    val last = remember(key) { LastKnown<T>() }
+    SideEffect { if (value != null) last.value = value }
+    return value ?: last.value
+}
+
+private class LastKnown<T : Any> {
+    var value: T? = null
 }
 
 /** "Queue · 0:42 | 3:15 · Artist", leaving out what there isn't. */
