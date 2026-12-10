@@ -12,8 +12,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.example.audioplay.R
 
 /**
  * Pick one of [options] from a radio list. Choosing one applies it and
@@ -24,7 +26,7 @@ fun <T> ChoiceDialog(
     title: String,
     options: List<T>,
     selected: T,
-    label: (T) -> String,
+    label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -33,6 +35,7 @@ fun <T> ChoiceDialog(
         onDismissRequest = onDismiss,
         text = {
             // selectableGroup + Role.RadioButton: TalkBack reads "1 of 3, selected".
+            // AppDialog scrolls it when the options outgrow the dialog (many languages, large text).
             Column(Modifier.selectableGroup()) {
                 options.forEach { option ->
                     Row(
@@ -55,6 +58,6 @@ fun <T> ChoiceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

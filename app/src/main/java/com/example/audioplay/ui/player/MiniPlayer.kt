@@ -3,6 +3,7 @@ package com.example.audioplay.ui.player
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,16 +19,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material3.ripple
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,6 +54,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +74,7 @@ import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import com.example.audioplay.R
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.ui.common.Artwork
+import com.example.audioplay.ui.common.MediaControlsLayout
 import com.example.audioplay.ui.common.formatDuration
 
 /**
@@ -124,7 +126,7 @@ fun MiniPlayer(
         modifier = modifier
             .fillMaxWidth()
             // The label tells TalkBack what a tap does ("double-tap to Open player").
-            .clickable(onClickLabel = "Open player", onClick = onOpen),
+            .clickable(onClickLabel = stringResource(R.string.mini_player_open), onClick = onOpen),
     ) {
         Layout(
             content = {
@@ -223,7 +225,7 @@ private fun CloseCap(onClose: () -> Unit, modifier: Modifier = Modifier) {
         // Dimmed like the subtitle: closing is used less than the playback buttons.
         Icon(
             painterResource(R.drawable.ic_close),
-            contentDescription = "Close player",
+            contentDescription = stringResource(R.string.player_close),
             tint = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA),
         )
     }
@@ -270,7 +272,7 @@ fun MiniPlayerCard(
         shape = RoundedCornerShape(CARD_CORNER),
         modifier = modifier
             .width(CARD_WIDTH)
-            .clickable(onClickLabel = "Open player", onClick = onOpen),
+            .clickable(onClickLabel = stringResource(R.string.mini_player_open), onClick = onOpen),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
@@ -297,7 +299,7 @@ fun MiniPlayerCard(
                     // Moves the button's box out past the corner square to put its centre there.
                     val closeInset = LocalMinimumInteractiveComponentSize.current / 2 - CARD_CLOSE_CENTRE
                     IconButton(onClick = onClose, modifier = Modifier.offset(x = closeInset, y = -closeInset)) {
-                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Close player")
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.player_close))
                     }
                 }
                 // The name and the bar's "0:42 | 3:15 · Artist" line, over the
@@ -338,18 +340,20 @@ private fun PlaybackButtons(player: Player?, modifier: Modifier = Modifier) {
     val playPause = rememberPlayPauseButtonState(player)
     val previous = rememberPreviousButtonState(player)
     val next = rememberNextButtonState(player)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
-        IconButton(onClick = previous::onClick, enabled = previous.isEnabled) {
-            Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous")
-        }
-        FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled) {
-            Icon(
-                painterResource(if (playPause.showPlay) R.drawable.ic_play else R.drawable.ic_pause),
-                contentDescription = if (playPause.showPlay) "Play" else "Pause",
-            )
-        }
-        IconButton(onClick = next::onClick, enabled = next.isEnabled) {
-            Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next")
+    MediaControlsLayout {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier) {
+            IconButton(onClick = previous::onClick, enabled = previous.isEnabled) {
+                Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = stringResource(R.string.action_previous))
+            }
+            FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled) {
+                Icon(
+                    painterResource(if (playPause.showPlay) R.drawable.ic_play else R.drawable.ic_pause),
+                    contentDescription = stringResource(if (playPause.showPlay) R.string.action_play else R.string.action_pause),
+                )
+            }
+            IconButton(onClick = next::onClick, enabled = next.isEnabled) {
+                Icon(painterResource(R.drawable.ic_skip_next), contentDescription = stringResource(R.string.action_next))
+            }
         }
     }
 }
@@ -470,7 +474,7 @@ private fun Subtitle(player: Player?, artist: String?, queueActive: Boolean) {
     val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = 1_000)
     val duration = progress.durationMs.takeIf { it != C.TIME_UNSET && it > 0 }
     val time = duration?.let { "${formatDuration(progress.currentPositionMs)} | ${formatDuration(it)}" }
-    val text = subtitleText(queueActive, time, artist)
+    val text = subtitleText(if (queueActive) stringResource(R.string.player_queue) else null, time, artist)
     if (text.isNotEmpty()) {
         // Dimmer than the title: read second.
         val color = LocalContentColor.current.copy(alpha = SUBTITLE_ALPHA)
@@ -495,8 +499,8 @@ private fun Subtitle(player: Player?, artist: String?, queueActive: Boolean) {
 }
 
 /** "Queue · 0:42 | 3:15 · Artist", leaving out what there isn't. */
-private fun subtitleText(queueActive: Boolean, time: String?, artist: String?) =
-    listOfNotNull(if (queueActive) "Queue" else null, time, artist).joinToString(" · ")
+private fun subtitleText(queue: String?, time: String?, artist: String?) =
+    listOfNotNull(queue, time, artist).joinToString(" · ")
 
 private val QUEUE_ICON_SIZE = 14.dp
 private val QUEUE_ICON_GAP = 4.dp

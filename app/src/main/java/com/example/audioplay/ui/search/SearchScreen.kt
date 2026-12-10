@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.search
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +35,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
@@ -42,9 +45,6 @@ import com.example.audioplay.data.SearchIndex
 import com.example.audioplay.data.SearchResults
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
 import com.example.audioplay.ui.common.BelowTopCover
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.GroupRow
@@ -88,14 +88,14 @@ fun SearchScreen(
             TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 title = {
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text(PLACEHOLDER) },
+                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         colors = TextFieldDefaults.colors(
@@ -112,7 +112,7 @@ fun SearchScreen(
                 actions = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search")
+                            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
                         }
                     }
                 },
@@ -143,12 +143,12 @@ fun SearchPage(
             TextField(
                 value = query,
                 onValueChange = { query = it },
-                placeholder = { Text(PLACEHOLDER) },
+                placeholder = { Text(stringResource(R.string.search_placeholder)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                 trailingIcon = if (query.isNotEmpty()) {
                     {
                         IconButton(onClick = { query = "" }) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = "Clear search")
+                            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
                         }
                     }
                 } else {
@@ -169,8 +169,6 @@ fun SearchPage(
         }
     }
 }
-
-private const val PLACEHOLDER = "Songs, albums, artists"
 
 /** What [query] finds, as artists, albums and songs, each under its title. */
 @Composable
@@ -200,27 +198,27 @@ private fun SearchResultsList(
     )
     when {
         query.isBlank() -> Unit
-        results.isEmpty -> CenteredMessage("No results for “$query”.", Modifier.padding(padding))
+        results.isEmpty -> CenteredMessage(stringResource(R.string.search_no_results, query), Modifier.padding(padding))
         else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusPageCover()) {
-            section("Artists", results.artists.isNotEmpty())
+            section("artists", R.string.search_artists, results.artists.isNotEmpty())
             items(results.artists, key = { "artist:${it.name}" }) { artist ->
                 GroupRow(
-                    artist.name ?: UNKNOWN_ARTIST,
-                    songCount(artist.songCount),
+                    artist.name ?: stringResource(R.string.unknown_artist),
+                    LocalResources.current.songCount(artist.songCount),
                     art = SongArt(artist.cover),
                     onClick = { onOpen(ArtistRoute(artist.name)) },
                 )
             }
-            section("Albums", results.albums.isNotEmpty())
+            section("albums", R.string.search_albums, results.albums.isNotEmpty())
             items(results.albums, key = { "album:${it.albumId}" }) { album ->
                 GroupRow(
-                    album.title ?: UNKNOWN_ALBUM,
-                    album.artist ?: VARIOUS_ARTISTS,
+                    album.title ?: stringResource(R.string.unknown_album),
+                    album.artist ?: stringResource(R.string.various_artists),
                     art = SongArt(album.cover),
                     onClick = { onOpen(AlbumRoute(album.albumId, album.title)) },
                 )
             }
-            section("Songs", results.songs.isNotEmpty())
+            section("songs", R.string.search_songs, results.songs.isNotEmpty())
             itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
                 SongRow(
                     song,
@@ -236,9 +234,9 @@ private fun SearchResultsList(
 /** How many list items a section of [count] takes: its title and rows, none when empty (see [section]). */
 private fun sectionSize(count: Int) = if (count > 0) count + 1 else 0
 
-private fun LazyListScope.section(title: String, visible: Boolean) {
+private fun LazyListScope.section(key: String, @StringRes title: Int, visible: Boolean) {
     if (!visible) return
-    item(key = "section:$title") {
-        SectionHeading(title, Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
+    item(key = "section:$key") {
+        SectionHeading(stringResource(title), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp))
     }
 }

@@ -9,9 +9,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.annotation.RequiresApi
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,7 +20,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.library.LibraryViewModel
@@ -98,9 +100,9 @@ fun DeleteSongFlow(
 
     if (!confirmed) {
         ConfirmDialog(
-            title = "Delete this song?",
-            text = "“${song.title}” will be deleted from your device. This can't be undone.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.song_delete_title),
+            text = stringResource(R.string.song_delete_text, song.title),
+            confirmLabel = stringResource(R.string.action_delete),
             onConfirm = {
                 confirmed = true
                 when {

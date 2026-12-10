@@ -16,8 +16,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import com.example.audioplay.R
 import com.example.audioplay.data.M3u
 import com.example.audioplay.data.TextFiles
+import com.example.audioplay.ui.common.count
+import com.example.audioplay.ui.common.formatCount
 import com.example.audioplay.ui.navigation.PlaylistRoute
 import com.example.audioplay.ui.navigation.Route
 import kotlinx.coroutines.CancellationException
@@ -39,6 +43,8 @@ class PlaylistFiles internal constructor(val export: (playlistId: Long, name: St
 @Composable
 fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit, tell: (String) -> Unit): PlaylistFiles {
     val context = LocalContext.current
+    // Texts from the composition's resources: they follow a change of the app's language.
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val currentTell by rememberUpdatedState(tell)
     val currentOnOpen by rememberUpdatedState(onOpen)
@@ -60,7 +66,7 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
             } catch (_: Exception) {
                 false
             }
-            currentTell(if (saved) "Playlist exported." else "Couldn't save the playlist.")
+            currentTell(res.getString(if (saved) R.string.playlist_exported else R.string.playlist_export_failed))
         }
     }
 
@@ -72,13 +78,13 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
             val (name, text) = try {
                 // Both read from the file's provider, off the main thread.
                 withContext(Dispatchers.IO) {
-                    playlistName(context, uri) to
+                    (playlistName(context, uri) ?: res.getString(R.string.playlist_imported_name)) to
                         context.contentResolver.openInputStream(uri)?.use { TextFiles.read(it, M3u.MAX_FILE_BYTES) }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                currentTell("Couldn't read this file.")
+                currentTell(res.getString(R.string.backup_read_failed))
                 return@launch
             }
             val result = try {
@@ -86,19 +92,24 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                currentTell("Couldn't import the playlist.")
+                currentTell(res.getString(R.string.playlist_import_failed))
                 return@launch
             }
             when {
-                result == null -> currentTell("This file isn't a playlist.")
-                result.playlistId == null -> currentTell("None of this playlist's songs are on this phone.")
+                result == null -> currentTell(res.getString(R.string.playlist_file_not_playlist))
+                result.playlistId == null -> currentTell(res.getString(R.string.playlist_import_none_found))
                 else -> {
                     currentOnOpen(PlaylistRoute(result.playlistId, result.name))
                     currentTell(
                         if (result.found == result.listed) {
-                            "Imported all ${result.listed} songs."
+                            res.count(R.plurals.playlist_imported_all, result.listed)
                         } else {
-                            "Imported ${result.found} of ${result.listed} songs; the rest aren't on this phone."
+                            res.getQuantityString(
+                                R.plurals.playlist_imported_some,
+                                result.listed,
+                                formatCount(result.found),
+                                formatCount(result.listed),
+                            )
                         },
                     )
                 }
@@ -117,12 +128,15 @@ fun rememberPlaylistFiles(viewModel: PlaylistsViewModel, onOpen: (Route) -> Unit
     }
 }
 
-/** The file's name without its extension ("Road trip.m3u8" → "Road trip"). Queries the file's provider: not on the main thread. */
+/**
+ * The file's name without its extension ("Road trip.m3u8" → "Road trip"), or
+ * null when it has none. Queries the file's provider: not on the main thread.
+ */
 @WorkerThread
-private fun playlistName(context: Context, uri: Uri): String {
+private fun playlistName(context: Context, uri: Uri): String? {
     val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
         ?.use { if (it.moveToFirst()) it.getString(0) else null }
-    return name?.substringBeforeLast('.')?.ifBlank { null } ?: "Imported playlist"
+    return name?.substringBeforeLast('.')?.ifBlank { null }
 }
 
 private const val M3U_TYPE = "audio/x-mpegurl"

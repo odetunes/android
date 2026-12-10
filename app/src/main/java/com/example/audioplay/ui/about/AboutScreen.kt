@@ -36,7 +36,7 @@ fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
 
-    Scaffold(topBar = { DetailTopBar("About Us", null, onBack) }) { padding ->
+    Scaffold(topBar = { DetailTopBar(stringResource(R.string.about_title), null, onBack) }) { padding ->
         ScrollingContent(padding) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -54,18 +54,18 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "A simple, offline music player for the songs on your phone.",
+                    stringResource(R.string.about_description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 version?.let {
                     Spacer(Modifier.height(4.dp))
-                    Text("Version $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.about_version, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            SectionHeading("About Developer", Modifier.padding(SectionHeadingDefaults.PagePadding))
+            SectionHeading(stringResource(R.string.about_developer), Modifier.padding(SectionHeadingDefaults.PagePadding))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -85,7 +85,7 @@ fun AboutScreen(onBack: () -> Unit) {
                     )
                 }
                 Spacer(Modifier.width(16.dp))
-                Text("Developer name", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.about_developer_name), style = MaterialTheme.typography.titleMedium)
             }
             LinkRow("GitHub", R.drawable.ic_code, ProjectLinks.DEVELOPER_GITHUB)
             LinkRow("X (Twitter)", R.drawable.ic_link, ProjectLinks.DEVELOPER_X)

@@ -1,6 +1,5 @@
 package com.example.audioplay.ui
 
-import com.example.audioplay.ui.navigation.PlaySource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -11,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LibraryRefresh
@@ -21,6 +23,7 @@ import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.rememberButtonsScrolledAway
 import com.example.audioplay.ui.common.songCount
+import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
 import kotlinx.coroutines.flow.Flow
@@ -44,7 +47,7 @@ fun SongsScreen(
     refresh: LibraryRefresh,
     place: SongPlace = SongPlace.Library,
     detail: String? = null,
-    empty: String = "No songs here.",
+    empty: String = stringResource(R.string.common_no_songs),
     header: (@Composable (songs: List<Song>) -> Unit)? = null,
     source: PlaySource? = null,
 ) {
@@ -62,7 +65,7 @@ fun SongsScreen(
             val showTitle = header == null || buttonsAway
             DetailTopBar(
                 if (showTitle) title else "",
-                if (showTitle) listOfNotNull(loaded?.let { songCount(it.size) }, detail).joinToString(" · ") else null,
+                if (showTitle) listOfNotNull(loaded?.let { LocalResources.current.songCount(it.size) }, detail).joinToString(" · ") else null,
                 onBack,
                 scrollBehavior,
             ) {

@@ -1,12 +1,13 @@
 package com.example.audioplay.ui.navigation
 
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.data.Song
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import com.example.audioplay.R
+import androidx.annotation.StringRes
+import com.example.audioplay.data.UiText
 
 /**
  * Where in the app a list was played from: the player's header names it
@@ -73,8 +74,11 @@ fun PlaySource.isSameList(other: PlaySource): Boolean = when {
     else -> this == other
 }
 
-/** The player's header: [kind] ("Playing from album") over [name]. */
-data class PlayingFrom(val kind: String, val name: String)
+/**
+ * The player's header: [kind] (R.string.playing_from_album: "Playing from
+ * album") over the list's [name].
+ */
+data class PlayingFrom(@StringRes val kind: Int, val name: UiText)
 
 /**
  * What the header says for this source, or null if the list is gone (its
@@ -85,19 +89,22 @@ data class PlayingFrom(val kind: String, val name: String)
  * @param playlists every playlist's current name, by id.
  * @param topLabel the Top list's name ("Top 50").
  */
-fun PlaySource.playingFrom(songs: List<Song>, playlists: Map<Long, String>, topLabel: String): PlayingFrom? = when (this) {
-    PlaySource.Library -> PlayingFrom(FROM, "Library")
-    PlaySource.Favorites -> PlayingFrom(FROM, "Favorite")
-    PlaySource.Recent -> PlayingFrom(FROM, "Recent")
-    PlaySource.Top -> PlayingFrom(FROM, topLabel)
-    is PlaySource.Search -> PlayingFrom("$FROM search", "“$query”")
-    is PlaySource.Playlist -> playlists[playlistId]?.let { PlayingFrom("$FROM playlist", it) }
+fun PlaySource.playingFrom(songs: List<Song>, playlists: Map<Long, String>, topLabel: UiText): PlayingFrom? = when (this) {
+    PlaySource.Library -> PlayingFrom(R.string.playing_from, UiText.Res(R.string.tab_library))
+    PlaySource.Favorites -> PlayingFrom(R.string.playing_from, UiText.Res(R.string.tab_favorites))
+    PlaySource.Recent -> PlayingFrom(R.string.playing_from, UiText.Res(R.string.list_recent))
+    PlaySource.Top -> PlayingFrom(R.string.playing_from, topLabel)
+    is PlaySource.Search -> PlayingFrom(R.string.playing_from_search, UiText.Res(R.string.quoted, listOf(query)))
+    is PlaySource.Playlist -> playlists[playlistId]?.let { PlayingFrom(R.string.playing_from_playlist, UiText.Plain(it)) }
     is PlaySource.Album ->
-        PlayingFrom("$FROM album", title ?: UNKNOWN_ALBUM).takeIf { songs.any { it.albumId == albumId } }
+        PlayingFrom(R.string.playing_from_album, title?.let(UiText::Plain) ?: UiText.Res(R.string.unknown_album))
+            .takeIf { songs.any { it.albumId == albumId } }
     is PlaySource.Artist ->
-        PlayingFrom("$FROM artist", name ?: UNKNOWN_ARTIST).takeIf { songs.any { it.artist == name } }
+        PlayingFrom(R.string.playing_from_artist, name?.let(UiText::Plain) ?: UiText.Res(R.string.unknown_artist))
+            .takeIf { songs.any { it.artist == name } }
     is PlaySource.Folder ->
-        PlayingFrom("$FROM folder", path.trimEnd('/').ifEmpty { path }).takeIf { songs.any { it.folder == path } }
+        PlayingFrom(R.string.playing_from_folder, UiText.Plain(path.trimEnd('/').ifEmpty { path }))
+            .takeIf { songs.any { it.folder == path } }
 }
 
 /** The screen that shows this source's list; null for the Library tab (not a screen of its own). */
@@ -113,4 +120,3 @@ fun PlaySource.route(playlists: Map<Long, String>): Route? = when (this) {
     is PlaySource.Folder -> FolderRoute(path)
 }
 
-private const val FROM = "Playing from"

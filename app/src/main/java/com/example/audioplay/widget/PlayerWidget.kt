@@ -1,6 +1,5 @@
 package com.example.audioplay.widget
 
-import com.example.audioplay.data.UNKNOWN_ARTIST
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -101,23 +100,23 @@ class PlayerWidget : GlanceAppWidget() {
             Spacer(GlanceModifier.width(10.dp))
             Column(GlanceModifier.defaultWeight().clickable(openApp)) {
                 Text(
-                    song?.title?.ifEmpty { null } ?: "Nothing playing",
+                    song?.title?.ifEmpty { null } ?: context.getString(R.string.widget_nothing_playing),
                     maxLines = 1,
                     style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium),
                 )
                 Text(
-                    song?.artist ?: if (song == null) "Tap to open ${context.getString(R.string.app_name)}" else UNKNOWN_ARTIST,
+                    song?.artist ?: if (song == null) context.getString(R.string.widget_tap_to_open, context.getString(R.string.app_name)) else context.getString(R.string.unknown_artist),
                     maxLines = 1,
                     style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 12.sp),
                 )
             }
-            Control(context, R.drawable.ic_skip_previous, "Previous", KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            Control(context, R.drawable.ic_skip_previous, context.getString(R.string.action_previous), KeyEvent.KEYCODE_MEDIA_PREVIOUS)
             if (song?.playing == true) {
-                Control(context, R.drawable.ic_pause, "Pause", KeyEvent.KEYCODE_MEDIA_PAUSE)
+                Control(context, R.drawable.ic_pause, context.getString(R.string.action_pause), KeyEvent.KEYCODE_MEDIA_PAUSE)
             } else {
-                Control(context, R.drawable.ic_play, "Play", KeyEvent.KEYCODE_MEDIA_PLAY)
+                Control(context, R.drawable.ic_play, context.getString(R.string.action_play), KeyEvent.KEYCODE_MEDIA_PLAY)
             }
-            Control(context, R.drawable.ic_skip_next, "Next", KeyEvent.KEYCODE_MEDIA_NEXT)
+            Control(context, R.drawable.ic_skip_next, context.getString(R.string.action_next), KeyEvent.KEYCODE_MEDIA_NEXT)
         }
     }
 

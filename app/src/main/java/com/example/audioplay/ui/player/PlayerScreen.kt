@@ -1,6 +1,7 @@
 package com.example.audioplay.ui.player
 
 import androidx.annotation.OptIn
+import androidx.annotation.PluralsRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -68,8 +69,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -92,20 +96,21 @@ import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import androidx.media3.ui.compose.state.rememberShuffleButtonState
 import androidx.window.core.layout.WindowSizeClass
 import com.example.audioplay.R
-import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.PlayPosition
 import com.example.audioplay.playback.rememberPlayPosition
-import com.example.audioplay.ui.common.formatCount
 import com.example.audioplay.ui.common.Artwork
+import com.example.audioplay.ui.common.MediaControlsLayout
 import com.example.audioplay.ui.common.ValueSlider
+import com.example.audioplay.ui.common.formatCount
 import com.example.audioplay.ui.common.formatDuration
+import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.ui.common.windowSizeClass
 import com.example.audioplay.ui.navigation.PlayingFrom
-import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 
 /**
  * The full player: artwork, title and artist (led by where the song is in
@@ -154,21 +159,21 @@ fun PlayerScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(painterResource(R.drawable.ic_expand_more), contentDescription = "Close player")
+                        Icon(painterResource(R.drawable.ic_expand_more), contentDescription = stringResource(R.string.player_close))
                     }
                 },
                 title = { PlayingFromTitle(playingFrom, onPlayingFrom) },
                 actions = {
                     Box {
                         IconButton(onClick = { menuOpen = true }) {
-                            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "More options")
+                            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more_options))
                         }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            MenuItem("Queue", R.drawable.ic_queue_music) { menuOpen = false; onQueue() }
+                            MenuItem(stringResource(R.string.tab_queue), R.drawable.ic_queue_music) { menuOpen = false; onQueue() }
                             // Always here while a queue is active; beside shuffle and repeat only when there's room.
-                            if (queueActive) MenuItem("Clear queue", R.drawable.ic_playlist_remove) { menuOpen = false; onClearQueue() }
-                            MenuItem("Equalizer", R.drawable.ic_equalizer) { menuOpen = false; onEqualizer() }
-                            MenuItem("Sleep timer", R.drawable.ic_bedtime) { menuOpen = false; onSleep() }
+                            if (queueActive) MenuItem(stringResource(R.string.player_clear_queue), R.drawable.ic_playlist_remove) { menuOpen = false; onClearQueue() }
+                            MenuItem(stringResource(R.string.eq_title), R.drawable.ic_equalizer) { menuOpen = false; onEqualizer() }
+                            MenuItem(stringResource(R.string.sleep_title), R.drawable.ic_bedtime) { menuOpen = false; onSleep() }
                         }
                     }
                 },
@@ -290,7 +295,10 @@ private fun FillOrScroll(
 private fun SongName(title: String, artist: String?, queueActive: Boolean, position: PlayPosition?) {
     val style = MaterialTheme.typography.bodyLarge
     val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val shownArtist = artist ?: UNKNOWN_ARTIST
+    val shownArtist = artist ?: stringResource(R.string.unknown_artist)
+    val queue = if (queueActive) stringResource(R.string.player_queue) else null
+    val spokenPosition = position?.let { stringResource(R.string.player_position_spoken, formatCount(it.number), formatCount(it.count)) }
+    val shownPosition = position?.let { stringResource(R.string.player_position, formatCount(it.number), formatCount(it.count)) }
     Column(Modifier.fillMaxWidth()) {
         Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.basicMarquee())
         Row(
@@ -300,8 +308,8 @@ private fun SongName(title: String, artist: String?, queueActive: Boolean, posit
                 // Read as words: "Queue, song 2 of 5, Artist", not "2 slash 5".
                 .clearAndSetSemantics {
                     contentDescription = listOfNotNull(
-                        "Queue".takeIf { queueActive },
-                        position?.let { "song ${formatCount(it.number)} of ${formatCount(it.count)}" },
+                        queue,
+                        spokenPosition,
                         shownArtist,
                     ).joinToString(", ")
                 },
@@ -317,8 +325,8 @@ private fun SongName(title: String, artist: String?, queueActive: Boolean, posit
             }
             Text(
                 listOfNotNull(
-                    "Queue".takeIf { queueActive },
-                    position?.let { "${formatCount(it.number)} / ${formatCount(it.count)}" },
+                    queue,
+                    shownPosition,
                     shownArtist,
                 ).joinToString(" · "),
                 style = style,
@@ -358,7 +366,7 @@ private fun ExtraControls(
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         ToggleButton(
             icon = R.drawable.ic_shuffle,
-            label = "Shuffle",
+            label = stringResource(R.string.action_shuffle),
             on = shuffle.shuffleOn,
             enabled = shuffle.isEnabled,
             onClick = shuffle::onClick,
@@ -367,11 +375,13 @@ private fun ExtraControls(
         val repeatMode = repeat.repeatModeState
         ToggleButton(
             icon = if (repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
-            label = when (repeatMode) {
-                Player.REPEAT_MODE_ONE -> "Repeat one"
-                Player.REPEAT_MODE_ALL -> "Repeat all"
-                else -> "Repeat"
-            },
+            label = stringResource(
+                when (repeatMode) {
+                    Player.REPEAT_MODE_ONE -> R.string.player_repeat_one
+                    Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
+                    else -> R.string.player_repeat
+                },
+            ),
             on = repeatMode != Player.REPEAT_MODE_OFF,
             enabled = repeat.isEnabled,
             onClick = repeat::onClick,
@@ -385,7 +395,7 @@ private fun ExtraControls(
                     TextButton(onClick = onClearQueue) {
                         Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                        Text("Clear queue", maxLines = 1, softWrap = false)
+                        Text(stringResource(R.string.player_clear_queue), maxLines = 1, softWrap = false)
                     }
                 }
             },
@@ -394,13 +404,13 @@ private fun ExtraControls(
         // Lyrics, speed and favourite together on the right.
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (lyricsOn != null) {
-                ToggleButton(R.drawable.ic_lyrics, "Lyrics", on = lyricsOn, enabled = true, onClick = onToggleLyrics)
+                ToggleButton(R.drawable.ic_lyrics, stringResource(R.string.lyrics_title), on = lyricsOn, enabled = true, onClick = onToggleLyrics)
             }
             SpeedButton(player)
             IconButton(onClick = onToggleFavorite) {
                 Icon(
                     painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
-                    contentDescription = if (favorite) "Remove from Favorite" else "Add to Favorite",
+                    contentDescription = stringResource(if (favorite) R.string.song_remove_favorite else R.string.song_add_favorite),
                     tint = if (favorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -415,11 +425,11 @@ private fun ExtraControls(
 private fun ClearQueueIconButton(onClick: () -> Unit) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text("Clear queue") } },
+        tooltip = { PlainTooltip { Text(stringResource(R.string.player_clear_queue)) } },
         state = rememberTooltipState(),
     ) {
         IconButton(onClick = onClick) {
-            Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = "Clear queue", tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(R.drawable.ic_playlist_remove), contentDescription = stringResource(R.string.player_clear_queue), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -434,6 +444,7 @@ private fun ClearQueueIconButton(onClick: () -> Unit) {
 private fun SpeedButton(player: Player?, modifier: Modifier = Modifier) {
     val speed = rememberPlaybackSpeedState(player)
     var open by remember { mutableStateOf(false) }
+    val speedDescription = stringResource(R.string.player_speed, speedLabel(speed.playbackSpeed))
     Box(modifier) {
         // No background; the icons' colour and a slightly larger label, so
         // "1×" sits with the heart beside it.
@@ -442,7 +453,7 @@ private fun SpeedButton(player: Player?, modifier: Modifier = Modifier) {
             enabled = speed.isEnabled,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
             contentPadding = PaddingValues(horizontal = 8.dp),
-            modifier = Modifier.semantics { contentDescription = "Playback speed ${speedLabel(speed.playbackSpeed)}" },
+            modifier = Modifier.semantics { contentDescription = speedDescription },
         ) { Text(speedLabel(speed.playbackSpeed), style = MaterialTheme.typography.titleMedium) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             SPEEDS.forEach { s ->
@@ -451,12 +462,12 @@ private fun SpeedButton(player: Player?, modifier: Modifier = Modifier) {
                     // The menu names normal speed; the button stays short ("1×").
                     text = {
                         Text(
-                            if (s == 1f) "${speedLabel(s)} (Normal)" else speedLabel(s),
+                            if (s == 1f) stringResource(R.string.player_speed_normal, speedLabel(s)) else speedLabel(s),
                             color = if (current) MaterialTheme.colorScheme.primary else Color.Unspecified,
                         )
                     },
                     trailingIcon = if (current) {
-                        { Icon(painterResource(R.drawable.ic_check), contentDescription = "Current") }
+                        { Icon(painterResource(R.drawable.ic_check), contentDescription = stringResource(R.string.player_speed_current)) }
                     } else null,
                     onClick = {
                         speed.updatePlaybackSpeed(s)
@@ -560,25 +571,29 @@ private fun SeekBar(player: Player?) {
     var dragging by remember { mutableStateOf<Float?>(null) }
     val fraction = dragging ?: if (duration > 0) progress.currentPositionMs.toFloat() / duration else 0f
     val shownMs = (fraction * duration).toLong()
+    val seekLabel = stringResource(R.string.player_seek)
+    val seekState = stringResource(R.string.player_seek_state, formatDuration(shownMs), formatDuration(duration))
 
-    ValueSlider(
-        value = fraction.coerceIn(0f, 1f),
-        onValueChange = { dragging = it },
-        onValueChangeFinished = {
-            dragging?.let { player?.seekTo((it * duration).toLong()) }
-            dragging = null
-        },
-        enabled = duration > 0,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics {
-                contentDescription = "Seek"
-                stateDescription = "${formatDuration(shownMs)} of ${formatDuration(duration)}"
+    MediaControlsLayout {
+        ValueSlider(
+            value = fraction.coerceIn(0f, 1f),
+            onValueChange = { dragging = it },
+            onValueChangeFinished = {
+                dragging?.let { player?.seekTo((it * duration).toLong()) }
+                dragging = null
             },
-    )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(formatDuration(shownMs), style = MaterialTheme.typography.labelMedium)
-        Text(formatDuration(duration), style = MaterialTheme.typography.labelMedium)
+            enabled = duration > 0,
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics {
+                    contentDescription = seekLabel
+                    stateDescription = seekState
+                },
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(formatDuration(shownMs), style = MaterialTheme.typography.labelMedium)
+            Text(formatDuration(duration), style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 
@@ -591,25 +606,27 @@ private fun Controls(player: Player?) {
     val forward = rememberSeekForwardButtonState(player)
     val next = rememberNextButtonState(player)
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        IconButton(onClick = previous::onClick, enabled = previous.isEnabled, modifier = Modifier.size(SIDE_BUTTON_SIZE)) {
-            Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = "Previous", modifier = Modifier.size(SIDE_ICON_SIZE))
-        }
-        SeekButton(R.drawable.ic_seek_back, "Back", back.seekBackAmountMs, back.isEnabled, numberFirst = true, back::onClick, Modifier.weight(1f, fill = false))
-        FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled, modifier = Modifier.size(72.dp)) {
-            Icon(
-                painterResource(if (playPause.showPlay) R.drawable.ic_play else R.drawable.ic_pause),
-                contentDescription = if (playPause.showPlay) "Play" else "Pause",
-                modifier = Modifier.size(40.dp),
-            )
-        }
-        SeekButton(R.drawable.ic_seek_forward, "Forward", forward.seekForwardAmountMs, forward.isEnabled, numberFirst = false, forward::onClick, Modifier.weight(1f, fill = false))
-        IconButton(onClick = next::onClick, enabled = next.isEnabled, modifier = Modifier.size(SIDE_BUTTON_SIZE)) {
-            Icon(painterResource(R.drawable.ic_skip_next), contentDescription = "Next", modifier = Modifier.size(SIDE_ICON_SIZE))
+    MediaControlsLayout {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            IconButton(onClick = previous::onClick, enabled = previous.isEnabled, modifier = Modifier.size(SIDE_BUTTON_SIZE)) {
+                Icon(painterResource(R.drawable.ic_skip_previous), contentDescription = stringResource(R.string.action_previous), modifier = Modifier.size(SIDE_ICON_SIZE))
+            }
+            SeekButton(R.drawable.ic_seek_back, R.plurals.player_seek_back, back.seekBackAmountMs, back.isEnabled, numberFirst = true, back::onClick, Modifier.weight(1f, fill = false))
+            FilledIconButton(onClick = playPause::onClick, enabled = playPause.isEnabled, modifier = Modifier.size(72.dp)) {
+                Icon(
+                    painterResource(if (playPause.showPlay) R.drawable.ic_play else R.drawable.ic_pause),
+                    contentDescription = stringResource(if (playPause.showPlay) R.string.action_play else R.string.action_pause),
+                    modifier = Modifier.size(40.dp),
+                )
+            }
+            SeekButton(R.drawable.ic_seek_forward, R.plurals.player_seek_forward, forward.seekForwardAmountMs, forward.isEnabled, numberFirst = false, forward::onClick, Modifier.weight(1f, fill = false))
+            IconButton(onClick = next::onClick, enabled = next.isEnabled, modifier = Modifier.size(SIDE_BUTTON_SIZE)) {
+                Icon(painterResource(R.drawable.ic_skip_next), contentDescription = stringResource(R.string.action_next), modifier = Modifier.size(SIDE_ICON_SIZE))
+            }
         }
     }
 }
@@ -624,7 +641,8 @@ private fun Controls(player: Player?) {
 @Composable
 private fun SeekButton(
     icon: Int,
-    label: String,
+    /** What TalkBack names the button, with the step's seconds: "Back 10 seconds". */
+    @PluralsRes description: Int,
     stepMs: Long,
     enabled: Boolean,
     numberFirst: Boolean,
@@ -632,6 +650,8 @@ private fun SeekButton(
     modifier: Modifier = Modifier,
 ) {
     val seconds = (stepMs / 1000).toString()
+    val stepSeconds = (stepMs / 1000).toInt()
+    val spoken = pluralStringResource(description, stepSeconds, formatCount(stepSeconds))
     val colors = IconButtonDefaults.iconButtonColors()
     val color = if (enabled) colors.contentColor else colors.disabledContentColor
     // The number quieter than the arrow, which stays the button's shape (as a song row's length); dimmed alike when off.
@@ -662,7 +682,7 @@ private fun SeekButton(
             .clip(CircleShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             // Named as one thing to TalkBack: "Back 10 seconds" (the number itself isn't read).
-            .semantics { contentDescription = "$label $seconds seconds" }
+            .semantics { contentDescription = spoken }
             .heightIn(min = touch)
             .padding(start = if (numberFirst) NUMBER_GAP else iconSide, end = if (numberFirst) iconSide else NUMBER_GAP),
     ) {
@@ -744,26 +764,26 @@ private fun MenuItem(label: String, icon: Int, onClick: () -> Unit) {
 @Composable
 private fun PlayingFromTitle(playingFrom: PlayingFrom?, onClick: () -> Unit) {
     if (playingFrom == null) {
-        Text("Now playing", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.common_now_playing), style = MaterialTheme.typography.titleMedium)
         return
     }
     Column(
         Modifier
             .offset(x = -TITLE_TAP_PADDING)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClickLabel = "Go to the list", onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.player_go_to_list), onClick = onClick)
             .padding(horizontal = TITLE_TAP_PADDING, vertical = 2.dp)
             .semantics(mergeDescendants = true) {},
     ) {
         Text(
-            playingFrom.kind.uppercase(),
+            stringResource(playingFrom.kind).uppercase(LocalConfiguration.current.locales[0]),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                playingFrom.name,
+                playingFrom.name.resolve(),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

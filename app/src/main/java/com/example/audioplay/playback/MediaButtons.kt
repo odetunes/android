@@ -1,5 +1,6 @@
 package com.example.audioplay.playback
 
+import android.content.Context
 import android.os.Bundle
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
@@ -36,17 +37,17 @@ object MediaButtons {
     val commands = listOf(SHUFFLE_ON, SHUFFLE_OFF, REPEAT, CLOSE)
 
     /** The chosen [buttons], for the player's current shuffle and repeat. */
-    fun preferences(buttons: LockScreenButtons, shuffleOn: Boolean, repeatMode: Int): List<CommandButton> = listOf(
-        button(buttons.first, shuffleOn, repeatMode, CommandButton.SLOT_BACK_SECONDARY),
-        button(buttons.second, shuffleOn, repeatMode, CommandButton.SLOT_FORWARD_SECONDARY),
+    fun preferences(context: Context, buttons: LockScreenButtons, shuffleOn: Boolean, repeatMode: Int): List<CommandButton> = listOf(
+        button(context, buttons.first, shuffleOn, repeatMode, CommandButton.SLOT_BACK_SECONDARY),
+        button(context, buttons.second, shuffleOn, repeatMode, CommandButton.SLOT_FORWARD_SECONDARY),
     )
 
-    private fun button(kind: LockScreenButton, shuffleOn: Boolean, repeatMode: Int, slot: Int): CommandButton {
+    private fun button(context: Context, kind: LockScreenButton, shuffleOn: Boolean, repeatMode: Int, slot: Int): CommandButton {
         val builder = when (kind) {
             LockScreenButton.SHUFFLE ->
                 CommandButton.Builder(if (shuffleOn) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
                     // Says what a press does (read out by TalkBack).
-                    .setDisplayName(if (shuffleOn) "Turn shuffle off" else "Turn shuffle on")
+                    .setDisplayName(context.getString(if (shuffleOn) R.string.playback_shuffle_turn_off else R.string.playback_shuffle_turn_on))
                     .setSessionCommand(if (shuffleOn) SHUFFLE_OFF else SHUFFLE_ON)
             LockScreenButton.REPEAT ->
                 CommandButton.Builder(
@@ -57,17 +58,19 @@ object MediaButtons {
                     },
                 )
                     .setDisplayName(
-                        when (nextRepeatMode(repeatMode)) {
-                            Player.REPEAT_MODE_ONE -> "Repeat this song"
-                            Player.REPEAT_MODE_ALL -> "Repeat all"
-                            else -> "Turn repeat off"
-                        },
+                        context.getString(
+                            when (nextRepeatMode(repeatMode)) {
+                                Player.REPEAT_MODE_ONE -> R.string.playback_repeat_this_song
+                                Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
+                                else -> R.string.playback_repeat_turn_off
+                            },
+                        ),
                     )
                     .setSessionCommand(REPEAT)
             LockScreenButton.CLOSE ->
                 CommandButton.Builder(CommandButton.ICON_UNDEFINED)
                     .setCustomIconResId(R.drawable.ic_close)
-                    .setDisplayName("Close player")
+                    .setDisplayName(context.getString(R.string.player_close))
                     .setSessionCommand(CLOSE)
         }
         return builder.setSlots(slot, CommandButton.SLOT_OVERFLOW).build()

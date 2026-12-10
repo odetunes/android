@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Russian translation of values/strings.xml. Names and placeholders kept. -->
+
+    <!-- The app's name, everywhere it's shown (launcher, sidebar, widget...) -->
+    <string name="widget_description">Текущий трек с кнопками воспроизведения, паузы, следующего и предыдущего.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">Отмена</string>
+    <string name="action_done">Готово</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_create">Создать</string>
+    <string name="action_rename">Переименовать</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_remove">Убрать</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_undo">Отменить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_back">Назад</string>
+    <string name="action_more_options">Другие параметры</string>
+    <string name="action_play">Воспроизвести</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_next">Следующий</string>
+    <string name="action_previous">Предыдущий</string>
+    <string name="action_shuffle">Перемешать</string>
+    <string name="action_play_all">Слушать все</string>
+    <!-- A setting that's turned off -->
+    <string name="off">Выкл.</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="unknown_album">Неизвестный альбом</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">Разные исполнители</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers -->
+    <plurals name="count_songs">
+        <item quantity="one">%1$s трек</item>
+        <item quantity="few">%1$s трека</item>
+        <item quantity="many">%1$s треков</item>
+        <item quantity="other">%1$s трека</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="one">%1$s плейлист</item>
+        <item quantity="few">%1$s плейлиста</item>
+        <item quantity="many">%1$s плейлистов</item>
+        <item quantity="other">%1$s плейлиста</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="one">%1$s исполнитель</item>
+        <item quantity="few">%1$s исполнителя</item>
+        <item quantity="many">%1$s исполнителей</item>
+        <item quantity="other">%1$s исполнителя</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="one">%1$s альбом</item>
+        <item quantity="few">%1$s альбома</item>
+        <item quantity="many">%1$s альбомов</item>
+        <item quantity="other">%1$s альбома</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%1$s папка</item>
+        <item quantity="few">%1$s папки</item>
+        <item quantity="many">%1$s папок</item>
+        <item quantity="other">%1$s папки</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="one">%1$s секунда</item>
+        <item quantity="few">%1$s секунды</item>
+        <item quantity="many">%1$s секунд</item>
+        <item quantity="other">%1$s секунды</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">Медиатека</string>
+    <string name="tab_playlists">Плейлисты</string>
+    <string name="tab_artists">Исполнители</string>
+    <string name="tab_albums">Альбомы</string>
+    <string name="tab_folders">Папки</string>
+    <string name="tab_favorites">Избранное</string>
+    <string name="tab_queue">Очередь</string>
+    <string name="tab_search">Поиск</string>
+    <string name="settings_title">Настройки</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">Недавние</string>
+    <string name="list_top">Топ %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">Сейчас играет</string>
+    <string name="playing_from_album">Играет альбом</string>
+    <string name="playing_from_artist">Играет исполнитель</string>
+    <string name="playing_from_folder">Играет папка</string>
+    <string name="playing_from_playlist">Играет плейлист</string>
+    <string name="playing_from_search">Играет из поиска</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">«%1$s»</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">Плейлисты</string>
+    <string name="auto_albums">Альбомы</string>
+    <string name="auto_artists">Исполнители</string>
+    <string name="auto_songs">Треки</string>
+    <string name="auto_favorites">Избранное</string>
+    <string name="auto_recent">Недавно прослушанные</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · перемешано</string>
+
+    <!-- Settings: the app's language (Android 13+) -->
+    <string name="settings_language_title">Язык</string>
+    <string name="settings_language_system">Как в системе</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">Последний открытый</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">Дата добавления</string>
+    <string name="sort_alphabetical">По алфавиту</string>
+    <string name="sort_duration">Длительность</string>
+    <string name="sort_release_date">Дата выхода</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">Как в системе</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="mini_player_bar">Панель</string>
+    <string name="mini_player_card">Карточка</string>
+    <string name="artwork_colors_player">Только плеер</string>
+    <string name="artwork_colors_app">Всё приложение</string>
+    <string name="lock_screen_shuffle_close">Перемешать и закрыть</string>
+    <string name="lock_screen_repeat_close">Повтор и закрыть</string>
+    <string name="lock_screen_shuffle_repeat">Перемешать и повтор</string>
+    <string name="levelling_track">По трекам</string>
+    <string name="levelling_album">По альбомам</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">Сообщить о проблеме</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">Открыть меню</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">Сетка</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">Список</string>
+    <string name="top_bar_refresh">Обновить</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">Таймер сна</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">До конца трека</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="one">Осталась %1$s мин.</item>
+        <item quantity="few">Осталось %1$s мин.</item>
+        <item quantity="many">Осталось %1$s мин.</item>
+        <item quantity="other">Осталось %1$s мин.</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">Сортировка</string>
+    <!-- Sort direction, short: ascending -->
+    <string name="sort_ascending">По возр.</string>
+    <!-- Sort direction, short: descending -->
+    <string name="sort_descending">По убыв.</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">Название</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">Переместить вверх</string>
+    <string name="reorder_move_down">Переместить вниз</string>
+    <string name="reorder_move_to_top">Переместить в начало</string>
+    <string name="reorder_move_to_bottom">Переместить в конец</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">Здесь нет треков.</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">Параметры трека</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">Параметры</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">Параметры: %1$s</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">Сейчас играет</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">Открыть исполнителя</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">меньше минуты</string>
+    <!-- Total length of songs. %1$d: minutes -->
+    <string name="common_length_minutes">%1$d мин</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes -->
+    <string name="common_length_hours_minutes">%1$d ч %2$d мин</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">О нас</string>
+    <string name="about_description">Простой офлайн-плеер для музыки на вашем телефоне.</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">Версия %1$s</string>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">О разработчике</string>
+    <!-- Placeholder shown until the developer's real name is filled in -->
+    <string name="about_developer_name">Имя разработчика</string>
+    <!-- Under a link whose address isn't set up yet -->
+    <string name="about_link_coming_soon">Ссылка скоро появится</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">Поддержать нас</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">%1$s бесплатен, без рекламы и отслеживания. Если он вам нравится, вы можете поддержать его развитие.</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">Пожертвовать</string>
+    <!-- Under "Buy Me a Coffee": how one donates there -->
+    <string name="support_one_time_by_card">Разово, картой</string>
+    <!-- Under "Ko-fi" and "GitHub Sponsors" -->
+    <string name="support_one_time_or_monthly">Разово или ежемесячно</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">Любая сумма</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">Ежемесячно</string>
+    <string name="support_free_ways">Бесплатные способы помочь</string>
+    <!-- Link: give the project a star on GitHub -->
+    <string name="support_star_on_github">Поставьте звезду на GitHub</string>
+    <!-- Link: rate the app in the Google Play store -->
+    <string name="support_rate_on_google_play">Оцените в Google Play</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s кбит/с</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">Добавить папку</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_start_screen_title">Начальный экран</string>
+    <string name="settings_navigation_title">Навигация</string>
+    <string name="settings_navigation_summary">Выбор и порядок разделов нижней панели и кнопка в заголовке</string>
+    <string name="settings_mini_player_title">Вид мини-плеера</string>
+    <string name="settings_blur_title">Размытие за панелями</string>
+    <string name="settings_blur_summary">Размывать страницу за верхней и нижней панелями и мини-плеером</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">Сейчас недоступно (Android 12+, отключено в режиме энергосбережения)</string>
+    <string name="settings_artwork_colors_title">Цвета из обложки</string>
+    <string name="settings_bitrate_title">Битрейт в списках треков</string>
+    <string name="settings_bitrate_summary">Битрейт (кбит/с) под длительностью каждого трека</string>
+    <string name="settings_lock_screen_buttons_title">Кнопки на заблокированном экране</string>
+    <string name="settings_skip_silence_title">Пропускать тишину</string>
+    <string name="settings_skip_silence_summary">Пропускать тихие фрагменты, например длинные паузы между треками</string>
+    <string name="settings_levelling_title">Выравнивание громкости</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · по тегам ReplayGain</string>
+    <string name="settings_crossfade_title">Плавный переход</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · трек плавно переходит в следующий</string>
+    <string name="settings_seek_step_title">Шаг перемотки</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · на сколько перематывают кнопки назад и вперёд</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">Включение и исключение</string>
+    <string name="settings_lock_hidden_title">Защитить скрытые треки</string>
+    <string name="settings_lock_hidden_summary">Запрашивать блокировку экрана для просмотра и изменения исключений, резервного копирования и восстановления</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">Нужна блокировка экрана на этом телефоне</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_lyrics_folders_title">Папки с текстами песен</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_lyrics_folders_summary">Выберите папки с файлами .lrc</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">Резервное копирование</string>
+    <string name="settings_backup_summary">Сохранить плейлисты, избранное, историю и настройки в файл</string>
+    <string name="settings_restore_title">Восстановление</string>
+    <string name="settings_restore_summary">Добавить плейлисты, избранное и историю из резервной копии и применить её настройки</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">Панель (внизу экрана)</string>
+    <string name="settings_mini_player_card_choice">Карточка (в углу, можно перетаскивать)</string>
+    <string name="settings_artwork_colors_off_choice">Выкл. (цвета вашей темы)</string>
+    <string name="settings_artwork_colors_player_choice">Только плеер (мини и полный плеер)</string>
+    <string name="settings_artwork_colors_app_choice">Всё приложение (все экраны)</string>
+
+    <!-- Settings: the Include & exclude row's summary, parts joined with " · ".
+         For AppShell's includeExcludeSummary (not wired yet). %1$s: a number -->
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">Заблокировано</string>
+    <string name="include_locked_message">Разблокируйте с помощью блокировки экрана, чтобы просмотреть или изменить исключения.</string>
+    <string name="include_unlock">Разблокировать</string>
+    <string name="include_only_title">Только эти папки</string>
+    <string name="include_only_caption">Показывать только треки из этих папок и их подпапок.</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">Все папки</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">Исключить</string>
+    <string name="include_exclude_caption">Не показываются ни в одном списке. Подпапки тоже исключаются.</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">Нет</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">Убрать %1$s</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">Показывать только папку</string>
+    <string name="include_pick_exclude">Исключить папку</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">На уровень выше</string>
+    <string name="include_no_folders">На устройстве нет папок с аудио.</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">Нет вложенных папок</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">Выбрать «%1$s»</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">Длительность трека</string>
+    <string name="include_length_message">Аудио вне этого диапазона не показывается.</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">Минимум</string>
+    <string name="include_longest">Максимум</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">Любая</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d с</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="one">%1$s час</item>
+        <item quantity="few">%1$s часа</item>
+        <item quantity="many">%1$s часов</item>
+        <item quantity="other">%1$s часа</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">Любая длительность</string>
+    <string name="include_length_at_least">Не менее %1$s</string>
+    <string name="include_length_up_to">До %1$s</string>
+    <string name="include_length_range">От %1$s до %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">Сбросить</string>
+    <string name="navigation_bottom_bar">Нижняя панель</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">Удерживайте и перетаскивайте в сторону, чтобы изменить порядок. × удаляет.</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">Удерживайте и перетаскивайте в сторону, чтобы изменить порядок. Минимум разделов: %1$d.</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">Ещё</string>
+    <string name="navigation_more_hint">Нажмите, чтобы добавить. Всё, чего нет на панели, находится в боковом меню.</string>
+    <string name="navigation_more_hint_full">Панель заполнена: уберите один раздел, чтобы добавить другой. Всё, чего нет на панели, находится в боковом меню.</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">Кнопка в заголовке</string>
+    <string name="navigation_header_hint">Нажмите на кнопку, чтобы изменить её.</string>
+    <string name="navigation_style">Стиль</string>
+    <string name="navigation_compact_bar_title">Компактная панель</string>
+    <string name="navigation_compact_bar_summary">Название показывается только у открытого раздела, рядом со значком. Панель занимает меньше места по высоте. При крупном шрифте используется всегда.</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s, %2$d из %3$d на нижней панели</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">Переместить влево</string>
+    <string name="navigation_move_right">Переместить вправо</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">Убрать %1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">Кнопка в заголовке: %1$s. Изменить</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">Тексты из файла .lrc с тем же именем, что и трек, в одной из этих папок (или во вложенной папке) показываются в плеере.</string>
+    <string name="lyrics_folders_refused">Android не разрешил постоянный доступ к этой папке. Выберите другую.</string>
+    <string name="lyrics_folders_empty">Папок пока нет.</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="lyrics_folders_remove">Убрать %1$s</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="lyrics_folders_sd_card">SD-карта (%1$s)</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="lyrics_folders_internal_storage">Внутренняя память</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">Резервная копия сохранена.</string>
+    <string name="backup_save_failed">Не удалось сохранить резервную копию.</string>
+    <string name="backup_read_failed">Не удалось прочитать этот файл.</string>
+    <string name="backup_restore_failed">Не удалось восстановить резервную копию.</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">Этот файл не является резервной копией %1$s.</string>
+    <string name="backup_too_new">Эта резервная копия создана в более новой версии %1$s. Обновите приложение, чтобы восстановить её.</string>
+    <string name="backup_restored">Резервная копия восстановлена.</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="one">Резервная копия восстановлена. %1$s трека из неё нет на этом телефоне.</item>
+        <item quantity="few">Резервная копия восстановлена. %1$s треков из неё нет на этом телефоне.</item>
+        <item quantity="many">Резервная копия восстановлена. %1$s треков из неё нет на этом телефоне.</item>
+        <item quantity="other">Резервная копия восстановлена. %1$s трека из неё нет на этом телефоне.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">Разблокировать скрытые треки</string>
+    <string name="lock_prompt_subtitle">Используйте блокировку экрана телефона</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">Приложению %1$s нужен доступ к музыке на этом устройстве, чтобы показывать и воспроизводить её.</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">Доступ отключён. Разрешите его в разделе «Разрешения → Музыка и аудио».</string>
+    <string name="permission_open_settings">Открыть настройки</string>
+    <string name="permission_allow">Разрешить доступ</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player -->
+    <string name="player_close">Закрыть плеер</string>
+    <!-- Accessibility: what tapping the "Playing from …" title does -->
+    <string name="player_go_to_list">Перейти к списку</string>
+    <!-- Shown before the position and artist while songs play from the queue -->
+    <string name="player_queue">Очередь</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack -->
+    <string name="player_position_spoken">трек %1$s из %2$s</string>
+    <string name="player_clear_queue">Очистить очередь</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">Повтор</string>
+    <string name="player_repeat_one">Повторять трек</string>
+    <string name="player_repeat_all">Повторять все</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">Скорость воспроизведения %1$s</string>
+    <!-- The speed menu's normal speed. %1$s: "1×" -->
+    <string name="player_speed_normal">%1$s (обычная)</string>
+    <!-- Accessibility: the check mark beside the speed in use -->
+    <string name="player_speed_current">Текущая</string>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">Перемотка</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is, %2$s: its length -->
+    <string name="player_seek_state">%1$s из %2$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="one">Назад на %1$s секунду</item>
+        <item quantity="few">Назад на %1$s секунды</item>
+        <item quantity="many">Назад на %1$s секунд</item>
+        <item quantity="other">Назад на %1$s секунды</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="one">Вперёд на %1$s секунду</item>
+        <item quantity="few">Вперёд на %1$s секунды</item>
+        <item quantity="many">Вперёд на %1$s секунд</item>
+        <item quantity="other">Вперёд на %1$s секунды</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">Открыть плеер</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">Переместить в левый верхний угол</string>
+    <string name="mini_player_move_top_right">Переместить в правый верхний угол</string>
+    <string name="mini_player_move_bottom_left">Переместить в левый нижний угол</string>
+    <string name="mini_player_move_bottom_right">Переместить в правый нижний угол</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">Текст песни</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does -->
+    <string name="playback_shuffle_turn_on">Включить перемешивание</string>
+    <string name="playback_shuffle_turn_off">Выключить перемешивание</string>
+    <string name="playback_repeat_this_song">Повторять этот трек</string>
+    <string name="playback_repeat_turn_off">Выключить повтор</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">Не удалось воспроизвести трек.</string>
+    <string name="playback_error_skipped">Не удалось воспроизвести трек. Он пропущен.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">Не удалось воспроизвести «%1$s».</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">Не удалось воспроизвести «%1$s». Трек пропущен.</string>
+    <!-- A song or list asked for that has since gone -->
+    <string name="playback_not_in_library">Этого больше нет в медиатеке</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">В медиатеке нет ничего по запросу «%1$s»</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Эквалайзер</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">Настройка для: %1$s</string>
+    <string name="eq_own_settings">У каждого устройства вывода свои настройки, они переключаются автоматически.</string>
+    <string name="eq_speaker_settings">Используются настройки динамика телефона, пока вы здесь ничего не измените.</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">Пресет: %1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">Свой</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">Сбросить</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">Предусиление</string>
+    <string name="eq_turn_on_hint">Включите эквалайзер, чтобы изменить звук.</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d Гц</string>
+    <string name="eq_frequency_khz">%1$d кГц</string>
+    <!-- A slider's gain. %1$s: the number with its sign -->
+    <string name="eq_gain_db">%1$s дБ</string>
+    <string name="eq_presets_title">Пресеты</string>
+    <string name="eq_save_current">Сохранить текущие как пресет</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">Текущий</string>
+    <string name="eq_save_preset_title">Сохранить пресет</string>
+    <string name="eq_rename_preset_title">Переименовать пресет</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">Удалить «%1$s»?</string>
+    <string name="eq_delete_preset_text">Пресет будет удалён. Текущие настройки эквалайзера не изменятся.</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">Параметры пресета</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">Ровный</string>
+    <string name="eq_preset_bass_boost">Усиление басов</string>
+    <string name="eq_preset_treble_boost">Усиление высоких</string>
+    <string name="eq_preset_vocal">Вокал</string>
+    <string name="eq_preset_rock">Рок</string>
+    <string name="eq_preset_pop">Поп</string>
+    <string name="eq_preset_jazz">Джаз</string>
+    <string name="eq_preset_classical">Классика</string>
+    <string name="eq_preset_electronic">Электроника</string>
+    <string name="eq_preset_acoustic">Акустика</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">Динамик телефона</string>
+    <string name="output_bluetooth_device">Bluetooth-устройство</string>
+    <string name="output_usb_audio">USB-аудио</string>
+    <string name="output_wired_headphones">Проводные наушники</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">Таймер сна</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">Сейчас: %1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$s минута</item>
+        <item quantity="few">%1$s минуты</item>
+        <item quantity="many">%1$s минут</item>
+        <item quantity="other">%1$s минуты</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">До конца текущего трека</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">Минуты</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">Запустить</string>
+    <string name="sleep_turn_off">Выключить таймер</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">Ничего не воспроизводится</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">Нажмите, чтобы открыть %1$s</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device -->
+    <string name="shell_library_read_failed">Не удалось прочитать медиатеку.</string>
+    <string name="shell_library_up_to_date">Медиатека актуальна.</string>
+    <string name="shell_library_updated">Медиатека обновлена.</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">Закрыть плеер?</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">Воспроизведение остановится, а очередь (%1$s) будет очищена.</string>
+
+    <string name="folder_show_only">Показывать только эту папку</string>
+    <string name="folder_exclude">Исключить папку</string>
+    <string name="folder_showing_only">Показывается только «%1$s».</string>
+    <string name="folder_excluded">Папка «%1$s» исключена.</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ". -->
+    <string name="folder_summary_all">Все папки</string>
+    <plurals name="folder_summary_only">
+        <item quantity="one">Только %1$s папка</item>
+        <item quantity="few">Только %1$s папки</item>
+        <item quantity="many">Только %1$s папок</item>
+        <item quantity="other">Только %1$s папки</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="one">%1$s папка исключена</item>
+        <item quantity="few">%1$s папки исключены</item>
+        <item quantity="many">%1$s папок исключено</item>
+        <item quantity="other">%1$s папки исключено</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">На этом устройстве не найдено музыки.</string>
+    <string name="library_favorites_empty">Здесь появятся треки, добавленные в избранное.</string>
+    <string name="library_recent_empty">Здесь появятся треки, которые вы слушаете.</string>
+    <string name="library_top_empty">Здесь появятся ваши самые прослушиваемые треки.</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" -->
+    <string name="playlist_recent_summary">Недавно прослушанные</string>
+    <!-- Under "Top 50" -->
+    <string name="playlist_top_summary">Чаще всего прослушиваемые</string>
+    <string name="playlist_your_playlists">Ваши плейлисты</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">Импорт</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">Новый плейлист</string>
+    <string name="playlist_list_empty">Создайте плейлист здесь или нажмите ⋯ у любого трека и выберите «Добавить в плейлист».</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">Параметры плейлиста</string>
+    <string name="playlist_change_cover">Изменить обложку</string>
+    <string name="playlist_remove_cover">Удалить обложку</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">Экспорт</string>
+    <string name="playlist_delete">Удалить плейлист</string>
+    <string name="playlist_empty">Плейлист пуст. Нажмите ⋯ у любого трека и выберите «Добавить в плейлист».</string>
+    <string name="playlist_cover_failed">Не удалось использовать это изображение.</string>
+    <string name="playlist_rename_title">Переименовать плейлист</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">Удалить «%1$s»?</string>
+    <string name="playlist_delete_text">Плейлист будет удалён. Треки останутся на устройстве и в медиатеке.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">Плейлист экспортирован.</string>
+    <string name="playlist_export_failed">Не удалось сохранить плейлист.</string>
+    <string name="playlist_import_failed">Не удалось импортировать плейлист.</string>
+    <string name="playlist_file_not_playlist">Этот файл не является плейлистом.</string>
+    <string name="playlist_import_none_found">Ни одного трека из этого плейлиста нет на телефоне.</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="one">Импортирован %1$s трек.</item>
+        <item quantity="few">Импортированы все %1$s трека.</item>
+        <item quantity="many">Импортированы все %1$s треков.</item>
+        <item quantity="other">Импортированы все %1$s трека.</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows) -->
+    <plurals name="playlist_imported_some">
+        <item quantity="one">Импортировано треков: %1$s из %2$s. Остальных нет на телефоне.</item>
+        <item quantity="few">Импортировано треков: %1$s из %2$s. Остальных нет на телефоне.</item>
+        <item quantity="many">Импортировано треков: %1$s из %2$s. Остальных нет на телефоне.</item>
+        <item quantity="other">Импортировано треков: %1$s из %2$s. Остальных нет на телефоне.</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">Импортированный плейлист</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">Подключение…</string>
+    <string name="queue_empty">Очередь пуста. Выберите «Воспроизвести далее» или «Добавить в очередь» у любого трека.</string>
+    <string name="queue_shuffled_note">Показан порядок перемешанного воспроизведения. Выключите перемешивание, чтобы изменить порядок.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Треки, альбомы, исполнители</string>
+    <string name="search_clear">Очистить поиск</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">По запросу «%1$s» ничего не найдено.</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">Исполнители</string>
+    <string name="search_albums">Альбомы</string>
+    <string name="search_songs">Треки</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">Воспроизвести далее</string>
+    <string name="song_add_to_queue">Добавить в очередь</string>
+    <string name="song_add_favorite">Добавить в избранное</string>
+    <string name="song_remove_favorite">Удалить из избранного</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">Добавить в плейлист</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">Удалить из «%1$s»</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">Вернуть в медиатеку</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">Исключить</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">Сведения</string>
+    <string name="song_delete_from_device">Удалить с устройства</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">Будет воспроизведён следующим</string>
+    <string name="song_added_to_queue">Добавлено в очередь</string>
+    <string name="song_added_favorite">Добавлено в избранное</string>
+    <string name="song_removed_favorite">Удалено из избранного</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">Добавлено в «%1$s»</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">Удалено из «%1$s»</string>
+    <string name="song_excluded">Исключено. Найти можно в разделе «Настройки → Включение и исключение».</string>
+    <string name="song_unexcluded">Снова в медиатеке</string>
+    <string name="song_location_copied">Путь скопирован</string>
+    <string name="song_trashed">Перемещено в корзину</string>
+    <string name="song_deleted">Удалено</string>
+    <string name="song_delete_failed">Не удалось удалить трек.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">Название</string>
+    <string name="song_detail_artist">Исполнитель</string>
+    <string name="song_detail_album">Альбом</string>
+    <string name="song_detail_year">Год</string>
+    <string name="song_detail_track">Номер трека</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">Длительность</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">Размер</string>
+    <string name="song_detail_format">Формат</string>
+    <string name="song_detail_bitrate">Битрейт</string>
+    <string name="song_detail_sample_rate">Частота дискретизации</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">Добавлено</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">Расположение</string>
+    <string name="song_copy_location">Копировать путь</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">Диск %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s кГц</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">Удалить этот трек?</string>
+    <string name="song_delete_text">Трек «%1$s» будет удалён с устройства. Это действие нельзя отменить.</string>
+</resources>

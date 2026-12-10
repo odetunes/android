@@ -26,12 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.ViewMode
 import com.example.audioplay.playback.SleepState
 import com.example.audioplay.ui.navigation.HeaderButton
+import com.example.audioplay.ui.navigation.label
 import kotlinx.coroutines.delay
 
 /**
@@ -76,11 +78,11 @@ fun MainTopBar(
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(painterResourceWithStroke(R.drawable.ic_arrow_back, TOP_BAR_STROKE), contentDescription = "Back")
+                    Icon(painterResourceWithStroke(R.drawable.ic_arrow_back, TOP_BAR_STROKE), contentDescription = stringResource(R.string.action_back))
                 }
             } else {
                 IconButton(onClick = onOpenDrawer) {
-                    Icon(painterResourceWithStroke(R.drawable.ic_menu, TOP_BAR_STROKE), contentDescription = "Open menu")
+                    Icon(painterResourceWithStroke(R.drawable.ic_menu, TOP_BAR_STROKE), contentDescription = stringResource(R.string.top_bar_open_menu))
                 }
             }
         },
@@ -113,12 +115,12 @@ fun MainTopBar(
             var menuOpen by rememberSaveable { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(painterResourceWithStroke(R.drawable.ic_more_vert, TOP_BAR_STROKE), contentDescription = "More options")
+                    Icon(painterResourceWithStroke(R.drawable.ic_more_vert, TOP_BAR_STROKE), contentDescription = stringResource(R.string.action_more_options))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (onSort != null) {
                         DropdownMenuItem(
-                            text = { Text("Sort") },
+                            text = { Text(stringResource(R.string.sort_title)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_sort), contentDescription = null) },
                             onClick = { menuOpen = false; onSort() },
                         )
@@ -126,7 +128,7 @@ fun MainTopBar(
                     if (view != null) {
                         val other = if (view == ViewMode.LIST) ViewMode.GRID else ViewMode.LIST
                         DropdownMenuItem(
-                            text = { Text(if (other == ViewMode.GRID) "Grid view" else "List view") },
+                            text = { Text(stringResource(if (other == ViewMode.GRID) R.string.top_bar_grid_view else R.string.top_bar_list_view)) },
                             leadingIcon = {
                                 Icon(
                                     painterResource(if (other == ViewMode.GRID) R.drawable.ic_grid_view else R.drawable.ic_list),
@@ -137,12 +139,12 @@ fun MainTopBar(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Refresh") },
+                        text = { Text(stringResource(R.string.top_bar_refresh)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_refresh), contentDescription = null) },
                         onClick = { menuOpen = false; onRefresh() },
                     )
                     DropdownMenuItem(
-                        text = { Text("Sleep") },
+                        text = { Text(stringResource(R.string.top_bar_sleep)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_bedtime), contentDescription = null) },
                         trailingIcon = {
                             sleepLabel(sleep, ticking = menuOpen)?.let {
@@ -171,10 +173,10 @@ fun sleepLabel(sleep: SleepState, ticking: Boolean): String? {
     }
     return when (sleep) {
         SleepState.Off -> null
-        SleepState.EndOfSong -> "End of song"
+        SleepState.EndOfSong -> stringResource(R.string.top_bar_sleep_end_of_song)
         is SleepState.At -> {
-            val minutes = ((sleep.endsAtMs - now + 59_999) / 60_000).coerceAtLeast(1)
-            "$minutes min left"
+            val minutes = ((sleep.endsAtMs - now + 59_999) / 60_000).coerceAtLeast(1).toInt()
+            pluralStringResource(R.plurals.top_bar_sleep_minutes_left, minutes, formatCount(minutes))
         }
     }
 }

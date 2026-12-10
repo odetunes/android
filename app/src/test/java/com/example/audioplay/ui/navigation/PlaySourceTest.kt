@@ -1,6 +1,8 @@
 package com.example.audioplay.ui.navigation
 
+import com.example.audioplay.R
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -16,8 +18,9 @@ class PlaySourceTest {
 
     private val library = listOf(song("M83", 7, "Music/Live/"), song(null, 8, "Music/"))
     private val playlists = mapOf(3L to "Road trip (renamed)")
+    private val top = UiText.Res(R.string.list_top, listOf(50))
 
-    private fun header(source: PlaySource) = source.playingFrom(library, playlists, "Top 50")
+    private fun header(source: PlaySource) = source.playingFrom(library, playlists, top)
 
     @Test
     fun `every kind reads back as it was saved`() {
@@ -40,18 +43,18 @@ class PlaySourceTest {
 
     @Test
     fun `the header names the kind of list and the list`() {
-        assertEquals(PlayingFrom("Playing from album", "Hurry Up"), header(PlaySource.Album(7, "Hurry Up")))
-        assertEquals(PlayingFrom("Playing from artist", "M83"), header(PlaySource.Artist("M83")))
-        assertEquals(PlayingFrom("Playing from artist", "Unknown artist"), header(PlaySource.Artist(null)))
-        assertEquals(PlayingFrom("Playing from folder", "Music/Live"), header(PlaySource.Folder("Music/Live/")))
-        assertEquals(PlayingFrom("Playing from search", "“daft”"), header(PlaySource.Search("daft")))
-        assertEquals(PlayingFrom("Playing from", "Library"), header(PlaySource.Library))
-        assertEquals(PlayingFrom("Playing from", "Top 50"), header(PlaySource.Top))
+        assertEquals(PlayingFrom(R.string.playing_from_album, UiText.Plain("Hurry Up")), header(PlaySource.Album(7, "Hurry Up")))
+        assertEquals(PlayingFrom(R.string.playing_from_artist, UiText.Plain("M83")), header(PlaySource.Artist("M83")))
+        assertEquals(PlayingFrom(R.string.playing_from_artist, UiText.Res(R.string.unknown_artist)), header(PlaySource.Artist(null)))
+        assertEquals(PlayingFrom(R.string.playing_from_folder, UiText.Plain("Music/Live")), header(PlaySource.Folder("Music/Live/")))
+        assertEquals(PlayingFrom(R.string.playing_from_search, UiText.Res(R.string.quoted, listOf("daft"))), header(PlaySource.Search("daft")))
+        assertEquals(PlayingFrom(R.string.playing_from, UiText.Res(R.string.tab_library)), header(PlaySource.Library))
+        assertEquals(PlayingFrom(R.string.playing_from, top), header(PlaySource.Top))
     }
 
     @Test
     fun `a playlist shows its current name`() {
-        assertEquals(PlayingFrom("Playing from playlist", "Road trip (renamed)"), header(PlaySource.Playlist(3, "Road trip")))
+        assertEquals(PlayingFrom(R.string.playing_from_playlist, UiText.Plain("Road trip (renamed)")), header(PlaySource.Playlist(3, "Road trip")))
     }
 
     @Test

@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -57,6 +58,7 @@ import com.example.audioplay.ui.navigation.NavLayout
 import com.example.audioplay.ui.navigation.Tab
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.example.audioplay.ui.navigation.label
 
 /**
  * Settings → Navigation. The bottom bar is edited as itself, a row: hold an
@@ -69,23 +71,23 @@ fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: (
     var headerOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
-            DetailTopBar("Navigation", null, onBack) {
-                TextButton(onClick = { onChange(NavLayout.DEFAULT) }, enabled = layout != NavLayout.DEFAULT) { Text("Reset") }
+            DetailTopBar(stringResource(R.string.settings_navigation_title), null, onBack) {
+                TextButton(onClick = { onChange(NavLayout.DEFAULT) }, enabled = layout != NavLayout.DEFAULT) { Text(stringResource(R.string.navigation_reset)) }
             }
         },
     ) { padding ->
         ScrollingContent(padding, Modifier.padding(bottom = 24.dp)) {
-            SectionHeading("Bottom bar", Modifier.padding(SectionHeadingDefaults.PagePadding))
+            SectionHeading(stringResource(R.string.navigation_bottom_bar), Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint(
-                "Hold and drag sideways to reorder. " +
-                    if (layout.canRemove) "× removes." else "It needs at least ${NavLayout.MIN}.",
+                if (layout.canRemove) stringResource(R.string.navigation_bar_hint)
+                else stringResource(R.string.navigation_bar_hint_minimum, NavLayout.MIN),
             )
             BarEditor(layout, onChange)
 
-            SectionHeading("More", Modifier.padding(SectionHeadingDefaults.PagePadding))
+            SectionHeading(stringResource(R.string.navigation_more), Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint(
-                (if (layout.canAdd) "Tap to add." else "The bar is full: remove one to add another.") +
-                    " Anything not in the bar is in the sidebar.",
+                if (layout.canAdd) stringResource(R.string.navigation_more_hint)
+                else stringResource(R.string.navigation_more_hint_full),
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -101,14 +103,14 @@ fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: (
                 }
             }
 
-            SectionHeading("Header button", Modifier.padding(SectionHeadingDefaults.PagePadding))
-            Hint("Tap the button to change it.")
+            SectionHeading(stringResource(R.string.navigation_header_button), Modifier.padding(SectionHeadingDefaults.PagePadding))
+            Hint(stringResource(R.string.navigation_header_hint))
             HeaderPreview(layout, onClick = { headerOpen = true })
 
-            SectionHeading("Style", Modifier.padding(SectionHeadingDefaults.PagePadding))
+            SectionHeading(stringResource(R.string.navigation_style), Modifier.padding(SectionHeadingDefaults.PagePadding))
             SwitchRow(
-                title = "Compact bar",
-                summary = "Only the open page shows its name, beside its icon. The bar takes less height. Large text always uses it.",
+                title = stringResource(R.string.navigation_compact_bar_title),
+                summary = stringResource(R.string.navigation_compact_bar_summary),
                 icon = null,
                 checked = layout.compactBar,
                 onCheckedChange = { onChange(layout.withCompactBar(it)) },
@@ -118,7 +120,7 @@ fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: (
 
     if (headerOpen) {
         ChoiceDialog(
-            title = "Header button",
+            title = stringResource(R.string.navigation_header_button),
             options = layout.headerChoices,
             selected = layout.header,
             label = { it.label },
@@ -147,6 +149,12 @@ private fun BarEditor(layout: NavLayout, onChange: (NavLayout) -> Unit) {
                 ReorderableItem(reorder, key = tab, modifier = Modifier.fillParentMaxWidth(1f / layout.bar.size)) { dragging ->
                     val lift by animateDpAsState(if (dragging) 6.dp else 0.dp, label = "lift")
                     val index = layout.bar.indexOf(tab)
+                    val name = tab.label
+                    val description = stringResource(R.string.navigation_bar_item, name, index + 1, layout.bar.size)
+                    val moveLeft = stringResource(R.string.navigation_move_left)
+                    val moveRight = stringResource(R.string.navigation_move_right)
+                    val remove = stringResource(R.string.action_remove)
+                    val removeTab = stringResource(R.string.navigation_remove_tab, name)
                     Box(Modifier.fillMaxSize()) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -158,15 +166,15 @@ private fun BarEditor(layout: NavLayout, onChange: (NavLayout) -> Unit) {
                                 .longPressDraggableHandle()
                                 // Dragging needs sight and a finger: moving and removing are also actions for TalkBack.
                                 .semantics(mergeDescendants = true) {
-                                    contentDescription = "${tab.label}, ${index + 1} of ${layout.bar.size} in the bottom bar"
+                                    contentDescription = description
                                     customActions = listOfNotNull(
-                                        CustomAccessibilityAction("Move left") {
+                                        CustomAccessibilityAction(moveLeft) {
                                             onChange(latest.move(index, index - 1)); true
                                         }.takeIf { index > 0 },
-                                        CustomAccessibilityAction("Move right") {
+                                        CustomAccessibilityAction(moveRight) {
                                             onChange(latest.move(index, index + 1)); true
                                         }.takeIf { index < layout.bar.lastIndex },
-                                        CustomAccessibilityAction("Remove") {
+                                        CustomAccessibilityAction(remove) {
                                             onChange(latest.remove(tab)); true
                                         }.takeIf { layout.canRemove },
                                     )
@@ -198,7 +206,7 @@ private fun BarEditor(layout: NavLayout, onChange: (NavLayout) -> Unit) {
                                     .clip(CircleShape)
                                     .clickable { onChange(latest.remove(tab)) }
                                     .semantics {
-                                        contentDescription = "Remove ${tab.label}"
+                                        contentDescription = removeTab
                                         role = Role.Button
                                     },
                             ) {
@@ -245,7 +253,7 @@ private fun HeaderPreview(layout: NavLayout, onClick: () -> Unit) {
                 .padding(start = 16.dp),
         )
         FilledTonalIconButton(onClick = onClick) {
-            Icon(painterResource(layout.header.icon), contentDescription = "Header button: ${layout.header.label}. Change")
+            Icon(painterResource(layout.header.icon), contentDescription = stringResource(R.string.navigation_header_button_description, layout.header.label))
         }
         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = null, tint = dim, modifier = Modifier.padding(start = 8.dp))
     }

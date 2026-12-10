@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import com.example.audioplay.R
 
 /**
@@ -21,6 +22,6 @@ fun LinkRow(label: String, icon: Int, url: String?, description: String? = null)
         enabled = url != null,
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         trailingContent = { Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null) },
-        supportingContent = (if (url == null) "Link coming soon" else description)?.let { { Text(it) } },
+        supportingContent = (if (url == null) stringResource(R.string.about_link_coming_soon) else description)?.let { { Text(it) } },
     ) { Text(label) }
 }

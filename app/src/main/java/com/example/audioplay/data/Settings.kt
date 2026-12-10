@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import androidx.annotation.StringRes
+import com.example.audioplay.R
 
 /**
  * One file of small key-value settings, created once per process. A damaged
@@ -256,19 +258,17 @@ internal object SettingKeys {
  * beside previous and next: which two, from shuffle, repeat and close.
  * [first] sits beside previous, [second] beside next.
  */
-enum class LockScreenButtons(val label: String, val first: LockScreenButton, val second: LockScreenButton) {
-    SHUFFLE_CLOSE("Shuffle and close", LockScreenButton.SHUFFLE, LockScreenButton.CLOSE),
-    REPEAT_CLOSE("Repeat and close", LockScreenButton.REPEAT, LockScreenButton.CLOSE),
-    SHUFFLE_REPEAT("Shuffle and repeat", LockScreenButton.SHUFFLE, LockScreenButton.REPEAT),
+enum class LockScreenButtons(@StringRes val labelRes: Int, val first: LockScreenButton, val second: LockScreenButton) {
+    SHUFFLE_CLOSE(R.string.lock_screen_shuffle_close, LockScreenButton.SHUFFLE, LockScreenButton.CLOSE),
+    REPEAT_CLOSE(R.string.lock_screen_repeat_close, LockScreenButton.REPEAT, LockScreenButton.CLOSE),
+    SHUFFLE_REPEAT(R.string.lock_screen_shuffle_repeat, LockScreenButton.SHUFFLE, LockScreenButton.REPEAT),
 }
 
 enum class LockScreenButton { SHUFFLE, REPEAT, CLOSE }
 
 /** Crossfade: how many seconds one song fades into the next as it ends (0 = off). */
 enum class Crossfade(val seconds: Int) {
-    OFF(0), S2(2), S4(4), S6(6), S8(8), S10(10), S12(12);
-
-    val label: String get() = if (this == OFF) "Off" else "$seconds seconds"
+    OFF(0), S2(2), S4(4), S6(6), S8(8), S10(10), S12(12),
 }
 
 /**
@@ -278,7 +278,6 @@ enum class Crossfade(val seconds: Int) {
 enum class SeekStep(val seconds: Int) {
     S5(5), S10(10), S15(15), S30(30);
 
-    val label: String get() = "$seconds seconds"
     val ms: Long get() = seconds * 1000L
 }
 
@@ -286,10 +285,10 @@ enum class SeekStep(val seconds: Int) {
  * Volume levelling by the songs' ReplayGain tags: off, each song on its own,
  * or albums as a whole (so an album's quiet songs stay quieter than its loud ones).
  */
-enum class VolumeLevelling(val label: String) {
-    OFF("Off"),
-    TRACK("Per song"),
-    ALBUM("Per album"),
+enum class VolumeLevelling(@StringRes val labelRes: Int) {
+    OFF(R.string.off),
+    TRACK(R.string.levelling_track),
+    ALBUM(R.string.levelling_album),
 }
 
 /**
@@ -309,10 +308,14 @@ enum class CardCorner(val top: Boolean, val end: Boolean) {
 }
 
 /** The mini player as a bar along the bottom, or a card in a corner. */
-enum class MiniPlayerStyle(val label: String) { BAR("Bar"), CARD("Card") }
+enum class MiniPlayerStyle(@StringRes val labelRes: Int) { BAR(R.string.mini_player_bar), CARD(R.string.mini_player_card) }
 
 /** Where the playing song's cover colours the app: nowhere, the mini and full player, or every screen. */
-enum class ArtworkColors(val label: String) { OFF("Off"), PLAYER("Player only"), APP("Whole app") }
+enum class ArtworkColors(@StringRes val labelRes: Int) {
+    OFF(R.string.off),
+    PLAYER(R.string.artwork_colors_player),
+    APP(R.string.artwork_colors_app),
+}
 
 /** A list shown as rows, or as a grid of covers. */
 enum class ViewMode { LIST, GRID }

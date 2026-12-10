@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
@@ -59,13 +60,20 @@ private val HANDLE_MIN_HEIGHT = 48.dp
  * bottom; each only where it moves the row. [onMove] gets the positions
  * from and to.
  */
-fun Modifier.reorderActions(index: Int, count: Int, onMove: (from: Int, to: Int) -> Unit): Modifier = semantics {
-    fun move(label: String, to: Int) = CustomAccessibilityAction(label) { onMove(index, to); true }
-    val last = count - 1
-    customActions = listOfNotNull(
-        move("Move up", index - 1).takeIf { index > 0 },
-        move("Move down", index + 1).takeIf { index < last },
-        move("Move to top", 0).takeIf { index > 1 },
-        move("Move to bottom", last).takeIf { index < last - 1 },
-    )
+@Composable
+fun Modifier.reorderActions(index: Int, count: Int, onMove: (from: Int, to: Int) -> Unit): Modifier {
+    val moveUp = stringResource(R.string.reorder_move_up)
+    val moveDown = stringResource(R.string.reorder_move_down)
+    val moveToTop = stringResource(R.string.reorder_move_to_top)
+    val moveToBottom = stringResource(R.string.reorder_move_to_bottom)
+    return semantics {
+        fun move(label: String, to: Int) = CustomAccessibilityAction(label) { onMove(index, to); true }
+        val last = count - 1
+        customActions = listOfNotNull(
+            move(moveUp, index - 1).takeIf { index > 0 },
+            move(moveDown, index + 1).takeIf { index < last },
+            move(moveToTop, 0).takeIf { index > 1 },
+            move(moveToBottom, last).takeIf { index < last - 1 },
+        )
+    }
 }

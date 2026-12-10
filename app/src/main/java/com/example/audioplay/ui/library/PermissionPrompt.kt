@@ -77,10 +77,10 @@ fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier)
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("${stringResource(R.string.app_name)} needs access to the music on this device to show and play it.", textAlign = TextAlign.Center)
+            Text(stringResource(R.string.permission_message, stringResource(R.string.app_name)), textAlign = TextAlign.Center)
             if (blocked) {
                 Text(
-                    "Access was turned off. Allow it under Permissions → Music and audio.",
+                    stringResource(R.string.permission_blocked),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -88,9 +88,9 @@ fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier)
                     context.startActivity(
                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
                     )
-                }) { Text("Open settings") }
+                }) { Text(stringResource(R.string.permission_open_settings)) }
             } else {
-                Button(onClick = { launcher.launch(AUDIO_PERMISSION) }) { Text("Allow access") }
+                Button(onClick = { launcher.launch(AUDIO_PERMISSION) }) { Text(stringResource(R.string.permission_allow)) }
             }
         }
     }

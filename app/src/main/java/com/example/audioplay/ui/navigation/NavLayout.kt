@@ -2,22 +2,28 @@ package com.example.audioplay.ui.navigation
 
 import androidx.annotation.DrawableRes
 import com.example.audioplay.R
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 
 /** What the header's button opens: a page that isn't in the bottom bar, or Settings. */
 sealed interface HeaderButton {
-    val label: String
+    @get:StringRes val labelRes: Int
     @get:DrawableRes val icon: Int
 
     data class Page(val tab: Tab) : HeaderButton {
-        override val label get() = tab.label
+        override val labelRes get() = tab.labelRes
         override val icon get() = tab.icon
     }
 
     data object Settings : HeaderButton {
-        override val label = "Settings"
+        override val labelRes = R.string.settings_title
         override val icon = R.drawable.ic_settings
     }
 }
+
+/** What the button opens, in the app's language. */
+val HeaderButton.label: String @Composable get() = stringResource(labelRes)
 
 /**
  * Which pages the bottom bar holds, in order, and what the header's button

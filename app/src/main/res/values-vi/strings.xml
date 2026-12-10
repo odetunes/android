@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vietnamese translation of values/strings.xml. Names are kept; see the English file for notes. -->
+
+    <!-- The app's name: not translated (translatable="false" in the source) -->
+    <string name="widget_description">Bài hát đang phát, với các nút phát, tạm dừng, tiếp theo và trước đó.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">Hủy</string>
+    <string name="action_done">Xong</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_create">Tạo</string>
+    <string name="action_rename">Đổi tên</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_remove">Gỡ bỏ</string>
+    <string name="action_clear">Xóa hết</string>
+    <string name="action_undo">Hoàn tác</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_more_options">Tùy chọn khác</string>
+    <string name="action_play">Phát</string>
+    <string name="action_pause">Tạm dừng</string>
+    <string name="action_next">Tiếp theo</string>
+    <string name="action_previous">Trước đó</string>
+    <string name="action_shuffle">Trộn bài</string>
+    <string name="action_play_all">Phát tất cả</string>
+    <!-- A setting that's turned off -->
+    <string name="off">Tắt</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">Nghệ sĩ không xác định</string>
+    <string name="unknown_album">Album không xác định</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">Nhiều nghệ sĩ</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers -->
+    <plurals name="count_songs">
+        <item quantity="other">%1$s bài hát</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="other">%1$s danh sách phát</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="other">%1$s nghệ sĩ</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="other">%1$s album</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="other">%1$s thư mục</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="other">%1$s giây</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">Thư viện</string>
+    <string name="tab_playlists">Danh sách phát</string>
+    <string name="tab_artists">Nghệ sĩ</string>
+    <string name="tab_albums">Album</string>
+    <string name="tab_folders">Thư mục</string>
+    <string name="tab_favorites">Yêu thích</string>
+    <string name="tab_queue">Hàng đợi</string>
+    <string name="tab_search">Tìm kiếm</string>
+    <string name="settings_title">Cài đặt</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">Gần đây</string>
+    <string name="list_top">Top %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">Đang phát từ</string>
+    <string name="playing_from_album">Đang phát từ album</string>
+    <string name="playing_from_artist">Đang phát từ nghệ sĩ</string>
+    <string name="playing_from_folder">Đang phát từ thư mục</string>
+    <string name="playing_from_playlist">Đang phát từ danh sách phát</string>
+    <string name="playing_from_search">Đang phát từ tìm kiếm</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">“%1$s”</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">Danh sách phát</string>
+    <string name="auto_albums">Album</string>
+    <string name="auto_artists">Nghệ sĩ</string>
+    <string name="auto_songs">Bài hát</string>
+    <string name="auto_favorites">Yêu thích</string>
+    <string name="auto_recent">Đã phát gần đây</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · đã trộn</string>
+
+    <!-- Settings: the app's language (Android 13+) -->
+    <string name="settings_language_title">Ngôn ngữ</string>
+    <string name="settings_language_system">Mặc định của hệ thống</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">Dùng lần trước</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">Ngày thêm</string>
+    <string name="sort_alphabetical">Theo bảng chữ cái</string>
+    <string name="sort_duration">Thời lượng</string>
+    <string name="sort_release_date">Ngày phát hành</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">Mặc định của hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>
+    <string name="mini_player_bar">Thanh</string>
+    <string name="mini_player_card">Thẻ</string>
+    <string name="artwork_colors_player">Chỉ trình phát</string>
+    <string name="artwork_colors_app">Toàn ứng dụng</string>
+    <string name="lock_screen_shuffle_close">Trộn bài và đóng</string>
+    <string name="lock_screen_repeat_close">Lặp lại và đóng</string>
+    <string name="lock_screen_shuffle_repeat">Trộn bài và lặp lại</string>
+    <string name="levelling_track">Theo bài hát</string>
+    <string name="levelling_album">Theo album</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">Báo cáo sự cố</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">Mở menu</string>
+    <string name="top_bar_grid_view">Dạng lưới</string>
+    <string name="top_bar_list_view">Dạng danh sách</string>
+    <string name="top_bar_refresh">Làm mới</string>
+    <string name="top_bar_sleep">Hẹn giờ tắt</string>
+    <string name="top_bar_sleep_end_of_song">Hết bài hát</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="other">Còn %1$s phút</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">Sắp xếp</string>
+    <string name="sort_ascending">Tăng</string>
+    <string name="sort_descending">Giảm</string>
+
+    <!-- Dialogs: the label of the field where a name is typed -->
+    <string name="dialog_name">Tên</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">Di chuyển lên</string>
+    <string name="reorder_move_down">Di chuyển xuống</string>
+    <string name="reorder_move_to_top">Di chuyển lên đầu</string>
+    <string name="reorder_move_to_bottom">Di chuyển xuống cuối</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">Không có bài hát nào ở đây.</string>
+    <string name="common_song_options">Tùy chọn bài hát</string>
+    <string name="common_options">Tùy chọn</string>
+    <string name="common_options_for">Tùy chọn cho %1$s</string>
+    <string name="common_now_playing">Đang phát</string>
+
+    <!-- An album's or artist's page header -->
+    <string name="common_open_artist">Mở nghệ sĩ</string>
+    <string name="common_length_under_minute">chưa đến một phút</string>
+    <string name="common_length_minutes">%1$d phút</string>
+    <string name="common_length_hours_minutes">%1$d giờ %2$d phút</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">Giới thiệu</string>
+    <string name="about_description">Trình phát nhạc ngoại tuyến đơn giản cho các bài hát trên điện thoại của bạn.</string>
+    <string name="about_version">Phiên bản %1$s</string>
+    <string name="about_developer">Về nhà phát triển</string>
+    <string name="about_developer_name">Tên nhà phát triển</string>
+    <string name="about_link_coming_soon">Liên kết sắp có</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">Ủng hộ chúng tôi</string>
+    <string name="support_intro">%1$s miễn phí, không quảng cáo và không theo dõi. Nếu bạn thích ứng dụng, bạn có thể giúp duy trì nó.</string>
+    <string name="support_donate">Quyên góp</string>
+    <string name="support_one_time_by_card">Một lần, bằng thẻ</string>
+    <string name="support_one_time_or_monthly">Một lần hoặc hằng tháng</string>
+    <string name="support_any_amount">Số tiền bất kỳ</string>
+    <string name="support_monthly">Hằng tháng</string>
+    <string name="support_free_ways">Cách giúp đỡ miễn phí</string>
+    <string name="support_star_on_github">Gắn sao cho chúng tôi trên GitHub</string>
+    <string name="support_rate_on_google_play">Đánh giá trên Google Play</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second -->
+    <string name="common_bitrate">%1$s kbps</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <string name="action_add_folder">Thêm thư mục</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">Giao diện</string>
+    <string name="settings_start_screen_title">Màn hình bắt đầu</string>
+    <string name="settings_navigation_title">Điều hướng</string>
+    <string name="settings_navigation_summary">Chọn và sắp xếp thanh dưới cùng, cùng nút ở đầu trang</string>
+    <string name="settings_mini_player_title">Kiểu trình phát thu nhỏ</string>
+    <string name="settings_blur_title">Làm mờ sau các thanh</string>
+    <string name="settings_blur_summary">Làm mờ trang phía sau thanh trên cùng, thanh dưới cùng và trình phát thu nhỏ</string>
+    <string name="settings_blur_unavailable">Hiện không dùng được (Android 12 trở lên, tắt khi bật Trình tiết kiệm pin)</string>
+    <string name="settings_artwork_colors_title">Màu từ ảnh bìa</string>
+    <string name="settings_bitrate_title">Tốc độ bit trong danh sách bài hát</string>
+    <string name="settings_bitrate_summary">kbps của mỗi bài hát, dưới thời lượng</string>
+    <string name="settings_lock_screen_buttons_title">Nút trên màn hình khóa</string>
+    <string name="settings_skip_silence_title">Bỏ qua khoảng lặng</string>
+    <string name="settings_skip_silence_summary">Bỏ qua các đoạn im lặng, như khoảng trống dài giữa các bài</string>
+    <string name="settings_levelling_title">Cân bằng âm lượng</string>
+    <string name="settings_levelling_summary">%1$s · dùng thẻ ReplayGain của bài hát</string>
+    <string name="settings_crossfade_title">Chuyển tiếp mờ dần</string>
+    <string name="settings_crossfade_summary">%1$s · mỗi bài hát mờ dần sang bài tiếp theo khi sắp hết</string>
+    <string name="settings_seek_step_title">Bước tua</string>
+    <string name="settings_seek_step_summary">%1$s · khoảng tua lùi và tua tới</string>
+    <string name="settings_include_exclude_title">Bao gồm và loại trừ</string>
+    <string name="settings_lock_hidden_title">Khóa bài hát ẩn</string>
+    <string name="settings_lock_hidden_summary">Yêu cầu phương thức khóa màn hình để xem hoặc thay đổi mục bị loại trừ, sao lưu hoặc khôi phục</string>
+    <string name="settings_lock_hidden_unavailable">Cần đặt khóa màn hình trên điện thoại này</string>
+    <string name="settings_lyrics_folders_title">Thư mục lời bài hát</string>
+    <string name="settings_lyrics_folders_summary">Chọn các thư mục chứa tệp .lrc của bạn</string>
+    <string name="settings_backup_title">Sao lưu</string>
+    <string name="settings_backup_summary">Lưu danh sách phát, mục yêu thích, lịch sử và cài đặt vào một tệp</string>
+    <string name="settings_restore_title">Khôi phục</string>
+    <string name="settings_restore_summary">Thêm danh sách phát, mục yêu thích và lịch sử từ bản sao lưu, đồng thời dùng cài đặt của bản đó</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">Thanh (dọc cạnh dưới)</string>
+    <string name="settings_mini_player_card_choice">Thẻ (ở một góc, kéo để di chuyển)</string>
+    <string name="settings_artwork_colors_off_choice">Tắt (màu của giao diện)</string>
+    <string name="settings_artwork_colors_player_choice">Chỉ trình phát (thu nhỏ và toàn màn hình)</string>
+    <string name="settings_artwork_colors_app_choice">Toàn ứng dụng (mọi màn hình)</string>
+
+    <!-- Settings: the Include & exclude row's summary (not wired yet) -->
+
+    <!-- Include & exclude page -->
+    <string name="include_locked">Đã khóa</string>
+    <string name="include_locked_message">Mở khóa bằng phương thức khóa màn hình để xem hoặc thay đổi mục bị loại trừ.</string>
+    <string name="include_unlock">Mở khóa</string>
+    <string name="include_only_title">Chỉ các thư mục này</string>
+    <string name="include_only_caption">Chỉ hiện bài hát trong các thư mục này và thư mục con của chúng.</string>
+    <string name="include_all_folders">Tất cả thư mục</string>
+    <string name="include_exclude_title">Loại trừ</string>
+    <string name="include_exclude_caption">Không có trong mọi danh sách. Thư mục con của thư mục cũng bị loại trừ.</string>
+    <string name="include_none">Không có</string>
+    <string name="include_remove_folder">Gỡ bỏ %1$s</string>
+    <string name="include_pick_only">Chỉ hiện một thư mục</string>
+    <string name="include_pick_exclude">Loại trừ một thư mục</string>
+    <string name="include_up_one_folder">Lên một thư mục</string>
+    <string name="include_no_folders">Không có thư mục chứa âm thanh trên thiết bị này.</string>
+    <string name="include_no_subfolders">Không có thư mục con</string>
+    <string name="include_choose">Chọn “%1$s”</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">Độ dài bài hát</string>
+    <string name="include_length_message">Âm thanh ngoài khoảng này sẽ không được liệt kê.</string>
+    <string name="include_shortest">Ngắn nhất</string>
+    <string name="include_longest">Dài nhất</string>
+    <string name="include_length_any_choice">Bất kỳ</string>
+    <string name="include_length_seconds">%1$d giây</string>
+    <plurals name="include_length_hours">
+        <item quantity="other">%1$s giờ</item>
+    </plurals>
+    <string name="include_length_any">Mọi độ dài</string>
+    <string name="include_length_at_least">Tối thiểu %1$s</string>
+    <string name="include_length_up_to">Tối đa %1$s</string>
+    <string name="include_length_range">%1$s đến %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <string name="navigation_reset">Đặt lại</string>
+    <string name="navigation_bottom_bar">Thanh dưới cùng</string>
+    <string name="navigation_bar_hint">Giữ và kéo sang ngang để sắp xếp lại. × để gỡ bỏ.</string>
+    <string name="navigation_bar_hint_minimum">Giữ và kéo sang ngang để sắp xếp lại. Thanh cần ít nhất %1$d mục.</string>
+    <string name="navigation_more">Thêm</string>
+    <string name="navigation_more_hint">Nhấn để thêm. Mục nào không có trên thanh sẽ nằm trong thanh bên.</string>
+    <string name="navigation_more_hint_full">Thanh đã đầy: gỡ bỏ một mục để thêm mục khác. Mục nào không có trên thanh sẽ nằm trong thanh bên.</string>
+    <string name="navigation_header_button">Nút đầu trang</string>
+    <string name="navigation_header_hint">Nhấn vào nút để thay đổi.</string>
+    <string name="navigation_style">Kiểu</string>
+    <string name="navigation_compact_bar_title">Thanh thu gọn</string>
+    <string name="navigation_compact_bar_summary">Chỉ trang đang mở hiện tên, bên cạnh biểu tượng. Thanh chiếm ít chiều cao hơn. Luôn dùng khi chữ cỡ lớn.</string>
+    <string name="navigation_bar_item">%1$s, %2$d trên %3$d trong thanh dưới cùng</string>
+    <string name="navigation_move_left">Di chuyển sang trái</string>
+    <string name="navigation_move_right">Di chuyển sang phải</string>
+    <string name="navigation_remove_tab">Gỡ bỏ %1$s</string>
+    <string name="navigation_header_button_description">Nút đầu trang: %1$s. Thay đổi</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">Lời bài hát trong tệp .lrc cùng tên với bài hát, nằm trong một trong các thư mục này (hoặc thư mục con), sẽ hiện trong trình phát.</string>
+    <string name="lyrics_folders_refused">Android không cho phép truy cập lâu dài vào thư mục đó. Hãy thử thư mục khác.</string>
+    <string name="lyrics_folders_empty">Chưa có thư mục nào.</string>
+    <string name="lyrics_folders_remove">Gỡ bỏ %1$s</string>
+    <string name="lyrics_folders_sd_card">Thẻ SD (%1$s)</string>
+    <string name="lyrics_folders_internal_storage">Bộ nhớ trong</string>
+
+    <!-- Backup and restore messages -->
+    <string name="backup_saved">Đã lưu bản sao lưu.</string>
+    <string name="backup_save_failed">Không thể lưu bản sao lưu.</string>
+    <string name="backup_read_failed">Không thể đọc tệp này.</string>
+    <string name="backup_restore_failed">Không thể khôi phục bản sao lưu.</string>
+    <string name="backup_not_a_backup">Tệp này không phải bản sao lưu của %1$s.</string>
+    <string name="backup_too_new">Bản sao lưu này từ phiên bản %1$s mới hơn. Hãy cập nhật ứng dụng để khôi phục.</string>
+    <string name="backup_restored">Đã khôi phục bản sao lưu.</string>
+    <plurals name="backup_restored_missing">
+        <item quantity="other">Đã khôi phục bản sao lưu. %1$s bài hát trong đó không có trên điện thoại này.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">Mở khóa bài hát ẩn</string>
+    <string name="lock_prompt_subtitle">Dùng phương thức khóa màn hình của điện thoại</string>
+
+    <!-- Library: asking for access to the music -->
+    <string name="permission_message">%1$s cần quyền truy cập nhạc trên thiết bị này để hiển thị và phát.</string>
+    <string name="permission_blocked">Quyền truy cập đã bị tắt. Hãy cho phép trong Quyền → Nhạc và âm thanh.</string>
+    <string name="permission_open_settings">Mở cài đặt</string>
+    <string name="permission_allow">Cho phép truy cập</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <string name="player_close">Đóng trình phát</string>
+    <string name="player_go_to_list">Đi tới danh sách</string>
+    <string name="player_queue">Hàng đợi</string>
+    <string name="player_position">%1$s / %2$s</string>
+    <string name="player_position_spoken">bài %1$s trên %2$s</string>
+    <string name="player_clear_queue">Xóa hàng đợi</string>
+    <string name="player_repeat">Lặp lại</string>
+    <string name="player_repeat_one">Lặp lại một bài</string>
+    <string name="player_repeat_all">Lặp lại tất cả</string>
+    <string name="player_speed">Tốc độ phát %1$s</string>
+    <string name="player_speed_normal">%1$s (Bình thường)</string>
+    <string name="player_speed_current">Hiện tại</string>
+    <string name="player_seek">Tua</string>
+    <string name="player_seek_state">%1$s trên %2$s</string>
+    <plurals name="player_seek_back">
+        <item quantity="other">Lùi %1$s giây</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="other">Tới %1$s giây</item>
+    </plurals>
+    <string name="mini_player_open">Mở trình phát</string>
+    <string name="mini_player_move_top_left">Di chuyển lên góc trên bên trái</string>
+    <string name="mini_player_move_top_right">Di chuyển lên góc trên bên phải</string>
+    <string name="mini_player_move_bottom_left">Di chuyển xuống góc dưới bên trái</string>
+    <string name="mini_player_move_bottom_right">Di chuyển xuống góc dưới bên phải</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_title">Lời bài hát</string>
+
+    <!-- System media controls (notification, lock screen) -->
+    <string name="playback_shuffle_turn_on">Bật trộn bài</string>
+    <string name="playback_shuffle_turn_off">Tắt trộn bài</string>
+    <string name="playback_repeat_this_song">Lặp lại bài này</string>
+    <string name="playback_repeat_turn_off">Tắt lặp lại</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">Không thể phát bài hát này.</string>
+    <string name="playback_error_skipped">Không thể phát bài hát này. Đã bỏ qua.</string>
+    <string name="playback_error_named">Không thể phát “%1$s”.</string>
+    <string name="playback_error_named_skipped">Không thể phát “%1$s”. Đã bỏ qua.</string>
+    <string name="playback_not_in_library">Mục đó không còn trong thư viện của bạn</string>
+    <string name="playback_no_match">Không có gì trong thư viện khớp với “%1$s”</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Bộ cân bằng</string>
+    <string name="eq_tuning_for">Điều chỉnh cho %1$s</string>
+    <string name="eq_own_settings">Mỗi đầu ra giữ cài đặt riêng và tự động chuyển đổi.</string>
+    <string name="eq_speaker_settings">Đang dùng cài đặt của loa điện thoại cho đến khi bạn thay đổi gì đó ở đây.</string>
+    <string name="eq_preset_button">Cài đặt sẵn: %1$s</string>
+    <string name="eq_preset_custom">Tùy chỉnh</string>
+    <string name="eq_reset">Đặt lại</string>
+    <string name="eq_preamp">Tiền khuếch đại</string>
+    <string name="eq_turn_on_hint">Bật bộ cân bằng để thay đổi âm thanh.</string>
+    <string name="eq_frequency_hz">%1$d Hz</string>
+    <string name="eq_frequency_khz">%1$d kHz</string>
+    <string name="eq_gain_db">%1$s dB</string>
+    <string name="eq_presets_title">Cài đặt sẵn</string>
+    <string name="eq_save_current">Lưu cài đặt hiện tại thành cài đặt sẵn</string>
+    <string name="eq_preset_current">Hiện tại</string>
+    <string name="eq_save_preset_title">Lưu cài đặt sẵn</string>
+    <string name="eq_rename_preset_title">Đổi tên cài đặt sẵn</string>
+    <string name="eq_delete_preset_title">Xóa “%1$s”?</string>
+    <string name="eq_delete_preset_text">Cài đặt sẵn sẽ bị xóa. Cài đặt bộ cân bằng hiện tại của bạn không thay đổi.</string>
+    <string name="eq_preset_options">Tùy chọn cài đặt sẵn</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">Phẳng</string>
+    <string name="eq_preset_bass_boost">Tăng âm trầm</string>
+    <string name="eq_preset_treble_boost">Tăng âm cao</string>
+    <string name="eq_preset_vocal">Giọng hát</string>
+    <string name="eq_preset_rock">Rock</string>
+    <string name="eq_preset_pop">Pop</string>
+    <string name="eq_preset_jazz">Jazz</string>
+    <string name="eq_preset_classical">Cổ điển</string>
+    <string name="eq_preset_electronic">Điện tử</string>
+    <string name="eq_preset_acoustic">Acoustic</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">Loa điện thoại</string>
+    <string name="output_bluetooth_device">Thiết bị Bluetooth</string>
+    <string name="output_usb_audio">Âm thanh USB</string>
+    <string name="output_wired_headphones">Tai nghe có dây</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">Hẹn giờ tắt</string>
+    <string name="sleep_now">Hiện tại: %1$s</string>
+    <plurals name="sleep_minutes">
+        <item quantity="other">%1$s phút</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">Hết bài hát hiện tại</string>
+    <string name="sleep_minutes_field">Số phút</string>
+    <string name="sleep_start">Bắt đầu</string>
+    <string name="sleep_turn_off">Tắt hẹn giờ</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">Không có gì đang phát</string>
+    <string name="widget_tap_to_open">Nhấn để mở %1$s</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <string name="shell_library_read_failed">Không thể đọc thư viện nhạc.</string>
+    <string name="shell_library_up_to_date">Thư viện đã được cập nhật đầy đủ.</string>
+    <string name="shell_library_updated">Đã cập nhật thư viện.</string>
+    <string name="shell_close_player_title">Đóng trình phát?</string>
+    <string name="shell_close_player_text">Thao tác này sẽ dừng phát và xóa hàng đợi (%1$s).</string>
+
+    <string name="folder_show_only">Chỉ hiện thư mục này</string>
+    <string name="folder_exclude">Loại trừ thư mục</string>
+    <string name="folder_showing_only">Chỉ đang hiện “%1$s”.</string>
+    <string name="folder_excluded">Đã loại trừ “%1$s”.</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · " -->
+    <string name="folder_summary_all">Tất cả thư mục</string>
+    <plurals name="folder_summary_only">
+        <item quantity="other">Chỉ %1$s thư mục</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="other">Đã loại trừ %1$s thư mục</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">Không tìm thấy nhạc trên thiết bị này.</string>
+    <string name="library_favorites_empty">Bài hát bạn đánh dấu yêu thích sẽ hiện ở đây.</string>
+    <string name="library_recent_empty">Bài hát bạn phát sẽ hiện ở đây.</string>
+    <string name="library_top_empty">Bài hát bạn nghe nhiều nhất sẽ hiện ở đây.</string>
+
+    <!-- Playlists tab -->
+    <string name="playlist_recent_summary">Đã phát gần đây</string>
+    <string name="playlist_top_summary">Nghe nhiều nhất</string>
+    <string name="playlist_your_playlists">Danh sách phát của bạn</string>
+    <string name="playlist_import">Nhập</string>
+    <string name="playlist_new">Danh sách phát mới</string>
+    <string name="playlist_list_empty">Tạo danh sách phát tại đây, hoặc nhấn ⋯ trên bài hát bất kỳ rồi chọn Thêm vào danh sách phát.</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">Tùy chọn danh sách phát</string>
+    <string name="playlist_change_cover">Đổi ảnh bìa</string>
+    <string name="playlist_remove_cover">Gỡ ảnh bìa</string>
+    <string name="playlist_export">Xuất</string>
+    <string name="playlist_delete">Xóa danh sách phát</string>
+    <string name="playlist_empty">Danh sách phát này trống. Nhấn ⋯ trên bài hát bất kỳ rồi chọn Thêm vào danh sách phát.</string>
+    <string name="playlist_cover_failed">Không thể dùng ảnh này.</string>
+    <string name="playlist_rename_title">Đổi tên danh sách phát</string>
+    <string name="playlist_delete_title">Xóa “%1$s”?</string>
+    <string name="playlist_delete_text">Danh sách phát sẽ bị xóa. Các bài hát vẫn còn trên thiết bị và trong thư viện của bạn.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">Đã xuất danh sách phát.</string>
+    <string name="playlist_export_failed">Không thể lưu danh sách phát.</string>
+    <string name="playlist_import_failed">Không thể nhập danh sách phát.</string>
+    <string name="playlist_file_not_playlist">Tệp này không phải danh sách phát.</string>
+    <string name="playlist_import_none_found">Không có bài hát nào của danh sách phát này trên điện thoại.</string>
+    <plurals name="playlist_imported_all">
+        <item quantity="other">Đã nhập cả %1$s bài hát.</item>
+    </plurals>
+    <plurals name="playlist_imported_some">
+        <item quantity="other">Đã nhập %1$s trên %2$s bài hát; số còn lại không có trên điện thoại này.</item>
+    </plurals>
+    <string name="playlist_imported_name">Danh sách phát đã nhập</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">Đang kết nối…</string>
+    <string name="queue_empty">Hàng đợi trống. Dùng Phát tiếp theo hoặc Thêm vào hàng đợi trên bài hát bất kỳ.</string>
+    <string name="queue_shuffled_note">Đang hiện thứ tự phát đã trộn. Tắt trộn bài để sắp xếp lại.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Bài hát, album, nghệ sĩ</string>
+    <string name="search_clear">Xóa tìm kiếm</string>
+    <string name="search_no_results">Không có kết quả cho “%1$s”.</string>
+    <string name="search_artists">Nghệ sĩ</string>
+    <string name="search_albums">Album</string>
+    <string name="search_songs">Bài hát</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">Phát tiếp theo</string>
+    <string name="song_add_to_queue">Thêm vào hàng đợi</string>
+    <string name="song_add_favorite">Thêm vào Yêu thích</string>
+    <string name="song_remove_favorite">Xóa khỏi Yêu thích</string>
+    <string name="song_add_to_playlist">Thêm vào danh sách phát</string>
+    <string name="song_remove_from_playlist">Xóa khỏi %1$s</string>
+    <string name="song_include_again">Bao gồm lại</string>
+    <string name="song_exclude">Loại trừ</string>
+    <string name="song_details">Chi tiết</string>
+    <string name="song_delete_from_device">Xóa khỏi thiết bị</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">Sẽ phát tiếp theo</string>
+    <string name="song_added_to_queue">Đã thêm vào hàng đợi</string>
+    <string name="song_added_favorite">Đã thêm vào Yêu thích</string>
+    <string name="song_removed_favorite">Đã xóa khỏi Yêu thích</string>
+    <string name="song_added_to">Đã thêm vào %1$s</string>
+    <string name="song_removed_from">Đã xóa khỏi %1$s</string>
+    <string name="song_excluded">Đã loại trừ. Tìm lại trong Cài đặt → Bao gồm và loại trừ.</string>
+    <string name="song_unexcluded">Đã trở lại thư viện của bạn</string>
+    <string name="song_location_copied">Đã sao chép vị trí</string>
+    <string name="song_trashed">Đã chuyển vào thùng rác</string>
+    <string name="song_deleted">Đã xóa</string>
+    <string name="song_delete_failed">Không thể xóa bài hát này.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">Tiêu đề</string>
+    <string name="song_detail_artist">Nghệ sĩ</string>
+    <string name="song_detail_album">Album</string>
+    <string name="song_detail_year">Năm</string>
+    <string name="song_detail_track">Bản nhạc</string>
+    <string name="song_detail_length">Thời lượng</string>
+    <string name="song_detail_size">Kích thước</string>
+    <string name="song_detail_format">Định dạng</string>
+    <string name="song_detail_bitrate">Tốc độ bit</string>
+    <string name="song_detail_sample_rate">Tần số lấy mẫu</string>
+    <string name="song_detail_added">Ngày thêm</string>
+    <string name="song_detail_location">Vị trí</string>
+    <string name="song_copy_location">Sao chép vị trí</string>
+    <string name="song_track_disc">Đĩa %1$d · %2$d</string>
+    <string name="song_sample_rate">%1$s kHz</string>
+
+    <!-- Deleting a song (Android 10 and earlier) -->
+    <string name="song_delete_title">Xóa bài hát này?</string>
+    <string name="song_delete_text">“%1$s” sẽ bị xóa khỏi thiết bị. Không thể hoàn tác thao tác này.</string>
+</resources>

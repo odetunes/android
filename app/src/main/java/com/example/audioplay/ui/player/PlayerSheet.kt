@@ -51,6 +51,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.example.audioplay.R
 import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.ui.common.rememberBarBlurStyle
@@ -382,6 +384,13 @@ fun PlayerSheet(
         )
     }
 
+    // The accessibility actions' names (see the mini player's semantics below).
+    val closeLabel = stringResource(R.string.player_close)
+    val moveTopLeft = stringResource(R.string.mini_player_move_top_left)
+    val moveTopRight = stringResource(R.string.mini_player_move_top_right)
+    val moveBottomLeft = stringResource(R.string.mini_player_move_bottom_left)
+    val moveBottomRight = stringResource(R.string.mini_player_move_bottom_right)
+
     Box(
         // No fillMaxWidth: the layout below picks the width (the card's, or the screen's).
         modifier
@@ -452,10 +461,14 @@ fun PlayerSheet(
                 // Swiping and dragging aren't available to everyone (e.g.
                 // TalkBack): the same close and moves, as actions.
                 .semantics {
-                    customActions = listOf(CustomAccessibilityAction("Close player") { currentOnClose(); true }) +
+                    customActions = listOf(CustomAccessibilityAction(closeLabel) { currentOnClose(); true }) +
                         if (!isCard) emptyList() else CardCorner.entries.filter { it != placed }.map { c ->
-                            val side = if (c.end == ltr) "right" else "left"
-                            CustomAccessibilityAction("Move to ${if (c.top) "top" else "bottom"} $side") {
+                            val right = c.end == ltr
+                            val label = when {
+                                c.top -> if (right) moveTopRight else moveTopLeft
+                                else -> if (right) moveBottomRight else moveBottomLeft
+                            }
+                            CustomAccessibilityAction(label) {
                                 placed = c
                                 currentOnCorner(c)
                                 true

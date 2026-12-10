@@ -5,6 +5,9 @@ import com.example.audioplay.data.ViewMode
 import androidx.navigation3.runtime.NavKey
 import com.example.audioplay.R
 import kotlinx.serialization.Serializable
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 
 /**
  * Every screen in the app is a Route. The back stack is a plain list of
@@ -26,16 +29,19 @@ sealed interface Route : NavKey
  * menu; null = always a list, with no choice (no covers worth a grid).
  */
 @Serializable
-enum class Tab(val label: String, @DrawableRes val icon: Int, val defaultView: ViewMode? = null) {
-    LIBRARY("Library", R.drawable.ic_library_music),
-    PLAYLISTS("Playlists", R.drawable.ic_playlist_play),
-    ARTISTS("Artist", R.drawable.ic_person, ViewMode.LIST),
-    ALBUMS("Album", R.drawable.ic_album, ViewMode.GRID),
-    FOLDERS("Folder", R.drawable.ic_folder),
-    FAVORITES("Favorite", R.drawable.ic_favorite),
-    QUEUE("Queue", R.drawable.ic_queue_music),
-    SEARCH("Search", R.drawable.ic_search),
+enum class Tab(@StringRes val labelRes: Int, @DrawableRes val icon: Int, val defaultView: ViewMode? = null) {
+    LIBRARY(R.string.tab_library, R.drawable.ic_library_music),
+    PLAYLISTS(R.string.tab_playlists, R.drawable.ic_playlist_play),
+    ARTISTS(R.string.tab_artists, R.drawable.ic_person, ViewMode.LIST),
+    ALBUMS(R.string.tab_albums, R.drawable.ic_album, ViewMode.GRID),
+    FOLDERS(R.string.tab_folders, R.drawable.ic_folder),
+    FAVORITES(R.string.tab_favorites, R.drawable.ic_favorite),
+    QUEUE(R.string.tab_queue, R.drawable.ic_queue_music),
+    SEARCH(R.string.tab_search, R.drawable.ic_search),
 }
+
+/** The page's name, in the app's language. */
+val Tab.label: String @Composable get() = stringResource(labelRes)
 
 /** Where [tab] opens when it isn't in the bottom bar: a screen of its own, with Back. */
 fun Tab.pageRoute(): Route = when (this) {

@@ -13,7 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import com.example.audioplay.R
 import com.example.audioplay.data.db.PlaylistSummary
 import com.example.audioplay.ui.common.OneLine
@@ -32,20 +34,20 @@ fun AddToPlaylistSheet(
 ) {
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        SheetTitle("Add to playlist", Modifier.padding(SheetTitleDefaults.Padding))
+        SheetTitle(stringResource(R.string.song_add_to_playlist), Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "new") {
                 ListItem(
                     onClick = onNew,
                     leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                     colors = transparent,
-                ) { Text("New playlist") }
+                ) { Text(stringResource(R.string.playlist_new)) }
             }
             items(playlists, key = { it.playlist.id }) { summary ->
                 ListItem(
                     onClick = { onPick(summary) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_queue_music), contentDescription = null) },
-                    supportingContent = { Text(songCount(summary.songCount)) },
+                    supportingContent = { Text(LocalResources.current.songCount(summary.songCount)) },
                     colors = transparent,
                 ) { OneLine(summary.playlist.name) }
             }

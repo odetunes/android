@@ -37,7 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +51,7 @@ import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
 import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.UiText
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LocalHidingLock
@@ -57,6 +60,7 @@ import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SheetTitle
 import com.example.audioplay.ui.common.SongRow
 import com.example.audioplay.ui.common.pageCoverPadding
+import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -67,21 +71,21 @@ private val SHORTEST_CHOICES_MS = listOf(0L, 15_000L, 30_000L, 60_000L)
 private val LONGEST_CHOICES_MS = listOf(0L, 10 * 60_000L, 20 * 60_000L, 30 * 60_000L, 60 * 60_000L)
 
 /** A length as offered: "15 s", "1 min", "1 hour". */
-fun lengthLabel(ms: Long): String = when {
-    ms < 60_000 -> "${ms / 1000} s"
-    ms % 3_600_000 == 0L -> (ms / 3_600_000).let { if (it == 1L) "1 hour" else "$it hours" }
-    else -> "${ms / 60_000} min"
+fun lengthLabel(ms: Long): UiText = when {
+    ms < 60_000 -> UiText.Res(R.string.include_length_seconds, listOf(ms / 1000))
+    ms % 3_600_000 == 0L -> UiText.Count(R.plurals.include_length_hours, (ms / 3_600_000).toInt())
+    else -> UiText.Res(R.string.common_length_minutes, listOf(ms / 60_000))
 }
 
 /** The range in words: "Any length", "At least 30 s", "Up to 20 min", "30 s to 20 min". */
-fun lengthLimitLabel(limit: LengthLimit): String {
+fun lengthLimitLabel(limit: LengthLimit): UiText {
     val min = limit.minDurationMs.takeIf { it > 0 }?.let(::lengthLabel)
     val max = limit.maxDurationMs.takeIf { it > 0 }?.let(::lengthLabel)
     return when {
-        min == null && max == null -> "Any length"
-        max == null -> "At least $min"
-        min == null -> "Up to $max"
-        else -> "$min to $max"
+        min != null && max != null -> UiText.Res(R.string.include_length_range, listOf(min, max))
+        min != null -> UiText.Res(R.string.include_length_at_least, listOf(min))
+        max != null -> UiText.Res(R.string.include_length_up_to, listOf(max))
+        else -> UiText.Res(R.string.include_length_any)
     }
 }
 
@@ -100,20 +104,21 @@ fun IncludeExcludeScreen(
     onOptions: (SongOptionsRequest) -> Unit,
 ) {
     val lock = LocalHidingLock.current
+    val title = stringResource(R.string.settings_include_exclude_title)
     if (!lock.isOpen) {
-        Scaffold(topBar = { DetailTopBar("Include & exclude", null, onBack) }) { padding ->
+        Scaffold(topBar = { DetailTopBar(title, null, onBack) }) { padding ->
             Column(
                 Modifier.padding(padding).fillMaxSize().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
-                Text("Locked", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.include_locked), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Unlock with your screen lock to see or change what's excluded.",
+                    stringResource(R.string.include_locked_message),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Button(onClick = { lock.guard {} }) { Text("Unlock") }
+                Button(onClick = { lock.guard {} }) { Text(stringResource(R.string.include_unlock)) }
             }
         }
         return
@@ -127,24 +132,31 @@ fun IncludeExcludeScreen(
 
     val includes = rules.filter { it.include }
     val excludes = rules.filterNot { it.include }
+    // Read here: the list's sections are added outside composition.
+    val onlyTitle = stringResource(R.string.include_only_title)
+    val onlyCaption = stringResource(R.string.include_only_caption)
+    val excludeTitle = stringResource(R.string.include_exclude_title)
+    val excludeCaption = stringResource(R.string.include_exclude_caption)
 
-    Scaffold(topBar = { DetailTopBar("Include & exclude", null, onBack) }) { padding ->
+    Scaffold(topBar = { DetailTopBar(title, null, onBack) }) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = pageCoverPadding()) {
             section(
-                title = "Only these folders",
-                caption = "Show only songs inside these folders and their subfolders.",
+                key = "only",
+                title = onlyTitle,
+                caption = onlyCaption,
             )
-            if (includes.isEmpty()) item(key = "all") { EmptyRow("All folders") }
+            if (includes.isEmpty()) item(key = "all") { EmptyRow(stringResource(R.string.include_all_folders)) }
             rules(includes, library::removeFolderRule)
             item(key = "add-include") { AddFolderRow { picking = true } }
 
             item(key = "divider-1") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
 
             section(
-                title = "Exclude",
-                caption = "Left out of every list. A folder's subfolders are left out too.",
+                key = "exclude",
+                title = excludeTitle,
+                caption = excludeCaption,
             )
-            if (excludes.isEmpty() && hidden.isEmpty()) item(key = "none") { EmptyRow("None") }
+            if (excludes.isEmpty() && hidden.isEmpty()) item(key = "none") { EmptyRow(stringResource(R.string.include_none)) }
             rules(excludes, library::removeFolderRule)
             item(key = "add-exclude") { AddFolderRow { picking = false } }
             // Single songs, excluded from a song's ⋯ menu (stored as hidden
@@ -163,9 +175,9 @@ fun IncludeExcludeScreen(
                 ListItem(
                     onClick = { durationOpen = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_timer), contentDescription = null) },
-                    supportingContent = { Text(lengthLimitLabel(lengthLimit)) },
+                    supportingContent = { Text(lengthLimitLabel(lengthLimit).resolve()) },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                ) { Text("Song length") }
+                ) { Text(stringResource(R.string.include_song_length)) }
             }
         }
     }
@@ -173,7 +185,7 @@ fun IncludeExcludeScreen(
     picking?.let { include ->
         val tree by library.folderTree.collectAsStateWithLifecycle()
         FolderPickerSheet(
-            title = if (include) "Show only a folder" else "Exclude a folder",
+            title = if (include) stringResource(R.string.include_pick_only) else stringResource(R.string.include_pick_exclude),
             tree = tree,
             onPick = { folder ->
                 picking = null
@@ -197,20 +209,20 @@ private fun LengthLimitDialog(current: LengthLimit, onDone: (LengthLimit) -> Uni
     // Kept through a rotation: the choices made so far aren't lost.
     var limit by rememberSaveable(stateSaver = LengthLimitSaver) { mutableStateOf(current) }
     AppDialog(
-        title = "Song length",
+        title = stringResource(R.string.include_song_length),
         onDismissRequest = onDismiss,
         text = {
-            Text("Audio outside this range isn't listed.")
-            LengthChoices("Shortest", SHORTEST_CHOICES_MS, limit.minDurationMs) { limit = limit.copy(minDurationMs = it) }
-            LengthChoices("Longest", LONGEST_CHOICES_MS, limit.maxDurationMs) { limit = limit.copy(maxDurationMs = it) }
+            Text(stringResource(R.string.include_length_message))
+            LengthChoices(stringResource(R.string.include_shortest), SHORTEST_CHOICES_MS, limit.minDurationMs) { limit = limit.copy(minDurationMs = it) }
+            LengthChoices(stringResource(R.string.include_longest), LONGEST_CHOICES_MS, limit.maxDurationMs) { limit = limit.copy(maxDurationMs = it) }
         },
         confirmButton = {
             TextButton(onClick = {
                 onDismiss()
                 onDone(limit)
-            }) { Text("Done") }
+            }) { Text(stringResource(R.string.action_done)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -228,15 +240,15 @@ private fun LengthChoices(title: String, options: List<Long>, selected: Long, on
             FilterChip(
                 selected = ms == selected,
                 onClick = { onSelect(ms) },
-                label = { Text(if (ms <= 0) "Any" else lengthLabel(ms)) },
+                label = { Text(if (ms <= 0) stringResource(R.string.include_length_any_choice) else lengthLabel(ms).resolve()) },
                 modifier = Modifier.semantics { role = Role.RadioButton },
             )
         }
     }
 }
 
-private fun LazyListScope.section(title: String, caption: String) {
-    item(key = "title:$title") {
+private fun LazyListScope.section(key: String, title: String, caption: String) {
+    item(key = "title:$key") {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
             SectionHeading(title)
             Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -252,7 +264,7 @@ private fun LazyListScope.rules(rules: List<FolderRule>, onRemove: (String) -> U
             supportingContent = { OneLine(rule.folder) },
             trailingContent = {
                 IconButton(onClick = { onRemove(rule.folder) }) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = "Remove $name")
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.include_remove_folder, name))
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -276,7 +288,7 @@ private fun AddFolderRow(onClick: () -> Unit) {
         onClick = onClick,
         leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    ) { Text("Add folder") }
+    ) { Text(stringResource(R.string.action_add_folder)) }
 }
 
 /**
@@ -298,7 +310,7 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
                 val at = current
                 if (at != null) {
                     IconButton(onClick = { current = FolderTree.parentOf(at) }) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Up one folder")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.include_up_one_folder))
                     }
                 }
                 Column(Modifier.padding(start = if (at == null) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp)) {
@@ -313,14 +325,14 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
             val children = tree?.childrenOf(current).orEmpty()
             when {
                 tree == null -> Unit // first read still running
-                children.isEmpty() && current == null -> EmptyRow("No folders with audio on this device.")
+                children.isEmpty() && current == null -> EmptyRow(stringResource(R.string.include_no_folders))
                 else -> LazyColumn(Modifier.weight(1f, fill = false)) {
-                    if (children.isEmpty()) item { EmptyRow("No folders inside") }
+                    if (children.isEmpty()) item { EmptyRow(stringResource(R.string.include_no_subfolders)) }
                     items(children, key = { it.path }) { node ->
                         ListItem(
                             onClick = { current = node.path },
                             leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
-                            supportingContent = { Text(songCount(node.songCount)) },
+                            supportingContent = { Text(LocalResources.current.songCount(node.songCount)) },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         ) { OneLine(node.name) }
                     }
@@ -334,7 +346,7 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
                         .fillMaxWidth()
                         .padding(16.dp),
                 ) {
-                    Button(onClick = { onPick(at) }) { OneLine("Choose “${FolderTree.nameOf(at)}”") }
+                    Button(onClick = { onPick(at) }) { OneLine(stringResource(R.string.include_choose, FolderTree.nameOf(at))) }
                 }
             }
         }

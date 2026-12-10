@@ -14,9 +14,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.audioplay.R
 import com.example.audioplay.playback.SleepState
 
 private val PRESETS = listOf(15, 30, 45, 60)
@@ -35,35 +38,35 @@ fun SleepDialog(
     val customMinutes = custom.toIntOrNull()?.takeIf { it in 1..MAX_MINUTES }
 
     AppDialog(
-        title = "Sleep timer",
+        title = stringResource(R.string.sleep_title),
         onDismissRequest = onDismiss,
         text = {
-            sleepLabel(current, ticking = true)?.let { Text("Now: $it") }
+            sleepLabel(current, ticking = true)?.let { Text(stringResource(R.string.sleep_now, it)) }
             PRESETS.forEach { minutes ->
                 TextButton(onClick = { onMinutes(minutes) }, Modifier.fillMaxWidth()) {
-                    Text("$minutes minutes", Modifier.fillMaxWidth())
+                    Text(pluralStringResource(R.plurals.sleep_minutes, minutes, formatCount(minutes)), Modifier.fillMaxWidth())
                 }
             }
             TextButton(onClick = onEndOfSong, Modifier.fillMaxWidth()) {
-                Text("End of current song", Modifier.fillMaxWidth())
+                Text(stringResource(R.string.sleep_end_of_current_song), Modifier.fillMaxWidth())
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = custom,
                     onValueChange = { text -> custom = text.filter(Char::isDigit).take(4) },
-                    label = { Text("Minutes") },
+                    label = { Text(stringResource(R.string.sleep_minutes_field)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = { customMinutes?.let(onMinutes) }, enabled = customMinutes != null) {
-                    Text("Start")
+                    Text(stringResource(R.string.sleep_start))
                 }
             }
         },
         confirmButton = {
-            if (current != SleepState.Off) TextButton(onClick = onCancelTimer) { Text("Turn off timer") }
+            if (current != SleepState.Off) TextButton(onClick = onCancelTimer) { Text(stringResource(R.string.sleep_turn_off)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }

@@ -1,12 +1,18 @@
 package com.example.audioplay.playback.eq
 
+import androidx.annotation.StringRes
+import com.example.audioplay.R
+import com.example.audioplay.data.UiText
+
 /**
  * A named set of slider positions. Built-in ones ship with the app; the
- * user's own are saved in the database. [key] tells them apart in lists.
+ * user's own are saved in the database. [key] tells them apart in lists
+ * (a built-in one's never changes); [name] is the user's own words, or a
+ * built-in one's name in the app's language.
  */
 data class EqPreset(
     val key: String,
-    val name: String,
+    val name: UiText,
     val preampDb: Float,
     /** One per band, in [EqSettings.BAND_FREQUENCIES_HZ] order. */
     val gainsDb: List<Float>,
@@ -26,24 +32,25 @@ object EqPresets {
      * Bands: 31 62 125 250 500 1k 2k 4k 8k 16k (Hz).
      */
     val BUILT_IN: List<EqPreset> = listOf(
-        builtIn("Flat", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-        builtIn("Bass Boost", 6, 6, 5, 3, 1, 0, 0, 0, 0, 0),
-        builtIn("Treble Boost", 0, 0, 0, 0, 0, 1, 2, 4, 5, 6),
-        builtIn("Vocal", -2, -2, -1, 1, 3, 4, 4, 3, 1, 0),
-        builtIn("Rock", 5, 4, 2, -1, -2, -1, 2, 3, 4, 4),
-        builtIn("Pop", -1, 1, 3, 4, 3, 1, -1, -1, 1, 2),
-        builtIn("Jazz", 3, 2, 1, 2, -1, -1, 0, 1, 2, 3),
-        builtIn("Classical", 4, 3, 2, 1, -1, -1, 0, 2, 3, 4),
-        builtIn("Electronic", 5, 4, 1, 0, -2, 1, 0, 1, 4, 5),
-        builtIn("Acoustic", 4, 4, 3, 1, 2, 2, 3, 3, 3, 2),
+        builtIn("flat", R.string.eq_preset_flat, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        builtIn("bass-boost", R.string.eq_preset_bass_boost, 6, 6, 5, 3, 1, 0, 0, 0, 0, 0),
+        builtIn("treble-boost", R.string.eq_preset_treble_boost, 0, 0, 0, 0, 0, 1, 2, 4, 5, 6),
+        builtIn("vocal", R.string.eq_preset_vocal, -2, -2, -1, 1, 3, 4, 4, 3, 1, 0),
+        builtIn("rock", R.string.eq_preset_rock, 5, 4, 2, -1, -2, -1, 2, 3, 4, 4),
+        builtIn("pop", R.string.eq_preset_pop, -1, 1, 3, 4, 3, 1, -1, -1, 1, 2),
+        builtIn("jazz", R.string.eq_preset_jazz, 3, 2, 1, 2, -1, -1, 0, 1, 2, 3),
+        builtIn("classical", R.string.eq_preset_classical, 4, 3, 2, 1, -1, -1, 0, 2, 3, 4),
+        builtIn("electronic", R.string.eq_preset_electronic, 5, 4, 1, 0, -2, 1, 0, 1, 4, 5),
+        builtIn("acoustic", R.string.eq_preset_acoustic, 4, 4, 3, 1, 2, 2, 3, 3, 3, 2),
     )
 
-    private fun builtIn(name: String, vararg gains: Int): EqPreset {
+    /** [id]: the key's stable part, as it's always been (the English name, lowercase, dashed). */
+    private fun builtIn(id: String, @StringRes name: Int, vararg gains: Int): EqPreset {
         require(gains.size == EqSettings.BAND_FREQUENCIES_HZ.size)
         val maxBoost = gains.max().coerceAtLeast(0)
         return EqPreset(
-            key = "builtin:" + name.lowercase().replace(' ', '-'),
-            name = name,
+            key = "builtin:$id",
+            name = UiText.Res(name),
             preampDb = -maxBoost.toFloat(),
             gainsDb = gains.map { it.toFloat() },
         )

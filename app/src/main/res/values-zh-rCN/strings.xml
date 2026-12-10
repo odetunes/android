@@ -1,0 +1,657 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Simplified Chinese (mainland China). Names kept; see values/strings.xml for notes. -->
+
+    <!-- The app's name, everywhere it's shown (launcher, sidebar, widget...). -->
+    <string name="widget_description">正在播放的歌曲，可播放、暂停、切换上一首和下一首。</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">取消</string>
+    <string name="action_done">完成</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">创建</string>
+    <string name="action_rename">重命名</string>
+    <string name="action_delete">删除</string>
+    <string name="action_remove">移除</string>
+    <string name="action_clear">清除</string>
+    <string name="action_undo">撤消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_back">返回</string>
+    <string name="action_more_options">更多选项</string>
+    <string name="action_play">播放</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_next">下一首</string>
+    <string name="action_previous">上一首</string>
+    <string name="action_shuffle">随机播放</string>
+    <string name="action_play_all">全部播放</string>
+    <!-- A setting that's turned off -->
+    <string name="off">关闭</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">未知艺人</string>
+    <string name="unknown_album">未知专辑</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">群星</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="other">%1$s 首歌曲</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="other">%1$s 个播放列表</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="other">%1$s 位艺人</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="other">%1$s 张专辑</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="other">%1$s 个文件夹</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="other">%1$s 秒</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">音乐库</string>
+    <string name="tab_playlists">播放列表</string>
+    <string name="tab_artists">艺人</string>
+    <string name="tab_albums">专辑</string>
+    <string name="tab_folders">文件夹</string>
+    <string name="tab_favorites">收藏</string>
+    <string name="tab_queue">播放队列</string>
+    <string name="tab_search">搜索</string>
+    <string name="settings_title">设置</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">最近播放</string>
+    <string name="list_top">热门 %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">正在播放</string>
+    <string name="playing_from_album">正在播放专辑</string>
+    <string name="playing_from_artist">正在播放艺人</string>
+    <string name="playing_from_folder">正在播放文件夹</string>
+    <string name="playing_from_playlist">正在播放播放列表</string>
+    <string name="playing_from_search">正在播放搜索结果</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">“%1$s”</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">播放列表</string>
+    <string name="auto_albums">专辑</string>
+    <string name="auto_artists">艺人</string>
+    <string name="auto_songs">歌曲</string>
+    <string name="auto_favorites">收藏</string>
+    <string name="auto_recent">最近播放</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · 已随机排序</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_system">系统默认</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">上次使用</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">添加日期</string>
+    <string name="sort_alphabetical">按字母顺序</string>
+    <string name="sort_duration">时长</string>
+    <string name="sort_release_date">发行日期</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">系统默认</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+    <string name="mini_player_bar">横条</string>
+    <string name="mini_player_card">卡片</string>
+    <string name="artwork_colors_player">仅播放器</string>
+    <string name="artwork_colors_app">整个应用</string>
+    <string name="lock_screen_shuffle_close">随机播放和关闭</string>
+    <string name="lock_screen_repeat_close">循环播放和关闭</string>
+    <string name="lock_screen_shuffle_repeat">随机播放和循环播放</string>
+    <string name="levelling_track">按歌曲</string>
+    <string name="levelling_album">按专辑</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">报告问题</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">打开菜单</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">网格视图</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">列表视图</string>
+    <string name="top_bar_refresh">刷新</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">睡眠定时</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">本曲结束时</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops ("min" = minutes, short) -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="other">剩余 %1$s 分钟</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">排序</string>
+    <!-- Sort direction, short (a small segmented button): ascending -->
+    <string name="sort_ascending">升序</string>
+    <!-- Sort direction, short (a small segmented button): descending -->
+    <string name="sort_descending">降序</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">名称</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">上移</string>
+    <string name="reorder_move_down">下移</string>
+    <string name="reorder_move_to_top">移至顶部</string>
+    <string name="reorder_move_to_bottom">移至底部</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">这里没有歌曲。</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">歌曲选项</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">选项</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">“%1$s”的选项</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">正在播放</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">打开艺人</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">不到 1 分钟</string>
+    <!-- Total length of songs. %1$d: minutes ("min" = minutes, short) -->
+    <string name="common_length_minutes">%1$d 分钟</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes ("h" = hours, "min" = minutes, short) -->
+    <string name="common_length_hours_minutes">%1$d 小时 %2$d 分钟</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">关于我们</string>
+    <string name="about_description">一款简单的离线音乐播放器，用于播放手机上的歌曲。</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">版本 %1$s</string>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">关于开发者</string>
+    <!-- Placeholder shown until the developer's real name is filled in -->
+    <string name="about_developer_name">开发者姓名</string>
+    <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+    <string name="about_link_coming_soon">链接即将推出</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">支持我们</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">%1$s 免费使用，没有广告，也不会跟踪你。如果你喜欢它，可以帮助它持续发展。</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">捐赠</string>
+    <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+    <string name="support_one_time_by_card">一次性，银行卡支付</string>
+    <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+    <string name="support_one_time_or_monthly">一次性或按月</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">任意金额</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">按月</string>
+    <string name="support_free_ways">免费的支持方式</string>
+    <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+    <string name="support_star_on_github">在 GitHub 上为我们加星</string>
+    <!-- Link: rate the app in the Google Play store (keep the name Google Play) -->
+    <string name="support_rate_on_google_play">在 Google Play 上评分</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s kbps</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">添加文件夹</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">主题</string>
+    <string name="settings_start_screen_title">启动页面</string>
+    <string name="settings_navigation_title">导航</string>
+    <string name="settings_navigation_summary">选择底部栏的页面及其顺序，以及标题栏按钮</string>
+    <string name="settings_mini_player_title">迷你播放器样式</string>
+    <string name="settings_blur_title">栏背后模糊</string>
+    <string name="settings_blur_summary">柔化顶部栏、底部栏和迷你播放器背后的页面</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">目前不可用（需要 Android 12 及以上版本，省电模式下关闭）</string>
+    <string name="settings_artwork_colors_title">封面取色</string>
+    <string name="settings_bitrate_title">在歌曲列表中显示比特率</string>
+    <string name="settings_bitrate_summary">在每首歌曲的时长下方显示 kbps</string>
+    <string name="settings_lock_screen_buttons_title">锁屏按钮</string>
+    <string name="settings_skip_silence_title">跳过静音</string>
+    <string name="settings_skip_silence_summary">跳过安静的片段，例如曲目之间较长的间隔</string>
+    <string name="settings_levelling_title">音量均衡</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · 使用歌曲的 ReplayGain 标签</string>
+    <string name="settings_crossfade_title">淡入淡出</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · 每首歌曲结束时渐变过渡到下一首</string>
+    <string name="settings_seek_step_title">快进/快退步长</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · 快退和快进一次跳过的时长</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">包含和排除</string>
+    <string name="settings_lock_hidden_title">锁定隐藏的歌曲</string>
+    <string name="settings_lock_hidden_summary">查看或更改排除的内容、备份或恢复时，需要验证屏幕锁定</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">需要在此手机上设置屏幕锁定</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_lyrics_folders_title">歌词文件夹</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_lyrics_folders_summary">选择 .lrc 文件所在的文件夹</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">备份</string>
+    <string name="settings_backup_summary">将播放列表、收藏、播放记录和设置保存到文件</string>
+    <string name="settings_restore_title">恢复</string>
+    <string name="settings_restore_summary">添加备份中的播放列表、收藏和播放记录，并使用其中的设置</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">横条（沿底部显示）</string>
+    <string name="settings_mini_player_card_choice">卡片（位于角落，可拖动）</string>
+    <string name="settings_artwork_colors_off_choice">关闭（使用主题颜色）</string>
+    <string name="settings_artwork_colors_player_choice">仅播放器（迷你播放器和全屏播放器）</string>
+    <string name="settings_artwork_colors_app_choice">整个应用（所有界面）</string>
+
+    <!-- Settings: the Include & exclude row's summary, parts joined with " · ".
+         For AppShell's includeExcludeSummary (not wired yet). %1$s: a number -->
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">已锁定</string>
+    <string name="include_locked_message">使用屏幕锁定解锁后，即可查看或更改排除的内容。</string>
+    <string name="include_unlock">解锁</string>
+    <string name="include_only_title">仅限这些文件夹</string>
+    <string name="include_only_caption">仅显示这些文件夹及其子文件夹中的歌曲。</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">所有文件夹</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">排除</string>
+    <string name="include_exclude_caption">不会出现在任何列表中。文件夹的子文件夹也会被排除。</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">无</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">移除“%1$s”</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">仅显示一个文件夹</string>
+    <string name="include_pick_exclude">排除一个文件夹</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">返回上一级文件夹</string>
+    <string name="include_no_folders">此设备上没有包含音频的文件夹。</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">其中没有文件夹</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">选择“%1$s”</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">歌曲时长</string>
+    <string name="include_length_message">时长超出此范围的音频不会列出。</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">最短</string>
+    <string name="include_longest">最长</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">不限</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d 秒</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="other">%1$s 小时</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">任意时长</string>
+    <string name="include_length_at_least">至少 %1$s</string>
+    <string name="include_length_up_to">最多 %1$s</string>
+    <string name="include_length_range">%1$s 至 %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">重置</string>
+    <string name="navigation_bottom_bar">底部栏</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">按住并左右拖动可调整顺序。点按 × 可移除。</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">按住并左右拖动可调整顺序。至少需要 %1$d 个。</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">更多</string>
+    <string name="navigation_more_hint">点按即可添加。不在底部栏中的页面都在侧边栏中。</string>
+    <string name="navigation_more_hint_full">底部栏已满：请先移除一个，再添加其他页面。不在底部栏中的页面都在侧边栏中。</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">标题栏按钮</string>
+    <string name="navigation_header_hint">点按该按钮即可更改。</string>
+    <string name="navigation_style">样式</string>
+    <string name="navigation_compact_bar_title">紧凑底部栏</string>
+    <string name="navigation_compact_bar_summary">只有当前打开的页面会在图标旁显示名称，底部栏占用的高度更小。使用大字体时始终采用此样式。</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s，底部栏中的第 %2$d 项，共 %3$d 项</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">左移</string>
+    <string name="navigation_move_right">右移</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">移除%1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">标题栏按钮：%1$s。更改</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">如果这些文件夹（或其中的子文件夹）中有与歌曲同名的 .lrc 歌词文件，播放器中就会显示歌词。</string>
+    <string name="lyrics_folders_refused">Android 不允许长期访问该文件夹。请尝试其他文件夹。</string>
+    <string name="lyrics_folders_empty">尚未添加文件夹。</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="lyrics_folders_remove">移除“%1$s”</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="lyrics_folders_sd_card">SD 卡（%1$s）</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="lyrics_folders_internal_storage">内部存储空间</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">备份已保存。</string>
+    <string name="backup_save_failed">无法保存备份。</string>
+    <string name="backup_read_failed">无法读取此文件。</string>
+    <string name="backup_restore_failed">无法恢复备份。</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">此文件不是 %1$s 的备份。</string>
+    <string name="backup_too_new">此备份来自更新版本的 %1$s。请更新应用后再恢复。</string>
+    <string name="backup_restored">备份已恢复。</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="other">备份已恢复。其中有 %1$s 首歌曲不在此手机上。</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">解锁隐藏的歌曲</string>
+    <string name="lock_prompt_subtitle">使用手机的屏幕锁定</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">%1$s 需要访问此设备上的音乐，才能显示和播放音乐。</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">访问权限已关闭。请在“权限 → 音乐和音频”中允许访问。</string>
+    <string name="permission_open_settings">打开设置</string>
+    <string name="permission_allow">允许访问</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+    <string name="player_close">关闭播放器</string>
+    <!-- Accessibility: what tapping the "Playing from …" title does -->
+    <string name="player_go_to_list">转到列表</string>
+    <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+    <string name="player_queue">播放队列</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+    <string name="player_position_spoken">第 %1$s 首，共 %2$s 首</string>
+    <string name="player_clear_queue">清空播放队列</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">循环播放</string>
+    <string name="player_repeat_one">单曲循环</string>
+    <string name="player_repeat_all">全部循环</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">播放速度 %1$s</string>
+    <!-- The speed menu's normal speed. %1$s: "1×" -->
+    <string name="player_speed_normal">%1$s（正常）</string>
+    <!-- Accessibility: the check mark beside the speed in use -->
+    <string name="player_speed_current">当前</string>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">播放进度</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+    <string name="player_seek_state">%1$s / %2$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="other">快退 %1$s 秒</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="other">快进 %1$s 秒</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">打开播放器</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">移至左上角</string>
+    <string name="mini_player_move_top_right">移至右上角</string>
+    <string name="mini_player_move_bottom_left">移至左下角</string>
+    <string name="mini_player_move_bottom_right">移至右下角</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">歌词</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+    <string name="playback_shuffle_turn_on">开启随机播放</string>
+    <string name="playback_shuffle_turn_off">关闭随机播放</string>
+    <string name="playback_repeat_this_song">单曲循环</string>
+    <string name="playback_repeat_turn_off">关闭循环播放</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">无法播放这首歌曲。</string>
+    <string name="playback_error_skipped">无法播放这首歌曲，已跳过。</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">无法播放“%1$s”。</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">无法播放“%1$s”，已跳过。</string>
+    <!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+    <string name="playback_not_in_library">该内容已不在你的音乐库中</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">音乐库中没有与“%1$s”匹配的内容</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">均衡器</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">正在为%1$s调音</string>
+    <string name="eq_own_settings">每个输出设备都有各自的设置，并会自动切换。</string>
+    <string name="eq_speaker_settings">在你更改此处的设置之前，将使用手机扬声器的设置。</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">预设：%1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">自定义</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">重置</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">前置放大</string>
+    <string name="eq_turn_on_hint">开启均衡器即可调整音效。</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d Hz</string>
+    <string name="eq_frequency_khz">%1$d kHz</string>
+    <!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+    <string name="eq_gain_db">%1$s dB</string>
+    <string name="eq_presets_title">预设</string>
+    <string name="eq_save_current">将当前设置保存为预设</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">当前</string>
+    <string name="eq_save_preset_title">保存预设</string>
+    <string name="eq_rename_preset_title">重命名预设</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">要删除“%1$s”吗？</string>
+    <string name="eq_delete_preset_text">该预设将被删除。当前的均衡器设置不会改变。</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">预设选项</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">平坦</string>
+    <string name="eq_preset_bass_boost">低音增强</string>
+    <string name="eq_preset_treble_boost">高音增强</string>
+    <string name="eq_preset_vocal">人声</string>
+    <string name="eq_preset_rock">摇滚</string>
+    <string name="eq_preset_pop">流行</string>
+    <string name="eq_preset_jazz">爵士</string>
+    <string name="eq_preset_classical">古典</string>
+    <string name="eq_preset_electronic">电子</string>
+    <string name="eq_preset_acoustic">原声</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">手机扬声器</string>
+    <string name="output_bluetooth_device">蓝牙设备</string>
+    <string name="output_usb_audio">USB 音频</string>
+    <string name="output_wired_headphones">有线耳机</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">睡眠定时器</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">当前：%1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="other">%1$s 分钟</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">当前歌曲结束时</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">分钟</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">开始</string>
+    <string name="sleep_turn_off">关闭定时器</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">未在播放</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">点按即可打开 %1$s</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">无法读取音乐库。</string>
+    <string name="shell_library_up_to_date">音乐库已是最新状态。</string>
+    <string name="shell_library_updated">音乐库已更新。</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">要关闭播放器吗？</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">这会停止播放并清空播放队列（%1$s）。</string>
+
+    <string name="folder_show_only">仅显示此文件夹</string>
+    <string name="folder_exclude">排除文件夹</string>
+    <string name="folder_showing_only">仅显示“%1$s”。</string>
+    <string name="folder_excluded">已排除“%1$s”。</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">所有文件夹</string>
+    <plurals name="folder_summary_only">
+        <item quantity="other">仅限 %1$s 个文件夹</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="other">已排除 %1$s 个文件夹</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">此设备上未找到音乐。</string>
+    <string name="library_favorites_empty">你收藏的歌曲将显示在这里。</string>
+    <string name="library_recent_empty">你播放过的歌曲将显示在这里。</string>
+    <string name="library_top_empty">你最常播放的歌曲将显示在这里。</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">最近播放的歌曲</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">你最常播放的歌曲</string>
+    <string name="playlist_your_playlists">你的播放列表</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">导入</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">新建播放列表</string>
+    <string name="playlist_list_empty">在这里创建播放列表，或点按任意歌曲上的 ⋯ 并选择“添加到播放列表”。</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">播放列表选项</string>
+    <string name="playlist_change_cover">更换封面</string>
+    <string name="playlist_remove_cover">移除封面</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">导出</string>
+    <string name="playlist_delete">删除播放列表</string>
+    <string name="playlist_empty">此播放列表为空。点按任意歌曲上的 ⋯ 并选择“添加到播放列表”。</string>
+    <string name="playlist_cover_failed">无法使用这张图片。</string>
+    <string name="playlist_rename_title">重命名播放列表</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">要删除“%1$s”吗？</string>
+    <string name="playlist_delete_text">该播放列表将被删除。歌曲仍会保留在你的设备和音乐库中。</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">播放列表已导出。</string>
+    <string name="playlist_export_failed">无法保存播放列表。</string>
+    <string name="playlist_import_failed">无法导入播放列表。</string>
+    <string name="playlist_file_not_playlist">此文件不是播放列表。</string>
+    <string name="playlist_import_none_found">此播放列表中的歌曲都不在此手机上。</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="other">已导入全部 %1$s 首歌曲。</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows). -->
+    <plurals name="playlist_imported_some">
+        <item quantity="other">已导入 %1$s 首歌曲（共 %2$s 首），其余歌曲不在此手机上。</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">导入的播放列表</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">正在连接…</string>
+    <string name="queue_empty">播放队列为空。可对任意歌曲使用“下一首播放”或“添加到播放队列”。</string>
+    <string name="queue_shuffled_note">当前显示的是随机播放顺序。关闭随机播放后才能调整顺序。</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">歌曲、专辑、艺人</string>
+    <string name="search_clear">清除搜索内容</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">未找到与“%1$s”相关的结果。</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">艺人</string>
+    <string name="search_albums">专辑</string>
+    <string name="search_songs">歌曲</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">下一首播放</string>
+    <string name="song_add_to_queue">添加到播放队列</string>
+    <string name="song_add_favorite">添加到收藏</string>
+    <string name="song_remove_favorite">从收藏中移除</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">添加到播放列表</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">从“%1$s”中移除</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">重新包含</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">排除</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">详细信息</string>
+    <string name="song_delete_from_device">从设备中删除</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">将在下一首播放</string>
+    <string name="song_added_to_queue">已添加到播放队列</string>
+    <string name="song_added_favorite">已添加到收藏</string>
+    <string name="song_removed_favorite">已从收藏中移除</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">已添加到“%1$s”</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">已从“%1$s”中移除</string>
+    <string name="song_excluded">已排除。可在“设置 → 包含和排除”中找到。</string>
+    <string name="song_unexcluded">已重新加入音乐库</string>
+    <string name="song_location_copied">已复制位置</string>
+    <string name="song_trashed">已移至回收站</string>
+    <string name="song_deleted">已删除</string>
+    <string name="song_delete_failed">无法删除这首歌曲。</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">标题</string>
+    <string name="song_detail_artist">艺人</string>
+    <string name="song_detail_album">专辑</string>
+    <string name="song_detail_year">年份</string>
+    <string name="song_detail_track">曲目</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">时长</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">大小</string>
+    <string name="song_detail_format">格式</string>
+    <string name="song_detail_bitrate">比特率</string>
+    <string name="song_detail_sample_rate">采样率</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">添加时间</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">位置</string>
+    <string name="song_copy_location">复制位置</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">碟 %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s kHz</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">要删除这首歌曲吗？</string>
+    <string name="song_delete_text">“%1$s”将从你的设备中删除。此操作无法撤消。</string>
+</resources>

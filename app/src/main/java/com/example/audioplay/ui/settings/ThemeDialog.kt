@@ -5,14 +5,18 @@ import androidx.compose.runtime.Composable
 import com.example.audioplay.ui.common.ChoiceDialog
 import com.example.audioplay.ui.theme.ThemeMode
 import com.example.audioplay.ui.theme.ThemePreference
+import androidx.compose.ui.res.stringResource
+import com.example.audioplay.R
 
 /** How each choice reads in the app. */
 val ThemeMode.label: String
-    get() = when (this) {
-        ThemeMode.SYSTEM -> "System default"
-        ThemeMode.LIGHT -> "Light"
-        ThemeMode.DARK -> "Dark"
-    }
+    @Composable get() = stringResource(
+        when (this) {
+            ThemeMode.SYSTEM -> R.string.theme_system
+            ThemeMode.LIGHT -> R.string.theme_light
+            ThemeMode.DARK -> R.string.theme_dark
+        },
+    )
 
 /**
  * Picks System / Light / Dark. Choosing applies it at once: the screen is
@@ -22,7 +26,7 @@ val ThemeMode.label: String
 fun ThemeDialog(onDismiss: () -> Unit) {
     val activity = LocalActivity.current ?: return
     ChoiceDialog(
-        title = "Theme",
+        title = stringResource(R.string.settings_theme_title),
         options = ThemeMode.entries,
         selected = ThemePreference.get(activity),
         label = { it.label },

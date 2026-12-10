@@ -1,5 +1,7 @@
 package com.example.audioplay.ui.common
 
+import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -48,7 +52,6 @@ import com.example.audioplay.R
 import com.example.audioplay.data.Art
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
-import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.ui.navigation.PlaySource
 import java.text.NumberFormat
 
@@ -67,7 +70,7 @@ fun SongList(
     onPlay: (songs: List<Song>, index: Int) -> Unit,
     onOptions: (Song) -> Unit,
     modifier: Modifier = Modifier,
-    empty: String = "No songs here.",
+    empty: String = stringResource(R.string.common_no_songs),
     state: LazyListState = rememberLazyListState(),
     header: (@Composable () -> Unit)? = null,
     sectionLabel: ((Song) -> String)? = null,
@@ -137,24 +140,25 @@ fun SongRow(
     trailing: @Composable (() -> Unit)? = null,
 ) {
     val playing = LocalPlayingSongKey.current == song.key
+    val nowPlaying = stringResource(R.string.common_now_playing)
     ListRow(
         onClick = onClick,
         // A shortcut for the ⋯ button. The label names it for TalkBack
         // ("double-tap and hold to Song options").
         onLongClick = onOptions,
-        onLongClickLabel = "Song options",
-        modifier = modifier.semantics { if (playing) stateDescription = "Now playing" },
+        onLongClickLabel = stringResource(R.string.common_song_options),
+        modifier = modifier.semantics { if (playing) stateDescription = nowPlaying },
         supporting = {
-            OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { UNKNOWN_ARTIST })
+            OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { stringResource(R.string.unknown_artist) })
         },
         headlineEnd = { Text(formatDuration(song.durationMs)) },
-        supportingEnd = song.bitrate?.takeIf { LocalShowBitrate.current }?.let { bitrate -> { Text(bitrateLabel(bitrate)) } },
+        supportingEnd = song.bitrate?.takeIf { LocalShowBitrate.current }?.let { bitrate -> { Text(LocalResources.current.bitrateLabel(bitrate)) } },
         leading = { Artwork(SongArt(song), playing = playing, moving = playing && LocalIsPlaying.current) },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailing?.invoke()
                 IconButton(onClick = onOptions) {
-                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Options for ${song.title}")
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.common_options_for, song.title))
                 }
             }
         },
@@ -188,7 +192,7 @@ fun GroupRow(
     ListRow(
         onClick = onClick,
         onLongClick = onLongClick,
-        onLongClickLabel = if (onLongClick != null) "Options" else null,
+        onLongClickLabel = if (onLongClick != null) stringResource(R.string.common_options) else null,
         trailing = trailing,
         supporting = subtitle?.let { { OneLine(it) } },
         leading = {
@@ -361,7 +365,7 @@ fun DetailTopBar(
         scrollBehavior = scrollBehavior,
         navigationIcon = {
             IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
             }
         },
         title = {
@@ -400,10 +404,16 @@ fun OneLine(
     Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style, color = color, modifier = modifier)
 }
 
-fun songCount(n: Int) = countOf(n, "song")
+/**
+ * [n] of something, by its plurals [id] (R.plurals.count_albums...): "1 album",
+ * "1,248 albums", in the app's language, the number as the phone writes it.
+ * On Resources, so it works outside the screens too (the media library tree).
+ */
+fun Resources.count(@PluralsRes id: Int, n: Int): String = getQuantityString(id, n, formatCount(n))
 
-/** "1 album", "1,248 albums": for a [noun] whose plural adds an s. */
-fun countOf(n: Int, noun: String) = if (n == 1) "1 $noun" else "${formatCount(n)} ${noun}s"
+fun Resources.songCount(n: Int) = count(R.plurals.count_songs, n)
+
+fun Resources.secondCount(n: Int) = count(R.plurals.count_seconds, n)
 
 /**
  * [n] as the phone writes whole numbers ("1,248", "1.248", "12,480"; its
@@ -412,8 +422,8 @@ fun countOf(n: Int, noun: String) = if (n == 1) "1 $noun" else "${formatCount(n)
  */
 fun formatCount(n: Int): String = NumberFormat.getIntegerInstance().format(n)
 
-/** 320000 bits per second → "320 kbps" (to the nearest one). */
-fun bitrateLabel(bitsPerSecond: Int): String = "${(bitsPerSecond + 500) / 1000} kbps"
+/** 320000 bits per second → "320 kbps" (to the nearest one), in the app's language. */
+fun Resources.bitrateLabel(bitsPerSecond: Int): String = getString(R.string.common_bitrate, formatCount((bitsPerSecond + 500) / 1000))
 
 /** 3:07, or 1:02:05 for an hour or more. */
 fun formatDuration(ms: Long): String {

@@ -54,7 +54,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,9 +68,6 @@ import com.example.audioplay.data.SortField
 import com.example.audioplay.data.SortKeys
 import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
 import com.example.audioplay.data.ViewMode
 import com.example.audioplay.data.sortedBy
 import com.example.audioplay.playback.PlaybackConnection
@@ -88,7 +87,7 @@ import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.SortSheet
-import com.example.audioplay.ui.common.countOf
+import com.example.audioplay.ui.common.count
 import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.plusPageCover
 import com.example.audioplay.ui.common.rememberBarBlurStyle
@@ -108,6 +107,7 @@ import com.example.audioplay.ui.navigation.RecentRoute
 import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TopRoute
+import com.example.audioplay.ui.navigation.label
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.queue.QueuePage
 import com.example.audioplay.ui.search.SearchPage
@@ -277,13 +277,13 @@ fun HomeScreen(
  */
 @Composable
 private fun tabCount(tab: Tab, pages: PageContext, librarySongs: List<Song>?): String? = when (tab) {
-    Tab.LIBRARY -> librarySongs?.let { songCount(it.size) }
+    Tab.LIBRARY -> librarySongs?.let { LocalResources.current.songCount(it.size) }
     // The user's own; not the built-in Favorite, Recent and Top above them.
-    Tab.PLAYLISTS -> pages.playlists.playlists.collectAsStateWithLifecycle().value?.let { countOf(it.size, "playlist") }
-    Tab.ARTISTS -> pages.library.artists.collectAsStateWithLifecycle().value?.let { countOf(it.size, "artist") }
-    Tab.ALBUMS -> pages.library.albums.collectAsStateWithLifecycle().value?.let { countOf(it.size, "album") }
-    Tab.FOLDERS -> pages.library.folders.collectAsStateWithLifecycle().value?.let { countOf(it.size, "folder") }
-    Tab.FAVORITES -> pages.playlists.favorites.collectAsStateWithLifecycle().value?.let { songCount(it.size) }
+    Tab.PLAYLISTS -> pages.playlists.playlists.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_playlists, it.size) }
+    Tab.ARTISTS -> pages.library.artists.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_artists, it.size) }
+    Tab.ALBUMS -> pages.library.albums.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_albums, it.size) }
+    Tab.FOLDERS -> pages.library.folders.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_folders, it.size) }
+    Tab.FAVORITES -> pages.playlists.favorites.collectAsStateWithLifecycle().value?.let { LocalResources.current.songCount(it.size) }
     Tab.QUEUE, Tab.SEARCH -> null
 }
 
@@ -304,7 +304,7 @@ private fun Page(
             librarySongs,
             pages.playFrom(PlaySource.Library),
             onOptions = { pages.onOptions(SongOptionsRequest(it)) },
-            empty = "No music found on this device.",
+            empty = stringResource(R.string.library_empty),
             state = libraryList,
             source = PlaySource.Library,
             header = { PlayAllButtons(libraryPlayAll) },
@@ -326,8 +326,8 @@ private fun Page(
                 artistView,
                 key = { "artist:${it.name}" },
                 label = artistSort.sectionLabel(SortKeysFor.artists),
-                title = { it.name ?: UNKNOWN_ARTIST },
-                subtitle = { songCount(it.songCount) },
+                title = { it.name ?: stringResource(R.string.unknown_artist) },
+                subtitle = { LocalResources.current.songCount(it.songCount) },
                 art = { SongArt(it.cover) },
                 round = true,
                 onClick = { onOpen(ArtistRoute(it.name)) },
@@ -342,8 +342,8 @@ private fun Page(
                 albumView,
                 key = { it.albumId },
                 label = albumSort.sectionLabel(SortKeysFor.albums),
-                title = { it.title ?: UNKNOWN_ALBUM },
-                subtitle = { listOfNotNull(it.artist ?: VARIOUS_ARTISTS, it.year?.toString()).joinToString(" · ") },
+                title = { it.title ?: stringResource(R.string.unknown_album) },
+                subtitle = { listOfNotNull(it.artist ?: stringResource(R.string.various_artists), it.year?.toString()).joinToString(" · ") },
                 art = { SongArt(it.cover) },
                 onClick = { onOpen(AlbumRoute(it.albumId, it.title)) },
             )
@@ -373,7 +373,7 @@ private fun Page(
                 favorites,
                 pages.playFrom(PlaySource.Favorites),
                 onOptions = { pages.onOptions(SongOptionsRequest(it)) },
-                empty = "Songs you mark as favorite will show here.",
+                empty = stringResource(R.string.library_favorites_empty),
                 source = PlaySource.Favorites,
                 header = { PlayAllButtons(onPlayAll = { shuffle -> playAll(favorites.orEmpty(), shuffle) }) },
             )
@@ -442,8 +442,8 @@ private fun <T> CoverCollection(
     view: ViewMode,
     key: (T) -> Any,
     label: ((T) -> String)?,
-    title: (T) -> String,
-    subtitle: (T) -> String,
+    title: @Composable (T) -> String,
+    subtitle: @Composable (T) -> String,
     art: (T) -> SongArt,
     onClick: (T) -> Unit,
     round: Boolean = false,
@@ -518,15 +518,15 @@ private fun PlaylistsTab(
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
         item(key = "favorite") {
-            GroupRow("Favorite", songCount(favoriteCount), icon = R.drawable.ic_favorite, onClick = { onOpen(FavoritesRoute) })
+            GroupRow(stringResource(R.string.tab_favorites), LocalResources.current.songCount(favoriteCount), icon = R.drawable.ic_favorite, onClick = { onOpen(FavoritesRoute) })
         }
         item(key = "recent") {
-            GroupRow("Recent", "Recently played", icon = R.drawable.ic_history, onClick = { onOpen(RecentRoute) })
+            GroupRow(stringResource(R.string.list_recent), stringResource(R.string.playlist_recent_summary), icon = R.drawable.ic_history, onClick = { onOpen(RecentRoute) })
         }
         item(key = "top") {
             GroupRow(
-                "Top ${PlaylistsViewModel.TOP_N}",
-                "Your most played",
+                stringResource(R.string.list_top, PlaylistsViewModel.TOP_N),
+                stringResource(R.string.playlist_top_summary),
                 icon = R.drawable.ic_trending_up,
                 onClick = { onOpen(TopRoute) },
             )
@@ -541,16 +541,16 @@ private fun PlaylistsTab(
                     .fillMaxWidth()
                     .padding(start = 16.dp, end = 8.dp, top = 8.dp),
             ) {
-                SectionHeading("Your playlists")
+                SectionHeading(stringResource(R.string.playlist_your_playlists))
                 Row {
                     // An M3U file from another player or phone (see rememberPlaylistFiles).
                     TextButton(onClick = onImport) {
                         Icon(painterResource(R.drawable.ic_file_download), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                        Text("Import")
+                        Text(stringResource(R.string.playlist_import))
                     }
                     TextButton(onClick = { creating = true }) {
                         Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                        Text("New playlist")
+                        Text(stringResource(R.string.playlist_new))
                     }
                 }
             }
@@ -558,7 +558,7 @@ private fun PlaylistsTab(
         if (sorted?.isEmpty() == true) {
             item(key = "empty") {
                 CenteredMessage(
-                    "Make a playlist here, or tap ⋯ on any song and choose Add to playlist.",
+                    stringResource(R.string.playlist_list_empty),
                     Modifier.padding(vertical = 8.dp),
                 )
             }
@@ -566,7 +566,7 @@ private fun PlaylistsTab(
         items(sorted.orEmpty(), key = { "playlist:${it.playlist.id}" }) { summary ->
             GroupRow(
                 summary.playlist.name,
-                songCount(summary.songCount),
+                LocalResources.current.songCount(summary.songCount),
                 art = covers[summary.playlist.id],
                 icon = R.drawable.ic_queue_music,
                 onClick = { onOpen(PlaylistRoute(summary.playlist.id, summary.playlist.name)) },
@@ -576,8 +576,8 @@ private fun PlaylistsTab(
 
     if (creating) {
         NameDialog(
-            title = "New playlist",
-            confirmLabel = "Create",
+            title = stringResource(R.string.playlist_new),
+            confirmLabel = stringResource(R.string.action_create),
             onConfirm = { name ->
                 creating = false
                 scope.launch {
@@ -599,23 +599,23 @@ private fun FolderRow(folder: FolderGroup, onOpen: () -> Unit, onAction: (Folder
     var menuOpen by remember { mutableStateOf(false) }
     GroupRow(
         title = folder.name,
-        subtitle = "${songCount(folder.songCount)} · ${folder.path}",
+        subtitle = "${LocalResources.current.songCount(folder.songCount)} · ${folder.path}",
         icon = R.drawable.ic_folder,
         onClick = onOpen,
         onLongClick = { menuOpen = true },
         trailing = {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Options for ${folder.name}")
+                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.common_options_for, folder.name))
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("Show only this folder") },
+                        text = { Text(stringResource(R.string.folder_show_only)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_visibility), contentDescription = null) },
                         onClick = { menuOpen = false; onAction(FolderAction.SHOW_ONLY) },
                     )
                     DropdownMenuItem(
-                        text = { Text("Exclude folder") },
+                        text = { Text(stringResource(R.string.folder_exclude)) },
                         leadingIcon = { Icon(painterResource(R.drawable.ic_visibility_off), contentDescription = null) },
                         onClick = { menuOpen = false; onAction(FolderAction.EXCLUDE) },
                     )

@@ -25,6 +25,7 @@ class LibraryTreeTest {
             override suspend fun recent() = listOf(a2)
         },
         artUri = { null },
+        text = { it.toString() },
     )
 
     private fun inList(list: String, key: String) = list + LibraryTree.SEP + key

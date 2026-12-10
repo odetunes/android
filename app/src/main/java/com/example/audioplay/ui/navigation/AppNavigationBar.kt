@@ -119,9 +119,10 @@ internal fun widestTabName(tabs: List<Tab>): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val style = MaterialTheme.typography.labelMedium
-    return remember(tabs, style, density) {
+    val names = tabs.map { it.label }
+    return remember(names, style, density) {
         with(density) {
-            tabs.maxOf { measurer.measure(it.label, style, maxLines = 1, softWrap = false).size.width }.toDp()
+            names.maxOf { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.toDp()
         }
     }
 }

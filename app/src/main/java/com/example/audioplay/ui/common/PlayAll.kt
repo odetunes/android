@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
@@ -52,11 +53,11 @@ fun PlayAllButtons(onPlayAll: (shuffle: Boolean) -> Unit, modifier: Modifier = M
         content = {
             Button(onClick = { onPlayAll(false) }) {
                 ButtonIcon(R.drawable.ic_play)
-                OneLine("Play all")
+                OneLine(stringResource(R.string.action_play_all))
             }
             FilledTonalButton(onClick = { onPlayAll(true) }) {
                 ButtonIcon(R.drawable.ic_shuffle)
-                OneLine("Shuffle")
+                OneLine(stringResource(R.string.action_shuffle))
             }
         },
         modifier = modifier
@@ -100,10 +101,10 @@ fun RowScope.PlayAllActions(visible: Boolean, onPlayAll: (shuffle: Boolean) -> U
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
         Row(Modifier.padding(end = 8.dp)) {
             FilledTonalIconButton(onClick = { onPlayAll(true) }) {
-                Icon(painterResource(R.drawable.ic_shuffle), contentDescription = "Shuffle")
+                Icon(painterResource(R.drawable.ic_shuffle), contentDescription = stringResource(R.string.action_shuffle))
             }
             FilledIconButton(onClick = { onPlayAll(false) }) {
-                Icon(painterResource(R.drawable.ic_play), contentDescription = "Play all")
+                Icon(painterResource(R.drawable.ic_play), contentDescription = stringResource(R.string.action_play_all))
             }
         }
     }

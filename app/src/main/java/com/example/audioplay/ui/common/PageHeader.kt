@@ -1,7 +1,6 @@
 package com.example.audioplay.ui.common
 
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,18 +8,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 
@@ -65,7 +66,7 @@ fun PageHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = if (onLink != null) {
-                    Modifier.clickable(role = Role.Button, onClickLabel = "Open artist", onClick = onLink)
+                    Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.common_open_artist), onClick = onLink)
                 } else Modifier,
             )
         }
@@ -87,14 +88,14 @@ fun AlbumHeader(title: String, songs: List<Song>, onArtist: (name: String?) -> U
         art = songs.firstOrNull()?.let(::SongArt),
         title = title,
         link = when {
-            artists.size > 1 -> VARIOUS_ARTISTS
-            else -> artist ?: UNKNOWN_ARTIST
+            artists.size > 1 -> stringResource(R.string.various_artists)
+            else -> artist ?: stringResource(R.string.unknown_artist)
         },
         // Only one artist can be opened; "Unknown artist" (null) is a page too.
         onLink = if (artists.size == 1) ({ onArtist(artist) }) else null,
         details = listOfNotNull(
             songs.mapNotNull { it.year }.maxOrNull()?.toString(),
-            songCount(songs.size),
+            LocalResources.current.songCount(songs.size),
             totalLength(songs),
         ).joinToString(" · "),
     )
@@ -109,19 +110,20 @@ fun ArtistHeader(name: String, songs: List<Song>) {
         title = name,
         round = true,
         details = listOf(
-            if (albums == 1) "1 album" else "$albums albums",
-            songCount(songs.size),
+            LocalResources.current.count(R.plurals.count_albums, albums),
+            LocalResources.current.songCount(songs.size),
             totalLength(songs),
         ).joinToString(" · "),
     )
 }
 
 /** "48 min", "1 h 12 min", or "under a minute". */
+@Composable
 fun totalLength(songs: List<Song>): String {
     val minutes = songs.sumOf { it.durationMs } / 60_000
     return when {
-        minutes == 0L -> "under a minute"
-        minutes < 60 -> "$minutes min"
-        else -> "${minutes / 60} h ${minutes % 60} min"
+        minutes == 0L -> stringResource(R.string.common_length_under_minute)
+        minutes < 60 -> stringResource(R.string.common_length_minutes, minutes)
+        else -> stringResource(R.string.common_length_hours_minutes, minutes / 60, minutes % 60)
     }
 }

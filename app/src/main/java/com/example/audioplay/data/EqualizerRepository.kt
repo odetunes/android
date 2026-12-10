@@ -60,7 +60,7 @@ class EqualizerRepository(
 
     private fun EqPresetEntity.toPreset() = EqPreset(
         key = "user:$id",
-        name = name,
+        name = UiText.Plain(name),
         preampDb = preampDb,
         gainsDb = gainsDb.split(',').mapNotNull { it.toFloatOrNull() },
         userId = id,

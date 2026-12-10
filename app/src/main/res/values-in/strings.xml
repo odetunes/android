@@ -1,0 +1,654 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Indonesian (Bahasa Indonesia) translation of values/strings.xml -->
+
+    <!-- The app's name, everywhere it's shown (launcher, sidebar, widget...). -->
+    <string name="widget_description">Lagu yang sedang diputar, dengan tombol putar, jeda, berikutnya, dan sebelumnya.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">Batal</string>
+    <string name="action_done">Selesai</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_create">Buat</string>
+    <string name="action_rename">Ganti nama</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_remove">Buang</string>
+    <string name="action_clear">Kosongkan</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_more_options">Opsi lainnya</string>
+    <string name="action_play">Putar</string>
+    <string name="action_pause">Jeda</string>
+    <string name="action_next">Berikutnya</string>
+    <string name="action_previous">Sebelumnya</string>
+    <string name="action_shuffle">Acak</string>
+    <string name="action_play_all">Putar semua</string>
+    <!-- A setting that's turned off -->
+    <string name="off">Nonaktif</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">Artis tidak dikenal</string>
+    <string name="unknown_album">Album tidak dikenal</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">Berbagai artis</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="other">%1$s lagu</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="other">%1$s playlist</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="other">%1$s artis</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="other">%1$s album</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="other">%1$s folder</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="other">%1$s detik</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">Koleksi</string>
+    <string name="tab_playlists">Playlist</string>
+    <string name="tab_artists">Artis</string>
+    <string name="tab_albums">Album</string>
+    <string name="tab_folders">Folder</string>
+    <string name="tab_favorites">Favorit</string>
+    <string name="tab_queue">Antrean</string>
+    <string name="tab_search">Cari</string>
+    <string name="settings_title">Setelan</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">Terbaru</string>
+    <string name="list_top">Top %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">Diputar dari</string>
+    <string name="playing_from_album">Diputar dari album</string>
+    <string name="playing_from_artist">Diputar dari artis</string>
+    <string name="playing_from_folder">Diputar dari folder</string>
+    <string name="playing_from_playlist">Diputar dari playlist</string>
+    <string name="playing_from_search">Diputar dari pencarian</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">“%1$s”</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">Playlist</string>
+    <string name="auto_albums">Album</string>
+    <string name="auto_artists">Artis</string>
+    <string name="auto_songs">Lagu</string>
+    <string name="auto_favorites">Favorit</string>
+    <string name="auto_recent">Baru diputar</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · diacak</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">Bahasa</string>
+    <string name="settings_language_system">Default sistem</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">Terakhir digunakan</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">Tanggal ditambahkan</string>
+    <string name="sort_alphabetical">Abjad</string>
+    <string name="sort_duration">Durasi</string>
+    <string name="sort_release_date">Tanggal rilis</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">Default sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="mini_player_bar">Bilah</string>
+    <string name="mini_player_card">Kartu</string>
+    <string name="artwork_colors_player">Hanya pemutar</string>
+    <string name="artwork_colors_app">Seluruh aplikasi</string>
+    <string name="lock_screen_shuffle_close">Acak dan tutup</string>
+    <string name="lock_screen_repeat_close">Ulangi dan tutup</string>
+    <string name="lock_screen_shuffle_repeat">Acak dan ulangi</string>
+    <string name="levelling_track">Per lagu</string>
+    <string name="levelling_album">Per album</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">Laporkan masalah</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">Buka menu</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">Tampilan petak</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">Tampilan daftar</string>
+    <string name="top_bar_refresh">Muat ulang</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">Tidur</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">Akhir lagu</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops ("min" = minutes, short) -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="other">%1$s mnt lagi</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">Urutkan</string>
+    <!-- Sort direction, short (a small segmented button): ascending -->
+    <string name="sort_ascending">Naik</string>
+    <!-- Sort direction, short (a small segmented button): descending -->
+    <string name="sort_descending">Turun</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">Nama</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">Pindahkan ke atas</string>
+    <string name="reorder_move_down">Pindahkan ke bawah</string>
+    <string name="reorder_move_to_top">Pindahkan ke paling atas</string>
+    <string name="reorder_move_to_bottom">Pindahkan ke paling bawah</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">Tidak ada lagu di sini.</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">Opsi lagu</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">Opsi</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">Opsi untuk %1$s</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">Sedang diputar</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">Buka artis</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">kurang dari semenit</string>
+    <!-- Total length of songs. %1$d: minutes ("min" = minutes, short) -->
+    <string name="common_length_minutes">%1$d mnt</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes ("h" = hours, "min" = minutes, short) -->
+    <string name="common_length_hours_minutes">%1$d j %2$d mnt</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">Tentang kami</string>
+    <string name="about_description">Pemutar musik offline yang sederhana untuk lagu-lagu di ponsel Anda.</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">Versi %1$s</string>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">Tentang developer</string>
+    <!-- Placeholder shown until the developer's real name is filled in -->
+    <string name="about_developer_name">Nama developer</string>
+    <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+    <string name="about_link_coming_soon">Link segera hadir</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">Dukung kami</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">%1$s gratis, tanpa iklan dan tanpa pelacakan. Jika Anda menyukainya, Anda bisa membantu agar tetap berjalan.</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">Donasi</string>
+    <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+    <string name="support_one_time_by_card">Sekali, dengan kartu</string>
+    <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+    <string name="support_one_time_or_monthly">Sekali atau bulanan</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">Berapa pun jumlahnya</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">Bulanan</string>
+    <string name="support_free_ways">Cara gratis untuk membantu</string>
+    <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+    <string name="support_star_on_github">Beri kami bintang di GitHub</string>
+    <!-- Link: rate the app in the Google Play store (keep the name Google Play) -->
+    <string name="support_rate_on_google_play">Beri rating di Google Play</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s kbps</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">Tambah folder</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_start_screen_title">Layar awal</string>
+    <string name="settings_navigation_title">Navigasi</string>
+    <string name="settings_navigation_summary">Pilih dan atur urutan bilah bawah, serta tombol header</string>
+    <string name="settings_mini_player_title">Gaya pemutar mini</string>
+    <string name="settings_blur_title">Blur di belakang bilah</string>
+    <string name="settings_blur_summary">Samarkan halaman di belakang bilah atas, bilah bawah, dan pemutar mini</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">Tidak tersedia sekarang (Android 12+, nonaktif saat penghemat baterai aktif)</string>
+    <string name="settings_artwork_colors_title">Warna dari artwork</string>
+    <string name="settings_bitrate_title">Bitrate di daftar lagu</string>
+    <string name="settings_bitrate_summary">kbps setiap lagu di bawah durasinya</string>
+    <string name="settings_lock_screen_buttons_title">Tombol layar kunci</string>
+    <string name="settings_skip_silence_title">Lewati keheningan</string>
+    <string name="settings_skip_silence_summary">Lewati bagian yang sunyi, seperti jeda panjang antarlagu</string>
+    <string name="settings_levelling_title">Penyeimbang volume</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · menggunakan tag ReplayGain lagu</string>
+    <string name="settings_crossfade_title">Crossfade</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · setiap lagu memudar ke lagu berikutnya saat berakhir</string>
+    <string name="settings_seek_step_title">Langkah lompat</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · seberapa jauh lompatan mundur dan maju</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">Sertakan &amp; kecualikan</string>
+    <string name="settings_lock_hidden_title">Kunci lagu tersembunyi</string>
+    <string name="settings_lock_hidden_summary">Minta kunci layar Anda untuk melihat atau mengubah yang dikecualikan, mencadangkan, atau memulihkan</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">Perlu kunci layar di ponsel ini</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_lyrics_folders_title">Folder lirik</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_lyrics_folders_summary">Pilih folder tempat file .lrc Anda berada</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">Cadangkan</string>
+    <string name="settings_backup_summary">Simpan playlist, favorit, riwayat, dan setelan ke file</string>
+    <string name="settings_restore_title">Pulihkan</string>
+    <string name="settings_restore_summary">Tambahkan playlist, favorit, dan riwayat dari cadangan, serta gunakan setelannya</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">Bilah (di sepanjang bagian bawah)</string>
+    <string name="settings_mini_player_card_choice">Kartu (di sudut, seret untuk memindahkan)</string>
+    <string name="settings_artwork_colors_off_choice">Nonaktif (warna tema Anda)</string>
+    <string name="settings_artwork_colors_player_choice">Hanya pemutar (pemutar mini dan penuh)</string>
+    <string name="settings_artwork_colors_app_choice">Seluruh aplikasi (setiap layar)</string>
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">Terkunci</string>
+    <string name="include_locked_message">Buka dengan kunci layar Anda untuk melihat atau mengubah yang dikecualikan.</string>
+    <string name="include_unlock">Buka kunci</string>
+    <string name="include_only_title">Hanya folder ini</string>
+    <string name="include_only_caption">Tampilkan hanya lagu di dalam folder ini dan subfoldernya.</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">Semua folder</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">Kecualikan</string>
+    <string name="include_exclude_caption">Tidak ditampilkan di daftar mana pun. Subfolder dari folder juga tidak ditampilkan.</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">Tidak ada</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">Buang %1$s</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">Tampilkan hanya satu folder</string>
+    <string name="include_pick_exclude">Kecualikan folder</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">Naik satu folder</string>
+    <string name="include_no_folders">Tidak ada folder berisi audio di perangkat ini.</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">Tidak ada folder di dalamnya</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">Pilih “%1$s”</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">Durasi lagu</string>
+    <string name="include_length_message">Audio di luar rentang ini tidak ditampilkan.</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">Terpendek</string>
+    <string name="include_longest">Terpanjang</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">Bebas</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d dtk</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="other">%1$s jam</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">Durasi berapa pun</string>
+    <string name="include_length_at_least">Minimal %1$s</string>
+    <string name="include_length_up_to">Maksimal %1$s</string>
+    <string name="include_length_range">%1$s sampai %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">Reset</string>
+    <string name="navigation_bottom_bar">Bilah bawah</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">Tahan dan seret ke samping untuk mengatur urutan. × untuk membuang.</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">Tahan dan seret ke samping untuk mengatur urutan. Minimal harus ada %1$d.</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">Lainnya</string>
+    <string name="navigation_more_hint">Ketuk untuk menambahkan. Semua yang tidak ada di bilah ada di sidebar.</string>
+    <string name="navigation_more_hint_full">Bilah sudah penuh: buang satu untuk menambahkan yang lain. Semua yang tidak ada di bilah ada di sidebar.</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">Tombol header</string>
+    <string name="navigation_header_hint">Ketuk tombol untuk mengubahnya.</string>
+    <string name="navigation_style">Gaya</string>
+    <string name="navigation_compact_bar_title">Bilah ringkas</string>
+    <string name="navigation_compact_bar_summary">Hanya halaman yang terbuka yang menampilkan namanya, di samping ikonnya. Bilah jadi lebih pendek. Teks besar selalu menggunakannya.</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s, %2$d dari %3$d di bilah bawah</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">Pindahkan ke kiri</string>
+    <string name="navigation_move_right">Pindahkan ke kanan</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">Buang %1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">Tombol header: %1$s. Ubah</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">Lirik dalam file .lrc yang namanya sama dengan lagu, di salah satu folder ini (atau folder di dalamnya), ditampilkan di pemutar.</string>
+    <string name="lyrics_folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
+    <string name="lyrics_folders_empty">Belum ada folder.</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="lyrics_folders_remove">Buang %1$s</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="lyrics_folders_sd_card">Kartu SD (%1$s)</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="lyrics_folders_internal_storage">Penyimpanan internal</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">Cadangan disimpan.</string>
+    <string name="backup_save_failed">Tidak dapat menyimpan cadangan.</string>
+    <string name="backup_read_failed">Tidak dapat membaca file ini.</string>
+    <string name="backup_restore_failed">Tidak dapat memulihkan cadangan.</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">File ini bukan cadangan dari %1$s.</string>
+    <string name="backup_too_new">Cadangan ini berasal dari versi %1$s yang lebih baru. Update aplikasi untuk memulihkannya.</string>
+    <string name="backup_restored">Cadangan dipulihkan.</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="other">Cadangan dipulihkan. %1$s lagunya tidak ada di ponsel ini.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">Buka kunci lagu tersembunyi</string>
+    <string name="lock_prompt_subtitle">Gunakan kunci layar ponsel Anda</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">%1$s memerlukan akses ke musik di perangkat ini untuk menampilkan dan memutarnya.</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">Akses dinonaktifkan. Izinkan di Izin → Musik dan audio.</string>
+    <string name="permission_open_settings">Buka setelan</string>
+    <string name="permission_allow">Izinkan akses</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+    <string name="player_close">Tutup pemutar</string>
+    <!-- Accessibility: what tapping the "Playing from …" title does -->
+    <string name="player_go_to_list">Buka daftar</string>
+    <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+    <string name="player_queue">Antrean</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+    <string name="player_position_spoken">lagu %1$s dari %2$s</string>
+    <string name="player_clear_queue">Kosongkan antrean</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">Ulangi</string>
+    <string name="player_repeat_one">Ulangi satu</string>
+    <string name="player_repeat_all">Ulangi semua</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">Kecepatan pemutaran %1$s</string>
+    <!-- The speed menu's normal speed. %1$s: "1×" -->
+    <string name="player_speed_normal">%1$s (Normal)</string>
+    <!-- Accessibility: the check mark beside the speed in use -->
+    <string name="player_speed_current">Saat ini</string>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">Posisi putar</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+    <string name="player_seek_state">%1$s dari %2$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="other">Mundur %1$s detik</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="other">Maju %1$s detik</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">Buka pemutar</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">Pindahkan ke kiri atas</string>
+    <string name="mini_player_move_top_right">Pindahkan ke kanan atas</string>
+    <string name="mini_player_move_bottom_left">Pindahkan ke kiri bawah</string>
+    <string name="mini_player_move_bottom_right">Pindahkan ke kanan bawah</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">Lirik</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+    <string name="playback_shuffle_turn_on">Aktifkan acak</string>
+    <string name="playback_shuffle_turn_off">Nonaktifkan acak</string>
+    <string name="playback_repeat_this_song">Ulangi lagu ini</string>
+    <string name="playback_repeat_turn_off">Nonaktifkan ulangi</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">Tidak dapat memutar lagu ini.</string>
+    <string name="playback_error_skipped">Tidak dapat memutar lagu ini. Lagu dilewati.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">Tidak dapat memutar “%1$s”.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">Tidak dapat memutar “%1$s”. Lagu dilewati.</string>
+    <!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+    <string name="playback_not_in_library">Item itu sudah tidak ada di koleksi Anda</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">Tidak ada yang cocok dengan “%1$s” di koleksi Anda</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Equalizer</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">Pengaturan untuk %1$s</string>
+    <string name="eq_own_settings">Setiap output menyimpan setelannya sendiri dan beralih otomatis.</string>
+    <string name="eq_speaker_settings">Menggunakan setelan speaker ponsel sampai Anda mengubah sesuatu di sini.</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">Preset: %1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">Kustom</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">Reset</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">Preamp</string>
+    <string name="eq_turn_on_hint">Aktifkan equalizer untuk mengubah suara.</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d Hz</string>
+    <string name="eq_frequency_khz">%1$d kHz</string>
+    <!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+    <string name="eq_gain_db">%1$s dB</string>
+    <string name="eq_presets_title">Preset</string>
+    <string name="eq_save_current">Simpan setelan saat ini sebagai preset</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">Saat ini</string>
+    <string name="eq_save_preset_title">Simpan preset</string>
+    <string name="eq_rename_preset_title">Ganti nama preset</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">Hapus “%1$s”?</string>
+    <string name="eq_delete_preset_text">Preset akan dihapus. Setelan equalizer Anda saat ini tidak berubah.</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">Opsi preset</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">Datar</string>
+    <string name="eq_preset_bass_boost">Penguat bass</string>
+    <string name="eq_preset_treble_boost">Penguat treble</string>
+    <string name="eq_preset_vocal">Vokal</string>
+    <string name="eq_preset_rock">Rock</string>
+    <string name="eq_preset_pop">Pop</string>
+    <string name="eq_preset_jazz">Jazz</string>
+    <string name="eq_preset_classical">Klasik</string>
+    <string name="eq_preset_electronic">Elektronik</string>
+    <string name="eq_preset_acoustic">Akustik</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">Speaker ponsel</string>
+    <string name="output_bluetooth_device">Perangkat Bluetooth</string>
+    <string name="output_usb_audio">Audio USB</string>
+    <string name="output_wired_headphones">Headphone berkabel</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">Timer tidur</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">Sekarang: %1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="other">%1$s menit</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">Akhir lagu ini</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">Menit</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">Mulai</string>
+    <string name="sleep_turn_off">Nonaktifkan timer</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">Tidak ada yang diputar</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">Ketuk untuk membuka %1$s</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">Tidak dapat membaca koleksi musik.</string>
+    <string name="shell_library_up_to_date">Koleksi sudah terbaru.</string>
+    <string name="shell_library_updated">Koleksi diperbarui.</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">Tutup pemutar?</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">Pemutaran akan berhenti dan antrean (%1$s) dikosongkan.</string>
+
+    <string name="folder_show_only">Tampilkan hanya folder ini</string>
+    <string name="folder_exclude">Kecualikan folder</string>
+    <string name="folder_showing_only">Hanya menampilkan “%1$s”.</string>
+    <string name="folder_excluded">“%1$s” dikecualikan.</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">Semua folder</string>
+    <plurals name="folder_summary_only">
+        <item quantity="other">Hanya %1$s folder</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="other">%1$s folder dikecualikan</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">Tidak ada musik di perangkat ini.</string>
+    <string name="library_favorites_empty">Lagu yang Anda tandai sebagai favorit akan muncul di sini.</string>
+    <string name="library_recent_empty">Lagu yang Anda putar akan muncul di sini.</string>
+    <string name="library_top_empty">Lagu yang paling sering Anda putar akan muncul di sini.</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">Baru diputar</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">Paling sering Anda putar</string>
+    <string name="playlist_your_playlists">Playlist Anda</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">Impor</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">Playlist baru</string>
+    <string name="playlist_list_empty">Buat playlist di sini, atau ketuk ⋯ di lagu mana pun lalu pilih Tambahkan ke playlist.</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">Opsi playlist</string>
+    <string name="playlist_change_cover">Ganti sampul</string>
+    <string name="playlist_remove_cover">Hapus sampul</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">Ekspor</string>
+    <string name="playlist_delete">Hapus playlist</string>
+    <string name="playlist_empty">Playlist ini kosong. Ketuk ⋯ di lagu mana pun lalu pilih Tambahkan ke playlist.</string>
+    <string name="playlist_cover_failed">Tidak dapat menggunakan gambar ini.</string>
+    <string name="playlist_rename_title">Ganti nama playlist</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">Hapus “%1$s”?</string>
+    <string name="playlist_delete_text">Playlist akan dihapus. Lagu-lagunya tetap ada di perangkat dan koleksi Anda.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">Playlist diekspor.</string>
+    <string name="playlist_export_failed">Tidak dapat menyimpan playlist.</string>
+    <string name="playlist_import_failed">Tidak dapat mengimpor playlist.</string>
+    <string name="playlist_file_not_playlist">File ini bukan playlist.</string>
+    <string name="playlist_import_none_found">Tidak ada lagu dari playlist ini yang ada di ponsel ini.</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="other">Semua %1$s lagu diimpor.</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows). -->
+    <plurals name="playlist_imported_some">
+        <item quantity="other">%1$s dari %2$s lagu diimpor; sisanya tidak ada di ponsel ini.</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">Playlist impor</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">Menghubungkan…</string>
+    <string name="queue_empty">Antrean kosong. Gunakan Putar berikutnya atau Tambahkan ke antrean di lagu mana pun.</string>
+    <string name="queue_shuffled_note">Menampilkan urutan putar acak. Nonaktifkan acak untuk mengatur urutan.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Lagu, album, artis</string>
+    <string name="search_clear">Hapus pencarian</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">Tidak ada hasil untuk “%1$s”.</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">Artis</string>
+    <string name="search_albums">Album</string>
+    <string name="search_songs">Lagu</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">Putar berikutnya</string>
+    <string name="song_add_to_queue">Tambahkan ke antrean</string>
+    <string name="song_add_favorite">Tambahkan ke Favorit</string>
+    <string name="song_remove_favorite">Hapus dari Favorit</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">Tambahkan ke playlist</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">Hapus dari %1$s</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">Sertakan lagi</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">Kecualikan</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">Detail</string>
+    <string name="song_delete_from_device">Hapus dari perangkat</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">Diputar berikutnya</string>
+    <string name="song_added_to_queue">Ditambahkan ke antrean</string>
+    <string name="song_added_favorite">Ditambahkan ke Favorit</string>
+    <string name="song_removed_favorite">Dihapus dari Favorit</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">Ditambahkan ke %1$s</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">Dihapus dari %1$s</string>
+    <string name="song_excluded">Dikecualikan. Temukan di Setelan → Sertakan &amp; kecualikan.</string>
+    <string name="song_unexcluded">Kembali ke koleksi Anda</string>
+    <string name="song_location_copied">Lokasi disalin</string>
+    <string name="song_trashed">Dipindahkan ke sampah</string>
+    <string name="song_deleted">Dihapus</string>
+    <string name="song_delete_failed">Tidak dapat menghapus lagu ini.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">Judul</string>
+    <string name="song_detail_artist">Artis</string>
+    <string name="song_detail_album">Album</string>
+    <string name="song_detail_year">Tahun</string>
+    <string name="song_detail_track">Trek</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">Durasi</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">Ukuran</string>
+    <string name="song_detail_format">Format</string>
+    <string name="song_detail_bitrate">Bitrate</string>
+    <string name="song_detail_sample_rate">Sample rate</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">Ditambahkan</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">Lokasi</string>
+    <string name="song_copy_location">Salin lokasi</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">Disk %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s kHz</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">Hapus lagu ini?</string>
+    <string name="song_delete_text">“%1$s” akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+</resources>

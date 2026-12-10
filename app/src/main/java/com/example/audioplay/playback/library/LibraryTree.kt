@@ -9,15 +9,14 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
 import com.example.audioplay.data.SearchIndex
 import com.example.audioplay.data.Song
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
-import com.example.audioplay.data.VARIOUS_ARTISTS
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
 import com.example.audioplay.data.groupArtists
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.example.audioplay.R
+import com.example.audioplay.data.UiText
 
 /** A playlist as the car lists it. */
 data class PlaylistRef(val id: Long, val name: String, val songCount: Int)
@@ -47,18 +46,26 @@ interface LibrarySource {
  * so a key may hold any character.
  *
  * Main-safe: every request does its work on [Dispatchers.Default].
+ *
+ * [text] puts the app's own words (the lists' names, "Unknown artist",
+ * counts) into the app's language: the service looks them up in its
+ * resources.
  */
-class LibraryTree(private val source: LibrarySource, private val artUri: (Song) -> Uri?) {
+class LibraryTree(
+    private val source: LibrarySource,
+    private val artUri: (Song) -> Uri?,
+    private val text: (UiText) -> String,
+) {
 
     suspend fun item(id: String): MediaItem? = onDefault {
         when (id) {
-            ROOT -> node(ROOT, "Ode Tunes")
-            PLAYLISTS -> node(PLAYLISTS, "Playlists")
-            ALBUMS -> node(ALBUMS, "Albums", grid = true)
-            ARTISTS -> node(ARTISTS, "Artists")
-            SONGS -> node(SONGS, "Songs")
-            FAVORITES -> node(FAVORITES, "Favorites")
-            RECENT -> node(RECENT, "Recently played")
+            ROOT -> node(ROOT, text(UiText.Res(R.string.app_name)))
+            PLAYLISTS -> node(PLAYLISTS, text(UiText.Res(R.string.auto_playlists)))
+            ALBUMS -> node(ALBUMS, text(UiText.Res(R.string.auto_albums)), grid = true)
+            ARTISTS -> node(ARTISTS, text(UiText.Res(R.string.auto_artists)))
+            SONGS -> node(SONGS, text(UiText.Res(R.string.auto_songs)))
+            FAVORITES -> node(FAVORITES, text(UiText.Res(R.string.auto_favorites)))
+            RECENT -> node(RECENT, text(UiText.Res(R.string.auto_recent)))
             else -> when {
                 SEP in id -> songs(id.substringBefore(SEP))?.let { list ->
                     val key = id.substringAfter(SEP)
@@ -66,9 +73,9 @@ class LibraryTree(private val source: LibrarySource, private val artUri: (Song) 
                 }
                 id.startsWith(PLAYLIST) -> source.playlists().firstOrNull { PLAYLIST + it.id == id }?.let { node(id, it.name) }
                 id.startsWith(ALBUM) -> groupAlbums(source.songs()).firstOrNull { ALBUM + it.albumId == id }
-                    ?.let { node(id, it.title ?: UNKNOWN_ALBUM, it.artist, artUri(it.cover)) }
+                    ?.let { node(id, it.title ?: unknownAlbum, it.artist, artUri(it.cover)) }
                 id.startsWith(ARTIST) -> groupArtists(source.songs()).firstOrNull { artistId(it.name) == id }
-                    ?.let { node(id, it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) }
+                    ?.let { node(id, it.name ?: unknownArtist, songCount(it.songCount), artUri(it.cover)) }
                 else -> null
             }
         }
@@ -81,9 +88,9 @@ class LibraryTree(private val source: LibrarySource, private val artUri: (Song) 
             PLAYLISTS -> listOf(item(FAVORITES)!!, item(RECENT)!!) +
                 source.playlists().map { node(PLAYLIST + it.id, it.name, songCount(it.songCount)) }
             ALBUMS -> groupAlbums(source.songs()).sortedBy { (it.title ?: "").lowercase() }
-                .map { node(ALBUM + it.albumId, it.title ?: UNKNOWN_ALBUM, it.artist ?: VARIOUS_ARTISTS, artUri(it.cover)) }
+                .map { node(ALBUM + it.albumId, it.title ?: unknownAlbum, it.artist ?: variousArtists, artUri(it.cover)) }
             ARTISTS -> groupArtists(source.songs()).sortedBy { (it.name ?: "").lowercase() }
-                .map { node(artistId(it.name), it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) }
+                .map { node(artistId(it.name), it.name ?: unknownArtist, songCount(it.songCount), artUri(it.cover)) }
             else -> songs(parentId)?.map { songItem(parentId, it) }
         }
     }
@@ -117,8 +124,8 @@ class LibraryTree(private val source: LibrarySource, private val artUri: (Song) 
     /** The car's search box: matching albums and artists (to open), then songs. */
     suspend fun searchResults(query: String): List<MediaItem> = onDefault {
         val found = search(query)
-        found.albums.map { node(ALBUM + it.albumId, it.title ?: UNKNOWN_ALBUM, it.artist ?: VARIOUS_ARTISTS, artUri(it.cover)) } +
-            found.artists.map { node(artistId(it.name), it.name ?: UNKNOWN_ARTIST, songCount(it.songCount), artUri(it.cover)) } +
+        found.albums.map { node(ALBUM + it.albumId, it.title ?: unknownAlbum, it.artist ?: variousArtists, artUri(it.cover)) } +
+            found.artists.map { node(artistId(it.name), it.name ?: unknownArtist, songCount(it.songCount), artUri(it.cover)) } +
             found.songs.map { songItem(SEARCH + query, it) }
     }
 
@@ -179,7 +186,11 @@ class LibraryTree(private val source: LibrarySource, private val artUri: (Song) 
             )
             .build()
 
-    private fun songCount(n: Int) = if (n == 1) "1 song" else "$n songs"
+    private fun songCount(n: Int) = text(UiText.Count(R.plurals.count_songs, n))
+
+    private val unknownAlbum get() = text(UiText.Res(R.string.unknown_album))
+    private val unknownArtist get() = text(UiText.Res(R.string.unknown_artist))
+    private val variousArtists get() = text(UiText.Res(R.string.various_artists))
 
     companion object {
         const val ROOT = "root"

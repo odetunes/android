@@ -27,7 +27,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
 import com.example.audioplay.data.PlaylistItem
@@ -83,10 +85,11 @@ fun PlaylistScreen(
     val playlist = all?.firstOrNull { it.playlist.id == playlistId }?.playlist
     val name = playlist?.name ?: initialName
     val scope = rememberCoroutineScope()
+    val coverFailed = stringResource(R.string.playlist_cover_failed)
     val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picture ->
         if (picture == null) return@rememberLauncherForActivityResult // cancelled
         scope.launch {
-            if (!viewModel.setCover(playlistId, picture)) onMessage("Couldn't use this picture.")
+            if (!viewModel.setCover(playlistId, picture)) onMessage(coverFailed)
         }
     }
 
@@ -126,20 +129,20 @@ fun PlaylistScreen(
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            DetailTopBar(name, songCount(items.size), onBack, scrollBehavior) {
+            DetailTopBar(name, LocalResources.current.songCount(items.size), onBack, scrollBehavior) {
                 PlayAllActions(visible = buttonsAway && items.isNotEmpty(), onPlayAll = playAll)
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Playlist options")
+                        Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.playlist_options))
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(
-                            text = { Text("Rename") },
+                            text = { Text(stringResource(R.string.action_rename)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
                             onClick = { menuOpen = false; renaming = true },
                         )
                         DropdownMenuItem(
-                            text = { Text("Change cover") },
+                            text = { Text(stringResource(R.string.playlist_change_cover)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_image), contentDescription = null) },
                             onClick = {
                                 menuOpen = false
@@ -149,18 +152,18 @@ fun PlaylistScreen(
                         // Only while a chosen picture replaces the automatic cover.
                         if (playlist?.cover != null) {
                             DropdownMenuItem(
-                                text = { Text("Remove cover") },
+                                text = { Text(stringResource(R.string.playlist_remove_cover)) },
                                 leadingIcon = { Icon(painterResource(R.drawable.ic_image_remove), contentDescription = null) },
                                 onClick = { menuOpen = false; viewModel.removeCover(playlistId) },
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Export") },
+                            text = { Text(stringResource(R.string.playlist_export)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
                             onClick = { menuOpen = false; onExport(name) },
                         )
                         DropdownMenuItem(
-                            text = { Text("Delete playlist") },
+                            text = { Text(stringResource(R.string.playlist_delete)) },
                             leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
                             onClick = { menuOpen = false; confirmDelete = true },
                         )
@@ -176,7 +179,7 @@ fun PlaylistScreen(
                 items.isEmpty() -> LazyColumn(Modifier.fillMaxSize()) {
                     item {
                         CenteredMessage(
-                            "This playlist is empty. Tap ⋯ on any song and choose Add to playlist.",
+                            stringResource(R.string.playlist_empty),
                             Modifier.fillParentMaxSize(),
                         )
                     }
@@ -213,8 +216,8 @@ fun PlaylistScreen(
 
     if (renaming) {
         NameDialog(
-            title = "Rename playlist",
-            confirmLabel = "Rename",
+            title = stringResource(R.string.playlist_rename_title),
+            confirmLabel = stringResource(R.string.action_rename),
             initial = name,
             onConfirm = { newName ->
                 renaming = false
@@ -225,9 +228,9 @@ fun PlaylistScreen(
     }
     if (confirmDelete) {
         ConfirmDialog(
-            title = "Delete “$name”?",
-            text = "The playlist is deleted. The songs stay on your device and in your library.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.playlist_delete_title, name),
+            text = stringResource(R.string.playlist_delete_text),
+            confirmLabel = stringResource(R.string.action_delete),
             onConfirm = {
                 confirmDelete = false
                 viewModel.delete(playlistId)

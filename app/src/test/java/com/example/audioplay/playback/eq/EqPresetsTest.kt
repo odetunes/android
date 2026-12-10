@@ -7,14 +7,14 @@ import org.junit.Test
 
 class EqPresetsTest {
 
-    private val bassBoost = EqPresets.BUILT_IN.first { it.name == "Bass Boost" }
+    private val bassBoost = EqPresets.BUILT_IN.first { it.key == "builtin:bass-boost" }
 
     @Test
     fun `every built-in preset has one gain per band and can't clip`() {
         EqPresets.BUILT_IN.forEach { preset ->
-            assertEquals(preset.name, EqSettings.BAND_FREQUENCIES_HZ.size, preset.gainsDb.size)
+            assertEquals(preset.key, EqSettings.BAND_FREQUENCIES_HZ.size, preset.gainsDb.size)
             // Preamp + the biggest boost never goes above 0 dB.
-            assertTrue(preset.name, preset.preampDb + preset.gainsDb.max() <= 0f)
+            assertTrue(preset.key, preset.preampDb + preset.gainsDb.max() <= 0f)
             assertTrue(preset.builtIn)
         }
         assertEquals(EqPresets.BUILT_IN.size, EqPresets.BUILT_IN.map { it.key }.toSet().size)
@@ -31,7 +31,7 @@ class EqPresetsTest {
 
     @Test
     fun `the matching preset is found from the values`() {
-        assertEquals("Flat", EqPresets.matching(EqSettings.FLAT, EqPresets.BUILT_IN)?.name)
+        assertEquals("builtin:flat", EqPresets.matching(EqSettings.FLAT, EqPresets.BUILT_IN)?.key)
         val applied = EqPresets.apply(EqSettings.FLAT, bassBoost)
         assertEquals(bassBoost, EqPresets.matching(applied, EqPresets.BUILT_IN))
     }

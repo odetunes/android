@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.equalizer
 
+import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -33,7 +34,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +52,6 @@ import com.example.audioplay.R
 import com.example.audioplay.playback.eq.EqPreset
 import com.example.audioplay.playback.eq.EqPresets
 import com.example.audioplay.playback.eq.EqSettings
-import com.example.audioplay.ui.common.SmallSwitch
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.NameDialog
@@ -57,7 +59,9 @@ import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.ScrollingContent
 import com.example.audioplay.ui.common.SheetTitle
 import com.example.audioplay.ui.common.SheetTitleDefaults
+import com.example.audioplay.ui.common.SmallSwitch
 import com.example.audioplay.ui.common.ValueSlider
+import com.example.audioplay.ui.common.resolve
 import kotlin.math.roundToInt
 
 /**
@@ -70,31 +74,32 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings = state.settings
     var presetsOpen by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.eq_title)
 
     Scaffold(
         topBar = {
-            DetailTopBar("Equalizer", null, onBack) {
+            DetailTopBar(title, null, onBack) {
                 SmallSwitch(
                     checked = settings.enabled,
                     onCheckedChange = viewModel::setEnabled,
                     modifier = Modifier
                         .padding(end = 12.dp)
-                        .semantics { contentDescription = "Equalizer" },
+                        .semantics { contentDescription = title },
                 )
             }
         },
     ) { padding ->
         ScrollingContent(padding, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Text(
-                "Tuning for ${state.output.name}",
+                stringResource(R.string.eq_tuning_for, state.output.name.resolve()),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 if (state.ownSettings) {
-                    "Each output keeps its own settings and switches automatically."
+                    stringResource(R.string.eq_own_settings)
                 } else {
-                    "Using the phone speaker's settings until you change something here."
+                    stringResource(R.string.eq_speaker_settings)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -106,24 +111,26 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
                 modifier = Modifier.padding(vertical = 12.dp),
             ) {
                 OutlinedButton(onClick = { presetsOpen = true }, modifier = Modifier.weight(1f)) {
-                    OneLine("Preset: ${state.active?.name ?: "Custom"}")
+                    OneLine(stringResource(R.string.eq_preset_button, state.active?.name?.resolve() ?: stringResource(R.string.eq_preset_custom)))
                 }
                 TextButton(
                     onClick = { EqPresets.BUILT_IN.first().let(viewModel::apply) },
                     enabled = state.active?.key != EqPresets.BUILT_IN.first().key,
-                ) { Text("Reset") }
+                ) { Text(stringResource(R.string.eq_reset)) }
             }
 
             val enabled = settings.enabled
-            val columns = gainColumns(listOf(PREAMP) + settings.bands.map { frequencyLabel(it.frequencyHz) })
-            GainRow(PREAMP, settings.preampDb, enabled, columns) { viewModel.setPreamp(it) }
+            val res = LocalResources.current
+            val preamp = stringResource(R.string.eq_preamp)
+            val columns = gainColumns(listOf(preamp) + settings.bands.map { frequencyLabel(res, it.frequencyHz) })
+            GainRow(preamp, settings.preampDb, enabled, columns) { viewModel.setPreamp(it) }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             settings.bands.forEachIndexed { i, band ->
-                GainRow(frequencyLabel(band.frequencyHz), band.gainDb, enabled, columns) { viewModel.setBand(i, it) }
+                GainRow(frequencyLabel(res, band.frequencyHz), band.gainDb, enabled, columns) { viewModel.setBand(i, it) }
             }
             if (!enabled) {
                 Text(
-                    "Turn the equalizer on to change the sound.",
+                    stringResource(R.string.eq_turn_on_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -140,8 +147,6 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
     }
 }
 
-private const val PREAMP = "Preamp"
-
 /** The gain rows' name and value column widths, the same in every row so the sliders line up. */
 private data class GainColumns(val label: Dp, val value: Dp)
 
@@ -157,8 +162,9 @@ private fun gainColumns(labels: List<String>): GainColumns {
     val labelStyle = MaterialTheme.typography.labelLarge
     val valueStyle = MaterialTheme.typography.labelMedium
     val max = EqSettings.MAX_GAIN_DB
+    val res = LocalResources.current
     // The widest value a slider can show.
-    val values = listOf(formatDb(-max), formatDb(max), formatDb(0.5f - max))
+    val values = listOf(formatDb(res, -max), formatDb(res, max), formatDb(res, 0.5f - max))
     return remember(labels, labelStyle, valueStyle, density) {
         fun widest(texts: List<String>, style: TextStyle) = with(density) {
             texts.maxOf { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width }.toDp()
@@ -178,6 +184,7 @@ private val GAIN_COLUMN_GAP = 8.dp
 @Composable
 private fun GainRow(label: String, db: Float, enabled: Boolean, columns: GainColumns, onChange: (Float) -> Unit) {
     val max = EqSettings.MAX_GAIN_DB
+    val value = formatDb(LocalResources.current, db)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false, modifier = Modifier.width(columns.label))
         ValueSlider(
@@ -191,11 +198,11 @@ private fun GainRow(label: String, db: Float, enabled: Boolean, columns: GainCol
                 .weight(1f)
                 .semantics {
                     contentDescription = label
-                    stateDescription = formatDb(db)
+                    stateDescription = value
                 },
         )
         Text(
-            formatDb(db),
+            value,
             style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.End,
             maxLines = 1,
@@ -215,14 +222,14 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        SheetTitle("Presets", Modifier.padding(SheetTitleDefaults.Padding))
+        SheetTitle(stringResource(R.string.eq_presets_title), Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "save") {
                 ListItem(
                     onClick = { saving = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                     colors = transparent,
-                ) { Text("Save current as preset") }
+                ) { Text(stringResource(R.string.eq_save_current)) }
                 HorizontalDivider()
             }
             items(state.presets, key = { it.key }) { preset ->
@@ -232,38 +239,38 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
                         viewModel.apply(preset)
                         onDismiss()
                     },
-                    supportingContent = if (active) ({ Text("Current") }) else null,
+                    supportingContent = if (active) ({ Text(stringResource(R.string.eq_preset_current)) }) else null,
                     trailingContent = if (preset.builtIn) null else ({
                         PresetMenu(onRename = { renaming = preset.key }, onDelete = { deleting = preset.key })
                     }),
                     colors = transparent,
-                ) { OneLine(preset.name) }
+                ) { OneLine(preset.name.resolve()) }
             }
         }
     }
 
     if (saving) {
         NameDialog(
-            title = "Save preset",
-            confirmLabel = "Save",
+            title = stringResource(R.string.eq_save_preset_title),
+            confirmLabel = stringResource(R.string.action_save),
             onConfirm = { name -> saving = false; viewModel.saveAs(name) },
             onDismiss = { saving = false },
         )
     }
     state.presets.firstOrNull { it.key == renaming }?.let { preset ->
         NameDialog(
-            title = "Rename preset",
-            confirmLabel = "Rename",
-            initial = preset.name,
+            title = stringResource(R.string.eq_rename_preset_title),
+            confirmLabel = stringResource(R.string.action_rename),
+            initial = preset.name.resolve(),
             onConfirm = { name -> renaming = null; viewModel.rename(preset, name) },
             onDismiss = { renaming = null },
         )
     }
     state.presets.firstOrNull { it.key == deleting }?.let { preset: EqPreset ->
         ConfirmDialog(
-            title = "Delete “${preset.name}”?",
-            text = "The preset is deleted. Your current equalizer settings don't change.",
-            confirmLabel = "Delete",
+            title = stringResource(R.string.eq_delete_preset_title, preset.name.resolve()),
+            text = stringResource(R.string.eq_delete_preset_text),
+            confirmLabel = stringResource(R.string.action_delete),
             onConfirm = { deleting = null; viewModel.delete(preset) },
             onDismiss = { deleting = null },
         )
@@ -275,16 +282,16 @@ private fun PresetMenu(onRename: () -> Unit, onDelete: () -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "Preset options")
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.eq_preset_options))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("Rename") },
+                text = { Text(stringResource(R.string.action_rename)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
                 onClick = { open = false; onRename() },
             )
             DropdownMenuItem(
-                text = { Text("Delete") },
+                text = { Text(stringResource(R.string.action_delete)) },
                 leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
                 onClick = { open = false; onDelete() },
             )
@@ -293,14 +300,16 @@ private fun PresetMenu(onRename: () -> Unit, onDelete: () -> Unit) {
 }
 
 /** 31 Hz, 1 kHz, 16 kHz. */
-private fun frequencyLabel(hz: Int) = if (hz >= 1_000) "${hz / 1_000} kHz" else "$hz Hz"
+private fun frequencyLabel(res: Resources, hz: Int) =
+    if (hz >= 1_000) res.getString(R.string.eq_frequency_khz, hz / 1_000) else res.getString(R.string.eq_frequency_hz, hz)
 
 /** +3.5 dB, 0 dB, −2 dB. */
-private fun formatDb(db: Float): String {
+private fun formatDb(res: Resources, db: Float): String {
     val text = if (db == db.toInt().toFloat()) db.toInt().toString() else "%.1f".format(db)
-    return when {
-        db > 0 -> "+$text dB"
-        db < 0 -> "−${text.removePrefix("-")} dB"
-        else -> "0 dB"
+    val signed = when {
+        db > 0 -> "+$text"
+        db < 0 -> "−${text.removePrefix("-")}"
+        else -> "0"
     }
+    return res.getString(R.string.eq_gain_db, signed)
 }

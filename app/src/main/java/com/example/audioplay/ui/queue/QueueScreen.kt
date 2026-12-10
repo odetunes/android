@@ -27,10 +27,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
-import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.R
 import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.playback.QueueSnapshot
@@ -62,9 +64,9 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
     val queue = activeQueue(connection)
     Scaffold(
         topBar = {
-            DetailTopBar("Queue", queue?.let(::queueSummary), onBack) {
+            DetailTopBar(stringResource(R.string.tab_queue), queue?.let { queueSummary(it) }, onBack) {
                 // The song playing plays on; the list continues after it.
-                if (queue != null && connection != null) TextButton(onClick = connection::clearQueue) { Text("Clear") }
+                if (queue != null && connection != null) TextButton(onClick = connection::clearQueue) { Text(stringResource(R.string.action_clear)) }
             }
         },
     ) { padding -> QueueList(connection, queue, Modifier.padding(padding)) }
@@ -86,7 +88,7 @@ fun QueuePage(connection: PlaybackConnection?) {
                     modifier = Modifier.padding(start = 16.dp, end = 8.dp),
                 ) {
                     SectionHeading(queueSummary(queue), Modifier.weight(1f))
-                    TextButton(onClick = connection::clearQueue) { Text("Clear") }
+                    TextButton(onClick = connection::clearQueue) { Text(stringResource(R.string.action_clear)) }
                 }
             }
             QueueList(connection, queue)
@@ -99,17 +101,21 @@ fun QueuePage(connection: PlaybackConnection?) {
 private fun activeQueue(connection: PlaybackConnection?): QueueSnapshot? =
     connection?.takeIf { it.queueActive }?.let { rememberQueue(it.controller) }
 
-private fun queueSummary(queue: QueueSnapshot) = songCount(queue.items.size) + if (queue.shuffled) " · shuffled" else ""
+@Composable
+private fun queueSummary(queue: QueueSnapshot): String {
+    val count = LocalResources.current.songCount(queue.items.size)
+    return if (queue.shuffled) stringResource(R.string.queue_summary_shuffled, count) else count
+}
 
 @OptIn(UnstableApi::class) // Util.handlePlayButtonAction
 @Composable
 private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, modifier: Modifier = Modifier) {
     if (connection == null) {
-        CenteredMessage("Connecting…", modifier)
+        CenteredMessage(stringResource(R.string.queue_connecting), modifier)
         return
     }
     if (queue == null || queue.items.isEmpty()) {
-        CenteredMessage("Nothing queued. Use Play next or Add to queue on any song.", modifier)
+        CenteredMessage(stringResource(R.string.queue_empty), modifier)
         return
     }
     val player = connection.controller
@@ -135,7 +141,7 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
     Column(modifier) {
         if (queue.shuffled) {
             Text(
-                "Showing the shuffled play order. Turn shuffle off to reorder.",
+                stringResource(R.string.queue_shuffled_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -208,7 +214,7 @@ private fun QueueRow(
                     .background(MaterialTheme.colorScheme.errorContainer)
                     .padding(horizontal = 24.dp),
                 contentAlignment = Alignment.CenterEnd,
-            ) { Text("Remove", color = MaterialTheme.colorScheme.onErrorContainer) }
+            ) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.onErrorContainer) }
         },
     ) {
         ListItem(
@@ -219,7 +225,7 @@ private fun QueueRow(
             } else {
                 ListItemDefaults.colors()
             },
-            supportingContent = { OneLine(item.artist ?: UNKNOWN_ARTIST) },
+            supportingContent = { OneLine(item.artist ?: stringResource(R.string.unknown_artist)) },
             leadingContent = { Artwork(item.art) },
             trailingContent = handle,
         ) { OneLine(item.title) }

@@ -1,0 +1,653 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Japanese translation of values/strings.xml. Names and placeholders kept. -->
+
+    <string name="widget_description">再生中の曲を表示し、再生、一時停止、次へ、前へを操作できます。</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_done">完了</string>
+    <string name="action_save">保存</string>
+    <string name="action_create">作成</string>
+    <string name="action_rename">名前を変更</string>
+    <string name="action_delete">削除</string>
+    <string name="action_remove">削除</string>
+    <string name="action_clear">クリア</string>
+    <string name="action_undo">元に戻す</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_back">戻る</string>
+    <string name="action_more_options">その他のオプション</string>
+    <string name="action_play">再生</string>
+    <string name="action_pause">一時停止</string>
+    <string name="action_next">次へ</string>
+    <string name="action_previous">前へ</string>
+    <string name="action_shuffle">シャッフル</string>
+    <string name="action_play_all">すべて再生</string>
+    <!-- A setting that's turned off -->
+    <string name="off">オフ</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">不明なアーティスト</string>
+    <string name="unknown_album">不明なアルバム</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">オムニバス</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="other">%1$s 曲</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="other">%1$s 件のプレイリスト</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="other">%1$s 人のアーティスト</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="other">%1$s 枚のアルバム</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="other">%1$s 個のフォルダ</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="other">%1$s 秒</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">ライブラリ</string>
+    <string name="tab_playlists">プレイリスト</string>
+    <string name="tab_artists">アーティスト</string>
+    <string name="tab_albums">アルバム</string>
+    <string name="tab_folders">フォルダ</string>
+    <string name="tab_favorites">お気に入り</string>
+    <string name="tab_queue">キュー</string>
+    <string name="tab_search">検索</string>
+    <string name="settings_title">設定</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">最近</string>
+    <string name="list_top">トップ %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">再生元</string>
+    <string name="playing_from_album">アルバムから再生中</string>
+    <string name="playing_from_artist">アーティストから再生中</string>
+    <string name="playing_from_folder">フォルダから再生中</string>
+    <string name="playing_from_playlist">プレイリストから再生中</string>
+    <string name="playing_from_search">検索結果から再生中</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">「%1$s」</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">プレイリスト</string>
+    <string name="auto_albums">アルバム</string>
+    <string name="auto_artists">アーティスト</string>
+    <string name="auto_songs">曲</string>
+    <string name="auto_favorites">お気に入り</string>
+    <string name="auto_recent">最近再生した曲</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · シャッフル中</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">言語</string>
+    <string name="settings_language_system">システムのデフォルト</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">前回使用した画面</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">追加日</string>
+    <string name="sort_alphabetical">名前順</string>
+    <string name="sort_duration">再生時間</string>
+    <string name="sort_release_date">リリース日</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">システムのデフォルト</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="mini_player_bar">バー</string>
+    <string name="mini_player_card">カード</string>
+    <string name="artwork_colors_player">プレーヤーのみ</string>
+    <string name="artwork_colors_app">アプリ全体</string>
+    <string name="lock_screen_shuffle_close">シャッフルと閉じる</string>
+    <string name="lock_screen_repeat_close">リピートと閉じる</string>
+    <string name="lock_screen_shuffle_repeat">シャッフルとリピート</string>
+    <string name="levelling_track">曲ごと</string>
+    <string name="levelling_album">アルバムごと</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">問題を報告</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">メニューを開く</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">グリッド表示</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">リスト表示</string>
+    <string name="top_bar_refresh">更新</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">スリープ</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">曲の終わり</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="other">残り %1$s 分</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">並べ替え</string>
+    <!-- Sort direction, short (a small segmented button): ascending -->
+    <string name="sort_ascending">昇順</string>
+    <!-- Sort direction, short (a small segmented button): descending -->
+    <string name="sort_descending">降順</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">名前</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">上に移動</string>
+    <string name="reorder_move_down">下に移動</string>
+    <string name="reorder_move_to_top">一番上に移動</string>
+    <string name="reorder_move_to_bottom">一番下に移動</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">曲がありません。</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">曲のオプション</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">オプション</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">%1$s のオプション</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">再生中</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">アーティストを開く</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">1 分未満</string>
+    <!-- Total length of songs. %1$d: minutes -->
+    <string name="common_length_minutes">%1$d 分</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes -->
+    <string name="common_length_hours_minutes">%1$d 時間 %2$d 分</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">このアプリについて</string>
+    <string name="about_description">スマートフォン内の曲を再生する、シンプルなオフライン音楽プレーヤーです。</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">バージョン %1$s</string>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">開発者について</string>
+    <!-- Placeholder shown until the developer's real name is filled in -->
+    <string name="about_developer_name">開発者名</string>
+    <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+    <string name="about_link_coming_soon">リンクは近日公開</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">応援する</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">%1$s は無料で、広告もトラッキングもありません。気に入っていただけたら、開発の継続を応援してください。</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">寄付</string>
+    <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+    <string name="support_one_time_by_card">1 回のみ、カード払い</string>
+    <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+    <string name="support_one_time_or_monthly">1 回のみまたは毎月</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">金額は自由</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">毎月</string>
+    <string name="support_free_ways">無料で応援する方法</string>
+    <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+    <string name="support_star_on_github">GitHub でスターを付ける</string>
+    <!-- Link: rate the app in the Google Play store (keep the name Google Play) -->
+    <string name="support_rate_on_google_play">Google Play で評価する</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s kbps</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">フォルダを追加</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">テーマ</string>
+    <string name="settings_start_screen_title">起動時の画面</string>
+    <string name="settings_navigation_title">ナビゲーション</string>
+    <string name="settings_navigation_summary">ボトムバーの項目と順序、ヘッダーのボタンを選択します</string>
+    <string name="settings_mini_player_title">ミニプレーヤーのスタイル</string>
+    <string name="settings_blur_title">バーの背景をぼかす</string>
+    <string name="settings_blur_summary">トップバー、ボトムバー、ミニプレーヤーの背後のページをぼかします</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">現在は利用できません（Android 12 以降、バッテリー セーバー中はオフ）</string>
+    <string name="settings_artwork_colors_title">アートワークの色を使用</string>
+    <string name="settings_bitrate_title">曲リストにビットレートを表示</string>
+    <string name="settings_bitrate_summary">各曲の再生時間の下に kbps を表示します</string>
+    <string name="settings_lock_screen_buttons_title">ロック画面のボタン</string>
+    <string name="settings_skip_silence_title">無音部分をスキップ</string>
+    <string name="settings_skip_silence_summary">曲間の長い空白など、静かな部分をスキップします</string>
+    <string name="settings_levelling_title">音量の均一化</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · 曲の ReplayGain タグを使用します</string>
+    <string name="settings_crossfade_title">クロスフェード</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · 曲の終わりで次の曲へ徐々に切り替えます</string>
+    <string name="settings_seek_step_title">スキップ間隔</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · 早戻し・早送りで移動する長さ</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">表示と除外</string>
+    <string name="settings_lock_hidden_title">非表示の曲をロック</string>
+    <string name="settings_lock_hidden_summary">除外した曲の確認や変更、バックアップ、復元には画面ロックの解除が必要になります</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">このスマートフォンで画面ロックを設定する必要があります</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_lyrics_folders_title">歌詞フォルダ</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_lyrics_folders_summary">.lrc ファイルがあるフォルダを選択します</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">バックアップ</string>
+    <string name="settings_backup_summary">プレイリスト、お気に入り、履歴、設定をファイルに保存します</string>
+    <string name="settings_restore_title">復元</string>
+    <string name="settings_restore_summary">バックアップのプレイリスト、お気に入り、履歴を追加し、その設定を使用します</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">バー（画面下部）</string>
+    <string name="settings_mini_player_card_choice">カード（隅に表示、ドラッグで移動）</string>
+    <string name="settings_artwork_colors_off_choice">オフ（テーマの色）</string>
+    <string name="settings_artwork_colors_player_choice">プレーヤーのみ（ミニ・フルプレーヤー）</string>
+    <string name="settings_artwork_colors_app_choice">アプリ全体（すべての画面）</string>
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">ロック中</string>
+    <string name="include_locked_message">除外した曲を確認・変更するには、画面ロックで解除してください。</string>
+    <string name="include_unlock">ロックを解除</string>
+    <string name="include_only_title">次のフォルダのみ</string>
+    <string name="include_only_caption">これらのフォルダとそのサブフォルダ内の曲のみを表示します。</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">すべてのフォルダ</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">除外</string>
+    <string name="include_exclude_caption">すべてのリストから除外されます。フォルダのサブフォルダも除外されます。</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">なし</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">%1$s を削除</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">表示するフォルダを選択</string>
+    <string name="include_pick_exclude">除外するフォルダを選択</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">1 つ上のフォルダへ</string>
+    <string name="include_no_folders">このデバイスには音声を含むフォルダがありません。</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">フォルダはありません</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">「%1$s」を選択</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">曲の長さ</string>
+    <string name="include_length_message">この範囲外の音声はリストに表示されません。</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">最短</string>
+    <string name="include_longest">最長</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">制限なし</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d 秒</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="other">%1$s 時間</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">すべての長さ</string>
+    <string name="include_length_at_least">%1$s 以上</string>
+    <string name="include_length_up_to">%1$s 以下</string>
+    <string name="include_length_range">%1$s～%2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">リセット</string>
+    <string name="navigation_bottom_bar">ボトムバー</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">長押しして左右にドラッグすると並べ替えられます。× で削除します。</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">長押しして左右にドラッグすると並べ替えられます。%1$d 個以上必要です。</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">その他</string>
+    <string name="navigation_more_hint">タップして追加します。バーにない項目はサイドバーに表示されます。</string>
+    <string name="navigation_more_hint_full">バーがいっぱいです。追加するには 1 つ削除してください。バーにない項目はサイドバーに表示されます。</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">ヘッダーのボタン</string>
+    <string name="navigation_header_hint">ボタンをタップして変更します。</string>
+    <string name="navigation_style">スタイル</string>
+    <string name="navigation_compact_bar_title">コンパクトなバー</string>
+    <string name="navigation_compact_bar_summary">開いているページだけがアイコンの横に名前を表示し、バーの高さが低くなります。大きな文字サイズでは常に使用されます。</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s、ボトムバーの %3$d 個中 %2$d 番目</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">左に移動</string>
+    <string name="navigation_move_right">右に移動</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">%1$s を削除</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">ヘッダーのボタン: %1$s。変更</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">これらのフォルダ（またはその中のフォルダ）に曲と同じ名前の .lrc ファイルがあると、その歌詞がプレーヤーに表示されます。</string>
+    <string name="lyrics_folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
+    <string name="lyrics_folders_empty">フォルダはまだありません。</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="lyrics_folders_remove">%1$s を削除</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="lyrics_folders_sd_card">SD カード（%1$s）</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="lyrics_folders_internal_storage">内部ストレージ</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">バックアップを保存しました。</string>
+    <string name="backup_save_failed">バックアップを保存できませんでした。</string>
+    <string name="backup_read_failed">このファイルを読み込めませんでした。</string>
+    <string name="backup_restore_failed">バックアップを復元できませんでした。</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">このファイルは %1$s のバックアップではありません。</string>
+    <string name="backup_too_new">このバックアップは新しいバージョンの %1$s で作成されています。復元するにはアプリを更新してください。</string>
+    <string name="backup_restored">バックアップを復元しました。</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="other">バックアップを復元しました。%1$s 曲がこのスマートフォンにありません。</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">非表示の曲のロックを解除</string>
+    <string name="lock_prompt_subtitle">スマートフォンの画面ロックを使用します</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">%1$s でこのデバイスの音楽を表示・再生するには、アクセスを許可する必要があります。</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">アクセスがオフになっています。[権限] → [音楽とオーディオ] で許可してください。</string>
+    <string name="permission_open_settings">設定を開く</string>
+    <string name="permission_allow">アクセスを許可</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+    <string name="player_close">プレーヤーを閉じる</string>
+    <!-- Accessibility: what tapping the "Playing from …" title does -->
+    <string name="player_go_to_list">リストに移動</string>
+    <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+    <string name="player_queue">キュー</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+    <string name="player_position_spoken">%2$s 曲中 %1$s 曲目</string>
+    <string name="player_clear_queue">キューをクリア</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">リピート</string>
+    <string name="player_repeat_one">1 曲リピート</string>
+    <string name="player_repeat_all">全曲リピート</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">再生速度 %1$s</string>
+    <!-- The speed menu's normal speed. %1$s: "1×" -->
+    <string name="player_speed_normal">%1$s（標準）</string>
+    <!-- Accessibility: the check mark beside the speed in use -->
+    <string name="player_speed_current">現在の設定</string>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">再生位置</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+    <string name="player_seek_state">%2$s 中 %1$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="other">%1$s 秒戻る</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="other">%1$s 秒進む</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">プレーヤーを開く</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">左上に移動</string>
+    <string name="mini_player_move_top_right">右上に移動</string>
+    <string name="mini_player_move_bottom_left">左下に移動</string>
+    <string name="mini_player_move_bottom_right">右下に移動</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">歌詞</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+    <string name="playback_shuffle_turn_on">シャッフルをオン</string>
+    <string name="playback_shuffle_turn_off">シャッフルをオフ</string>
+    <string name="playback_repeat_this_song">この曲をリピート</string>
+    <string name="playback_repeat_turn_off">リピートをオフ</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">この曲を再生できませんでした。</string>
+    <string name="playback_error_skipped">この曲を再生できなかったため、スキップしました。</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">「%1$s」を再生できませんでした。</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">「%1$s」を再生できなかったため、スキップしました。</string>
+    <!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+    <string name="playback_not_in_library">ライブラリにはもうありません</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">ライブラリに「%1$s」に一致するものはありません</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">イコライザー</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">%1$s 用に調整中</string>
+    <string name="eq_own_settings">出力先ごとに設定が保存され、自動的に切り替わります。</string>
+    <string name="eq_speaker_settings">ここで変更するまで、スマートフォンのスピーカーの設定を使用します。</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">プリセット: %1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">カスタム</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">リセット</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">プリアンプ</string>
+    <string name="eq_turn_on_hint">音を調整するには、イコライザーをオンにしてください。</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d Hz</string>
+    <string name="eq_frequency_khz">%1$d kHz</string>
+    <!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+    <string name="eq_gain_db">%1$s dB</string>
+    <string name="eq_presets_title">プリセット</string>
+    <string name="eq_save_current">現在の設定をプリセットとして保存</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">使用中</string>
+    <string name="eq_save_preset_title">プリセットを保存</string>
+    <string name="eq_rename_preset_title">プリセット名を変更</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">「%1$s」を削除しますか？</string>
+    <string name="eq_delete_preset_text">プリセットが削除されます。現在のイコライザーの設定は変わりません。</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">プリセットのオプション</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">フラット</string>
+    <string name="eq_preset_bass_boost">低音強調</string>
+    <string name="eq_preset_treble_boost">高音強調</string>
+    <string name="eq_preset_vocal">ボーカル</string>
+    <string name="eq_preset_rock">ロック</string>
+    <string name="eq_preset_pop">ポップ</string>
+    <string name="eq_preset_jazz">ジャズ</string>
+    <string name="eq_preset_classical">クラシック</string>
+    <string name="eq_preset_electronic">エレクトロニック</string>
+    <string name="eq_preset_acoustic">アコースティック</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">スマートフォンのスピーカー</string>
+    <string name="output_bluetooth_device">Bluetooth デバイス</string>
+    <string name="output_usb_audio">USB オーディオ</string>
+    <string name="output_wired_headphones">有線ヘッドフォン</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">スリープタイマー</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">現在: %1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="other">%1$s 分</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">現在の曲の終わり</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">分</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">開始</string>
+    <string name="sleep_turn_off">タイマーをオフ</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">再生中の曲はありません</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">タップして %1$s を開く</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">音楽ライブラリを読み込めませんでした。</string>
+    <string name="shell_library_up_to_date">ライブラリは最新です。</string>
+    <string name="shell_library_updated">ライブラリを更新しました。</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">プレーヤーを閉じますか？</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">再生が停止し、キュー（%1$s）がクリアされます。</string>
+
+    <string name="folder_show_only">このフォルダのみ表示</string>
+    <string name="folder_exclude">フォルダを除外</string>
+    <string name="folder_showing_only">「%1$s」のみ表示しています。</string>
+    <string name="folder_excluded">「%1$s」を除外しました。</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">すべてのフォルダ</string>
+    <plurals name="folder_summary_only">
+        <item quantity="other">%1$s 個のフォルダのみ</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="other">%1$s 個のフォルダを除外</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">このデバイスに音楽が見つかりません。</string>
+    <string name="library_favorites_empty">お気に入りに追加した曲がここに表示されます。</string>
+    <string name="library_recent_empty">再生した曲がここに表示されます。</string>
+    <string name="library_top_empty">よく再生する曲がここに表示されます。</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">最近再生した曲</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">よく再生する曲</string>
+    <string name="playlist_your_playlists">マイプレイリスト</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">インポート</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">新しいプレイリスト</string>
+    <string name="playlist_list_empty">ここでプレイリストを作成するか、曲の ⋯ をタップして [プレイリストに追加] を選択してください。</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">プレイリストのオプション</string>
+    <string name="playlist_change_cover">カバーを変更</string>
+    <string name="playlist_remove_cover">カバーを削除</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">エクスポート</string>
+    <string name="playlist_delete">プレイリストを削除</string>
+    <string name="playlist_empty">このプレイリストは空です。曲の ⋯ をタップして [プレイリストに追加] を選択してください。</string>
+    <string name="playlist_cover_failed">この画像は使用できませんでした。</string>
+    <string name="playlist_rename_title">プレイリスト名を変更</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">「%1$s」を削除しますか？</string>
+    <string name="playlist_delete_text">プレイリストが削除されます。曲はデバイスとライブラリに残ります。</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">プレイリストをエクスポートしました。</string>
+    <string name="playlist_export_failed">プレイリストを保存できませんでした。</string>
+    <string name="playlist_import_failed">プレイリストをインポートできませんでした。</string>
+    <string name="playlist_file_not_playlist">このファイルはプレイリストではありません。</string>
+    <string name="playlist_import_none_found">このプレイリストの曲はこのスマートフォンに 1 曲もありません。</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="other">%1$s 曲をすべてインポートしました。</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed -->
+    <plurals name="playlist_imported_some">
+        <item quantity="other">%2$s 曲中 %1$s 曲をインポートしました。残りはこのスマートフォンにありません。</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">インポートしたプレイリスト</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">接続しています…</string>
+    <string name="queue_empty">キューは空です。曲の [次に再生] または [キューに追加] を使用してください。</string>
+    <string name="queue_shuffled_note">シャッフルの再生順を表示しています。並べ替えるにはシャッフルをオフにしてください。</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">曲、アルバム、アーティスト</string>
+    <string name="search_clear">検索をクリア</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">「%1$s」の検索結果はありません。</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">アーティスト</string>
+    <string name="search_albums">アルバム</string>
+    <string name="search_songs">曲</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">次に再生</string>
+    <string name="song_add_to_queue">キューに追加</string>
+    <string name="song_add_favorite">お気に入りに追加</string>
+    <string name="song_remove_favorite">お気に入りから削除</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">プレイリストに追加</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">%1$s から削除</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">除外を解除</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">除外</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">詳細</string>
+    <string name="song_delete_from_device">デバイスから削除</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">次に再生します</string>
+    <string name="song_added_to_queue">キューに追加しました</string>
+    <string name="song_added_favorite">お気に入りに追加しました</string>
+    <string name="song_removed_favorite">お気に入りから削除しました</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">%1$s に追加しました</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">%1$s から削除しました</string>
+    <string name="song_excluded">除外しました。[設定] → [表示と除外] で確認できます。</string>
+    <string name="song_unexcluded">ライブラリに戻しました</string>
+    <string name="song_location_copied">場所をコピーしました</string>
+    <string name="song_trashed">ゴミ箱に移動しました</string>
+    <string name="song_deleted">削除しました</string>
+    <string name="song_delete_failed">この曲を削除できませんでした。</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">タイトル</string>
+    <string name="song_detail_artist">アーティスト</string>
+    <string name="song_detail_album">アルバム</string>
+    <string name="song_detail_year">年</string>
+    <string name="song_detail_track">トラック</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">長さ</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">サイズ</string>
+    <string name="song_detail_format">形式</string>
+    <string name="song_detail_bitrate">ビットレート</string>
+    <string name="song_detail_sample_rate">サンプルレート</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">追加日</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">場所</string>
+    <string name="song_copy_location">場所をコピー</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">ディスク %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s kHz</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">この曲を削除しますか？</string>
+    <string name="song_delete_text">「%1$s」がデバイスから削除されます。この操作は元に戻せません。</string>
+</resources>

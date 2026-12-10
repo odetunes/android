@@ -1,13 +1,15 @@
 package com.example.audioplay.data
 
 import java.text.Collator
+import androidx.annotation.StringRes
+import com.example.audioplay.R
 
 /** The ways a list can be sorted (the Sort sheet's options). */
-enum class SortField(val label: String) {
-    DATE_ADDED("Date Added"),
-    ALPHABETICAL("Alphabetical"),
-    DURATION("Duration"),
-    RELEASE_DATE("Release Date"),
+enum class SortField(@StringRes val labelRes: Int) {
+    DATE_ADDED(R.string.sort_date_added),
+    ALPHABETICAL(R.string.sort_alphabetical),
+    DURATION(R.string.sort_duration),
+    RELEASE_DATE(R.string.sort_release_date),
 }
 
 data class SortOrder(val field: SortField, val ascending: Boolean) {

@@ -16,8 +16,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.example.audioplay.R
 
 /**
  * The lock on what's hidden (Settings → Lock hidden songs). While it's on,
@@ -84,12 +86,14 @@ val LocalHidingLock = staticCompositionLocalOf<HidingLock> { error("No HidingLoc
 fun rememberHidingLock(on: Boolean): HidingLock {
     val lock = remember { HidingLock() }
     val context = LocalContext.current
+    val title = stringResource(R.string.lock_prompt_title)
+    val subtitle = stringResource(R.string.lock_prompt_subtitle)
     val launcher = rememberAuthenticationLauncher { result ->
         if (result.isSuccess()) lock.unlockedNow() else lock.cancelled()
     }
     SideEffect {
         lock.on = on
-        lock.prompt = { launcher.launch(UNLOCK_REQUEST) }
+        lock.prompt = { launcher.launch(unlockRequest(title, subtitle)) }
     }
     // Locks again whenever the app leaves the screen; a screen lock set or
     // removed meanwhile is seen on the way back.
@@ -99,11 +103,11 @@ fun rememberHidingLock(on: Boolean): HidingLock {
 }
 
 /** Fingerprint or face, or the phone's PIN, pattern or password instead. */
-private val UNLOCK_REQUEST = AuthenticationRequest.biometricRequest(
-    title = "Unlock hidden songs",
+private fun unlockRequest(title: String, subtitle: String) = AuthenticationRequest.biometricRequest(
+    title = title,
     Fallback.DeviceCredential,
 ) {
-    setSubtitle("Use your phone's screen lock")
+    setSubtitle(subtitle)
 }
 
 private fun hasScreenLock(context: Context): Boolean =

@@ -30,6 +30,7 @@ import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
+import com.example.audioplay.R
 import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.LockScreenButtons
@@ -49,6 +50,7 @@ import com.example.audioplay.playback.library.ArtProvider
 import com.example.audioplay.playback.library.LibrarySource
 import com.example.audioplay.playback.library.LibraryTree
 import com.example.audioplay.playback.library.PlaylistRef
+import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.widget.WidgetSong
 import com.example.audioplay.widget.WidgetState
 import com.google.common.collect.ImmutableList
@@ -189,7 +191,7 @@ class PlaybackService : MediaLibraryService() {
 
         session = MediaLibrarySession.Builder(this, scoped, SessionCallback())
             .setSessionActivity(openApp)
-            .setMediaButtonPreferences(MediaButtons.preferences(lockScreenButtons, player.shuffleModeEnabled, player.repeatMode))
+            .setMediaButtonPreferences(MediaButtons.preferences(this, lockScreenButtons, player.shuffleModeEnabled, player.repeatMode))
             .build()
         publishExtras()
 
@@ -377,8 +379,10 @@ class PlaybackService : MediaLibraryService() {
         val title = player.currentMediaItem?.mediaMetadata?.title?.toString()
         failedInARow++
         val skip = failedInARow < player.mediaItemCount && scoped.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-        val song = if (title.isNullOrBlank()) "this song" else "\u201c$title\u201d"
-        val message = if (skip) "Couldn't play $song. Skipped it." else "Couldn't play $song."
+        val message = when {
+            title.isNullOrBlank() -> getString(if (skip) R.string.playback_error_skipped else R.string.playback_error)
+            else -> getString(if (skip) R.string.playback_error_named_skipped else R.string.playback_error_named, title)
+        }
         session?.sendError(SessionError(SessionError.ERROR_UNKNOWN, message))
         if (skip) {
             scoped.seekToNextMediaItem()
@@ -420,6 +424,7 @@ class PlaybackService : MediaLibraryService() {
                 override suspend fun recent() = app.playlistRepository.recent(RECENT_IN_CAR).first()
             },
             artUri = { ArtProvider.uri(this, it.mediaStoreId) },
+            text = { it.resolve(resources) },
         )
     }
 
@@ -469,7 +474,7 @@ class PlaybackService : MediaLibraryService() {
         }
         if (out.isEmpty()) {
             val query = items.firstNotNullOfOrNull { it.requestMetadata.searchQuery }
-            val message = if (query.isNullOrBlank()) "That's no longer in your library" else "Nothing in your library matches \u201c$query\u201d"
+            val message = if (query.isNullOrBlank()) getString(R.string.playback_not_in_library) else getString(R.string.playback_no_match, query)
             session.sendError(controller, SessionError(SessionError.ERROR_BAD_VALUE, message))
             throw NoSuchElementException(message)
         }
@@ -598,7 +603,7 @@ class PlaybackService : MediaLibraryService() {
     // setMediaButtonPreferences is @UnstableApi.
     @OptIn(UnstableApi::class)
     private fun publishButtons() {
-        session?.setMediaButtonPreferences(MediaButtons.preferences(lockScreenButtons, exo.shuffleModeEnabled, exo.repeatMode))
+        session?.setMediaButtonPreferences(MediaButtons.preferences(this, lockScreenButtons, exo.shuffleModeEnabled, exo.repeatMode))
     }
 
     /** The extras every controller sees: the sleep timer, whether a queue is active, and where the list is from. */

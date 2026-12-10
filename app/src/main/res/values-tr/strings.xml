@@ -1,0 +1,685 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Every text the app shows, in English. A translation is a copy of this
+        file in values-<language>/ (values-hi/, values-es/, values-pt-rBR/...)
+        with the texts changed and the names kept. Android picks the phone's
+        (or, on Android 13+, the app's own) language, and falls back to these
+        for anything not translated yet.
+
+        Names: lowercase, starting with where the text is shown (settings_,
+        player_...), or action_ for a button word used in many places.
+        %1$s, %2$d...: filled in by the app (a name, a number); keep them,
+        in whatever order the language needs. Counts are <plurals>.
+    -->
+
+    <!-- The app's name, everywhere it's shown (launcher, sidebar, widget...).
+         Backup name, checked free of clashes on 2026-12-08: "Hum Deck". -->
+    <string name="widget_description">Şu an çalan şarkı; oynat, duraklat, sonraki ve önceki düğmeleriyle.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">İptal</string>
+    <string name="action_done">Bitti</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_create">Oluştur</string>
+    <string name="action_rename">Yeniden adlandır</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_remove">Kaldır</string>
+    <string name="action_clear">Temizle</string>
+    <string name="action_undo">Geri al</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_back">Geri</string>
+    <string name="action_more_options">Diğer seçenekler</string>
+    <string name="action_play">Oynat</string>
+    <string name="action_pause">Duraklat</string>
+    <string name="action_next">Sonraki</string>
+    <string name="action_previous">Önceki</string>
+    <string name="action_shuffle">Karıştır</string>
+    <string name="action_play_all">Tümünü oynat</string>
+    <!-- A setting that's turned off -->
+    <string name="off">Kapalı</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">Bilinmeyen sanatçı</string>
+    <string name="unknown_album">Bilinmeyen albüm</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">Çeşitli sanatçılar</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="one">%1$s şarkı</item>
+        <item quantity="other">%1$s şarkı</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="one">%1$s çalma listesi</item>
+        <item quantity="other">%1$s çalma listesi</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="one">%1$s sanatçı</item>
+        <item quantity="other">%1$s sanatçı</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="one">%1$s albüm</item>
+        <item quantity="other">%1$s albüm</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%1$s klasör</item>
+        <item quantity="other">%1$s klasör</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="one">%1$s saniye</item>
+        <item quantity="other">%1$s saniye</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">Kitaplık</string>
+    <string name="tab_playlists">Çalma listeleri</string>
+    <string name="tab_artists">Sanatçı</string>
+    <string name="tab_albums">Albüm</string>
+    <string name="tab_folders">Klasör</string>
+    <string name="tab_favorites">Favori</string>
+    <string name="tab_queue">Sıra</string>
+    <string name="tab_search">Ara</string>
+    <string name="settings_title">Ayarlar</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">Son çalınanlar</string>
+    <string name="list_top">Top %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">Çalınan yer</string>
+    <string name="playing_from_album">Albümden çalınıyor</string>
+    <string name="playing_from_artist">Sanatçıdan çalınıyor</string>
+    <string name="playing_from_folder">Klasörden çalınıyor</string>
+    <string name="playing_from_playlist">Çalma listesinden çalınıyor</string>
+    <string name="playing_from_search">Aramadan çalınıyor</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">“%1$s”</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">Çalma listeleri</string>
+    <string name="auto_albums">Albümler</string>
+    <string name="auto_artists">Sanatçılar</string>
+    <string name="auto_songs">Şarkılar</string>
+    <string name="auto_favorites">Favoriler</string>
+    <string name="auto_recent">Son çalınanlar</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · karışık</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">Dil</string>
+    <string name="settings_language_system">Sistem varsayılanı</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">Son kullanılan</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">Eklenme tarihi</string>
+    <string name="sort_alphabetical">Alfabetik</string>
+    <string name="sort_duration">Süre</string>
+    <string name="sort_release_date">Çıkış tarihi</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">Sistem varsayılanı</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="mini_player_bar">Çubuk</string>
+    <string name="mini_player_card">Kart</string>
+    <string name="artwork_colors_player">Yalnızca oynatıcı</string>
+    <string name="artwork_colors_app">Tüm uygulama</string>
+    <string name="lock_screen_shuffle_close">Karıştır ve kapat</string>
+    <string name="lock_screen_repeat_close">Tekrarla ve kapat</string>
+    <string name="lock_screen_shuffle_repeat">Karıştır ve tekrarla</string>
+    <string name="levelling_track">Şarkı bazında</string>
+    <string name="levelling_album">Albüm bazında</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+<!-- Sidebar (drawer) -->
+<string name="drawer_report_issue">Sorun bildir</string>
+
+<!-- Top bar of the pages, and its ⋯ menu -->
+<string name="top_bar_open_menu">Menüyü aç</string>
+<!-- Menu item: switches the page to show items as a grid -->
+<string name="top_bar_grid_view">Izgara görünümü</string>
+<!-- Menu item: switches the page to show items as a list -->
+<string name="top_bar_list_view">Liste görünümü</string>
+<string name="top_bar_refresh">Yenile</string>
+<!-- Menu item: opens the sleep timer -->
+<string name="top_bar_sleep">Uyku</string>
+<!-- Sleep timer state: playback stops when the current song ends -->
+<string name="top_bar_sleep_end_of_song">Şarkı sonunda</string>
+<!-- Sleep timer state. %1$s: minutes until playback stops ("min" = minutes, short) -->
+<plurals name="top_bar_sleep_minutes_left">
+    <item quantity="one">%1$s dk kaldı</item>
+    <item quantity="other">%1$s dk kaldı</item>
+</plurals>
+
+<!-- Sort: the sheet's title and the menu item that opens it -->
+<string name="sort_title">Sırala</string>
+<!-- Sort direction, short (a small segmented button): ascending -->
+<string name="sort_ascending">Artan</string>
+<!-- Sort direction, short (a small segmented button): descending -->
+<string name="sort_descending">Azalan</string>
+
+<!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+<string name="dialog_name">Ad</string>
+
+<!-- Reordering a list's rows: TalkBack actions on a row -->
+<string name="reorder_move_up">Yukarı taşı</string>
+<string name="reorder_move_down">Aşağı taşı</string>
+<string name="reorder_move_to_top">En üste taşı</string>
+<string name="reorder_move_to_bottom">En alta taşı</string>
+
+<!-- Song lists and rows -->
+<string name="common_no_songs">Burada şarkı yok.</string>
+<!-- TalkBack: what a long press on a song row does -->
+<string name="common_song_options">Şarkı seçenekleri</string>
+<!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+<string name="common_options">Seçenekler</string>
+<!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+<string name="common_options_for">Seçenekler: %1$s</string>
+<!-- TalkBack: said of the row of the song loaded in the player -->
+<string name="common_now_playing">Şu an çalıyor</string>
+
+<!-- An album's or artist's page header -->
+<!-- TalkBack: what tapping the album's artist name does -->
+<string name="common_open_artist">Sanatçıyı aç</string>
+<!-- Total length of a list of songs shorter than one minute -->
+<string name="common_length_under_minute">bir dakikadan kısa</string>
+<!-- Total length of songs. %1$d: minutes ("min" = minutes, short) -->
+<string name="common_length_minutes">%1$d dk</string>
+<!-- Total length of songs. %1$d: hours, %2$d: minutes ("h" = hours, "min" = minutes, short) -->
+<string name="common_length_hours_minutes">%1$d sa %2$d dk</string>
+
+<!-- About Us (screen title and sidebar item) -->
+<string name="about_title">Hakkımızda</string>
+<string name="about_description">Telefonunuzdaki şarkılar için basit, çevrimdışı bir müzik çalar.</string>
+<!-- %1$s: the app's version, e.g. 1.2.0 -->
+<string name="about_version">Sürüm %1$s</string>
+<!-- Section heading over the developer's name and links -->
+<string name="about_developer">Geliştirici hakkında</string>
+<!-- Placeholder shown until the developer's real name is filled in -->
+<string name="about_developer_name">Geliştirici adı</string>
+<!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+<string name="about_link_coming_soon">Bağlantı yakında</string>
+
+<!-- Support Us (screen title and sidebar item) -->
+<string name="support_title">Bize destek olun</string>
+<!-- %1$s: the app's name -->
+<string name="support_intro">%1$s ücretsizdir; reklam ve izleme içermez. Beğendiyseniz devam etmesine yardımcı olabilirsiniz.</string>
+<!-- Section heading over the donation services -->
+<string name="support_donate">Bağış yap</string>
+<!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+<string name="support_one_time_by_card">Tek seferlik, kartla</string>
+<!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+<string name="support_one_time_or_monthly">Tek seferlik veya aylık</string>
+<!-- Under "PayPal": donate any amount -->
+<string name="support_any_amount">İstediğiniz tutar</string>
+<!-- Under "Patreon": a monthly donation -->
+<string name="support_monthly">Aylık</string>
+<string name="support_free_ways">Ücretsiz destek yolları</string>
+<!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+<string name="support_star_on_github">GitHub\'da yıldız verin</string>
+<!-- Link: rate the app in the Google Play store (keep the name Google Play) -->
+<string name="support_rate_on_google_play">Google Play\'de puan verin</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s kbps</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">Klasör ekle</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">Tema</string>
+    <string name="settings_start_screen_title">Başlangıç ekranı</string>
+    <string name="settings_navigation_title">Gezinme</string>
+    <string name="settings_navigation_summary">Alt çubuğu seçin ve sıralayın, başlık düğmesini belirleyin</string>
+    <string name="settings_mini_player_title">Mini oynatıcı stili</string>
+    <string name="settings_blur_title">Çubukların arkasını bulanıklaştır</string>
+    <string name="settings_blur_summary">Üst çubuk, alt çubuk ve mini oynatıcının arkasındaki sayfayı yumuşatır</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">Şu an kullanılamıyor (Android 12+, pil tasarrufunda kapalı)</string>
+    <string name="settings_artwork_colors_title">Kapak resminden renkler</string>
+    <string name="settings_bitrate_title">Şarkı listelerinde bit hızı</string>
+    <string name="settings_bitrate_summary">Her şarkının kbps değeri, süresinin altında</string>
+    <string name="settings_lock_screen_buttons_title">Kilit ekranı düğmeleri</string>
+    <string name="settings_skip_silence_title">Sessizliği atla</string>
+    <string name="settings_skip_silence_summary">Parçalar arasındaki uzun boşluklar gibi sessiz kısımları atlar</string>
+    <string name="settings_levelling_title">Ses seviyesi dengeleme</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · şarkıların ReplayGain etiketlerini kullanır</string>
+    <string name="settings_crossfade_title">Geçiş efekti</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · her şarkı biterken bir sonrakine yumuşakça geçer</string>
+    <string name="settings_seek_step_title">Atlama adımı</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · geri ve ileri atlama miktarı</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">Dahil et ve hariç tut</string>
+    <string name="settings_lock_hidden_title">Gizli şarkıları kilitle</string>
+    <string name="settings_lock_hidden_summary">Hariç tutulanları görmek veya değiştirmek, yedeklemek ya da geri yüklemek için ekran kilidini sor</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">Bu telefonda ekran kilidi gerekir</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_lyrics_folders_title">Şarkı sözü klasörleri</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_lyrics_folders_summary">.lrc dosyalarınızın bulunduğu klasörleri seçin</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">Yedekle</string>
+    <string name="settings_backup_summary">Çalma listelerini, favorileri, geçmişi ve ayarları bir dosyaya kaydeder</string>
+    <string name="settings_restore_title">Geri yükle</string>
+    <string name="settings_restore_summary">Bir yedeğin çalma listelerini, favorilerini ve geçmişini ekler, ayarlarını kullanır</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">Çubuk (altta boydan boya)</string>
+    <string name="settings_mini_player_card_choice">Kart (köşede, taşımak için sürükleyin)</string>
+    <string name="settings_artwork_colors_off_choice">Kapalı (temanızın renkleri)</string>
+    <string name="settings_artwork_colors_player_choice">Yalnızca oynatıcı (mini ve tam oynatıcı)</string>
+    <string name="settings_artwork_colors_app_choice">Tüm uygulama (her ekran)</string>
+
+    <!-- Settings: the Include & exclude row's summary, parts joined with " · ".
+         For AppShell's includeExcludeSummary (not wired yet). %1$s: a number -->
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">Kilitli</string>
+    <string name="include_locked_message">Hariç tutulanları görmek veya değiştirmek için ekran kilidinizle kilidi açın.</string>
+    <string name="include_unlock">Kilidi aç</string>
+    <string name="include_only_title">Yalnızca bu klasörler</string>
+    <string name="include_only_caption">Yalnızca bu klasörlerin ve alt klasörlerinin içindeki şarkıları göster.</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">Tüm klasörler</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">Hariç tut</string>
+    <string name="include_exclude_caption">Hiçbir listede yer almaz. Bir klasörün alt klasörleri de hariç tutulur.</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">Yok</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">Kaldır: %1$s</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">Yalnızca bir klasörü göster</string>
+    <string name="include_pick_exclude">Bir klasörü hariç tut</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">Bir üst klasör</string>
+    <string name="include_no_folders">Bu cihazda ses içeren klasör yok.</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">İçinde klasör yok</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">“%1$s” klasörünü seç</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">Şarkı süresi</string>
+    <string name="include_length_message">Bu aralığın dışındaki sesler listelenmez.</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">En kısa</string>
+    <string name="include_longest">En uzun</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">Sınırsız</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d sn</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="one">%1$s saat</item>
+        <item quantity="other">%1$s saat</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">Her uzunluk</string>
+    <string name="include_length_at_least">En az %1$s</string>
+    <string name="include_length_up_to">En fazla %1$s</string>
+    <string name="include_length_range">%1$s ile %2$s arası</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">Sıfırla</string>
+    <string name="navigation_bottom_bar">Alt çubuk</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">Yeniden sıralamak için basılı tutup yana sürükleyin. × kaldırır.</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">Yeniden sıralamak için basılı tutup yana sürükleyin. En az %1$d öğe gerekir.</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">Diğer</string>
+    <string name="navigation_more_hint">Eklemek için dokunun. Çubukta olmayan her şey kenar çubuğundadır.</string>
+    <string name="navigation_more_hint_full">Çubuk dolu: başka bir öğe eklemek için birini kaldırın. Çubukta olmayan her şey kenar çubuğundadır.</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">Başlık düğmesi</string>
+    <string name="navigation_header_hint">Değiştirmek için düğmeye dokunun.</string>
+    <string name="navigation_style">Stil</string>
+    <string name="navigation_compact_bar_title">Kompakt çubuk</string>
+    <string name="navigation_compact_bar_summary">Yalnızca açık sayfa, simgesinin yanında adını gösterir. Çubuk daha az yer kaplar. Büyük metinde her zaman kullanılır.</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s, alt çubukta %2$d. sıra, toplam %3$d</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">Sola taşı</string>
+    <string name="navigation_move_right">Sağa taşı</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">Kaldır: %1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">Başlık düğmesi: %1$s. Değiştir</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">Şarkıyla aynı ada sahip bir .lrc dosyasındaki sözler, bu klasörlerden birinde (veya içlerindeki bir klasörde) bulunuyorsa oynatıcıda gösterilir.</string>
+    <string name="lyrics_folders_refused">Android bu klasöre kalıcı erişime izin vermedi. Başka bir klasör deneyin.</string>
+    <string name="lyrics_folders_empty">Henüz klasör yok.</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="lyrics_folders_remove">Kaldır: %1$s</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="lyrics_folders_sd_card">SD kart (%1$s)</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="lyrics_folders_internal_storage">Dahili depolama</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">Yedek kaydedildi.</string>
+    <string name="backup_save_failed">Yedek kaydedilemedi.</string>
+    <string name="backup_read_failed">Bu dosya okunamadı.</string>
+    <string name="backup_restore_failed">Yedek geri yüklenemedi.</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">Bu dosya bir %1$s yedeği değil.</string>
+    <string name="backup_too_new">Bu yedek, %1$s uygulamasının daha yeni bir sürümünden. Geri yüklemek için uygulamayı güncelleyin.</string>
+    <string name="backup_restored">Yedek geri yüklendi.</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="one">Yedek geri yüklendi. İçindeki şarkılardan %1$s tanesi bu telefonda yok.</item>
+        <item quantity="other">Yedek geri yüklendi. İçindeki şarkılardan %1$s tanesi bu telefonda yok.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">Gizli şarkıların kilidini aç</string>
+    <string name="lock_prompt_subtitle">Telefonunuzun ekran kilidini kullanın</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">%1$s uygulamasının, bu cihazdaki müzikleri gösterip çalabilmesi için erişime ihtiyacı var.</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">Erişim kapatıldı. İzinler → Müzik ve ses bölümünden izin verin.</string>
+    <string name="permission_open_settings">Ayarları aç</string>
+    <string name="permission_allow">Erişime izin ver</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+<!-- Full player and mini player -->
+<!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+<string name="player_close">Oynatıcıyı kapat</string>
+<!-- Accessibility: what tapping the "Playing from …" title does -->
+<string name="player_go_to_list">Listeye git</string>
+<!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+<string name="player_queue">Sıra</string>
+<!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+<string name="player_position">%1$s / %2$s</string>
+<!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+<string name="player_position_spoken">%2$s şarkıdan %1$s.</string>
+<string name="player_clear_queue">Sırayı temizle</string>
+<!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+<string name="player_repeat">Tekrarla</string>
+<string name="player_repeat_one">Birini tekrarla</string>
+<string name="player_repeat_all">Tümünü tekrarla</string>
+<!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+<string name="player_speed">Oynatma hızı %1$s</string>
+<!-- The speed menu's normal speed. %1$s: "1×" -->
+<string name="player_speed_normal">%1$s (Normal)</string>
+<!-- Accessibility: the check mark beside the speed in use -->
+<string name="player_speed_current">Geçerli</string>
+<!-- Accessibility: the position slider's name -->
+<string name="player_seek">Konum</string>
+<!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+<string name="player_seek_state">%1$s, toplam %2$s</string>
+<!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+<plurals name="player_seek_back">
+    <item quantity="one">%1$s saniye geri</item>
+    <item quantity="other">%1$s saniye geri</item>
+</plurals>
+<plurals name="player_seek_forward">
+    <item quantity="one">%1$s saniye ileri</item>
+    <item quantity="other">%1$s saniye ileri</item>
+</plurals>
+<!-- Accessibility: what tapping the mini player does -->
+<string name="mini_player_open">Oynatıcıyı aç</string>
+<!-- Accessibility actions: move the mini player card to a corner of the screen -->
+<string name="mini_player_move_top_left">Sol üste taşı</string>
+<string name="mini_player_move_top_right">Sağ üste taşı</string>
+<string name="mini_player_move_bottom_left">Sol alta taşı</string>
+<string name="mini_player_move_bottom_right">Sağ alta taşı</string>
+
+<!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+<string name="lyrics_title">Şarkı sözleri</string>
+
+<!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+<string name="playback_shuffle_turn_on">Karıştırmayı aç</string>
+<string name="playback_shuffle_turn_off">Karıştırmayı kapat</string>
+<string name="playback_repeat_this_song">Bu şarkıyı tekrarla</string>
+<string name="playback_repeat_turn_off">Tekrarlamayı kapat</string>
+
+<!-- Playback errors -->
+<string name="playback_error">Bu şarkı çalınamadı.</string>
+<string name="playback_error_skipped">Bu şarkı çalınamadı. Atlandı.</string>
+<!-- %1$s: the song's title -->
+<string name="playback_error_named">“%1$s” çalınamadı.</string>
+<!-- %1$s: the song's title -->
+<string name="playback_error_named_skipped">“%1$s” çalınamadı. Atlandı.</string>
+<!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+<string name="playback_not_in_library">Bu artık kitaplığınızda yok</string>
+<!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+<string name="playback_no_match">Kitaplığınızda “%1$s” ile eşleşen bir şey yok</string>
+
+<!-- Equalizer -->
+<string name="eq_title">Ekolayzır</string>
+<!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+<string name="eq_tuning_for">Ayarlanan çıkış: %1$s</string>
+<string name="eq_own_settings">Her çıkış kendi ayarlarını korur ve otomatik olarak geçiş yapar.</string>
+<string name="eq_speaker_settings">Burada bir şeyi değiştirene kadar telefon hoparlörünün ayarları kullanılır.</string>
+<!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+<string name="eq_preset_button">Hazır ayar: %1$s</string>
+<!-- The sliders match no preset -->
+<string name="eq_preset_custom">Özel</string>
+<!-- Sets every slider back to 0 (the Flat preset) -->
+<string name="eq_reset">Sıfırla</string>
+<!-- The overall volume slider before the bands -->
+<string name="eq_preamp">Ön yükseltici</string>
+<string name="eq_turn_on_hint">Sesi değiştirmek için ekolayzırı açın.</string>
+<!-- A band's frequency. %1$d: the number -->
+<string name="eq_frequency_hz">%1$d Hz</string>
+<string name="eq_frequency_khz">%1$d kHz</string>
+<!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+<string name="eq_gain_db">%1$s dB</string>
+<string name="eq_presets_title">Hazır ayarlar</string>
+<string name="eq_save_current">Geçerli ayarı hazır ayar olarak kaydet</string>
+<!-- Under the preset in use -->
+<string name="eq_preset_current">Geçerli</string>
+<string name="eq_save_preset_title">Hazır ayarı kaydet</string>
+<string name="eq_rename_preset_title">Hazır ayarı yeniden adlandır</string>
+<!-- %1$s: the preset's name -->
+<string name="eq_delete_preset_title">“%1$s” silinsin mi?</string>
+<string name="eq_delete_preset_text">Hazır ayar silinir. Geçerli ekolayzır ayarlarınız değişmez.</string>
+<!-- Accessibility: the ⋮ button on a user's preset -->
+<string name="eq_preset_options">Hazır ayar seçenekleri</string>
+<!-- The built-in presets' names -->
+<string name="eq_preset_flat">Düz</string>
+<string name="eq_preset_bass_boost">Bas güçlendirme</string>
+<string name="eq_preset_treble_boost">Tiz güçlendirme</string>
+<string name="eq_preset_vocal">Vokal</string>
+<string name="eq_preset_rock">Rock</string>
+<string name="eq_preset_pop">Pop</string>
+<string name="eq_preset_jazz">Caz</string>
+<string name="eq_preset_classical">Klasik</string>
+<string name="eq_preset_electronic">Elektronik</string>
+<string name="eq_preset_acoustic">Akustik</string>
+
+<!-- Audio outputs, where a device has no name of its own -->
+<string name="output_phone_speaker">Telefon hoparlörü</string>
+<string name="output_bluetooth_device">Bluetooth cihazı</string>
+<string name="output_usb_audio">USB ses</string>
+<string name="output_wired_headphones">Kablolu kulaklık</string>
+<string name="output_hdmi">HDMI</string>
+
+<!-- Sleep timer -->
+<string name="sleep_title">Uyku zamanlayıcısı</string>
+<!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+<string name="sleep_now">Şu an: %1$s</string>
+<!-- A choice: stop after this many minutes. %1$s: the number -->
+<plurals name="sleep_minutes">
+    <item quantity="one">%1$s dakika</item>
+    <item quantity="other">%1$s dakika</item>
+</plurals>
+<string name="sleep_end_of_current_song">Geçerli şarkının sonunda</string>
+<!-- The field for a number of minutes of your own -->
+<string name="sleep_minutes_field">Dakika</string>
+<!-- Starts the timer with the minutes typed -->
+<string name="sleep_start">Başlat</string>
+<string name="sleep_turn_off">Zamanlayıcıyı kapat</string>
+
+<!-- Home screen widget -->
+<string name="widget_nothing_playing">Çalan bir şey yok</string>
+<!-- %1$s: the app's name -->
+<string name="widget_tap_to_open">%1$s uygulamasını açmak için dokunun</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">Müzik kitaplığı okunamadı.</string>
+    <string name="shell_library_up_to_date">Kitaplık güncel.</string>
+    <string name="shell_library_updated">Kitaplık güncellendi.</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">Oynatıcı kapatılsın mı?</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">Bu işlem çalmayı durdurur ve sırayı (%1$s) temizler.</string>
+
+    <string name="folder_show_only">Yalnızca bu klasörü göster</string>
+    <string name="folder_exclude">Klasörü hariç tut</string>
+    <string name="folder_showing_only">Yalnızca “%1$s” gösteriliyor.</string>
+    <string name="folder_excluded">“%1$s” hariç tutuldu.</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">Tüm klasörler</string>
+    <plurals name="folder_summary_only">
+        <item quantity="one">Yalnızca %1$s klasör</item>
+        <item quantity="other">Yalnızca %1$s klasör</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="one">%1$s klasör hariç tutuldu</item>
+        <item quantity="other">%1$s klasör hariç tutuldu</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">Bu cihazda müzik bulunamadı.</string>
+    <string name="library_favorites_empty">Favori olarak işaretlediğiniz şarkılar burada görünür.</string>
+    <string name="library_recent_empty">Çaldığınız şarkılar burada görünür.</string>
+    <string name="library_top_empty">En çok çaldığınız şarkılar burada görünür.</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">Son çalınanlar</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">En çok çaldıklarınız</string>
+    <string name="playlist_your_playlists">Çalma listeleriniz</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">İçe aktar</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">Yeni çalma listesi</string>
+    <string name="playlist_list_empty">Burada bir çalma listesi oluşturun veya herhangi bir şarkıda ⋯ simgesine dokunup Çalma listesine ekle\'yi seçin.</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">Çalma listesi seçenekleri</string>
+    <string name="playlist_change_cover">Kapağı değiştir</string>
+    <string name="playlist_remove_cover">Kapağı kaldır</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">Dışa aktar</string>
+    <string name="playlist_delete">Çalma listesini sil</string>
+    <string name="playlist_empty">Bu çalma listesi boş. Herhangi bir şarkıda ⋯ simgesine dokunup Çalma listesine ekle\'yi seçin.</string>
+    <string name="playlist_cover_failed">Bu resim kullanılamadı.</string>
+    <string name="playlist_rename_title">Çalma listesini yeniden adlandır</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">“%1$s” silinsin mi?</string>
+    <string name="playlist_delete_text">Çalma listesi silinir. Şarkılar cihazınızda ve kitaplığınızda kalır.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">Çalma listesi dışa aktarıldı.</string>
+    <string name="playlist_export_failed">Çalma listesi kaydedilemedi.</string>
+    <string name="playlist_import_failed">Çalma listesi içe aktarılamadı.</string>
+    <string name="playlist_file_not_playlist">Bu dosya bir çalma listesi değil.</string>
+    <string name="playlist_import_none_found">Bu çalma listesindeki şarkıların hiçbiri bu telefonda yok.</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="one">%1$s şarkı içe aktarıldı.</item>
+        <item quantity="other">%1$s şarkının tümü içe aktarıldı.</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows). With one song listed it's all or none, so English never shows "one" here. -->
+    <plurals name="playlist_imported_some">
+        <item quantity="one">%2$s şarkıdan %1$s tanesi içe aktarıldı; diğerleri bu telefonda yok.</item>
+        <item quantity="other">%2$s şarkıdan %1$s tanesi içe aktarıldı; diğerleri bu telefonda yok.</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">İçe aktarılan çalma listesi</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">Bağlanıyor…</string>
+    <string name="queue_empty">Sırada bir şey yok. Herhangi bir şarkıda Sıradaki olarak çal veya Sıraya ekle\'yi kullanın.</string>
+    <string name="queue_shuffled_note">Karışık çalma sırası gösteriliyor. Yeniden sıralamak için karıştırmayı kapatın.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Şarkılar, albümler, sanatçılar</string>
+    <string name="search_clear">Aramayı temizle</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">“%1$s” için sonuç yok.</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">Sanatçılar</string>
+    <string name="search_albums">Albümler</string>
+    <string name="search_songs">Şarkılar</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">Sıradaki olarak çal</string>
+    <string name="song_add_to_queue">Sıraya ekle</string>
+    <string name="song_add_favorite">Favorilere ekle</string>
+    <string name="song_remove_favorite">Favorilerden kaldır</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">Çalma listesine ekle</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">“%1$s” listesinden kaldır</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">Yeniden dahil et</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">Hariç tut</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">Ayrıntılar</string>
+    <string name="song_delete_from_device">Cihazdan sil</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">Sıradaki olarak çalınacak</string>
+    <string name="song_added_to_queue">Sıraya eklendi</string>
+    <string name="song_added_favorite">Favorilere eklendi</string>
+    <string name="song_removed_favorite">Favorilerden kaldırıldı</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">“%1$s” listesine eklendi</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">“%1$s” listesinden kaldırıldı</string>
+    <string name="song_excluded">Hariç tutuldu. Ayarlar → Dahil et ve hariç tut bölümünde bulabilirsiniz.</string>
+    <string name="song_unexcluded">Kitaplığınıza geri eklendi</string>
+    <string name="song_location_copied">Konum kopyalandı</string>
+    <string name="song_trashed">Çöp kutusuna taşındı</string>
+    <string name="song_deleted">Silindi</string>
+    <string name="song_delete_failed">Bu şarkı silinemedi.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">Başlık</string>
+    <string name="song_detail_artist">Sanatçı</string>
+    <string name="song_detail_album">Albüm</string>
+    <string name="song_detail_year">Yıl</string>
+    <string name="song_detail_track">Parça</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">Süre</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">Boyut</string>
+    <string name="song_detail_format">Biçim</string>
+    <string name="song_detail_bitrate">Bit hızı</string>
+    <string name="song_detail_sample_rate">Örnekleme hızı</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">Eklenme</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">Konum</string>
+    <string name="song_copy_location">Konumu kopyala</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">Disk %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s kHz</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">Bu şarkı silinsin mi?</string>
+    <string name="song_delete_text">“%1$s” cihazınızdan silinecek. Bu işlem geri alınamaz.</string>
+</resources>

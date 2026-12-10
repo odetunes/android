@@ -1,6 +1,7 @@
 package com.example.audioplay.data
 
 import android.media.AudioDeviceInfo
+import com.example.audioplay.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -20,7 +21,7 @@ class AudioOutputsTest {
     @Test
     fun `bluetooth wins, keyed by its name`() {
         val out = pick(speaker, AudioDeviceInfo.TYPE_WIRED_HEADPHONES to "", AudioDeviceInfo.TYPE_BLUETOOTH_A2DP to "WH-1000XM4")
-        assertEquals(AudioOutput("bt:WH-1000XM4", "WH-1000XM4"), out)
+        assertEquals(AudioOutput("bt:WH-1000XM4", UiText.Plain("WH-1000XM4")), out)
     }
 
     @Test
@@ -40,12 +41,12 @@ class AudioOutputsTest {
 
     @Test
     fun `a nameless bluetooth device still gets a label`() {
-        assertEquals("Bluetooth device", pick(AudioDeviceInfo.TYPE_BLE_HEADSET to " ")?.name)
+        assertEquals(UiText.Res(R.string.output_bluetooth_device), pick(AudioDeviceInfo.TYPE_BLE_HEADSET to " ")?.name)
     }
 
     @Test
     fun `an output is found among the connected devices by its key`() {
-        val buds = AudioOutput("bt:Buds", "Buds")
+        val buds = AudioOutput("bt:Buds", UiText.Plain("Buds"))
         val devices = listOf(OutputDevice(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "Buds"), OutputDevice(speaker.first, speaker.second))
         assertEquals(true, AudioOutputs.isAmong(buds, devices))
         assertEquals(false, AudioOutputs.isAmong(buds, devices.drop(1)))

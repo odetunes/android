@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.example.audioplay.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,10 +17,11 @@ import kotlinx.coroutines.flow.asStateFlow
  * Where sound is going: the phone speaker, wired headphones, a USB DAC or a
  * Bluetooth device. [key] identifies it across connections (Bluetooth and
  * USB devices by name: two devices with the same name share settings).
+ * [name]: the device's own name, else the app's word for its kind.
  */
-data class AudioOutput(val key: String, val name: String) {
+data class AudioOutput(val key: String, val name: UiText) {
     companion object {
-        val SPEAKER = AudioOutput("speaker", "Phone speaker")
+        val SPEAKER = AudioOutput("speaker", UiText.Res(R.string.output_phone_speaker))
     }
 }
 
@@ -91,6 +93,9 @@ class AudioOutputs(context: Context) {
         fun isAmong(output: AudioOutput, devices: List<OutputDevice>): Boolean =
             devices.any { it.toOutput()?.second == output }
 
+        /** The device's own name, else [kind] (the app's word for it). */
+        private fun named(label: String?, kind: Int): UiText = label?.let { UiText.Plain(it) } ?: UiText.Res(kind)
+
         /** (preference rank, output); null for devices music doesn't play through. */
         private fun OutputDevice.toOutput(): Pair<Int, AudioOutput>? {
             val label = name.ifBlank { null }
@@ -101,23 +106,23 @@ class AudioOutputs(context: Context) {
                 AudioDeviceInfo.TYPE_BLE_BROADCAST,
                 AudioDeviceInfo.TYPE_HEARING_AID,
                 AudioDeviceInfo.TYPE_BLE_HEARING_AID,
-                -> 0 to AudioOutput("bt:${label ?: "unknown"}", label ?: "Bluetooth device")
+                -> 0 to AudioOutput("bt:${label ?: "unknown"}", named(label, R.string.output_bluetooth_device))
 
                 AudioDeviceInfo.TYPE_USB_HEADSET,
                 AudioDeviceInfo.TYPE_USB_DEVICE,
                 AudioDeviceInfo.TYPE_USB_ACCESSORY,
-                -> 1 to AudioOutput("usb:${label ?: "unknown"}", label ?: "USB audio")
+                -> 1 to AudioOutput("usb:${label ?: "unknown"}", named(label, R.string.output_usb_audio))
 
                 AudioDeviceInfo.TYPE_WIRED_HEADSET,
                 AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
                 AudioDeviceInfo.TYPE_LINE_ANALOG,
                 AudioDeviceInfo.TYPE_AUX_LINE,
-                -> 2 to AudioOutput("wired", "Wired headphones")
+                -> 2 to AudioOutput("wired", UiText.Res(R.string.output_wired_headphones))
 
                 AudioDeviceInfo.TYPE_HDMI,
                 AudioDeviceInfo.TYPE_HDMI_ARC,
                 AudioDeviceInfo.TYPE_HDMI_EARC,
-                -> 3 to AudioOutput("hdmi", "HDMI")
+                -> 3 to AudioOutput("hdmi", UiText.Res(R.string.output_hdmi))
 
                 AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
                 AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE,

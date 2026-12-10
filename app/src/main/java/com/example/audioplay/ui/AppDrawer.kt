@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.ui.navigation.Tab
+import com.example.audioplay.ui.navigation.label
 
 /** How much of the app stays visible beside the open sidebar (Material: 56dp). */
 private val VISIBLE_APP_STRIP = 56.dp
@@ -77,13 +78,14 @@ fun AppDrawer(
                 pages.forEach { page -> DrawerItem(page.label, page.icon) { onPage(page) } }
                 HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
             }
-            DrawerItem("Equalizer", R.drawable.ic_equalizer, onEqualizer)
-            if (onSettings != null) DrawerItem("Settings", R.drawable.ic_settings, onSettings)
+            DrawerItem(stringResource(R.string.eq_title), R.drawable.ic_equalizer, onEqualizer)
+            if (onSettings != null) DrawerItem(stringResource(R.string.settings_title), R.drawable.ic_settings, onSettings)
             HorizontalDivider(Modifier.padding(horizontal = 28.dp, vertical = 8.dp))
-            DrawerItem("About Us", R.drawable.ic_info, onAbout)
-            DrawerItem("Support Us", R.drawable.ic_volunteer_activism, onSupport)
-            if (onReportIssue != null) DrawerItem("Report Issue", R.drawable.ic_bug_report, onReportIssue)
-            else DisabledDrawerItem("Report Issue", R.drawable.ic_bug_report)
+            DrawerItem(stringResource(R.string.about_title), R.drawable.ic_info, onAbout)
+            DrawerItem(stringResource(R.string.support_title), R.drawable.ic_volunteer_activism, onSupport)
+            val reportIssue = stringResource(R.string.drawer_report_issue)
+            if (onReportIssue != null) DrawerItem(reportIssue, R.drawable.ic_bug_report, onReportIssue)
+            else DisabledDrawerItem(reportIssue, R.drawable.ic_bug_report)
         }
     }
 }

@@ -10,10 +10,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import com.example.audioplay.R
 import com.example.audioplay.data.Backup
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.data.TextFiles
+import com.example.audioplay.data.UiText
+import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.NavLayout
 import com.example.audioplay.ui.navigation.NavLayoutStore
@@ -47,6 +51,7 @@ fun rememberBackupFiles(
     tell: (String) -> Unit,
 ): BackupFiles {
     val context = LocalContext.current
+    val res = LocalResources.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
     val currentTell by rememberUpdatedState(tell)
@@ -71,7 +76,7 @@ fun rememberBackupFiles(
             } catch (_: Exception) {
                 false
             }
-            currentTell(if (saved) "Backup saved." else "Couldn't save the backup.")
+            currentTell(res.getString(if (saved) R.string.backup_saved else R.string.backup_save_failed))
         }
     }
 
@@ -87,7 +92,7 @@ fun rememberBackupFiles(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                currentTell("Couldn't read this file.")
+                currentTell(res.getString(R.string.backup_read_failed))
                 return@launch
             }
             val result = try {
@@ -95,14 +100,14 @@ fun rememberBackupFiles(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                currentTell("Couldn't restore the backup.")
+                currentTell(res.getString(R.string.backup_restore_failed))
                 return@launch
             }
             when (result) {
-                RestoreResult.NotABackup -> currentTell("This file isn't an Ode Tunes backup.")
-                RestoreResult.TooNew -> currentTell("This backup is from a newer Ode Tunes. Update the app to restore it.")
+                RestoreResult.NotABackup -> currentTell(res.getString(R.string.backup_not_a_backup, res.getString(R.string.app_name)))
+                RestoreResult.TooNew -> currentTell(res.getString(R.string.backup_too_new, res.getString(R.string.app_name)))
                 is RestoreResult.Done -> {
-                    currentTell(restoredMessage(result.missingSongs))
+                    currentTell(restoredMessage(result.missingSongs).resolve(res))
                     // The start screen and theme live outside the database.
                     result.ui.startScreen?.let { saved ->
                         val tab = Tab.entries.firstOrNull { it.name == saved }
@@ -132,11 +137,9 @@ fun rememberBackupFiles(
     }
 }
 
-internal fun restoredMessage(missingSongs: Int): String = when (missingSongs) {
-    0 -> "Backup restored."
-    1 -> "Backup restored. 1 of its songs isn't on this phone."
-    else -> "Backup restored. $missingSongs of its songs aren't on this phone."
-}
+internal fun restoredMessage(missingSongs: Int): UiText =
+    if (missingSongs == 0) UiText.Res(R.string.backup_restored)
+    else UiText.Count(R.plurals.backup_restored_missing, missingSongs)
 
 private const val JSON_TYPE = "application/json"
 

@@ -1,11 +1,12 @@
 package com.example.audioplay.ui
 
+import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -50,7 +51,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -60,14 +63,14 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.example.audioplay.R
 import com.example.audioplay.data.ArtworkColors
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
 import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.Song
-import com.example.audioplay.data.UNKNOWN_ALBUM
-import com.example.audioplay.data.UNKNOWN_ARTIST
+import com.example.audioplay.data.UiText
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.SleepState
 import com.example.audioplay.playback.playAll
@@ -92,6 +95,7 @@ import com.example.audioplay.ui.common.PageCover
 import com.example.audioplay.ui.common.Reveal
 import com.example.audioplay.ui.common.RevealRequest
 import com.example.audioplay.ui.common.SleepDialog
+import com.example.audioplay.ui.common.count
 import com.example.audioplay.ui.common.rememberBarBlurStyle
 import com.example.audioplay.ui.common.rememberHidingLock
 import com.example.audioplay.ui.common.rememberSystemBlurEnabled
@@ -175,6 +179,8 @@ fun AppShell() {
     val lyrics: LyricsViewModel = viewModel(factory = LyricsViewModel.Factory)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    // Messages are shown from callbacks: their texts are looked up there.
+    val res = LocalResources.current
     // The player's own messages (a song it couldn't play and skipped).
     val connection = rememberPlaybackConnection(onMessage = { scope.tell(snackbar, it) })
     val libraryState by library.state.collectAsStateWithLifecycle()
@@ -332,7 +338,7 @@ fun AppShell() {
     val playlistNames = remember(allPlaylists) { allPlaylists.orEmpty().associate { it.playlist.id to it.playlist.name } }
     val librarySongs = (libraryState as? LibraryState.Ready)?.songs
     val playingFrom = remember(playSource, librarySongs, playlistNames) {
-        playSource?.playingFrom(librarySongs.orEmpty(), playlistNames, "Top ${PlaylistsViewModel.TOP_N}")
+        playSource?.playingFrom(librarySongs.orEmpty(), playlistNames, UiText.Res(R.string.list_top, listOf(PlaylistsViewModel.TOP_N)))
     }
     // The player steps down and the list opens (on top, unless it's already
     // the page there), scrolled to the song, which flashes (see Reveal).
@@ -357,11 +363,13 @@ fun AppShell() {
                 refreshing = false
             }
             snackbar.showSnackbar(
-                when (changed) {
-                    null -> "Couldn't read the music library."
-                    0 -> "Library is up to date."
-                    else -> "Library updated."
-                },
+                res.getString(
+                    when (changed) {
+                        null -> R.string.shell_library_read_failed
+                        0 -> R.string.shell_library_up_to_date
+                        else -> R.string.shell_library_updated
+                    },
+                ),
             )
         }
     }
@@ -556,9 +564,10 @@ fun AppShell() {
                                                 scope.tell(
                                                     snackbar,
                                                     when (action) {
-                                                        FolderAction.SHOW_ONLY -> "Showing only “${folder.name}”."
-                                                        FolderAction.EXCLUDE -> "“${folder.name}” excluded."
+                                                        FolderAction.SHOW_ONLY -> res.getString(R.string.folder_showing_only, folder.name)
+                                                        FolderAction.EXCLUDE -> res.getString(R.string.folder_excluded, folder.name)
                                                     },
+                                                    res.getString(R.string.action_undo),
                                                 ) { library.restoreFolderRules(before) }
                                             }
                                         },
@@ -603,7 +612,7 @@ fun AppShell() {
                                     }
                                     entry<ArtistRoute> { route ->
                                         SongsScreen(
-                                            title = route.name ?: UNKNOWN_ARTIST,
+                                            title = route.name ?: stringResource(R.string.unknown_artist),
                                             songs = remember(route) { library.artistSongs(route.name) },
                                             onBack = ::back,
                                             onPlay = playFrom(PlaySource.Artist(route.name)),
@@ -611,12 +620,12 @@ fun AppShell() {
                                             source = PlaySource.Artist(route.name),
                                             onOptions = openOptions,
                                             refresh = refresh,
-                                            header = { ArtistHeader(route.name ?: UNKNOWN_ARTIST, it) },
+                                            header = { ArtistHeader(route.name ?: stringResource(R.string.unknown_artist), it) },
                                         )
                                     }
                                     entry<AlbumRoute> { route ->
                                         SongsScreen(
-                                            title = route.title ?: UNKNOWN_ALBUM,
+                                            title = route.title ?: stringResource(R.string.unknown_album),
                                             songs = remember(route) { library.albumSongs(route.albumId) },
                                             onBack = ::back,
                                             onPlay = playFrom(PlaySource.Album(route.albumId, route.title)),
@@ -625,7 +634,7 @@ fun AppShell() {
                                             onOptions = openOptions,
                                             refresh = refresh,
                                             header = { songs ->
-                                                AlbumHeader(route.title ?: UNKNOWN_ALBUM, songs, onArtist = { open(ArtistRoute(it)) })
+                                                AlbumHeader(route.title ?: stringResource(R.string.unknown_album), songs, onArtist = { open(ArtistRoute(it)) })
                                             },
                                         )
                                     }
@@ -644,7 +653,7 @@ fun AppShell() {
                                     }
                                     entry<FavoritesRoute> {
                                         SongsScreen(
-                                            title = "Favorite",
+                                            title = stringResource(R.string.tab_favorites),
                                             songs = remember { playlists.favorites.filterNotNull() },
                                             onBack = ::back,
                                             onPlay = playFrom(PlaySource.Favorites),
@@ -652,12 +661,12 @@ fun AppShell() {
                                             source = PlaySource.Favorites,
                                             onOptions = openOptions,
                                             refresh = refresh,
-                                            empty = "Songs you mark as favorite will show here.",
+                                            empty = stringResource(R.string.library_favorites_empty),
                                         )
                                     }
                                     entry<RecentRoute> {
                                         SongsScreen(
-                                            title = "Recent",
+                                            title = stringResource(R.string.list_recent),
                                             songs = remember { playlists.recent() },
                                             onBack = ::back,
                                             onPlay = playFrom(PlaySource.Recent),
@@ -665,12 +674,12 @@ fun AppShell() {
                                             source = PlaySource.Recent,
                                             onOptions = openOptions,
                                             refresh = refresh,
-                                            empty = "Songs you play will show here.",
+                                            empty = stringResource(R.string.library_recent_empty),
                                         )
                                     }
                                     entry<TopRoute> {
                                         SongsScreen(
-                                            title = "Top ${PlaylistsViewModel.TOP_N}",
+                                            title = stringResource(R.string.list_top, PlaylistsViewModel.TOP_N),
                                             songs = remember { playlists.top() },
                                             onBack = ::back,
                                             onPlay = playFrom(PlaySource.Top),
@@ -678,7 +687,7 @@ fun AppShell() {
                                             source = PlaySource.Top,
                                             onOptions = openOptions,
                                             refresh = refresh,
-                                            empty = "Your most played songs will show here.",
+                                            empty = stringResource(R.string.library_top_empty),
                                         )
                                     }
                                     entry<PlaylistRoute> { route ->
@@ -758,7 +767,7 @@ fun AppShell() {
                                             onIncludeExclude = { hidingLock.guard { open(IncludeExcludeRoute) } },
                                             lockHiding = lockHiding,
                                             onLockHiding = library::setLockHiding,
-                                            includeExcludeSummary = includeExcludeSummary(rules, lengthLimit),
+                                            includeExcludeSummary = includeExcludeSummary(res, rules, lengthLimit),
                                             // A backup lists what's excluded; a restore can bring it back.
                                             onBackup = { hidingLock.guard(backupFiles.backup) },
                                             onRestore = { hidingLock.guard(backupFiles.restore) },
@@ -869,16 +878,16 @@ fun AppShell() {
             // Kept or cancelled: the mini player slides back up (see miniShown).
             val keep = { closeConfirmOpen = false }
             AppDialog(
-                title = "Close the player?",
+                title = stringResource(R.string.shell_close_player_title),
                 onDismissRequest = { keep() },
-                text = { Text("This stops playback and clears the queue (${songCount(player?.mediaItemCount ?: 0)}).") },
+                text = { Text(stringResource(R.string.shell_close_player_text, res.songCount(player?.mediaItemCount ?: 0))) },
                 confirmButton = {
                     TextButton(onClick = {
                         closeConfirmOpen = false
                         closePlayer()
-                    }) { Text("Close") }
+                    }) { Text(stringResource(R.string.action_close)) }
                 },
-                dismissButton = { TextButton(onClick = { keep() }) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = { keep() }) { Text(stringResource(R.string.action_cancel)) } },
             )
         }
     }
@@ -891,12 +900,12 @@ fun AppShell() {
 }
 
 /** "All folders", "2 folders only · 1 folder excluded · shorter than 30 s skipped". */
-private fun includeExcludeSummary(rules: List<FolderRule>, lengthLimit: LengthLimit): String {
+private fun includeExcludeSummary(res: Resources, rules: List<FolderRule>, lengthLimit: LengthLimit): String {
     val includes = rules.count { it.include }
     val excludes = rules.size - includes
     return listOfNotNull(
-        if (includes == 0) "All folders" else if (includes == 1) "1 folder only" else "$includes folders only",
-        if (excludes > 0) (if (excludes == 1) "1 folder excluded" else "$excludes folders excluded") else null,
+        if (includes == 0) res.getString(R.string.folder_summary_all) else res.count(R.plurals.folder_summary_only, includes),
+        if (excludes > 0) res.count(R.plurals.folder_summary_excluded, excludes) else null,
         // Only when limited: "30 s to 20 min", "At least 30 s"...
         if (lengthLimit != LengthLimit()) lengthLimitLabel(lengthLimit) else null,
     ).joinToString(" · ")

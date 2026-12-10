@@ -1,11 +1,7 @@
 package com.example.audioplay.ui.settings
 
-import com.example.audioplay.data.ArtworkColors
-import com.example.audioplay.data.BITRATE_AVAILABLE
-import com.example.audioplay.data.MiniPlayerStyle
-import com.example.audioplay.ui.common.ChoiceDialog
-import com.example.audioplay.ui.common.LocalHidingLock
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -13,20 +9,30 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.example.audioplay.ui.navigation.Tab
-import com.example.audioplay.data.LockScreenButtons
-import com.example.audioplay.data.SeekStep
-import com.example.audioplay.data.VolumeLevelling
-import com.example.audioplay.data.Crossfade
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.example.audioplay.ui.common.ScrollingContent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import com.example.audioplay.R
+import com.example.audioplay.data.ArtworkColors
+import com.example.audioplay.data.BITRATE_AVAILABLE
+import com.example.audioplay.data.Crossfade
+import com.example.audioplay.data.LockScreenButtons
+import com.example.audioplay.data.MiniPlayerStyle
+import com.example.audioplay.data.SeekStep
+import com.example.audioplay.data.VolumeLevelling
+import com.example.audioplay.ui.common.ChoiceDialog
 import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.LocalHidingLock
+import com.example.audioplay.ui.common.ScrollingContent
+import com.example.audioplay.ui.common.label
+import com.example.audioplay.ui.navigation.Tab
+import com.example.audioplay.ui.navigation.label
 import com.example.audioplay.ui.theme.ThemePreference
 
 /** App settings: the theme, the start screen, the mini player, what the library includes, lyrics folders, and backup. */
@@ -69,6 +75,7 @@ fun SettingsScreen(
 ) {
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
+    var languageOpen by rememberSaveable { mutableStateOf(false) }
     var miniStyleOpen by rememberSaveable { mutableStateOf(false) }
     var artworkColorsOpen by rememberSaveable { mutableStateOf(false) }
     var startOpen by rememberSaveable { mutableStateOf(false) }
@@ -78,33 +85,44 @@ fun SettingsScreen(
     var seekStepOpen by rememberSaveable { mutableStateOf(false) }
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(topBar = { DetailTopBar("Settings", null, onBack) }) { padding ->
+    Scaffold(topBar = { DetailTopBar(stringResource(R.string.settings_title), null, onBack) }) { padding ->
         ScrollingContent(padding) {
             ListItem(
                 onClick = { themeOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_brightness_6), contentDescription = null) },
                 supportingContent = { activity?.let { Text(ThemePreference.get(it).label) } },
-            ) { Text("Theme") }
+            ) { Text(stringResource(R.string.settings_theme_title)) }
+            // Android 13+ only: earlier versions have no per-app language (the app follows the phone's).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val context = LocalContext.current
+                ListItem(
+                    onClick = { languageOpen = true },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_language), contentDescription = null) },
+                    supportingContent = {
+                        Text(AppLanguage.get(context)?.let(AppLanguage::nativeName) ?: stringResource(R.string.settings_language_system))
+                    },
+                ) { Text(stringResource(R.string.settings_language_title)) }
+            }
             ListItem(
                 onClick = { startOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_home), contentDescription = null) },
                 // A start page since taken out of the bar: the app opens on the bar's first.
                 supportingContent = { Text(startScreenLabel(startScreen?.let { if (it in barTabs) it else barTabs.first() })) },
-            ) { Text("Start screen") }
+            ) { Text(stringResource(R.string.settings_start_screen_title)) }
             ListItem(
                 onClick = onNavigation,
                 leadingContent = { Icon(painterResource(R.drawable.ic_bottom_bar), contentDescription = null) },
-                supportingContent = { Text("Choose and order the bottom bar, and the header button") },
-            ) { Text("Navigation") }
+                supportingContent = { Text(stringResource(R.string.settings_navigation_summary)) },
+            ) { Text(stringResource(R.string.settings_navigation_title)) }
             ListItem(
                 onClick = { miniStyleOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_play), contentDescription = null) },
                 supportingContent = { Text(miniPlayerStyle.label) },
-            ) { Text("Mini player style") }
+            ) { Text(stringResource(R.string.settings_mini_player_title)) }
             // Where Android doesn't allow blurs now, it's off and says why.
             SwitchRow(
-                title = "Blur behind bars",
-                summary = if (blurAvailable) "Soften the page behind the top bar, bottom bar and mini player" else "Not available now (Android 12+, off in battery saver)",
+                title = stringResource(R.string.settings_blur_title),
+                summary = if (blurAvailable) stringResource(R.string.settings_blur_summary) else stringResource(R.string.settings_blur_unavailable),
                 icon = R.drawable.ic_blur_on,
                 checked = barsBlur && blurAvailable,
                 enabled = blurAvailable,
@@ -114,12 +132,12 @@ fun SettingsScreen(
                 onClick = { artworkColorsOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_palette), contentDescription = null) },
                 supportingContent = { Text(artworkColors.label) },
-            ) { Text("Colours from artwork") }
+            ) { Text(stringResource(R.string.settings_artwork_colors_title)) }
             // Only where Android has songs' bitrate: elsewhere there's nothing to show.
             if (BITRATE_AVAILABLE) {
                 SwitchRow(
-                    title = "Bitrate in song lists",
-                    summary = "Each song's kbps under its length",
+                    title = stringResource(R.string.settings_bitrate_title),
+                    summary = stringResource(R.string.settings_bitrate_summary),
                     icon = R.drawable.ic_high_quality,
                     checked = showBitrate,
                     onCheckedChange = onShowBitrate,
@@ -129,10 +147,10 @@ fun SettingsScreen(
                 onClick = { lockOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
                 supportingContent = { Text(lockScreenButtons.label) },
-            ) { Text("Lock screen buttons") }
+            ) { Text(stringResource(R.string.settings_lock_screen_buttons_title)) }
             SwitchRow(
-                title = "Skip silence",
-                summary = "Skip quiet stretches, like long gaps between tracks",
+                title = stringResource(R.string.settings_skip_silence_title),
+                summary = stringResource(R.string.settings_skip_silence_summary),
                 icon = R.drawable.ic_fast_forward,
                 checked = skipSilence,
                 onCheckedChange = onSkipSilence,
@@ -140,31 +158,31 @@ fun SettingsScreen(
             ListItem(
                 onClick = { levellingOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
-                supportingContent = { Text(volumeLevelling.label + " · uses the songs' ReplayGain tags") },
-            ) { Text("Volume levelling") }
+                supportingContent = { Text(stringResource(R.string.settings_levelling_summary, volumeLevelling.label)) },
+            ) { Text(stringResource(R.string.settings_levelling_title)) }
             ListItem(
                 onClick = { crossfadeOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_crossfade), contentDescription = null) },
-                supportingContent = { Text(crossfade.label + " · each song fades into the next as it ends") },
-            ) { Text("Crossfade") }
+                supportingContent = { Text(stringResource(R.string.settings_crossfade_summary, crossfade.label)) },
+            ) { Text(stringResource(R.string.settings_crossfade_title)) }
             ListItem(
                 onClick = { seekStepOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_seek_back), contentDescription = null) },
-                supportingContent = { Text(seekStep.label + " · how far back and forward jump") },
-            ) { Text("Seek step") }
+                supportingContent = { Text(stringResource(R.string.settings_seek_step_summary, seekStep.label)) },
+            ) { Text(stringResource(R.string.settings_seek_step_title)) }
             ListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                 supportingContent = { Text(includeExcludeSummary) },
-            ) { Text("Include & exclude") }
+            ) { Text(stringResource(R.string.settings_include_exclude_title)) }
             // Changed only with the phone's screen lock, so it can't be switched off without it.
             val hidingLock = LocalHidingLock.current
             SwitchRow(
-                title = "Lock hidden songs",
+                title = stringResource(R.string.settings_lock_hidden_title),
                 summary = if (hidingLock.available) {
-                    "Ask for your screen lock to see or change what's excluded, back up or restore"
+                    stringResource(R.string.settings_lock_hidden_summary)
                 } else {
-                    "Needs a screen lock on this phone"
+                    stringResource(R.string.settings_lock_hidden_unavailable)
                 },
                 icon = R.drawable.ic_lock_password,
                 checked = lockHiding && hidingLock.available,
@@ -173,47 +191,49 @@ fun SettingsScreen(
             )
             // null: Android before 10, where .lrc files need no folders picked.
             if (lyricsFolders != null) {
+                val res = LocalResources.current
                 ListItem(
                     onClick = { lyricsOpen = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_lyrics), contentDescription = null) },
                     supportingContent = {
                         Text(
-                            if (lyricsFolders.isEmpty()) "Pick the folders your .lrc files are in"
-                            else lyricsFolders.joinToString(", ", transform = ::folderLabel),
+                            if (lyricsFolders.isEmpty()) stringResource(R.string.settings_lyrics_folders_summary)
+                            else lyricsFolders.joinToString(", ") { folderLabel(it, res) },
                         )
                     },
-                ) { Text("Lyrics folders") }
+                ) { Text(stringResource(R.string.settings_lyrics_folders_title)) }
             }
             ListItem(
                 onClick = onBackup,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
-                supportingContent = { Text("Save playlists, favourites, history and settings to a file") },
-            ) { Text("Back up") }
+                supportingContent = { Text(stringResource(R.string.settings_backup_summary)) },
+            ) { Text(stringResource(R.string.settings_backup_title)) }
             ListItem(
                 onClick = onRestore,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_download), contentDescription = null) },
-                supportingContent = { Text("Add a backup's playlists, favourites and history, and use its settings") },
-            ) { Text("Restore") }
+                supportingContent = { Text(stringResource(R.string.settings_restore_summary)) },
+            ) { Text(stringResource(R.string.settings_restore_title)) }
         }
     }
 
+    if (languageOpen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageDialog(onDismiss = { languageOpen = false })
     if (themeOpen) ThemeDialog(onDismiss = { themeOpen = false })
     if (lyricsOpen && lyricsFolders != null) {
         LyricsFoldersDialog(lyricsFolders, onAddLyricsFolder, onRemoveLyricsFolder, onDismiss = { lyricsOpen = false })
     }
     if (startOpen) {
         ChoiceDialog(
-            title = "Start screen",
+            title = stringResource(R.string.settings_start_screen_title),
             options = barTabs + listOf(null),
             selected = startScreen?.let { if (it in barTabs) it else barTabs.first() },
-            label = ::startScreenLabel,
+            label = { startScreenLabel(it) },
             onSelect = onStartScreen,
             onDismiss = { startOpen = false },
         )
     }
     if (lockOpen) {
         ChoiceDialog(
-            title = "Lock screen buttons",
+            title = stringResource(R.string.settings_lock_screen_buttons_title),
             options = LockScreenButtons.entries,
             selected = lockScreenButtons,
             label = { it.label },
@@ -223,7 +243,7 @@ fun SettingsScreen(
     }
     if (levellingOpen) {
         ChoiceDialog(
-            title = "Volume levelling",
+            title = stringResource(R.string.settings_levelling_title),
             options = VolumeLevelling.entries,
             selected = volumeLevelling,
             label = { it.label },
@@ -233,7 +253,7 @@ fun SettingsScreen(
     }
     if (crossfadeOpen) {
         ChoiceDialog(
-            title = "Crossfade",
+            title = stringResource(R.string.settings_crossfade_title),
             options = Crossfade.entries,
             selected = crossfade,
             label = { it.label },
@@ -243,7 +263,7 @@ fun SettingsScreen(
     }
     if (seekStepOpen) {
         ChoiceDialog(
-            title = "Seek step",
+            title = stringResource(R.string.settings_seek_step_title),
             options = SeekStep.entries,
             selected = seekStep,
             label = { it.label },
@@ -253,24 +273,24 @@ fun SettingsScreen(
     }
     if (miniStyleOpen) {
         ChoiceDialog(
-            title = "Mini player style",
+            title = stringResource(R.string.settings_mini_player_title),
             options = MiniPlayerStyle.entries,
             selected = miniPlayerStyle,
-            label = { if (it == MiniPlayerStyle.BAR) "Bar (along the bottom)" else "Card (in a corner, drag to move)" },
+            label = { if (it == MiniPlayerStyle.BAR) stringResource(R.string.settings_mini_player_bar_choice) else stringResource(R.string.settings_mini_player_card_choice) },
             onSelect = onMiniPlayerStyle,
             onDismiss = { miniStyleOpen = false },
         )
     }
     if (artworkColorsOpen) {
         ChoiceDialog(
-            title = "Colours from artwork",
+            title = stringResource(R.string.settings_artwork_colors_title),
             options = ArtworkColors.entries,
             selected = artworkColors,
             label = {
                 when (it) {
-                    ArtworkColors.OFF -> "Off (your theme's colours)"
-                    ArtworkColors.PLAYER -> "Player only (mini and full player)"
-                    ArtworkColors.APP -> "Whole app (every screen)"
+                    ArtworkColors.OFF -> stringResource(R.string.settings_artwork_colors_off_choice)
+                    ArtworkColors.PLAYER -> stringResource(R.string.settings_artwork_colors_player_choice)
+                    ArtworkColors.APP -> stringResource(R.string.settings_artwork_colors_app_choice)
                 }
             },
             onSelect = onArtworkColors,
@@ -280,4 +300,5 @@ fun SettingsScreen(
 }
 
 /** A tab's name, or "Last used" for null. */
-private fun startScreenLabel(tab: Tab?): String = tab?.label ?: "Last used"
+@Composable
+private fun startScreenLabel(tab: Tab?): String = tab?.label ?: stringResource(R.string.settings_start_last_used)

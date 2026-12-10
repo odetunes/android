@@ -19,12 +19,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.toClipEntry
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.audioplay.R
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.UiText
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.bitrateLabel
 import com.example.audioplay.ui.common.formatDuration
+import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.ui.library.LibraryViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,32 +60,39 @@ fun SongDetailsDialog(song: Song, library: LibraryViewModel, onDismiss: () -> Un
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val facts by produceState(FileFacts(), song) { value = readFacts(context, song, library) }
+    val locationLabel = stringResource(R.string.song_detail_location)
 
     AppDialog(
-        title = "Details",
+        title = stringResource(R.string.song_details),
         onDismissRequest = onDismiss,
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Fact("Title", song.title)
-                FactPair("Artist" to song.artist, "Album" to song.album)
-                FactPair("Year" to song.year?.toString(), "Track" to song.track?.let(::trackLabel))
-                FactPair("Length" to formatDuration(song.durationMs), "Size" to facts.sizeBytes?.let { Formatter.formatShortFileSize(context, it) })
-                FactPair("Format" to facts.format, "Bitrate" to facts.bitrate?.let(::bitrateLabel))
+                Fact(stringResource(R.string.song_detail_title), song.title)
+                FactPair(stringResource(R.string.song_detail_artist) to song.artist, stringResource(R.string.song_detail_album) to song.album)
                 FactPair(
-                    "Sample rate" to facts.sampleRateHz?.let(::sampleRateLabel),
-                    "Added" to DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(song.dateAddedSec * 1000)),
+                    stringResource(R.string.song_detail_year) to song.year?.toString(),
+                    stringResource(R.string.song_detail_track) to song.track?.let { trackLabel(it).resolve() },
                 )
-                Fact("Location", facts.location)
+                FactPair(
+                    stringResource(R.string.song_detail_length) to formatDuration(song.durationMs),
+                    stringResource(R.string.song_detail_size) to facts.sizeBytes?.let { Formatter.formatShortFileSize(context, it) },
+                )
+                FactPair(stringResource(R.string.song_detail_format) to facts.format, stringResource(R.string.song_detail_bitrate) to facts.bitrate?.let { LocalResources.current.bitrateLabel(it) })
+                FactPair(
+                    stringResource(R.string.song_detail_sample_rate) to facts.sampleRateHz?.let { sampleRateLabel(it).resolve() },
+                    stringResource(R.string.song_detail_added) to DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(song.dateAddedSec * 1000)),
+                )
+                Fact(locationLabel, facts.location)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
         dismissButton = {
             facts.location?.let { location ->
                 TextButton(onClick = {
-                    scope.launch { clipboard.setClipEntry(ClipData.newPlainText("Location", location).toClipEntry()) }
+                    scope.launch { clipboard.setClipEntry(ClipData.newPlainText(locationLabel, location).toClipEntry()) }
                     // Android 13+ shows its own confirmation of a copy; before, we say it.
                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) onCopied()
-                }) { Text("Copy location") }
+                }) { Text(stringResource(R.string.song_copy_location)) }
             }
         },
     )
@@ -107,16 +119,16 @@ private fun Fact(label: String, value: String?, modifier: Modifier = Modifier) {
 }
 
 /** disc * 1000 + track, as stored: "Disc 1 · 2", or just "2" without a disc. */
-internal fun trackLabel(track: Int): String {
+internal fun trackLabel(track: Int): UiText {
     val disc = track / 1000
     val number = track % 1000
-    return if (disc > 0) "Disc $disc · $number" else "$number"
+    return if (disc > 0) UiText.Res(R.string.song_track_disc, listOf(disc, number)) else UiText.Plain("$number")
 }
 
 /** 44100 → "44.1 kHz", 48000 → "48 kHz". */
-internal fun sampleRateLabel(hz: Int): String {
+internal fun sampleRateLabel(hz: Int): UiText {
     val khz = hz / 1000.0
-    return if (khz % 1.0 == 0.0) "${khz.toInt()} kHz" else "%.1f kHz".format(khz)
+    return UiText.Res(R.string.song_sample_rate, listOf(if (khz % 1.0 == 0.0) "${khz.toInt()}" else "%.1f".format(khz)))
 }
 
 /** The format as a file's extension says it: "MP3", "FLAC", "M4A". */

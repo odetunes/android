@@ -1,0 +1,736 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Arabic (Modern Standard Arabic) translation of values/strings.xml. Names and order kept. -->
+
+    <string name="widget_description">الأغنية قيد التشغيل الآن، مع أزرار التشغيل والإيقاف المؤقت والتالي والسابق.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_done">تم</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_create">إنشاء</string>
+    <string name="action_rename">إعادة تسمية</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_remove">إزالة</string>
+    <string name="action_clear">محو</string>
+    <string name="action_undo">تراجع</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_back">رجوع</string>
+    <string name="action_more_options">خيارات إضافية</string>
+    <string name="action_play">تشغيل</string>
+    <string name="action_pause">إيقاف مؤقت</string>
+    <string name="action_next">التالي</string>
+    <string name="action_previous">السابق</string>
+    <string name="action_shuffle">ترتيب عشوائي</string>
+    <string name="action_play_all">تشغيل الكل</string>
+    <!-- A setting that's turned off -->
+    <string name="off">متوقف</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">فنان غير معروف</string>
+    <string name="unknown_album">ألبوم غير معروف</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">فنانون متعددون</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="zero">%1$s أغنية</item>
+        <item quantity="one">%1$s أغنية</item>
+        <item quantity="two">%1$s أغنيتان</item>
+        <item quantity="few">%1$s أغانٍ</item>
+        <item quantity="many">%1$s أغنية</item>
+        <item quantity="other">%1$s أغنية</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="zero">%1$s قائمة تشغيل</item>
+        <item quantity="one">%1$s قائمة تشغيل</item>
+        <item quantity="two">%1$s قائمتا تشغيل</item>
+        <item quantity="few">%1$s قوائم تشغيل</item>
+        <item quantity="many">%1$s قائمة تشغيل</item>
+        <item quantity="other">%1$s قائمة تشغيل</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="zero">%1$s فنان</item>
+        <item quantity="one">%1$s فنان</item>
+        <item quantity="two">%1$s فنانان</item>
+        <item quantity="few">%1$s فنانين</item>
+        <item quantity="many">%1$s فنانًا</item>
+        <item quantity="other">%1$s فنان</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="zero">%1$s ألبوم</item>
+        <item quantity="one">%1$s ألبوم</item>
+        <item quantity="two">%1$s ألبومان</item>
+        <item quantity="few">%1$s ألبومات</item>
+        <item quantity="many">%1$s ألبومًا</item>
+        <item quantity="other">%1$s ألبوم</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="zero">%1$s مجلد</item>
+        <item quantity="one">%1$s مجلد</item>
+        <item quantity="two">%1$s مجلدان</item>
+        <item quantity="few">%1$s مجلدات</item>
+        <item quantity="many">%1$s مجلدًا</item>
+        <item quantity="other">%1$s مجلد</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="zero">%1$s ثانية</item>
+        <item quantity="one">%1$s ثانية</item>
+        <item quantity="two">%1$s ثانيتان</item>
+        <item quantity="few">%1$s ثوانٍ</item>
+        <item quantity="many">%1$s ثانية</item>
+        <item quantity="other">%1$s ثانية</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">المكتبة</string>
+    <string name="tab_playlists">قوائم التشغيل</string>
+    <string name="tab_artists">الفنان</string>
+    <string name="tab_albums">الألبوم</string>
+    <string name="tab_folders">المجلد</string>
+    <string name="tab_favorites">المفضلة</string>
+    <string name="tab_queue">قائمة الانتظار</string>
+    <string name="tab_search">بحث</string>
+    <string name="settings_title">الإعدادات</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">الأخيرة</string>
+    <string name="list_top">أفضل %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">التشغيل من</string>
+    <string name="playing_from_album">التشغيل من الألبوم</string>
+    <string name="playing_from_artist">التشغيل من الفنان</string>
+    <string name="playing_from_folder">التشغيل من المجلد</string>
+    <string name="playing_from_playlist">التشغيل من قائمة التشغيل</string>
+    <string name="playing_from_search">التشغيل من البحث</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">«%1$s»</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">قوائم التشغيل</string>
+    <string name="auto_albums">الألبومات</string>
+    <string name="auto_artists">الفنانون</string>
+    <string name="auto_songs">الأغاني</string>
+    <string name="auto_favorites">المفضلة</string>
+    <string name="auto_recent">تم تشغيلها مؤخرًا</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · ترتيب عشوائي</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_system">الإعداد التلقائي للنظام</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">آخر صفحة مستخدمة</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">تاريخ الإضافة</string>
+    <string name="sort_alphabetical">أبجديًا</string>
+    <string name="sort_duration">المدة</string>
+    <string name="sort_release_date">تاريخ الإصدار</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">الإعداد التلقائي للنظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="mini_player_bar">شريط</string>
+    <string name="mini_player_card">بطاقة</string>
+    <string name="artwork_colors_player">المشغّل فقط</string>
+    <string name="artwork_colors_app">التطبيق بالكامل</string>
+    <string name="lock_screen_shuffle_close">ترتيب عشوائي وإغلاق</string>
+    <string name="lock_screen_repeat_close">تكرار وإغلاق</string>
+    <string name="lock_screen_shuffle_repeat">ترتيب عشوائي وتكرار</string>
+    <string name="levelling_track">لكل أغنية</string>
+    <string name="levelling_album">لكل ألبوم</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">الإبلاغ عن مشكلة</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">فتح القائمة</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">عرض شبكي</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">عرض قائمة</string>
+    <string name="top_bar_refresh">تحديث</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">مؤقت النوم</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">نهاية الأغنية</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops ("min" = minutes, short) -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="zero">متبقٍ %1$s د</item>
+        <item quantity="one">متبقٍ %1$s د</item>
+        <item quantity="two">متبقٍ %1$s د</item>
+        <item quantity="few">متبقٍ %1$s د</item>
+        <item quantity="many">متبقٍ %1$s د</item>
+        <item quantity="other">متبقٍ %1$s د</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">ترتيب</string>
+    <!-- Sort direction, short (a small segmented button): ascending -->
+    <string name="sort_ascending">تصاعدي</string>
+    <!-- Sort direction, short (a small segmented button): descending -->
+    <string name="sort_descending">تنازلي</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">الاسم</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">نقل لأعلى</string>
+    <string name="reorder_move_down">نقل لأسفل</string>
+    <string name="reorder_move_to_top">نقل إلى الأعلى</string>
+    <string name="reorder_move_to_bottom">نقل إلى الأسفل</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">لا توجد أغانٍ هنا.</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">خيارات الأغنية</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">خيارات</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">خيارات %1$s</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">قيد التشغيل الآن</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">فتح الفنان</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">أقل من دقيقة</string>
+    <!-- Total length of songs. %1$d: minutes ("min" = minutes, short) -->
+    <string name="common_length_minutes">%1$d د</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes ("h" = hours, "min" = minutes, short) -->
+    <string name="common_length_hours_minutes">%1$d س %2$d د</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">من نحن</string>
+    <string name="about_description">مشغّل موسيقى بسيط يعمل بلا إنترنت للأغاني الموجودة على هاتفك.</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">الإصدار %1$s</string>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">عن المطوّر</string>
+    <!-- Placeholder shown until the developer's real name is filled in -->
+    <string name="about_developer_name">اسم المطوّر</string>
+    <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+    <string name="about_link_coming_soon">الرابط قريبًا</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">ادعمنا</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">%1$s مجاني، بلا إعلانات وبلا تتبّع. إذا أعجبك، يمكنك المساعدة في استمراره.</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">تبرّع</string>
+    <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+    <string name="support_one_time_by_card">مرة واحدة، بالبطاقة</string>
+    <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+    <string name="support_one_time_or_monthly">مرة واحدة أو شهريًا</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">أي مبلغ</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">شهريًا</string>
+    <string name="support_free_ways">طرق مجانية للمساعدة</string>
+    <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+    <string name="support_star_on_github">امنحنا نجمة على GitHub</string>
+    <!-- Link: rate the app in the Google Play store (keep the name Google Play) -->
+    <string name="support_rate_on_google_play">قيّم التطبيق على Google Play</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s كيلوبت/ث</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">إضافة مجلد</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">المظهر</string>
+    <string name="settings_start_screen_title">شاشة البدء</string>
+    <string name="settings_navigation_title">التنقّل</string>
+    <string name="settings_navigation_summary">اختيار عناصر الشريط السفلي وترتيبها، وزر الرأس</string>
+    <string name="settings_mini_player_title">نمط المشغّل المصغّر</string>
+    <string name="settings_blur_title">تمويه ما خلف الأشرطة</string>
+    <string name="settings_blur_summary">تنعيم الصفحة خلف الشريط العلوي والشريط السفلي والمشغّل المصغّر</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">غير متاح حاليًا (Android 12 أو أحدث، ومتوقف في وضع توفير شحن البطارية)</string>
+    <string name="settings_artwork_colors_title">ألوان من صورة الغلاف</string>
+    <string name="settings_bitrate_title">معدل البت في قوائم الأغاني</string>
+    <string name="settings_bitrate_summary">معدل كل أغنية بالكيلوبت/ث أسفل مدتها</string>
+    <string name="settings_lock_screen_buttons_title">أزرار شاشة القفل</string>
+    <string name="settings_skip_silence_title">تخطي الصمت</string>
+    <string name="settings_skip_silence_summary">تخطي المقاطع الهادئة، مثل الفواصل الطويلة بين المقاطع الصوتية</string>
+    <string name="settings_levelling_title">موازنة مستوى الصوت</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · تستخدم علامات ReplayGain في الأغاني</string>
+    <string name="settings_crossfade_title">التلاشي المتداخل</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · تتلاشى كل أغنية في التالية عند انتهائها</string>
+    <string name="settings_seek_step_title">خطوة التقديم</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · مقدار القفز للخلف وللأمام</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">التضمين والاستبعاد</string>
+    <string name="settings_lock_hidden_title">قفل الأغاني المخفية</string>
+    <string name="settings_lock_hidden_summary">طلب قفل الشاشة لعرض المستبعَد أو تغييره، أو للنسخ الاحتياطي أو الاستعادة</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">يتطلب ضبط قفل شاشة على هذا الهاتف</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_lyrics_folders_title">مجلدات كلمات الأغاني</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_lyrics_folders_summary">اختر المجلدات التي تحتوي على ملفات .lrc</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">نسخ احتياطي</string>
+    <string name="settings_backup_summary">حفظ قوائم التشغيل والمفضلة والسجل والإعدادات في ملف</string>
+    <string name="settings_restore_title">استعادة</string>
+    <string name="settings_restore_summary">إضافة قوائم التشغيل والمفضلة والسجل من نسخة احتياطية، واستخدام إعداداتها</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">شريط (على طول الأسفل)</string>
+    <string name="settings_mini_player_card_choice">بطاقة (في زاوية، اسحبها لنقلها)</string>
+    <string name="settings_artwork_colors_off_choice">متوقف (ألوان المظهر)</string>
+    <string name="settings_artwork_colors_player_choice">المشغّل فقط (المصغّر والكامل)</string>
+    <string name="settings_artwork_colors_app_choice">التطبيق بالكامل (كل الشاشات)</string>
+
+    <!-- Settings: the Include & exclude row's summary, parts joined with " · ".
+         For AppShell's includeExcludeSummary (not wired yet). %1$s: a number -->
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">مقفل</string>
+    <string name="include_locked_message">افتح القفل بقفل الشاشة لعرض المستبعَد أو تغييره.</string>
+    <string name="include_unlock">فتح القفل</string>
+    <string name="include_only_title">هذه المجلدات فقط</string>
+    <string name="include_only_caption">عرض الأغاني الموجودة داخل هذه المجلدات ومجلداتها الفرعية فقط.</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">كل المجلدات</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">استبعاد</string>
+    <string name="include_exclude_caption">مستبعَدة من كل القوائم. تُستبعد المجلدات الفرعية للمجلد أيضًا.</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">لا شيء</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">إزالة %1$s</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">عرض مجلد واحد فقط</string>
+    <string name="include_pick_exclude">استبعاد مجلد</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">الرجوع مجلدًا واحدًا للأعلى</string>
+    <string name="include_no_folders">لا توجد مجلدات تحتوي على ملفات صوتية على هذا الجهاز.</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">لا توجد مجلدات بداخله</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">اختيار «%1$s»</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">مدة الأغنية</string>
+    <string name="include_length_message">لا تُدرج الملفات الصوتية خارج هذا النطاق.</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">الأقصر</string>
+    <string name="include_longest">الأطول</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">أي مدة</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d ث</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="zero">%1$s ساعة</item>
+        <item quantity="one">%1$s ساعة</item>
+        <item quantity="two">%1$s ساعتان</item>
+        <item quantity="few">%1$s ساعات</item>
+        <item quantity="many">%1$s ساعة</item>
+        <item quantity="other">%1$s ساعة</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">أي مدة</string>
+    <string name="include_length_at_least">%1$s على الأقل</string>
+    <string name="include_length_up_to">حتى %1$s</string>
+    <string name="include_length_range">من %1$s إلى %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">إعادة الضبط</string>
+    <string name="navigation_bottom_bar">الشريط السفلي</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">اضغط مع الاستمرار واسحب جانبيًا لإعادة الترتيب. علامة × للإزالة.</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">اضغط مع الاستمرار واسحب جانبيًا لإعادة الترتيب. يجب أن يحتوي على %1$d على الأقل.</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">المزيد</string>
+    <string name="navigation_more_hint">انقر للإضافة. كل ما ليس في الشريط موجود في الشريط الجانبي.</string>
+    <string name="navigation_more_hint_full">الشريط ممتلئ: أزل عنصرًا لإضافة آخر. كل ما ليس في الشريط موجود في الشريط الجانبي.</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">زر الرأس</string>
+    <string name="navigation_header_hint">انقر على الزر لتغييره.</string>
+    <string name="navigation_style">النمط</string>
+    <string name="navigation_compact_bar_title">شريط مضغوط</string>
+    <string name="navigation_compact_bar_summary">تعرض الصفحة المفتوحة وحدها اسمها بجانب رمزها، ويشغل الشريط ارتفاعًا أقل. يُستخدم دائمًا مع النص الكبير.</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s، %2$d من %3$d في الشريط السفلي</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">نقل لليسار</string>
+    <string name="navigation_move_right">نقل لليمين</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">إزالة %1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">زر الرأس: %1$s. تغيير</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="lyrics_folders_message">تظهر في المشغّل كلمات الأغنية الموجودة في ملف .lrc يحمل اسم الأغنية نفسه، داخل أحد هذه المجلدات (أو مجلد بداخلها).</string>
+    <string name="lyrics_folders_refused">لم يسمح Android بالوصول الدائم إلى هذا المجلد. جرّب مجلدًا آخر.</string>
+    <string name="lyrics_folders_empty">لا توجد مجلدات بعد.</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="lyrics_folders_remove">إزالة %1$s</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="lyrics_folders_sd_card">بطاقة SD ‏(%1$s)</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="lyrics_folders_internal_storage">مساحة التخزين الداخلية</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية.</string>
+    <string name="backup_save_failed">تعذّر حفظ النسخة الاحتياطية.</string>
+    <string name="backup_read_failed">تعذّرت قراءة هذا الملف.</string>
+    <string name="backup_restore_failed">تعذّرت استعادة النسخة الاحتياطية.</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">هذا الملف ليس نسخة احتياطية من %1$s.</string>
+    <string name="backup_too_new">هذه النسخة الاحتياطية من إصدار أحدث من %1$s. حدّث التطبيق لاستعادتها.</string>
+    <string name="backup_restored">تمت استعادة النسخة الاحتياطية.</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="zero">تمت استعادة النسخة الاحتياطية. %1$s أغنية منها غير موجودة على هذا الهاتف.</item>
+        <item quantity="one">تمت استعادة النسخة الاحتياطية. %1$s أغنية منها غير موجودة على هذا الهاتف.</item>
+        <item quantity="two">تمت استعادة النسخة الاحتياطية. %1$s أغنيتان منها غير موجودتين على هذا الهاتف.</item>
+        <item quantity="few">تمت استعادة النسخة الاحتياطية. %1$s أغانٍ منها غير موجودة على هذا الهاتف.</item>
+        <item quantity="many">تمت استعادة النسخة الاحتياطية. %1$s أغنية منها غير موجودة على هذا الهاتف.</item>
+        <item quantity="other">تمت استعادة النسخة الاحتياطية. %1$s أغنية منها غير موجودة على هذا الهاتف.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">فتح قفل الأغاني المخفية</string>
+    <string name="lock_prompt_subtitle">استخدم قفل شاشة هاتفك</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">يحتاج %1$s إلى الوصول إلى الموسيقى على هذا الجهاز لعرضها وتشغيلها.</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">تم إيقاف الوصول. اسمح به من الأذونات ← الموسيقى والصوت.</string>
+    <string name="permission_open_settings">فتح الإعدادات</string>
+    <string name="permission_allow">السماح بالوصول</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+    <string name="player_close">إغلاق المشغّل</string>
+    <!-- Accessibility: what tapping the "Playing from …" title does -->
+    <string name="player_go_to_list">الانتقال إلى القائمة</string>
+    <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+    <string name="player_queue">قائمة الانتظار</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+    <string name="player_position_spoken">الأغنية %1$s من %2$s</string>
+    <string name="player_clear_queue">محو قائمة الانتظار</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">تكرار</string>
+    <string name="player_repeat_one">تكرار أغنية واحدة</string>
+    <string name="player_repeat_all">تكرار الكل</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">سرعة التشغيل %1$s</string>
+    <!-- The speed menu's normal speed. %1$s: "1×" -->
+    <string name="player_speed_normal">%1$s (عادية)</string>
+    <!-- Accessibility: the check mark beside the speed in use -->
+    <string name="player_speed_current">الحالية</string>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">موضع التشغيل</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+    <string name="player_seek_state">%1$s من %2$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="zero">رجوع %1$s ثانية</item>
+        <item quantity="one">رجوع %1$s ثانية</item>
+        <item quantity="two">رجوع %1$s ثانيتين</item>
+        <item quantity="few">رجوع %1$s ثوانٍ</item>
+        <item quantity="many">رجوع %1$s ثانية</item>
+        <item quantity="other">رجوع %1$s ثانية</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="zero">تقديم %1$s ثانية</item>
+        <item quantity="one">تقديم %1$s ثانية</item>
+        <item quantity="two">تقديم %1$s ثانيتين</item>
+        <item quantity="few">تقديم %1$s ثوانٍ</item>
+        <item quantity="many">تقديم %1$s ثانية</item>
+        <item quantity="other">تقديم %1$s ثانية</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">فتح المشغّل</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">نقل إلى أعلى اليسار</string>
+    <string name="mini_player_move_top_right">نقل إلى أعلى اليمين</string>
+    <string name="mini_player_move_bottom_left">نقل إلى أسفل اليسار</string>
+    <string name="mini_player_move_bottom_right">نقل إلى أسفل اليمين</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">كلمات الأغنية</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+    <string name="playback_shuffle_turn_on">تفعيل الترتيب العشوائي</string>
+    <string name="playback_shuffle_turn_off">إيقاف الترتيب العشوائي</string>
+    <string name="playback_repeat_this_song">تكرار هذه الأغنية</string>
+    <string name="playback_repeat_turn_off">إيقاف التكرار</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">تعذّر تشغيل هذه الأغنية.</string>
+    <string name="playback_error_skipped">تعذّر تشغيل هذه الأغنية، فتم تخطيها.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">تعذّر تشغيل «%1$s».</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">تعذّر تشغيل «%1$s»، فتم تخطيها.</string>
+    <!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+    <string name="playback_not_in_library">لم يعد هذا موجودًا في مكتبتك</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">لا شيء في مكتبتك يطابق «%1$s»</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">معادل الصوت</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">الضبط لـ %1$s</string>
+    <string name="eq_own_settings">يحتفظ كل جهاز إخراج بإعداداته الخاصة، ويتم التبديل بينها تلقائيًا.</string>
+    <string name="eq_speaker_settings">يتم استخدام إعدادات مكبّر صوت الهاتف إلى أن تغيّر شيئًا هنا.</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">الإعداد المسبق: %1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">مخصّص</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">إعادة الضبط</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">التضخيم المسبق</string>
+    <string name="eq_turn_on_hint">فعّل معادل الصوت لتغيير الصوت.</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d هرتز</string>
+    <string name="eq_frequency_khz">%1$d كيلوهرتز</string>
+    <!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+    <string name="eq_gain_db">%1$s ديسيبل</string>
+    <string name="eq_presets_title">الإعدادات المسبقة</string>
+    <string name="eq_save_current">حفظ الحالي كإعداد مسبق</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">الحالي</string>
+    <string name="eq_save_preset_title">حفظ الإعداد المسبق</string>
+    <string name="eq_rename_preset_title">إعادة تسمية الإعداد المسبق</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">هل تريد حذف «%1$s»؟</string>
+    <string name="eq_delete_preset_text">سيتم حذف الإعداد المسبق. لن تتغير إعدادات معادل الصوت الحالية.</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">خيارات الإعداد المسبق</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">مسطّح</string>
+    <string name="eq_preset_bass_boost">تعزيز الجهير</string>
+    <string name="eq_preset_treble_boost">تعزيز الطبقات العالية</string>
+    <string name="eq_preset_vocal">غنائي</string>
+    <string name="eq_preset_rock">روك</string>
+    <string name="eq_preset_pop">بوب</string>
+    <string name="eq_preset_jazz">جاز</string>
+    <string name="eq_preset_classical">كلاسيكي</string>
+    <string name="eq_preset_electronic">إلكتروني</string>
+    <string name="eq_preset_acoustic">صوتي أكوستيك</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">مكبّر صوت الهاتف</string>
+    <string name="output_bluetooth_device">جهاز بلوتوث</string>
+    <string name="output_usb_audio">صوت USB</string>
+    <string name="output_wired_headphones">سماعات رأس سلكية</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">مؤقت النوم</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">الآن: %1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">%1$s دقيقة</item>
+        <item quantity="two">%1$s دقيقتان</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">نهاية الأغنية الحالية</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">الدقائق</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">بدء</string>
+    <string name="sleep_turn_off">إيقاف المؤقت</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">لا شيء قيد التشغيل</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">انقر لفتح %1$s</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">تعذّرت قراءة مكتبة الموسيقى.</string>
+    <string name="shell_library_up_to_date">المكتبة محدَّثة.</string>
+    <string name="shell_library_updated">تم تحديث المكتبة.</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">هل تريد إغلاق المشغّل؟</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">سيؤدي هذا إلى إيقاف التشغيل ومحو قائمة الانتظار (%1$s).</string>
+
+    <string name="folder_show_only">عرض هذا المجلد فقط</string>
+    <string name="folder_exclude">استبعاد المجلد</string>
+    <string name="folder_showing_only">يتم عرض «%1$s» فقط.</string>
+    <string name="folder_excluded">تم استبعاد «%1$s».</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">كل المجلدات</string>
+    <plurals name="folder_summary_only">
+        <item quantity="zero">%1$s مجلد فقط</item>
+        <item quantity="one">%1$s مجلد فقط</item>
+        <item quantity="two">%1$s مجلدان فقط</item>
+        <item quantity="few">%1$s مجلدات فقط</item>
+        <item quantity="many">%1$s مجلدًا فقط</item>
+        <item quantity="other">%1$s مجلد فقط</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="zero">%1$s مجلد مستبعَد</item>
+        <item quantity="one">%1$s مجلد مستبعَد</item>
+        <item quantity="two">%1$s مجلدان مستبعَدان</item>
+        <item quantity="few">%1$s مجلدات مستبعَدة</item>
+        <item quantity="many">%1$s مجلدًا مستبعَدًا</item>
+        <item quantity="other">%1$s مجلد مستبعَد</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">لم يتم العثور على موسيقى على هذا الجهاز.</string>
+    <string name="library_favorites_empty">ستظهر هنا الأغاني التي تضيفها إلى المفضلة.</string>
+    <string name="library_recent_empty">ستظهر هنا الأغاني التي تشغّلها.</string>
+    <string name="library_top_empty">ستظهر هنا الأغاني الأكثر تشغيلًا لديك.</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">تم تشغيلها مؤخرًا</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">الأكثر تشغيلًا لديك</string>
+    <string name="playlist_your_playlists">قوائم التشغيل الخاصة بك</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">استيراد</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">قائمة تشغيل جديدة</string>
+    <string name="playlist_list_empty">أنشئ قائمة تشغيل هنا، أو انقر على ⋯ بجانب أي أغنية واختر «إضافة إلى قائمة تشغيل».</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">خيارات قائمة التشغيل</string>
+    <string name="playlist_change_cover">تغيير الغلاف</string>
+    <string name="playlist_remove_cover">إزالة الغلاف</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">تصدير</string>
+    <string name="playlist_delete">حذف قائمة التشغيل</string>
+    <string name="playlist_empty">قائمة التشغيل هذه فارغة. انقر على ⋯ بجانب أي أغنية واختر «إضافة إلى قائمة تشغيل».</string>
+    <string name="playlist_cover_failed">تعذّر استخدام هذه الصورة.</string>
+    <string name="playlist_rename_title">إعادة تسمية قائمة التشغيل</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">هل تريد حذف «%1$s»؟</string>
+    <string name="playlist_delete_text">سيتم حذف قائمة التشغيل. تبقى الأغاني على جهازك وفي مكتبتك.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">تم تصدير قائمة التشغيل.</string>
+    <string name="playlist_export_failed">تعذّر حفظ قائمة التشغيل.</string>
+    <string name="playlist_import_failed">تعذّر استيراد قائمة التشغيل.</string>
+    <string name="playlist_file_not_playlist">هذا الملف ليس قائمة تشغيل.</string>
+    <string name="playlist_import_none_found">لا توجد أي أغنية من قائمة التشغيل هذه على هذا الهاتف.</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="zero">تم استيراد %1$s أغنية.</item>
+        <item quantity="one">تم استيراد %1$s أغنية.</item>
+        <item quantity="two">تم استيراد الأغنيتين (%1$s).</item>
+        <item quantity="few">تم استيراد كل الأغاني (%1$s).</item>
+        <item quantity="many">تم استيراد كل الأغاني (%1$s أغنية).</item>
+        <item quantity="other">تم استيراد كل الأغاني (%1$s أغنية).</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows). With one song listed it's all or none, so English never shows "one" here. -->
+    <plurals name="playlist_imported_some">
+        <item quantity="zero">تم استيراد %1$s من %2$s أغنية، والباقي غير موجود على هذا الهاتف.</item>
+        <item quantity="one">تم استيراد %1$s من %2$s أغنية، والباقي غير موجود على هذا الهاتف.</item>
+        <item quantity="two">تم استيراد %1$s من %2$s أغنيتين، والباقي غير موجود على هذا الهاتف.</item>
+        <item quantity="few">تم استيراد %1$s من %2$s أغانٍ، والباقي غير موجود على هذا الهاتف.</item>
+        <item quantity="many">تم استيراد %1$s من %2$s أغنية، والباقي غير موجود على هذا الهاتف.</item>
+        <item quantity="other">تم استيراد %1$s من %2$s أغنية، والباقي غير موجود على هذا الهاتف.</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">قائمة تشغيل مستوردة</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">جارٍ الاتصال…</string>
+    <string name="queue_empty">قائمة الانتظار فارغة. استخدم «تشغيل التالي» أو «إضافة إلى قائمة الانتظار» على أي أغنية.</string>
+    <string name="queue_shuffled_note">يتم عرض ترتيب التشغيل العشوائي. أوقف الترتيب العشوائي لإعادة الترتيب.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">أغانٍ، ألبومات، فنانون</string>
+    <string name="search_clear">محو البحث</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">لا توجد نتائج لـ «%1$s».</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">الفنانون</string>
+    <string name="search_albums">الألبومات</string>
+    <string name="search_songs">الأغاني</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">تشغيل التالي</string>
+    <string name="song_add_to_queue">إضافة إلى قائمة الانتظار</string>
+    <string name="song_add_favorite">إضافة إلى المفضلة</string>
+    <string name="song_remove_favorite">إزالة من المفضلة</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">إضافة إلى قائمة تشغيل</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">إزالة من %1$s</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">تضمين مجددًا</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">استبعاد</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">التفاصيل</string>
+    <string name="song_delete_from_device">حذف من الجهاز</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">سيتم تشغيلها تاليًا</string>
+    <string name="song_added_to_queue">تمت الإضافة إلى قائمة الانتظار</string>
+    <string name="song_added_favorite">تمت الإضافة إلى المفضلة</string>
+    <string name="song_removed_favorite">تمت الإزالة من المفضلة</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">تمت الإضافة إلى %1$s</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">تمت الإزالة من %1$s</string>
+    <string name="song_excluded">تم الاستبعاد. ستجدها في الإعدادات ← التضمين والاستبعاد.</string>
+    <string name="song_unexcluded">عادت إلى مكتبتك</string>
+    <string name="song_location_copied">تم نسخ الموقع</string>
+    <string name="song_trashed">تم النقل إلى المهملات</string>
+    <string name="song_deleted">تم الحذف</string>
+    <string name="song_delete_failed">تعذّر حذف هذه الأغنية.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">العنوان</string>
+    <string name="song_detail_artist">الفنان</string>
+    <string name="song_detail_album">الألبوم</string>
+    <string name="song_detail_year">السنة</string>
+    <string name="song_detail_track">رقم المقطع</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">المدة</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">الحجم</string>
+    <string name="song_detail_format">التنسيق</string>
+    <string name="song_detail_bitrate">معدل البت</string>
+    <string name="song_detail_sample_rate">معدل العيّنة</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">تاريخ الإضافة</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">الموقع</string>
+    <string name="song_copy_location">نسخ الموقع</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">القرص %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s كيلوهرتز</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">هل تريد حذف هذه الأغنية؟</string>
+    <string name="song_delete_text">سيتم حذف «%1$s» من جهازك. لا يمكن التراجع عن هذا الإجراء.</string>
+</resources>

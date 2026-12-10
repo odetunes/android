@@ -19,11 +19,11 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
-import com.example.audioplay.data.UNKNOWN_ARTIST
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.OneLine
 import kotlinx.serialization.Serializable
@@ -87,29 +87,29 @@ fun SongOptionsSheet(
             // Which song this is about.
             ListItem(
                 leadingContent = { Artwork(SongArt(song)) },
-                supportingContent = { OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { UNKNOWN_ARTIST }) },
+                supportingContent = { OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { stringResource(R.string.unknown_artist) }) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             ) { OneLine(song.title) }
             HorizontalDivider()
 
-            Option("Play", R.drawable.ic_play) { onAction(SongAction.PLAY) }
-            Option("Play next", R.drawable.ic_queue_play_next) { onAction(SongAction.PLAY_NEXT) }
-            Option("Add to queue", R.drawable.ic_add_to_queue) { onAction(SongAction.ADD_TO_QUEUE) }
+            Option(stringResource(R.string.action_play), R.drawable.ic_play) { onAction(SongAction.PLAY) }
+            Option(stringResource(R.string.song_play_next), R.drawable.ic_queue_play_next) { onAction(SongAction.PLAY_NEXT) }
+            Option(stringResource(R.string.song_add_to_queue), R.drawable.ic_add_to_queue) { onAction(SongAction.ADD_TO_QUEUE) }
             Option(
-                if (isFavorite) "Remove from Favorite" else "Add to Favorite",
+                stringResource(if (isFavorite) R.string.song_remove_favorite else R.string.song_add_favorite),
                 if (isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border,
             ) { onAction(SongAction.FAVORITE) }
-            Option("Add to playlist", R.drawable.ic_playlist_add) { onAction(SongAction.ADD_TO_PLAYLIST) }
+            Option(stringResource(R.string.song_add_to_playlist), R.drawable.ic_playlist_add) { onAction(SongAction.ADD_TO_PLAYLIST) }
             if (place is SongPlace.Playlist) {
-                Option("Remove from ${place.name}", R.drawable.ic_playlist_remove) { onAction(SongAction.REMOVE_FROM_PLAYLIST) }
+                Option(stringResource(R.string.song_remove_from_playlist, place.name), R.drawable.ic_playlist_remove) { onAction(SongAction.REMOVE_FROM_PLAYLIST) }
             }
             if (place == SongPlace.Hidden) {
-                Option("Include again", R.drawable.ic_visibility) { onAction(SongAction.UNHIDE) }
+                Option(stringResource(R.string.song_include_again), R.drawable.ic_visibility) { onAction(SongAction.UNHIDE) }
             } else {
-                Option("Exclude", R.drawable.ic_visibility_off) { onAction(SongAction.HIDE) }
+                Option(stringResource(R.string.song_exclude), R.drawable.ic_visibility_off) { onAction(SongAction.HIDE) }
             }
-            Option("Details", R.drawable.ic_info) { onAction(SongAction.DETAILS) }
-            Option("Delete from device", R.drawable.ic_delete, destructive = true) { onAction(SongAction.DELETE) }
+            Option(stringResource(R.string.song_details), R.drawable.ic_info) { onAction(SongAction.DETAILS) }
+            Option(stringResource(R.string.song_delete_from_device), R.drawable.ic_delete, destructive = true) { onAction(SongAction.DELETE) }
         }
     }
 }
