@@ -398,13 +398,14 @@ fun AppShell() {
     val seeThroughBars = barsBlur && systemBlur
     val barShown = !railMode && !playerCovered
     val barsHaze = rememberHazeState()
-    val barColor = NavigationBarDefaults.containerColor
-    val barBlur = rememberBarBlurStyle(barColor)
     val barSeeThrough = seeThroughBars && barShown
     val barCover = if (barSeeThrough) with(density) { bottomBarHeight.toDp() } else 0.dp
     // With Whole app, every screen in colours from the playing song's cover,
     // switched at once (the player fades on its own, below).
     ArtworkTheme(art = shownSong?.art?.takeIf { artworkColors == ArtworkColors.APP }, fade = false) {
+        // Read inside the theme, so the bar takes the cover's colours too.
+        val barColor = NavigationBarDefaults.containerColor
+        val barBlur = rememberBarBlurStyle(barColor)
         CompositionLocalProvider(
             LocalPlayingSongKey provides nowPlaying?.key,
             LocalIsPlaying provides isPlaying,
