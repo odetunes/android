@@ -30,4 +30,4 @@ Ode Tunes plays the music stored on your phone. It has no internet access at all
 • Back up your playlists, favourites, history and settings to a file you choose, and restore them on a new phone
 • No permission to use the internet, so nothing can leave your phone
 
-Ode Tunes is open source.
+Ode Tunes is free and open source (GPL-3.0).
