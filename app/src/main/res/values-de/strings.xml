@@ -535,7 +535,7 @@
 <string name="widget_settings_background">Hintergrund</string>
 <string name="widget_settings_background_summary">Wie deckend das Cover oder die Farbe hinter den Tasten ist</string>
 <string name="widget_settings_shape">Form</string>
-<string name="widget_settings_shape_summary">Rund: eine Pille oder bei 2 × 2 ein Kreis</string>
+<string name="widget_settings_shape_summary">Rund: eine Pille, wenn breit, sonst ein Kreis</string>
 <string name="widget_shape_rounded">Abgerundet</string>
 <string name="widget_shape_round">Rund</string>
 <string name="widget_settings_live_time">Live-Zeit</string>

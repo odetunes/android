@@ -570,7 +570,7 @@
     <string name="widget_settings_background">الخلفية</string>
     <string name="widget_settings_background_summary">مدى عتامة الغلاف أو اللون خلف الأزرار</string>
     <string name="widget_settings_shape">الشكل</string>
-    <string name="widget_settings_shape_summary">دائري: شكل كبسولة، أو دائرة عند ‎2 × 2</string>
+    <string name="widget_settings_shape_summary">دائري: كبسولة عندما تكون عريضة، ودائرة في غير ذلك</string>
     <string name="widget_shape_rounded">حواف مستديرة</string>
     <string name="widget_shape_round">دائري</string>
     <string name="widget_settings_live_time">الوقت المباشر</string>

@@ -539,9 +539,9 @@
 <string name="widget_settings_background_summary">How solid the cover or colour behind the buttons is</string>
 <!-- Choice between the two below -->
 <string name="widget_settings_shape">Shape</string>
-<string name="widget_settings_shape_summary">Round: a pill, or a circle when 2 × 2</string>
+<string name="widget_settings_shape_summary">Round: a pill when wide, a circle otherwise</string>
 <string name="widget_shape_rounded">Rounded</string>
-<!-- A pill, or a circle at 2 x 2 cells -->
+<!-- A pill when the widget is wide, else a circle -->
 <string name="widget_shape_round">Round</string>
 <!-- Switch: the song's elapsed time and length, e.g. 01:23 / 03:45 -->
 <string name="widget_settings_live_time">Live time</string>

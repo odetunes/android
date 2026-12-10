@@ -412,7 +412,7 @@
     <string name="widget_settings_background">Nền</string>
     <string name="widget_settings_background_summary">Độ đậm của ảnh bìa hoặc màu phía sau các nút</string>
     <string name="widget_settings_shape">Hình dạng</string>
-    <string name="widget_settings_shape_summary">Tròn: hình viên thuốc, hoặc hình tròn khi 2 × 2</string>
+    <string name="widget_settings_shape_summary">Tròn: hình viên thuốc khi rộng, nếu không thì hình tròn</string>
     <string name="widget_shape_rounded">Bo góc</string>
     <string name="widget_shape_round">Tròn</string>
     <string name="widget_settings_live_time">Thời gian trực tiếp</string>

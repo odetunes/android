@@ -507,7 +507,7 @@
     <string name="widget_settings_background">背景</string>
     <string name="widget_settings_background_summary">ボタンの後ろのカバー画像や色の濃さ</string>
     <string name="widget_settings_shape">形</string>
-    <string name="widget_settings_shape_summary">丸形：ピル形、2 × 2 では円形</string>
+    <string name="widget_settings_shape_summary">丸形：横長ならピル形、それ以外は円形</string>
     <string name="widget_shape_rounded">角丸</string>
     <string name="widget_shape_round">丸形</string>
     <string name="widget_settings_live_time">再生時間</string>

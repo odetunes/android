@@ -532,7 +532,7 @@
     <string name="widget_settings_background">Fondo</string>
     <string name="widget_settings_background_summary">Qué tan opaca es la portada o el color detrás de los botones</string>
     <string name="widget_settings_shape">Forma</string>
-    <string name="widget_settings_shape_summary">Redonda: una píldora, o un círculo en 2 × 2</string>
+    <string name="widget_settings_shape_summary">Redonda: una píldora si es ancha, si no, un círculo</string>
     <string name="widget_shape_rounded">Redondeada</string>
     <string name="widget_shape_round">Redonda</string>
     <string name="widget_settings_live_time">Tiempo en vivo</string>

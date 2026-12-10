@@ -163,14 +163,20 @@ class PlayerWidget : GlanceAppWidget() {
     private fun Content(context: Context, song: WidgetSong?, art: Bitmap?, look: WidgetLook) {
         val size = LocalSize.current
         val layout = Layout.of(size)
-        val circle = layout == Layout.SQUARE && look.isRound
         // The circle: the largest the widget's cell holds, in its middle.
         val diameter = min(size.width, size.height)
+        // Round: a pill when the widget is wide, else the circle, if it has
+        // room for its parts (else rounded corners, as not round).
+        val pill = look.isRound && size.width >= size.height * PILL_MIN_RATIO
+        val circle = look.isRound && !pill && CircleText(context, diameter, live = look.liveTime).fits
         val frame = if (circle) DpSize(diameter, diameter) else size
         val outline = Outline(
             height = frame.height,
-            // Round: a pill (ends of half its height), or the circle.
-            radius = if (look.isRound) min(frame.width, frame.height) / 2 else CORNER_RADIUS,
+            radius = when {
+                circle -> diameter / 2
+                pill -> size.height / 2
+                else -> CORNER_RADIUS
+            },
         )
         val ink = if (art != null) Ink.onCover() else Ink.onTheme()
         val time = song?.time?.takeIf { look.liveTime }
@@ -353,11 +359,7 @@ class PlayerWidget : GlanceAppWidget() {
      */
     @Composable
     private fun CircleLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
-        val centre = outline.height / 2
-        // From the centre: the play button's edge, then the gap, then the text.
-        val textBottom = centre - LARGE_PLAY / 2 - CIRCLE_TITLE_GAP
-        val timeTop = textBottom - if (time != null) lineHeight(context, SMALL_TIME_SIZE) else 0.dp
-        val titleTop = timeTop - lineHeight(context, TITLE_SIZE)
+        val text = CircleText(context, outline.height, live = time != null)
         Column(GlanceModifier.fillMaxSize()) {
             // The two halves around the middle row take equal shares of the
             // rest, so the middle row sits at the centre.
@@ -367,9 +369,9 @@ class PlayerWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(bottom = CIRCLE_TITLE_GAP),
             ) {
                 // Each line as wide as the circle is at its height.
-                Title(context, song, ink, centred = true, modifier = GlanceModifier.padding(horizontal = CIRCLE_TEXT_MARGIN + outline.cutInto(titleTop, timeTop)))
+                Title(context, song, ink, centred = true, modifier = GlanceModifier.padding(horizontal = text.titleInset))
                 if (time != null) {
-                    TimeText(context, time, ink, small = true, modifier = GlanceModifier.padding(horizontal = CIRCLE_TEXT_MARGIN + outline.cutInto(timeTop, textBottom)))
+                    TimeText(context, time, ink, small = true, modifier = GlanceModifier.padding(horizontal = text.timeInset))
                 }
             }
             Row(
@@ -394,6 +396,29 @@ class PlayerWidget : GlanceAppWidget() {
                 RepeatButton(context, song, ink)
             }
         }
+    }
+
+    /**
+     * The circle's text lines ([live]: with the live time under the title),
+     * placed as [CircleLayout] places them: above the play button at the
+     * centre, each kept in from the edge as far as the circle is narrower
+     * at its height.
+     */
+    private inner class CircleText(context: Context, private val diameter: Dp, live: Boolean) {
+        private val outline = Outline(height = diameter, radius = diameter / 2)
+        private val textBottom = diameter / 2 - LARGE_PLAY / 2 - CIRCLE_TITLE_GAP
+        private val timeTop = textBottom - if (live) lineHeight(context, SMALL_TIME_SIZE) else 0.dp
+        private val titleTop = timeTop - lineHeight(context, TITLE_SIZE)
+
+        val titleInset = CIRCLE_TEXT_MARGIN + outline.cutInto(titleTop, timeTop)
+        val timeInset = CIRCLE_TEXT_MARGIN + outline.cutInto(timeTop, textBottom)
+
+        /**
+         * Whether the circle holds its parts: the title, the farthest from
+         * the centre, still has room to be read. (Shuffle and repeat below
+         * reach no farther than a title alone above.)
+         */
+        val fits get() = diameter - titleInset * 2 >= CIRCLE_MIN_TITLE_WIDTH
     }
 
     /** The title, the artist, and (on) the live time under them. */
@@ -692,6 +717,17 @@ private val ROW_MIN_WIDTH = 300.dp
 
 /** Taller than one cell on any launcher: two cells tall. */
 private val TALL_MIN_HEIGHT = 130.dp
+
+/**
+ * Round is a pill from this width-to-height on (4 x 1, 4 x 2), a circle
+ * below it (2 x 2, 4 x 3). Halfway between a square and a pill whose ends
+ * are a whole circle between them: below it, a pill's straight middle is
+ * shorter than its ends and it looks like a squashed circle.
+ */
+private const val PILL_MIN_RATIO = 1.5f
+
+/** The least room for the title in the circle (about ten letters); smaller circles aren't drawn. */
+private val CIRCLE_MIN_TITLE_WIDTH = 96.dp
 
 /** The corners when the widget isn't round. */
 private val CORNER_RADIUS = 24.dp

@@ -508,7 +508,7 @@
     <string name="widget_settings_background">Latar belakang</string>
     <string name="widget_settings_background_summary">Seberapa pekat sampul atau warna di belakang tombol</string>
     <string name="widget_settings_shape">Bentuk</string>
-    <string name="widget_settings_shape_summary">Bulat: pil, atau lingkaran saat 2 × 2</string>
+    <string name="widget_settings_shape_summary">Bulat: pil saat lebar, selain itu lingkaran</string>
     <string name="widget_shape_rounded">Sudut membulat</string>
     <string name="widget_shape_round">Bulat</string>
     <string name="widget_settings_live_time">Waktu langsung</string>

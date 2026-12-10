@@ -471,7 +471,7 @@
     <string name="widget_settings_background">Arrière-plan</string>
     <string name="widget_settings_background_summary">L\'opacité de la pochette ou de la couleur derrière les boutons</string>
     <string name="widget_settings_shape">Forme</string>
-    <string name="widget_settings_shape_summary">Rond : une pilule, ou un cercle en 2 × 2</string>
+    <string name="widget_settings_shape_summary">Rond : une pilule s\'il est large, sinon un cercle</string>
     <string name="widget_shape_rounded">Arrondi</string>
     <string name="widget_shape_round">Rond</string>
     <string name="widget_settings_live_time">Temps en direct</string>

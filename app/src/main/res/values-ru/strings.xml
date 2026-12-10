@@ -547,7 +547,7 @@
     <string name="widget_settings_background">Фон</string>
     <string name="widget_settings_background_summary">Насколько плотны обложка или цвет под кнопками</string>
     <string name="widget_settings_shape">Форма</string>
-    <string name="widget_settings_shape_summary">Круглая: капсула или круг в размере 2 × 2</string>
+    <string name="widget_settings_shape_summary">Круглая: капсула, если виджет широкий, иначе круг</string>
     <string name="widget_shape_rounded">Скруглённая</string>
     <string name="widget_shape_round">Круглая</string>
     <string name="widget_settings_live_time">Время</string>

@@ -534,7 +534,7 @@
     <string name="widget_settings_background">Fundo</string>
     <string name="widget_settings_background_summary">Quão sólida é a capa ou a cor atrás dos botões</string>
     <string name="widget_settings_shape">Formato</string>
-    <string name="widget_settings_shape_summary">Redondo: uma pílula, ou um círculo em 2 × 2</string>
+    <string name="widget_settings_shape_summary">Redondo: uma pílula quando largo, senão um círculo</string>
     <string name="widget_shape_rounded">Arredondado</string>
     <string name="widget_shape_round">Redondo</string>
     <string name="widget_settings_live_time">Tempo ao vivo</string>

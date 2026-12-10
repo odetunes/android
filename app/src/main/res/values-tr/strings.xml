@@ -535,7 +535,7 @@
 <string name="widget_settings_background">Arka plan</string>
 <string name="widget_settings_background_summary">Düğmelerin arkasındaki kapağın veya rengin ne kadar opak olduğu</string>
 <string name="widget_settings_shape">Şekil</string>
-<string name="widget_settings_shape_summary">Yuvarlak: hap biçimi, 2 × 2 iken daire</string>
+<string name="widget_settings_shape_summary">Yuvarlak: genişse hap biçimi, değilse daire</string>
 <string name="widget_shape_rounded">Köşeleri yuvarlak</string>
 <string name="widget_shape_round">Yuvarlak</string>
 <string name="widget_settings_live_time">Canlı süre</string>
