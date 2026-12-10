@@ -132,6 +132,9 @@ class PlaybackService : MediaLibraryService() {
      */
     private var interruptedOn: AudioOutput? = null
 
+    /** While music waits for a call to end: stops it resuming if [interruptedOn] goes. See [onCallRoutePause]. */
+    private var resumeGuard: Job? = null
+
     /**
      * Songs that wouldn't play one after another (see [skipUnplayable]); back
      * to 0 once one plays, or a new list loads.
@@ -733,16 +736,34 @@ class PlaybackService : MediaLibraryService() {
      * would outlast the call. So if the headphones music was playing on are
      * still connected, playing is asked for again: Android hands the sound
      * back when the call ends (the player accepts focus late), and music
-     * resumes. Truly disconnected (or disconnected later in the call: this
-     * runs again) it stays paused, so nothing starts on the speaker.
+     * resumes there.
+     *
+     * The rule: music resumes only on the output it was playing on, so it
+     * never starts on the speaker. Android says "headphones gone" a moment
+     * before it takes them off its device list, so at this point unplugged
+     * wired earphones still look connected. Hence [resumeGuard]: until the
+     * music resumes, it is cancelled (paused for real) the moment that
+     * output leaves the list, which always comes before the call ends.
      */
     private fun onCallRoutePause(playingOn: AudioOutput) {
         if (!app.audioOutputs.isConnected(playingOn)) {
-            interruptedOn = null
+            endInterruption()
             return
+        }
+        resumeGuard?.cancel()
+        resumeGuard = serviceScope.launch {
+            app.audioOutputs.connected.first { playingOn !in it }
+            exo.playWhenReady = false // a real pause: ends the interruption (onPlayWhenReadyChanged)
         }
         // Posted, not changed from inside the player's own callback.
         serviceScope.launch(Dispatchers.Main) { exo.playWhenReady = true }
+    }
+
+    /** The interruption is over: music resumed, or was paused for real. */
+    private fun endInterruption() {
+        interruptedOn = null
+        resumeGuard?.cancel()
+        resumeGuard = null
     }
 
     /** ✕ (mini player or system controls): stop, empty the player, drop the queue. */
@@ -983,7 +1004,7 @@ class PlaybackService : MediaLibraryService() {
             if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
                 interruptedOn?.let(::onCallRoutePause)
             } else {
-                interruptedOn = null // paused for real: the user, the sleep timer, the end
+                endInterruption() // paused for real: the user, the sleep timer, the end
             }
         }
 
@@ -997,7 +1018,7 @@ class PlaybackService : MediaLibraryService() {
                 reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS ->
                     if (interruptedOn == null) interruptedOn = app.audioOutputs.current.value
                 // The sound came back on its own, still meant to play: over.
-                exo.playWhenReady -> interruptedOn = null
+                exo.playWhenReady -> endInterruption()
             }
         }
     }

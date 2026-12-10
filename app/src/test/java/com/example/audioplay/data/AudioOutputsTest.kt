@@ -48,7 +48,7 @@ class AudioOutputsTest {
     fun `an output is found among the connected devices by its key`() {
         val buds = AudioOutput("bt:Buds", UiText.Plain("Buds"))
         val devices = listOf(OutputDevice(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "Buds"), OutputDevice(speaker.first, speaker.second))
-        assertEquals(true, AudioOutputs.isAmong(buds, devices))
-        assertEquals(false, AudioOutputs.isAmong(buds, devices.drop(1)))
+        assertEquals(true, buds in AudioOutputs.outputsAmong(devices))
+        assertEquals(false, buds in AudioOutputs.outputsAmong(devices.drop(1)))
     }
 }

@@ -40,8 +40,17 @@ class AudioOutputs(context: Context) {
 
     private val audioManager = context.applicationContext.getSystemService(AudioManager::class.java)
     private val state = MutableStateFlow(read())
+    private val connectedState = MutableStateFlow(readConnected())
 
     val current: StateFlow<AudioOutput> = state.asStateFlow()
+
+    /**
+     * The outputs plugged in or paired, whether or not music goes to them
+     * now. Changes when Android adds or removes a device: about a second
+     * after it says "headphones gone" (it warns apps first, so they can
+     * pause before the sound moves to the speaker).
+     */
+    val connected: StateFlow<Set<AudioOutput>> = connectedState.asStateFlow()
 
     init {
         // Registered for the life of the process: the callback is cheap and
@@ -57,6 +66,7 @@ class AudioOutputs(context: Context) {
 
     fun refresh() {
         state.value = read()
+        connectedState.value = readConnected()
     }
 
     private fun read(): AudioOutput {
@@ -72,11 +82,14 @@ class AudioOutputs(context: Context) {
     }
 
     /**
-     * Whether [output] is still plugged in or paired. Unlike [current], which
-     * says where music goes now: during a call that's the call's own route.
+     * Whether [output] is still plugged in or paired, by Android's list right
+     * now (see [connected] for when that list changes). Unlike [current],
+     * which says where music goes now: during a call that's the call's own route.
      */
-    fun isConnected(output: AudioOutput): Boolean =
-        isAmong(output, audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.toOutputDevice() })
+    fun isConnected(output: AudioOutput): Boolean = output in readConnected()
+
+    private fun readConnected(): Set<AudioOutput> =
+        outputsAmong(audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.toOutputDevice() })
 
     private fun AudioDeviceInfo.toOutputDevice() = OutputDevice(type, productName?.toString().orEmpty())
 
@@ -89,9 +102,9 @@ class AudioOutputs(context: Context) {
         fun pickOutput(devices: List<OutputDevice>): AudioOutput? =
             devices.mapNotNull { it.toOutput() }.minByOrNull { (rank, _) -> rank }?.second
 
-        /** Whether one of [devices] is [output]. */
-        fun isAmong(output: AudioOutput, devices: List<OutputDevice>): Boolean =
-            devices.any { it.toOutput()?.second == output }
+        /** The music outputs among [devices]. */
+        fun outputsAmong(devices: List<OutputDevice>): Set<AudioOutput> =
+            devices.mapNotNullTo(mutableSetOf()) { it.toOutput()?.second }
 
         /** The device's own name, else [kind] (the app's word for it). */
         private fun named(label: String?, kind: Int): UiText = label?.let { UiText.Plain(it) } ?: UiText.Res(kind)
