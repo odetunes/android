@@ -1,8 +1,9 @@
 package com.example.audioplay.ui.common
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -11,6 +12,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 
@@ -21,9 +23,11 @@ import sh.calvin.reorderable.ReorderableCollectionItemScope
  */
 
 /**
- * The handle a reorderable row is dragged by, with a full touch target.
- * Only for dragging: hidden from TalkBack, which would read it as a button
- * that does nothing; the row offers the moves as actions instead.
+ * The handle a reorderable row is dragged by: full height, but narrower than
+ * a button's touch target, so it sits close to the row's ⋯ (it's pressed
+ * and dragged, never tapped). Only for dragging: hidden from TalkBack, which
+ * would read it as a button that does nothing; the row offers the moves as
+ * actions instead.
  */
 @Composable
 fun ReorderableCollectionItemScope.ReorderHandle(
@@ -34,13 +38,20 @@ fun ReorderableCollectionItemScope.ReorderHandle(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .minimumInteractiveComponentSize()
+            .width(HANDLE_WIDTH)
+            .heightIn(min = HANDLE_MIN_HEIGHT)
             .draggableHandle(onDragStarted = { onDragStarted() }, onDragStopped = onDragStopped)
             .clearAndSetSemantics {},
     ) {
         Icon(painterResource(R.drawable.ic_drag_handle), contentDescription = null)
     }
 }
+
+/** The icon (24dp) and 4dp either side. */
+private val HANDLE_WIDTH = 32.dp
+
+/** Material's minimum touch target height. */
+private val HANDLE_MIN_HEIGHT = 48.dp
 
 /**
  * The moves a drag makes, as actions on the row at [index] of [count] (in

@@ -70,11 +70,11 @@ fun MainTopBar(
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                    Icon(painterResourceWithStroke(R.drawable.ic_arrow_back, TOP_BAR_STROKE), contentDescription = "Back")
                 }
             } else {
                 IconButton(onClick = onOpenDrawer) {
-                    Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
+                    Icon(painterResourceWithStroke(R.drawable.ic_menu, TOP_BAR_STROKE), contentDescription = "Open menu")
                 }
             }
         },
@@ -101,13 +101,13 @@ fun MainTopBar(
             extraActions()
             if (header != null) {
                 IconButton(onClick = { onHeader(header) }) {
-                    Icon(painterResource(header.icon), contentDescription = header.label)
+                    Icon(painterResourceWithStroke(header.icon, TOP_BAR_STROKE), contentDescription = header.label)
                 }
             }
             var menuOpen by rememberSaveable { mutableStateOf(false) }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = "More options")
+                    Icon(painterResourceWithStroke(R.drawable.ic_more_vert, TOP_BAR_STROKE), contentDescription = "More options")
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     if (onSort != null) {
@@ -172,3 +172,9 @@ fun sleepLabel(sleep: SleepState, ticking: Boolean): String? {
         }
     }
 }
+
+/**
+ * The line thickness of the top bar's own buttons (☰ or ←, the header button
+ * and ⋯): bolder than the 1.5 elsewhere, as the bar's only plain icons.
+ */
+private const val TOP_BAR_STROKE = 2f
