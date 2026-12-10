@@ -348,14 +348,14 @@ class PlayerWidget : GlanceAppWidget() {
 
     /**
      * The circle: previous, play and next across the middle, play at the
-     * exact centre; the title above and shuffle and repeat below, as far from
-     * it on each side. With the live time on, it goes under the title.
+     * exact centre; the title above it and shuffle and repeat below. With the
+     * live time on, it goes under the title.
      */
     @Composable
     private fun CircleLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
         val centre = outline.height / 2
         // From the centre: the play button's edge, then the gap, then the text.
-        val textBottom = centre - LARGE_PLAY / 2 - CIRCLE_GAP
+        val textBottom = centre - LARGE_PLAY / 2 - CIRCLE_TITLE_GAP
         val timeTop = textBottom - if (time != null) lineHeight(context, SMALL_TIME_SIZE) else 0.dp
         val titleTop = timeTop - lineHeight(context, TITLE_SIZE)
         Column(GlanceModifier.fillMaxSize()) {
@@ -364,7 +364,7 @@ class PlayerWidget : GlanceAppWidget() {
             Column(
                 verticalAlignment = Alignment.Bottom,
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(bottom = CIRCLE_GAP),
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(bottom = CIRCLE_TITLE_GAP),
             ) {
                 // Each line as wide as the circle is at its height.
                 Title(context, song, ink, centred = true, modifier = GlanceModifier.padding(horizontal = CIRCLE_TEXT_MARGIN + outline.cutInto(titleTop, timeTop)))
@@ -386,9 +386,8 @@ class PlayerWidget : GlanceAppWidget() {
             Row(
                 verticalAlignment = Alignment.Top,
                 horizontalAlignment = Alignment.CenterHorizontally,
-                // As far below as the title is above: measured to the icons,
-                // which sit in the middle of their touch areas.
-                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(top = CIRCLE_GAP - (MODE_BUTTON - MODE_ICON) / 2),
+                // Measured to the icons, which sit in the middle of their touch areas.
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(top = CIRCLE_MODES_GAP - (MODE_BUTTON - MODE_ICON) / 2),
             ) {
                 ShuffleButton(context, song, ink)
                 Spacer(GlanceModifier.width(16.dp))
@@ -705,8 +704,14 @@ private val LARGE_PLAY_ICON = 26.dp
 private val MODE_BUTTON = 40.dp
 private val MODE_ICON = 20.dp
 
-/** In the circle: from the play button to the title above it, and to the icons below. */
-private val CIRCLE_GAP = 12.dp
+/**
+ * In the circle: from the play button to the title above it, and to the
+ * shuffle and repeat icons below. The title's is larger: it spans the
+ * button's top, while the icons sit off to its sides, so an equal gap looks
+ * tighter above.
+ */
+private val CIRCLE_TITLE_GAP = 16.dp
+private val CIRCLE_MODES_GAP = 12.dp
 
 /** In the circle: the least room between its text and its edge. */
 private val CIRCLE_TEXT_MARGIN = 8.dp
