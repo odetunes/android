@@ -69,6 +69,11 @@ android {
     }
 
     buildTypes {
+        // A separate app: a test build installs beside the released one
+        // instead of over it (which Android refuses: they're signed apart).
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
             // R8 shrinks, optimises and renames all code, the app's included,
@@ -143,7 +148,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -177,6 +181,8 @@ dependencies {
     implementation(libs.aboutlibraries.compose.m3)
     // Home-screen widget, written in Compose style (Glance turns it into RemoteViews).
     implementation(libs.androidx.glance.appwidget)
+    // The widget in the app's own colours where Android has none of its own (before 12).
+    implementation(libs.androidx.glance.material3)
     // Background jobs that survive the app closing (the widget preview's retry).
     implementation(libs.androidx.work.runtime)
     testImplementation(libs.junit)

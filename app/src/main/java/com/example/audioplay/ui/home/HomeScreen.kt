@@ -135,12 +135,15 @@ class PageContext(
     val onOptions: (SongOptionsRequest) -> Unit,
     val onFolderAction: (FolderGroup, FolderAction) -> Unit,
     val onImportPlaylist: () -> Unit,
+    /** A song removed from the queue: shows it, with Undo (see QueueList). */
+    val onQueueRemoved: (undo: suspend () -> Unit) -> Unit,
 )
 
 /**
  * The bottom bar's pages ([tabs], see NavLayout) under one shared top bar,
- * side by side in [pager]: swipe left or right to change page, or tap one in
- * the bottom bar (which moves [pager]). The top bar is the page [pager] is
+ * side by side in [pager]: swipe left or right to change page (not on Queue,
+ * where a swipe removes a song), or tap one in the bottom bar (which moves
+ * [pager]). The top bar is the page [pager] is
  * heading to.
  *
  * With [onBack], a page that isn't in the bottom bar, opened on its own:
@@ -231,6 +234,10 @@ fun HomeScreen(
                     HorizontalPager(
                         pager,
                         key = { currentTabs[it] },
+                        // On Queue a sideways swipe removes a song, so it never changes the page
+                        // there (tap the bottom bar). Settled page: a swipe from a neighbour into
+                        // Queue keeps going until it lands.
+                        userScrollEnabled = currentTabs.getOrNull(pager.settledPage) != Tab.QUEUE,
                         modifier = if (onBack == null) Modifier.nestedScroll(rememberSwipeToOpenDrawer(pager, onOpenDrawer)) else Modifier,
                     ) { page ->
                         Page(currentTabs[page], pages, loadedSongs, libraryList, playAll, visible = pager.settledPage == page)
@@ -358,7 +365,7 @@ private fun Page(
                 header = { PlayAllButtons(onPlayAll = { shuffle -> playAll(favorites.orEmpty(), shuffle) }) },
             )
         }
-        Tab.QUEUE -> QueuePage(pages.connection)
+        Tab.QUEUE -> QueuePage(pages.connection, pages.onQueueRemoved)
         Tab.SEARCH -> {
             val index by library.searchIndex.collectAsStateWithLifecycle()
             SearchPage(

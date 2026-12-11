@@ -7,6 +7,8 @@ import com.example.audioplay.data.db.PlaylistEntryEntity
 import com.example.audioplay.data.db.PlaylistSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -48,12 +50,24 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
     }
 
     /**
-     * Each playlist's listed songs' artwork in playlist order, by playlist id
-     * (playlists with none are left out), for the automatic covers.
+     * Each playlist's first [COVER_CANDIDATES] listed songs' artwork, in
+     * playlist order, by playlist id (playlists with none are left out), for
+     * the automatic covers. Only that many: a cover needs four with artwork,
+     * and each one tried is a file read (which songs have artwork isn't known
+     * until then); a long playlist of songs without any would try them all.
      */
     fun coverSongs(): Flow<Map<Long, List<SongArt>>> = playlists.observeCoverSongs().map { rows ->
-        rows.groupBy({ it.playlistId }) { SongArt(it.songKey, songUri(it.mediaStoreId)) }
+        val byPlaylist = HashMap<Long, MutableList<SongArt>>()
+        for (row in rows) {
+            val songs = byPlaylist.getOrPut(row.playlistId) { ArrayList(COVER_CANDIDATES) }
+            if (songs.size < COVER_CANDIDATES) songs += SongArt(row.songKey, songUri(row.mediaStoreId))
+        }
+        byPlaylist
     }
+        // Every playlist's every song: too much for the main thread. Most
+        // library changes leave the candidates as they were: no new covers then.
+        .flowOn(Dispatchers.Default)
+        .distinctUntilChanged()
 
     /** [playlist]'s cover: its chosen picture, else one made from [songs] (see [coverSongs]). */
     fun cover(playlist: PlaylistEntity, songs: List<SongArt>): PlaylistCover =
@@ -128,4 +142,8 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
     fun recent(limit: Int = 100): Flow<List<Song>> = history.observeRecent(limit).map { rows -> rows.map { it.toSong() } }
 
     fun top(limit: Int = 100): Flow<List<Song>> = history.observeTop(limit).map { rows -> rows.map { it.toSong() } }
+
+    private companion object {
+        const val COVER_CANDIDATES = 20
+    }
 }

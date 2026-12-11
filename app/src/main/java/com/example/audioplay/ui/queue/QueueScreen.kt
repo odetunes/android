@@ -15,9 +15,10 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
@@ -45,7 +49,7 @@ import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.ReorderHandle
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.pageCoverPadding
-import com.example.audioplay.ui.common.reorderActions
+import com.example.audioplay.ui.common.reorderActionList
 import com.example.audioplay.ui.common.songCount
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -60,7 +64,7 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
  * user dropped it.
  */
 @Composable
-fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
+fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit, onRemoved: (undo: suspend () -> Unit) -> Unit) {
     val queue = activeQueue(connection)
     Scaffold(
         topBar = {
@@ -69,7 +73,7 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
                 if (queue != null && connection != null) TextButton(onClick = connection::clearQueue) { Text(stringResource(R.string.action_clear)) }
             }
         },
-    ) { padding -> QueueList(connection, queue, Modifier.padding(padding)) }
+    ) { padding -> QueueList(connection, queue, onRemoved, Modifier.padding(padding)) }
 }
 
 /**
@@ -78,7 +82,7 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit) {
  * see-through bar, not under it.
  */
 @Composable
-fun QueuePage(connection: PlaybackConnection?) {
+fun QueuePage(connection: PlaybackConnection?, onRemoved: (undo: suspend () -> Unit) -> Unit) {
     val queue = activeQueue(connection)
     BelowTopCover {
         Column(Modifier.fillMaxSize()) {
@@ -91,7 +95,7 @@ fun QueuePage(connection: PlaybackConnection?) {
                     TextButton(onClick = connection::clearQueue) { Text(stringResource(R.string.action_clear)) }
                 }
             }
-            QueueList(connection, queue)
+            QueueList(connection, queue, onRemoved)
         }
     }
 }
@@ -107,9 +111,18 @@ private fun queueSummary(queue: QueueSnapshot): String {
     return if (queue.shuffled) stringResource(R.string.queue_summary_shuffled, count) else count
 }
 
+/**
+ * [onRemoved]: a song was removed (swiped away, or TalkBack's Remove);
+ * shows it, with Undo putting it back where it was.
+ */
 @OptIn(UnstableApi::class) // Util.handlePlayButtonAction
 @Composable
-private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, modifier: Modifier = Modifier) {
+private fun QueueList(
+    connection: PlaybackConnection?,
+    queue: QueueSnapshot?,
+    onRemoved: (undo: suspend () -> Unit) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     if (connection == null) {
         CenteredMessage(stringResource(R.string.queue_connecting), modifier)
         return
@@ -151,6 +164,12 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
             itemsIndexed(items, key = { _, item -> item.key }) { position, item ->
                 ReorderableItem(reorderState, key = item.key) {
                     val reorderable = !queue.shuffled
+                    // Unshuffled, list position == queue position.
+                    val moves = if (reorderable) {
+                        reorderActionList(position, items.size) { from, to -> player.moveMediaItem(from, to) }
+                    } else {
+                        emptyList()
+                    }
                     QueueRow(
                         item = item,
                         isCurrent = item.index == queue.currentIndex,
@@ -160,13 +179,20 @@ private fun QueueList(connection: PlaybackConnection?, queue: QueueSnapshot?, mo
                             // the system's media controls); play() alone wouldn't.
                             Util.handlePlayButtonAction(player)
                         },
-                        onRemove = { player.removeMediaItem(item.index) },
-                        // Unshuffled, list position == queue position.
-                        modifier = if (reorderable) {
-                            Modifier.reorderActions(position, items.size) { from, to -> player.moveMediaItem(from, to) }
-                        } else {
-                            Modifier
+                        onRemove = {
+                            val index = item.index
+                            val removed = player.getMediaItemAt(index)
+                            // The song playing, removed, gives way to the next;
+                            // Undo makes it the one playing again, where it was.
+                            val playingFrom = player.currentPosition.takeIf { index == player.currentMediaItemIndex }
+                            player.removeMediaItem(index)
+                            onRemoved {
+                                val at = index.coerceAtMost(player.mediaItemCount)
+                                player.addMediaItem(at, removed)
+                                if (playingFrom != null) player.seekTo(at, playingFrom)
+                            }
                         },
+                        moves = moves,
                         handle = if (reorderable) {
                             {
                                 ReorderHandle(
@@ -195,31 +221,43 @@ private fun QueueRow(
     isCurrent: Boolean,
     onClick: () -> Unit,
     onRemove: () -> Unit,
-    modifier: Modifier = Modifier,
+    moves: List<CustomAccessibilityAction>,
     handle: (@Composable () -> Unit)? = null,
 ) {
     // The latest callback, not the one from when this row first appeared:
     // the item's queue position changes as others are moved or removed.
     val remove by rememberUpdatedState(onRemove)
-    val swipe = rememberSwipeToDismissBoxState()
+    // Removed by sliding it at least halfway, toward the start only (where
+    // Remove shows): a short or sideways brush doesn't take a song away.
+    // Not saved (rememberSwipeToDismissBoxState's is): the list keeps saved
+    // state by key, and a song put back (Undo) has the key it had, so it would
+    // come back slid away, and be removed again.
+    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, positionalThreshold = { distance -> distance / 2 }) }
+    // TalkBack (and switch access) can't swipe: Remove is one of the row's actions, with its moves.
+    val removeLabel = stringResource(R.string.action_remove)
+    val actions = moves + CustomAccessibilityAction(removeLabel) { remove(); true }
     SwipeToDismissBox(
         state = swipe,
+        enableDismissFromStartToEnd = false,
         // Runs once the row has slid fully off; the player then drops the
         // item and this row leaves the list.
         onDismiss = { remove() },
         backgroundContent = {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.errorContainer)
-                    .padding(horizontal = 24.dp),
-                contentAlignment = Alignment.CenterEnd,
-            ) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.onErrorContainer) }
+            // Only while being slid: at rest the row's rounded edges would let it show through.
+            if (swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.onErrorContainer) }
+            }
         },
     ) {
         ListItem(
             onClick = onClick,
-            modifier = modifier,
+            modifier = Modifier.semantics { customActions = actions },
             colors = if (isCurrent) {
                 ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
             } else {

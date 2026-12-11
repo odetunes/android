@@ -53,7 +53,8 @@ class ScopedPlayer(
         val state = super.getState()
         val step = seekStepMs()
         val built = state.buildUpon().setSeekBackIncrementMs(step).setSeekForwardIncrementMs(step)
-        val wraps = wrapsAround(state.repeatMode, state.playlist.size)
+        // The timeline's count, not playlist.size: the playlist is built item by item on each read.
+        val wraps = wrapsAround(state.repeatMode, state.timeline.windowCount)
         if (canLeaveQueue() || wraps) {
             val commands = state.availableCommands.buildUpon()
                 .addAll(Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)

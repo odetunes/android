@@ -350,14 +350,20 @@ abstract class HistoryDao {
 @Dao
 abstract class QueueDao {
 
-    @Query("DELETE FROM queue")
-    protected abstract suspend fun clearQueue()
+    @Query("SELECT songKey FROM queue ORDER BY idx")
+    protected abstract suspend fun queueKeys(): List<String>
+
+    @Query("DELETE FROM queue WHERE idx >= :from")
+    protected abstract suspend fun clearQueueFrom(from: Int)
 
     @Insert
     protected abstract suspend fun insertQueue(items: List<QueueItemEntity>)
 
-    @Query("DELETE FROM queue_list")
-    protected abstract suspend fun clearList()
+    @Query("SELECT songKey FROM queue_list ORDER BY idx")
+    protected abstract suspend fun listKeys(): List<String>
+
+    @Query("DELETE FROM queue_list WHERE idx >= :from")
+    protected abstract suspend fun clearListFrom(from: Int)
 
     @Insert
     protected abstract suspend fun insertList(items: List<QueueListItemEntity>)
@@ -367,14 +373,20 @@ abstract class QueueDao {
 
     /**
      * Replaces the saved playlist, the list behind the queue (empty: no
-     * queue) and the position, together.
+     * queue) and the position, together. Each list is written from its first
+     * change on (see firstChange): either can be the whole library, and most
+     * edits (adding to the queue) change only its end, or the other list.
      */
     @Transaction
     open suspend fun save(songKeys: List<String>, listKeys: List<String>, state: PlaybackStateEntity) {
-        clearQueue()
-        insertQueue(songKeys.mapIndexed { i, key -> QueueItemEntity(i, key) })
-        clearList()
-        insertList(listKeys.mapIndexed { i, key -> QueueListItemEntity(i, key) })
+        firstChange(queueKeys(), songKeys)?.let { from ->
+            clearQueueFrom(from)
+            insertQueue(songKeys.subList(from, songKeys.size).mapIndexed { i, key -> QueueItemEntity(from + i, key) })
+        }
+        firstChange(listKeys(), listKeys)?.let { from ->
+            clearListFrom(from)
+            insertList(listKeys.subList(from, listKeys.size).mapIndexed { i, key -> QueueListItemEntity(from + i, key) })
+        }
         saveState(state)
     }
 
@@ -455,13 +467,13 @@ abstract class EqPresetDao {
     abstract suspend fun delete(id: Long)
 }
 
-/** A song's folder columns, to build the folder tree (see FolderTree). */
 /** A song and its [SongEntity.path]. */
 data class SongPathColumns(val key: String, val path: String)
 
 /** A song's file: [SongEntity.path] and size. */
 data class SongFileColumns(val path: String, val sizeBytes: Long)
 
+/** A song's folder columns, to build the folder tree (see FolderTree). */
 data class SongFolderColumns(val folder: String?, val path: String)
 
 @Dao
@@ -568,4 +580,16 @@ abstract class BackupDao {
 
     @Upsert
     abstract suspend fun upsertFolderRules(rows: List<FolderRuleEntity>)
+}
+
+/**
+ * Where [keys] first differs from [saved] (rows from there on are rewritten),
+ * or null if they're the same. Compared with what is saved, not with what was
+ * last sent: the saved queue keeps songs whose file is gone, which the loaded
+ * one leaves out.
+ */
+internal fun firstChange(saved: List<String>, keys: List<String>): Int? {
+    val common = minOf(saved.size, keys.size)
+    for (i in 0 until common) if (saved[i] != keys[i]) return i
+    return if (saved.size == keys.size) null else common
 }

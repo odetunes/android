@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dark theme of values/widget_colors. -->
+<!-- Dark theme of values/widget_colors (see DarkColors). -->
 <resources>
-    <color name="widget_on_surface_variant">#FFCAC4D0</color>
+    <color name="widget_on_surface_variant">#FFC6C6C6</color>
+    <color name="widget_primary">#FF97CBFF</color>
+    <color name="widget_on_primary">#FF003353</color>
 </resources>

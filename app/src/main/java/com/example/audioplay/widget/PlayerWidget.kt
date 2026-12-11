@@ -1,9 +1,16 @@
 package com.example.audioplay.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Shader
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.text.TextPaint
@@ -22,6 +29,8 @@ import androidx.glance.layout.width
 import androidx.glance.layout.wrapContentHeight
 import androidx.glance.text.TextAlign
 import androidx.media3.common.C
+import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
@@ -38,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
@@ -47,16 +57,20 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
+import androidx.glance.color.DynamicThemeColorProviders
+import androidx.glance.material3.ColorProviders
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionSendBroadcast
+import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -81,10 +95,13 @@ import androidx.media3.session.SessionCommand
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
+import coil3.size.Scale
 import coil3.toBitmap
 import com.example.audioplay.MainActivity
 import com.example.audioplay.R
 import com.example.audioplay.data.SongArt
+import com.example.audioplay.ui.theme.DarkColors
+import com.example.audioplay.ui.theme.LightColors
 import com.example.audioplay.ui.theme.artworkSeed
 import com.example.audioplay.ui.theme.schemeFrom
 import com.example.audioplay.playback.MediaButtons
@@ -134,32 +151,60 @@ class PlayerWidget : GlanceAppWidget() {
     override val previewSizeMode = SizeMode.Responsive(Layout.entries.map { it.example }.toSet())
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // The first drawing has its cover from the start: loaded before it.
+        // The first drawing has its cover from the start: loaded before it,
+        // for the size the launcher last gave this widget.
         val first = WidgetState.read(context)
-        val firstCover = loadCover(context, first)
+        val firstCut = GlanceAppWidgetManager(context).getAppWidgetSizes(id).firstOrNull()?.let(::cutOf) ?: Cut.SQUARE
+        val firstCover = loadCover(context, first, firstCut)
         provideContent {
             val look = WidgetLook.from(currentState<Preferences>())
             val song by remember { WidgetState.updates(context) }.collectAsState(first)
             // Only a widget showing live playback redraws at each step.
             val now = if (look.livePlayback) remember { WidgetClock.now }.collectAsState().value else 0L
+            val cut = cutOf(LocalSize.current)
             var cover by remember { mutableStateOf(firstCover) }
-            LaunchedEffect(song?.key) {
+            LaunchedEffect(song?.key, cut) {
                 val now = song
-                if (now?.key != cover.key) cover = loadCover(context, now)
+                if (now?.key != cover.key || cut != cover.cut) cover = loadCover(context, now, cut)
             }
             // Another song's cover is never shown: none until this one's has loaded.
             val current = cover.takeIf { it.key == song?.key }
             val accent = remember(current?.seed) { current?.seed?.let { CoverAccent.from(it) } }
-            GlanceTheme { Content(context, song, current?.art, accent, look, now) }
+            GlanceTheme(WidgetColors) { Content(context, song, current?.art, accent, look, now) }
         }
     }
 
-    /** A loaded cover, its leading colour (see artworkSeed) and the song they're for. */
-    private class Cover(val key: String?, val art: Bitmap?, val seed: Int?)
+    /** A loaded cover, its leading colour (see artworkSeed), the song they're for and the [cut] it has. */
+    private class Cover(val key: String?, val art: Bitmap?, val seed: Int?, val cut: Cut)
 
-    private suspend fun loadCover(context: Context, song: WidgetSong?): Cover {
+    private suspend fun loadCover(context: Context, song: WidgetSong?, cut: Cut): Cover {
         val art = song?.uri?.let { SongArt(song.key, it) }
-        return Cover(song?.key, art?.let { loadArt(context, it) }, art?.let { artworkSeed(context, it) })
+        return Cover(song?.key, art?.let { loadArt(context, it, cut) }, art?.let { artworkSeed(context, it) }, cut)
+    }
+
+    /**
+     * How the cover is cut to fill the widget: its [shape] (width to height),
+     * and before Android 12, its rounded corners ([corner]: the radius, to
+     * the width), which the widget can't clip there (see CORNER_RADIUS; the
+     * fill and shades have theirs in their drawables). Android 12+ clips the
+     * corners itself: the shape is to two places there, so small size
+     * changes don't reload the cover. Before, both are exact, to the size the
+     * launcher reports: the cover's corners must lie on the shade's.
+     */
+    private data class Cut(val shape: Float, val corner: Float) {
+        companion object {
+            val SQUARE = Cut(1f, 0f)
+        }
+    }
+
+    private fun cutOf(size: DpSize): Cut {
+        if (size.width.value <= 0f || size.height.value <= 0f) return Cut.SQUARE
+        val shape = size.width.value / size.height.value
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Cut(shape = (shape * 100).roundToInt() / 100f, corner = 0f)
+        } else {
+            Cut(shape = shape, corner = CORNER_RADIUS.value / size.width.value)
+        }
     }
 
     /**
@@ -179,7 +224,7 @@ class PlayerWidget : GlanceAppWidget() {
      */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         provideContent {
-            GlanceTheme { Content(context, song = null, art = null, accent = null, look = WidgetLook(), now = 0L) }
+            GlanceTheme(WidgetColors) { Content(context, song = null, art = null, accent = null, look = WidgetLook(), now = 0L) }
         }
     }
 
@@ -209,6 +254,8 @@ class PlayerWidget : GlanceAppWidget() {
             Box(
                 modifier = GlanceModifier
                     .run { if (circle) size(diameter) else fillMaxSize() }
+                    // Android 12+: the launcher opens the app from it, and fits its corners.
+                    .appWidgetBackground()
                     .cornerRadius(outline.radius)
                     .clickable(actionStartActivity<MainActivity>()),
             ) {
@@ -257,7 +304,12 @@ class PlayerWidget : GlanceAppWidget() {
             Image(
                 provider = ImageProvider(art),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                // Before Android 12 the cover has its corners drawn in (see Cut),
+                // for the size the launcher reports, which is near the widget's
+                // but not exact there: cropped to fill, the cover would lose part
+                // of its corners; stretched the little it's off, they stay on the
+                // shade's.
+                contentScale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ContentScale.Crop else ContentScale.FillBounds,
                 alpha = alpha,
                 modifier = GlanceModifier.fillMaxSize(),
             )
@@ -664,18 +716,56 @@ class PlayerWidget : GlanceAppWidget() {
             .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
 
     /**
-     * The cover, in normal memory (widgets can't use GPU-only bitmaps). Big
-     * enough to fill the widget's background without looking soft, small
-     * enough for the launcher's limit on a widget's pictures (each layout
-     * carries its own copy).
+     * The cover, in normal memory (widgets can't use GPU-only bitmaps), cut
+     * to the widget's [shape] (width to height) as the background shows it
+     * (cropped to fill, see Background), its longer side at most
+     * [ART_MAX_PX]: sharp enough to fill the widget, and only the part shown
+     * is sent. The whole picture goes to the launcher at each redraw (every
+     * second with live playback), so a 4 x 1 row sends a quarter of the
+     * square cover instead of all of it.
      */
-    private suspend fun loadArt(context: Context, art: SongArt): Bitmap? {
+    private suspend fun loadArt(context: Context, art: SongArt, cut: Cut): Bitmap? {
+        val shape = cut.shape
+        val width = if (shape >= 1f) ART_MAX_PX else (ART_MAX_PX * shape).roundToInt().coerceAtLeast(1)
+        val height = if (shape >= 1f) (ART_MAX_PX / shape).roundToInt().coerceAtLeast(1) else ART_MAX_PX
         val request = ImageRequest.Builder(context)
             .data(art)
-            .size(512)
+            .size(width, height)
+            .scale(Scale.FILL)
             .allowHardware(false)
             .build()
-        return SingletonImageLoader.get(context).execute(request).image?.toBitmap()
+        val bitmap = SingletonImageLoader.get(context).execute(request).image?.toBitmap() ?: return null
+        val cropped = cropToFill(bitmap, width, height)
+        return if (cut.corner > 0f) rounded(cropped, cut.corner * cropped.width) else cropped
+    }
+
+    /** [source] with its corners rounded to [radius] pixels: outside them, see-through. */
+    private fun rounded(source: Bitmap, radius: Float): Bitmap {
+        val out = createBitmap(source.width, source.height)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(source, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+        Canvas(out).drawRoundRect(0f, 0f, source.width.toFloat(), source.height.toFloat(), radius, radius, paint)
+        return out
+    }
+
+    /**
+     * The middle of [source] in the shape of [width] x [height], scaled down
+     * to it (never up: a smaller cover keeps its own size). A new bitmap:
+     * the source belongs to the image cache.
+     */
+    private fun cropToFill(source: Bitmap, width: Int, height: Int): Bitmap {
+        val scale = max(width / source.width.toFloat(), height / source.height.toFloat())
+        val cropWidth = (width / scale).roundToInt().coerceIn(1, source.width)
+        val cropHeight = (height / scale).roundToInt().coerceIn(1, source.height)
+        val matrix = if (scale < 1f) Matrix().apply { setScale(scale, scale) } else null
+        return Bitmap.createBitmap(
+            source,
+            (source.width - cropWidth) / 2,
+            (source.height - cropHeight) / 2,
+            cropWidth,
+            cropHeight,
+            matrix,
+            /* filter = */ true,
+        )
     }
 
     /**
@@ -790,6 +880,15 @@ class PlayerWidget : GlanceAppWidget() {
     }
 }
 
+/**
+ * The widget's colours, as the app's (see appColorScheme): the phone's own on
+ * Android 12+, else the app's own blue. values/widget_colors has the same
+ * for the widget's plain views.
+ */
+private val WidgetColors =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicThemeColorProviders
+    else ColorProviders(light = LightColors, dark = DarkColors)
+
 /** Room for the title beside shuffle, previous, play, next and repeat. */
 private val ROW_MIN_WIDTH = 300.dp
 
@@ -804,10 +903,13 @@ private val TALL_MIN_HEIGHT = 130.dp
  */
 private const val PILL_MIN_RATIO = 1.5f
 
+/** The cover's longer side, in pixels (see loadArt). */
+private const val ART_MAX_PX = 512
+
 /** The least room for the title in the circle (about ten letters); smaller circles aren't drawn. */
 private val CIRCLE_MIN_TITLE_WIDTH = 96.dp
 
-/** The corners when the widget isn't round. */
+/** The corners when the widget isn't round. The same in the fill and shade drawables (before Android 12). */
 private val CORNER_RADIUS = 24.dp
 
 /** The play button in the two-cell layouts, and its icon. */
@@ -858,4 +960,15 @@ class PlayerCommand : ActionCallback {
 /** Android's entry point for the widget (declared in the manifest). */
 class PlayerWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = PlayerWidget()
+
+    // Widgets added (their first update) or removed: see WidgetClock.
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        WidgetClock.widgetsChanged()
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetClock.widgetsChanged()
+    }
 }

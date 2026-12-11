@@ -12,6 +12,7 @@ import androidx.core.net.toUri
 import com.example.audioplay.data.loadSongArt
 import com.example.audioplay.data.songUri
 import java.io.FileNotFoundException
+import java.io.FileOutputStream
 import java.io.IOException
 
 /**
@@ -28,24 +29,23 @@ class ArtProvider : ContentProvider() {
 
     override fun onCreate() = true
 
-    override fun getType(uri: Uri) = "image/jpeg"
+    override fun getType(uri: Uri) = TYPE
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException(uri.toString())
         val id = uri.lastPathSegment?.toLongOrNull() ?: throw FileNotFoundException(uri.toString())
         val cover = loadSongArt(context, songUri(id), SIZE_PX)
             ?: throw FileNotFoundException("No cover: $uri")
-        // The reader gets one end of a pipe; a thread writes the JPEG into the other.
-        val (read, write) = ParcelFileDescriptor.createPipe()
-        Thread {
+        // The reader gets one end of a pipe; the JPEG is written into the
+        // other on the platform's shared pool (a car opening a grid of covers
+        // asks for many at once), which closes it after.
+        return openPipeHelper(uri, TYPE, null, cover, ContentProvider.PipeDataWriter<Bitmap> { output, _, _, _, _ ->
             try {
-                // Closing the stream also closes the pipe's end, so the reader sees the end.
-                ParcelFileDescriptor.AutoCloseOutputStream(write).use { cover.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
+                FileOutputStream(output.fileDescriptor).use { cover.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
             } catch (_: IOException) {
                 // The reader closed its end before the whole picture was read.
             }
-        }.start()
-        return read
+        })
     }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = null
@@ -54,6 +54,7 @@ class ArtProvider : ContentProvider() {
     override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
 
     companion object {
+        private const val TYPE = "image/jpeg"
         private const val SIZE_PX = 512
         private const val QUALITY = 90
 

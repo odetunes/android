@@ -1,11 +1,104 @@
 package com.example.audioplay.ui.theme
 
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-val Purple80 = Color(0xFFD0BCFF)
-val PurpleGrey80 = Color(0xFFCCC2DC)
-val Pink80 = Color(0xFFEFB8C8)
+// The app's own colours, for Android 7–11 (no dynamic colour there): the ones
+// Android 17 makes for its Blue preset (Wallpaper & style → Colors → Blue,
+// seed #96CBFF, "Rainbow" style), read from the system and placed in the
+// roles the way dynamicLightColorScheme / dynamicDarkColorScheme place them.
+// So older phones look like a newer one set to blue. Error colours: Material's
+// own, as with dynamic colour.
 
-val Purple40 = Color(0xFF6650a4)
-val PurpleGrey40 = Color(0xFF625b71)
-val Pink40 = Color(0xFF7D5260)
+internal val LightColors = lightColorScheme(
+    primary = Color(0xFF00639B),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFCEE5FF),
+    onPrimaryContainer = Color(0xFF004A76),
+    inversePrimary = Color(0xFF97CBFF),
+    secondary = Color(0xFF51606F),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD5E4F7),
+    onSecondaryContainer = Color(0xFF3A4857),
+    tertiary = Color(0xFF68587A),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFEFDBFF),
+    onTertiaryContainer = Color(0xFF504061),
+    background = Color(0xFFF9F9F9),
+    onBackground = Color(0xFF1B1B1B),
+    surface = Color(0xFFF9F9F9),
+    onSurface = Color(0xFF1B1B1B),
+    surfaceVariant = Color(0xFFE2E2E2),
+    onSurfaceVariant = Color(0xFF474747),
+    inverseSurface = Color(0xFF131313),
+    inverseOnSurface = Color(0xFFE2E2E2),
+    outline = Color(0xFF777777),
+    outlineVariant = Color(0xFFC6C6C6),
+    surfaceBright = Color(0xFFF9F9F9),
+    surfaceDim = Color(0xFFDADADA),
+    surfaceContainer = Color(0xFFEEEEEE),
+    surfaceContainerHigh = Color(0xFFE8E8E8),
+    surfaceContainerHighest = Color(0xFFE2E2E2),
+    surfaceContainerLow = Color(0xFFF3F3F3),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceTint = Color(0xFF00639B),
+    primaryFixed = Color(0xFFCEE5FF),
+    primaryFixedDim = Color(0xFF97CBFF),
+    onPrimaryFixed = Color(0xFF001D33),
+    onPrimaryFixedVariant = Color(0xFF004A76),
+    secondaryFixed = Color(0xFFD5E4F7),
+    secondaryFixedDim = Color(0xFFB9C8DA),
+    onSecondaryFixed = Color(0xFF0E1D2A),
+    onSecondaryFixedVariant = Color(0xFF3A4857),
+    tertiaryFixed = Color(0xFFEFDBFF),
+    tertiaryFixedDim = Color(0xFFD3BFE6),
+    onTertiaryFixed = Color(0xFF231533),
+    onTertiaryFixedVariant = Color(0xFF504061),
+)
+
+internal val DarkColors = darkColorScheme(
+    primary = Color(0xFF97CBFF),
+    onPrimary = Color(0xFF003353),
+    primaryContainer = Color(0xFF004A76),
+    onPrimaryContainer = Color(0xFFCEE5FF),
+    inversePrimary = Color(0xFF00639B),
+    secondary = Color(0xFFB9C8DA),
+    onSecondary = Color(0xFF243240),
+    secondaryContainer = Color(0xFF3A4857),
+    onSecondaryContainer = Color(0xFFD5E4F7),
+    tertiary = Color(0xFFD3BFE6),
+    onTertiary = Color(0xFF392A49),
+    tertiaryContainer = Color(0xFF504061),
+    onTertiaryContainer = Color(0xFFEFDBFF),
+    background = Color(0xFF131313),
+    onBackground = Color(0xFFE2E2E2),
+    surface = Color(0xFF131313),
+    onSurface = Color(0xFFE2E2E2),
+    surfaceVariant = Color(0xFF474747),
+    onSurfaceVariant = Color(0xFFC6C6C6),
+    inverseSurface = Color(0xFFF9F9F9),
+    inverseOnSurface = Color(0xFF1B1B1B),
+    outline = Color(0xFF919191),
+    outlineVariant = Color(0xFF474747),
+    surfaceBright = Color(0xFF393939),
+    surfaceDim = Color(0xFF131313),
+    surfaceContainer = Color(0xFF1F1F1F),
+    surfaceContainerHigh = Color(0xFF2A2A2A),
+    surfaceContainerHighest = Color(0xFF353535),
+    surfaceContainerLow = Color(0xFF1B1B1B),
+    surfaceContainerLowest = Color(0xFF0E0E0E),
+    surfaceTint = Color(0xFF97CBFF),
+    primaryFixed = Color(0xFFCEE5FF),
+    primaryFixedDim = Color(0xFF97CBFF),
+    onPrimaryFixed = Color(0xFF001D33),
+    onPrimaryFixedVariant = Color(0xFF004A76),
+    secondaryFixed = Color(0xFFD5E4F7),
+    secondaryFixedDim = Color(0xFFB9C8DA),
+    onSecondaryFixed = Color(0xFF0E1D2A),
+    onSecondaryFixedVariant = Color(0xFF3A4857),
+    tertiaryFixed = Color(0xFFEFDBFF),
+    tertiaryFixedDim = Color(0xFFD3BFE6),
+    onTertiaryFixed = Color(0xFF231533),
+    onTertiaryFixedVariant = Color(0xFF504061),
+)

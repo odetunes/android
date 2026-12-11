@@ -74,7 +74,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -104,13 +108,15 @@ class PlaybackService : MediaLibraryService() {
     /**
      * Two players that take turns, so one song can fade into the next (see
      * [startCrossfade]). [active] is the one everything sees: the session's
-     * player, the queue, the saving and counting below. The other is idle,
-     * or playing out the end of the song a crossfade left ([tail]).
+     * player, the queue, the saving and counting below. The other, [spare],
+     * is idle or playing out the end of the song a crossfade left ([tail]).
+     * It exists only while crossfade is on or a fade still plays out (see
+     * [releaseSpareIfUnused]): a player holds its own thread and decoders.
      */
-    private lateinit var voiceA: Voice
-    private lateinit var voiceB: Voice
     private lateinit var active: Voice
-    private val standby: Voice get() = if (active === voiceA) voiceB else voiceA
+    private var spare: Voice? = null
+    /** The spare player, built when first needed. */
+    private val standby: Voice get() = spare ?: Voice(active.hiRes).also { spare = it }
     private val exo: ExoPlayer get() = active.exo
     private val scoped: ScopedPlayer get() = active.scoped
 
@@ -205,11 +211,9 @@ class PlaybackService : MediaLibraryService() {
         )
 
         // 16-bit until the saved choice of output is read (see restore and setOutputMode).
-        voiceA = Voice(hiRes = false)
-        voiceB = Voice(hiRes = false)
-        active = voiceA
-        voiceA.exo.setAudioAttributes(MUSIC, /* handleAudioFocus = */ true)
-        voiceA.exo.setHandleAudioBecomingNoisy(true)
+        active = Voice(hiRes = false)
+        active.exo.setAudioAttributes(MUSIC, /* handleAudioFocus = */ true)
+        active.exo.setHandleAudioBecomingNoisy(true)
         val player = exo
         sleepTimer = SleepTimer(serviceScope, { exo }, { gain ->
             sleepGain = gain
@@ -285,7 +289,13 @@ class PlaybackService : MediaLibraryService() {
         // Hi-res output (Settings): the players are rebuilt for it, playback carrying on.
         serviceScope.launch { app.settings.hiResOutput.collect(::setOutputMode) }
         // Crossfade (Settings): from the next song that ends.
-        serviceScope.launch { app.settings.crossfade.collect { crossfade = it } }
+        serviceScope.launch {
+            app.settings.crossfade.collect {
+                crossfade = it
+                if (exo.isPlaying) watchForCrossfade() // starts or stops the watch
+                releaseSpareIfUnused()
+            }
+        }
         // Seek step (Settings): every controller's back and forward, from the next press.
         serviceScope.launch {
             app.settings.seekStep.collect { step ->
@@ -297,7 +307,7 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
-    private val voices get() = listOf(voiceA, voiceB)
+    private val voices get() = listOfNotNull(active, spare)
 
     /**
      * One ExoPlayer and its own audio steps (an audio step belongs to one
@@ -402,6 +412,7 @@ class PlaybackService : MediaLibraryService() {
     /** While the active player plays with crossfade on: looks out for a song's last seconds. */
     private fun watchForCrossfade() {
         crossfadeWatch?.cancel()
+        if (crossfade == Crossfade.OFF) return
         crossfadeWatch = serviceScope.launch {
             while (isActive) {
                 delay(CROSSFADE_CHECK_MS)
@@ -428,8 +439,8 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * The crossfade: the idle player takes over (see [takeOver]) at the next
-     * song, starting it silent, rising; the old one keeps only the song it's
-     * playing and plays it out, falling silent at its end ([tail]). No song
+     * song, starting it silent, rising; the old one plays out the song it's
+     * playing, falling silent at its end ([tail]), and pauses there. No song
      * moves between players mid-play, so nothing stutters. Both fades follow
      * each song's own position (see [followFades]), so the incoming one's
      * moment to start loading doesn't matter: it's silent then.
@@ -440,14 +451,14 @@ class PlaybackService : MediaLibraryService() {
         val incoming = standby
         val from = outgoing.exo
         val to = incoming.exo
-        // Silent before it holds a song: set while it has none, at position 0.
-        incoming.fade = Fade.In(lengthMs * 1000)
         outgoing.fade = Fade.Out(durationMs * 1000, lengthMs * 1000)
-        takeOver(outgoing, incoming, nextIndex, 0, play = true)
+        takeOver(outgoing, incoming, nextIndex, 0, play = true, fade = Fade.In(lengthMs * 1000))
+        spare = outgoing
         tail = outgoing
-        // The outgoing player stops at the end of its song (now that it's not the active one).
-        from.keepOnlyCurrent()
-        from.repeatMode = Player.REPEAT_MODE_OFF // repeat all would loop the one song left
+        // The outgoing player stops at the end of its song (now that it's not the
+        // active one). It keeps the songs: the next takeover changes only what
+        // changed since (see takeSongsOf).
+        from.pauseAtEndOfMediaItems = true
         // In case it never reports its end (a stall): it's silent by then anyway.
         tailEnd = serviceScope.launch {
             delay((lengthMs / from.playbackParameters.speed).toLong() + TAIL_GRACE_MS)
@@ -466,16 +477,20 @@ class PlaybackService : MediaLibraryService() {
      * [to] takes over playback from [from] and becomes the active player, the
      * one the session and everything else follow: the same songs in the same
      * play order, the same modes, speed and end-of-song stop, from [index] at
-     * [positionMs], playing if [play]. Set up while it's still the idle one,
-     * so its events don't count as the active player's. The audio focus goes
-     * with it (dropped first, so [from] isn't told it lost it and pause).
+     * [positionMs], playing if [play], with [fade]. Set up while it's still
+     * the idle one, so its events don't count as the active player's. The
+     * audio focus goes with it (dropped first, so [from] isn't told it lost
+     * it and pause).
      */
     @OptIn(UnstableApi::class)
-    private fun takeOver(from: Voice, to: Voice, index: Int, positionMs: Long, play: Boolean) {
+    private fun takeOver(from: Voice, to: Voice, index: Int, positionMs: Long, play: Boolean, fade: Fade? = null) {
         val a = from.exo
         val b = to.exo
         val hasSongs = a.mediaItemCount > 0
-        if (hasSongs) b.setMediaItems(List(a.mediaItemCount) { a.getMediaItemAt(it) }, index, positionMs)
+        b.takeSongsOf(a)
+        if (hasSongs) b.seekTo(index, positionMs)
+        // From where its song now starts: it may still be at the end of the song it last faded out.
+        to.fade = fade
         b.shuffleModeEnabled = a.shuffleModeEnabled
         b.setShuffleOrder(a.shuffleOrder) // after the items: setting them resets it
         b.repeatMode = a.repeatMode
@@ -501,14 +516,12 @@ class PlaybackService : MediaLibraryService() {
         if (hiRes == active.hiRes) return
         cutCrossfade(keepFadeIn = false)
         val old = active
-        val oldStandby = standby
+        val oldSpare = spare
         val fresh = Voice(hiRes)
-        val freshStandby = Voice(hiRes)
         takeOver(old, fresh, old.exo.currentMediaItemIndex, old.exo.currentPosition, old.exo.playWhenReady)
-        voiceA = fresh
-        voiceB = freshStandby
+        spare = null // the next crossfade builds one for the new output
         old.exo.release()
-        oldStandby.exo.release()
+        oldSpare?.exo?.release()
     }
 
     /**
@@ -553,14 +566,24 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
-    /** The fading song is done (or cut short): its player goes idle. */
+    /**
+     * The fading song is done (or cut short): its player goes idle, keeping
+     * its songs for the next takeover (see takeSongsOf).
+     */
     private fun endTail() {
         val voice = tail ?: return
         tail = null
         tailEnd?.cancel()
         voice.exo.stop()
-        voice.exo.clearMediaItems()
         voice.fade = null
+        releaseSpareIfUnused()
+    }
+
+    /** Crossfade off and no fade playing out: the spare player goes (built again when crossfade is next on). */
+    private fun releaseSpareIfUnused() {
+        if (crossfade != Crossfade.OFF || tail != null) return
+        spare?.exo?.release()
+        spare = null
     }
 
     /**
@@ -575,10 +598,22 @@ class PlaybackService : MediaLibraryService() {
         if (!keepFadeIn) active.fade = null
     }
 
-    /** The library's songs (as its tab has them before sorting), read fresh. */
-    private suspend fun librarySongs(): List<Song> = app.database.songs().observeVisible().first().map { it.toSong() }
+    /**
+     * The library's songs (as its tab has them before sorting). Kept, and
+     * following the library's changes, from the first read until a minute
+     * after the last one: a car browsing asks again and again, and gets the
+     * same list (which lets LibraryTree keep its work); unused, it's let go.
+     */
+    private val visibleSongs by lazy {
+        app.database.songs().observeVisible()
+            .map { rows -> rows.map { it.toSong() } }
+            .flowOn(Dispatchers.Default)
+            .shareIn(serviceScope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 60_000, replayExpirationMillis = 0), replay = 1)
+    }
 
-    /** The library as media browsers (Android Auto) see it; read fresh on each request. */
+    private suspend fun librarySongs(): List<Song> = visibleSongs.first()
+
+    /** The library as media browsers (Android Auto) see it. */
     private val tree by lazy {
         LibraryTree(
             source = object : LibrarySource {
@@ -688,7 +723,7 @@ class PlaybackService : MediaLibraryService() {
             }
             endTail()
             player.release() // the scoped player: releases its ExoPlayer too
-            standby.exo.release()
+            spare?.exo?.release()
             release()
         }
         session = null
@@ -797,18 +832,22 @@ class PlaybackService : MediaLibraryService() {
      */
     // MediaItemsWithStartPosition is @UnstableApi.
     @OptIn(UnstableApi::class)
-    private fun resume(saved: SavedPlayback, player: Player): MediaSession.MediaItemsWithStartPosition {
+    private suspend fun resume(saved: SavedPlayback, player: Player): MediaSession.MediaItemsWithStartPosition {
+        // A saved queue can be a whole library: too much for the main thread.
+        val (items, listItems) = withContext(Dispatchers.Default) {
+            saved.songs.map { it.toMediaItem() } to saved.list?.map { it.toMediaItem() }
+        }
         savedQueueKeys = saved.songs.map { it.key }
         savedListKeys = saved.list?.songs?.map { it.key }.orEmpty()
         savedAnchor = saved.list?.anchor
         savedSource = saved.source
         source = saved.source
-        list = saved.list?.map { it.toMediaItem() }
+        list = listItems
         scoped.refresh()
         publishExtras()
         player.shuffleModeEnabled = saved.shuffle
         player.repeatMode = saved.repeatMode
-        return MediaSession.MediaItemsWithStartPosition(saved.songs.map { it.toMediaItem() }, saved.index, saved.positionMs)
+        return MediaSession.MediaItemsWithStartPosition(items, saved.index, saved.positionMs)
     }
 
     /**
@@ -819,11 +858,11 @@ class PlaybackService : MediaLibraryService() {
     @OptIn(UnstableApi::class)
     private suspend fun playLibrary(player: Player): MediaSession.MediaItemsWithStartPosition {
         val order = app.settings.sortOrder(Tab.LIBRARY.name, SortOrder.DEFAULT).first()
-        val songs = withContext(Dispatchers.Default) { librarySongs().sortedBy(order, SortKeysFor.songs) }
-        if (songs.isEmpty()) throw UnsupportedOperationException("Nothing to play")
+        val items = withContext(Dispatchers.Default) { librarySongs().sortedBy(order, SortKeysFor.songs).map { it.toMediaItem() } }
+        if (items.isEmpty()) throw UnsupportedOperationException("Nothing to play")
         startList(PlaySource.encode(PlaySource.Library))
-        val start = if (player.shuffleModeEnabled) Random.nextInt(songs.size) else 0
-        return MediaSession.MediaItemsWithStartPosition(songs.map { it.toMediaItem() }, start, 0L)
+        val start = if (player.shuffleModeEnabled) Random.nextInt(items.size) else 0
+        return MediaSession.MediaItemsWithStartPosition(items, start, 0L)
     }
 
     // The queue (see QueueScope). Each change goes through [setList], which
@@ -996,25 +1035,37 @@ class PlaybackService : MediaLibraryService() {
      * file. Follows the library in the database; hidden songs stay.
      */
     private suspend fun dropMissingSongs() {
-        app.database.songs().observePresentKeys().collect { keys ->
-            val player = exo
-            val present = keys.toHashSet()
-            list?.let { context -> setList(context.filter { it.mediaId in present }) }
-            // From the end, so earlier indices stay valid while removing. The
-            // song left over from a cleared queue keeps its mark, moved with
-            // the songs removed before it (or dropped with it).
-            for (i in player.mediaItemCount - 1 downTo 0) {
-                if (player.getMediaItemAt(i).mediaId in present) continue
-                player.removeMediaItem(i)
-                guestIndex = guestIndex?.let { guest ->
-                    when {
-                        i == guest -> null
-                        i < guest -> guest - 1
-                        else -> guest
+        app.database.songs().observePresentKeys()
+            .map { keys -> keys.toHashSet() }
+            .flowOn(Dispatchers.Default)
+            .collect { present ->
+                val player = exo
+                list?.let { context -> setList(context.filter { it.mediaId in present }) }
+                // Each run of missing songs goes in one removal: every removal
+                // rebuilds the player's queue, so one per song would be one
+                // full rebuild per song (an SD card's worth freezes the app).
+                // From the end, so earlier indices stay valid while removing.
+                // The song left over from a cleared queue keeps its mark,
+                // moved with the songs removed before it (or dropped with it).
+                var end = player.mediaItemCount
+                while (end > 0) {
+                    if (player.getMediaItemAt(end - 1).mediaId in present) {
+                        end--
+                        continue
                     }
+                    var start = end - 1
+                    while (start > 0 && player.getMediaItemAt(start - 1).mediaId !in present) start--
+                    player.removeMediaItems(start, end)
+                    guestIndex = guestIndex?.let { guest ->
+                        when {
+                            guest >= end -> guest - (end - start)
+                            guest >= start -> null
+                            else -> guest
+                        }
+                    }
+                    end = start
                 }
             }
-        }
     }
 
     // Saving. Always the active player's state (it changes with each
@@ -1217,6 +1268,11 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            // The fading song played out: it pauses at its end (see startCrossfade).
+            if (voice === tail && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+                // Posted, not changed from inside the player's own callback.
+                serviceScope.launch(Dispatchers.Main) { if (voice === tail) endTail() }
+            }
             if (!isActive) return
             sleepTimer.onPlayWhenReadyChanged(playWhenReady, reason)
             if (playWhenReady) return
@@ -1237,7 +1293,19 @@ class PlaybackService : MediaLibraryService() {
                 reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS ->
                     if (interruptedOn == null) interruptedOn = app.audioOutputs.current.value
                 // The sound came back on its own, still meant to play: over.
-                exo.playWhenReady -> endInterruption()
+                // The output it played on checked once more as it resumes:
+                // [resumeGuard] relies on Android's events coming in their
+                // usual order; on a phone where they don't, the headphones
+                // may be gone with the guard still waiting, and music would
+                // start on the speaker.
+                exo.playWhenReady -> {
+                    val playingOn = interruptedOn
+                    if (playingOn != null && !app.audioOutputs.isConnected(playingOn)) {
+                        // Posted, not changed from inside the player's own callback.
+                        serviceScope.launch(Dispatchers.Main) { exo.playWhenReady = false }
+                    }
+                    endInterruption()
+                }
             }
         }
     }
@@ -1413,7 +1481,7 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: MediaLibraryService.LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = serviceScope.future {
-            tree.children(parentId)?.let { LibraryResult.ofItemList(it.page(page, pageSize), params) }
+            tree.children(parentId, page, pageSize)?.let { LibraryResult.ofItemList(it, params) }
                 ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
         }
 
@@ -1423,7 +1491,7 @@ class PlaybackService : MediaLibraryService() {
             query: String,
             params: MediaLibraryService.LibraryParams?,
         ): ListenableFuture<LibraryResult<Void>> = serviceScope.future {
-            session.notifySearchResultChanged(browser, query, tree.searchResults(query).size, params)
+            session.notifySearchResultChanged(browser, query, tree.searchCount(query), params)
             LibraryResult.ofVoid()
         }
 
@@ -1435,14 +1503,8 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: MediaLibraryService.LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = serviceScope.future {
-            LibraryResult.ofItemList(tree.searchResults(query).page(page, pageSize), params)
+            LibraryResult.ofItemList(tree.searchResults(query, page, pageSize), params)
         }
-    }
-
-    /** One page of a list, as media browsers ask for them. */
-    private fun List<MediaItem>.page(page: Int, pageSize: Int): List<MediaItem> {
-        val from = page.toLong() * pageSize
-        return if (from >= size) emptyList() else subList(from.toInt(), minOf(size.toLong(), from + pageSize).toInt())
     }
 
     private companion object {
@@ -1471,6 +1533,24 @@ class PlaybackService : MediaLibraryService() {
         /** Player durations are C.TIME_UNSET (negative) until known. */
         fun Long.orZero() = if (this > 0) this else 0L
     }
+}
+
+/**
+ * Gives this player [from]'s songs, changing only the stretch between the
+ * part at the start and the part at the end that are already the same: after
+ * a crossfade with no change to the songs since the last one, nothing. Once
+ * copied, the songs are the same objects in both players, so they compare by
+ * identity (a cheap check, even for thousands).
+ */
+private fun Player.takeSongsOf(from: Player) {
+    val songs = List(from.mediaItemCount) { from.getMediaItemAt(it) }
+    val mine = List(mediaItemCount) { getMediaItemAt(it) }
+    var start = 0
+    while (start < songs.size && start < mine.size && songs[start] === mine[start]) start++
+    if (start == songs.size && start == mine.size) return
+    var end = 0
+    while (end < songs.size - start && end < mine.size - start && songs[songs.size - 1 - end] === mine[mine.size - 1 - end]) end++
+    replaceMediaItems(start, mine.size - end, songs.subList(start, songs.size - end))
 }
 
 /** Removes every song but the current one, which plays on without a break. */

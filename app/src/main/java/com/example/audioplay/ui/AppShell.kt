@@ -222,6 +222,8 @@ fun AppShell() {
     val homeTab = startScreen?.takeIf { it in bar } ?: bar.first()
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    // The Queue tab is on screen, not as the first tab (see the sidebar's gesturesEnabled).
+    val queueTabShown = backStack.size == 1 && tabPager.settledPage > 0 && bar.getOrNull(tabPager.settledPage) == Tab.QUEUE
     val uriHandler = LocalUriHandler.current
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
     // The song whose options are open (any screen can open them).
@@ -335,6 +337,12 @@ fun AppShell() {
     val railShown = railMode && !playerCovered
     var railWidth by remember { mutableIntStateOf(0) }
     val playlistFiles = rememberPlaylistFiles(playlists, onOpen = ::open) { scope.tell(snackbar, it) }
+    val onQueueRemoved: (suspend () -> Unit) -> Unit = remember(scope, snackbar, res) {
+        { undo ->
+            val text = res.getString(R.string.song_removed_from, res.getString(R.string.tab_queue))
+            scope.tell(snackbar, text, res.getString(R.string.action_undo), undo)
+        }
+    }
     val backupFiles = rememberBackupFiles(
         library,
         onStartScreen = { startScreen = it },
@@ -436,8 +444,10 @@ fun AppShell() {
         ) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
-                // No edge-swipe into the sidebar from the full player.
-                gesturesEnabled = !(showPlayer && playerSheet.isExpanded),
+                // No edge-swipe into the sidebar from the full player. Nor from the Queue
+                // tab (but the first): the tabs give it no swipes there (see HomeScreen), and
+                // among the tabs a swipe opens the sidebar from the first tab only.
+                gesturesEnabled = !(showPlayer && playerSheet.isExpanded) && (drawerState.isOpen || !queueTabShown),
                 drawerContent = {
                     AppDrawer(
                         pages = navLayout.sidebarPages,
@@ -458,15 +468,15 @@ fun AppShell() {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     // Wide windows (landscape, tablets): the pages in a rail down the
                     // side instead of the bottom bar; hidden with it when a page covers
-                    // the player. What the mini player blurs behind it: the whole page,
-                    // bars and rail included. Behind the open full player it's out
+                    // the player. What the mini player blurs behind it (with the blur
+                    // on): the whole page, bars and rail included. Behind the open full player it's out
                     // of sight, so out of TalkBack's reach too: swiping stays in the
                     // player.
                     val pageCovered = showPlayer && playerSheet.isExpanded
                     Row(
                         Modifier
                             .fillMaxSize()
-                            .hazeSource(haze)
+                            .then(if (seeThroughBars) Modifier.hazeSource(haze) else Modifier)
                             .semantics { if (pageCovered) hideFromAccessibility() },
                     ) {
                         if (railShown) {
@@ -562,38 +572,43 @@ fun AppShell() {
                                 .imePadding()
                                 .then(if (barSeeThrough) Modifier.hazeSource(barsHaze) else Modifier)
 
+                            // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
+                            // Built once per connection: a new one each time this redraws (play,
+                            // pause, each frame of the mini player sliding) redrew every page.
+                            val pages = remember(library, playlists, connection, playlistFiles, onQueueRemoved, res) {
+                                PageContext(
+                                    library = library,
+                                    playlists = playlists,
+                                    connection = connection,
+                                    onOpen = ::open,
+                                    playFrom = ::playFrom,
+                                    playAllFrom = ::playAllFrom,
+                                    onOptions = openOptions,
+                                    onFolderAction = { folder, action ->
+                                        scope.launch {
+                                            val before = when (action) {
+                                                FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
+                                                FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
+                                            }
+                                            scope.tell(
+                                                snackbar,
+                                                when (action) {
+                                                    FolderAction.SHOW_ONLY -> res.getString(R.string.folder_showing_only, folder.name)
+                                                    FolderAction.EXCLUDE -> res.getString(R.string.folder_excluded, folder.name)
+                                                },
+                                                res.getString(R.string.action_undo),
+                                            ) { library.restoreFolderRules(before) }
+                                        }
+                                    },
+                                    onImportPlaylist = playlistFiles.import,
+                                    onQueueRemoved = onQueueRemoved,
+                                )
+                            }
                             NavDisplay(
                                 backStack = backStack,
                                 modifier = pagesArea,
                                 onBack = { back() },
                                 entryProvider = entryProvider<NavKey> {
-                                    // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
-                                    val pages = PageContext(
-                                        library = library,
-                                        playlists = playlists,
-                                        connection = connection,
-                                        onOpen = ::open,
-                                        playFrom = ::playFrom,
-                                        playAllFrom = ::playAllFrom,
-                                        onOptions = openOptions,
-                                        onFolderAction = { folder, action ->
-                                            scope.launch {
-                                                val before = when (action) {
-                                                    FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
-                                                    FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
-                                                }
-                                                scope.tell(
-                                                    snackbar,
-                                                    when (action) {
-                                                        FolderAction.SHOW_ONLY -> res.getString(R.string.folder_showing_only, folder.name)
-                                                        FolderAction.EXCLUDE -> res.getString(R.string.folder_excluded, folder.name)
-                                                    },
-                                                    res.getString(R.string.action_undo),
-                                                ) { library.restoreFolderRules(before) }
-                                            }
-                                        },
-                                        onImportPlaylist = playlistFiles.import,
-                                    )
                                     entry<HomeRoute> {
                                         HomeScreen(
                                             tabs = bar,
@@ -801,7 +816,7 @@ fun AppShell() {
                                         )
                                     }
                                     entry<QueueRoute> {
-                                        QueueScreen(connection, onBack = ::back)
+                                        QueueScreen(connection, onBack = ::back, onRemoved = onQueueRemoved)
                                     }
                                 },
                             )

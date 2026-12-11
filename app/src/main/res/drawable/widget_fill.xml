@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The widget's background when there's no cover: tinted with the theme's
      colour and faded by the widget's opacity setting (a colour background
-     can't take an opacity of its own in a widget). -->
+     can't take an opacity of its own in a widget).
+     Before Android 12 the widget can't clip its corners: they're rounded
+     here, as CORNER_RADIUS in PlayerWidget (Android 12+: drawable-v31). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <solid android:color="@android:color/white" />
+    <corners android:radius="24dp" />
 </shape>

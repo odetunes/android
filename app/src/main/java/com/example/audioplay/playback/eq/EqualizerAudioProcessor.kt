@@ -23,8 +23,9 @@ import java.nio.ByteOrder
  * thread: [settings] is a @Volatile reference to an immutable value, picked
  * up at the next buffer (every few milliseconds).
  *
- * Samples arrive as 16-bit integers (ExoPlayer converts other formats first
- * unless float output is turned on, which this app doesn't). Each is turned
+ * Samples arrive as 16-bit integers (ExoPlayer converts other formats
+ * first). With hi-res output (float) it isn't used at all: Media3 runs no
+ * audio step on float (see PlaybackService.Voice). Each is turned
  * into a double, filtered, then limited back to 16-bit: a boosted sample that
  * would overflow is held at the maximum instead of wrapping round to the
  * opposite extreme, which is the loud crackle of digital clipping.

@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.player
 
+import androidx.annotation.OptIn
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -30,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -50,6 +52,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.Lyrics
 import com.example.audioplay.data.LyricsRepository
@@ -150,17 +154,18 @@ fun LyricsCard(lyrics: Lyrics?, player: Player?, modifier: Modifier = Modifier) 
  * list keeps it in view. Scrolled by hand, it stops following until
  * [RESUME_MS] after the finger lifts. A tap on a line plays from there.
  */
+// Media3's progress state is @UnstableApi.
+@OptIn(UnstableApi::class)
 @Composable
 private fun SyncedLyrics(lyrics: Lyrics.Synced, player: Player?) {
     // Without a player (not connected yet), where it was.
     var current by remember(lyrics) { mutableIntStateOf(player?.let { lyrics.lineAt(it.currentPosition) } ?: -1) }
-    // Checked only while shown (see TICK_MS).
-    LaunchedEffect(lyrics, player) {
+    // Checked only while shown and playing (see TICK_MS); paused, only when
+    // the position jumps (a seek, another song).
+    val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = TICK_MS)
+    LaunchedEffect(lyrics, player, progress) {
         if (player == null) return@LaunchedEffect
-        while (true) {
-            current = lyrics.lineAt(player.currentPosition)
-            delay(TICK_MS)
-        }
+        snapshotFlow { progress.currentPositionMs }.collect { current = lyrics.lineAt(it) }
     }
 
     val list = rememberLazyListState(initialFirstVisibleItemIndex = current.coerceAtLeast(0))

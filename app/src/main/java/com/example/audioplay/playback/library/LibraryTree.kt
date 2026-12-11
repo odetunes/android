@@ -7,7 +7,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaConstants
+import com.example.audioplay.data.AlbumGroup
+import com.example.audioplay.data.ArtistGroup
 import com.example.audioplay.data.SearchIndex
+import com.example.audioplay.data.SearchResults
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.groupAlbums
@@ -21,8 +24,12 @@ import com.example.audioplay.data.UiText
 /** A playlist as the car lists it. */
 data class PlaylistRef(val id: Long, val name: String, val songCount: Int)
 
-/** What the browse tree reads: loaded on each request (see PlaybackService). */
+/** What the browse tree reads, on each request (see PlaybackService). */
 interface LibrarySource {
+    /**
+     * The library's songs. The same list (the same object) while the library
+     * is unchanged lets the tree keep what it worked out from it (see Catalog).
+     */
     suspend fun songs(): List<Song>
     suspend fun playlists(): List<PlaylistRef>
     suspend fun playlistSongs(id: Long): List<Song>
@@ -45,7 +52,9 @@ interface LibrarySource {
  * [SEP] can't be in a node id (or in practice a tag), and the key comes last,
  * so a key may hold any character.
  *
- * Main-safe: every request does its work on [Dispatchers.Default].
+ * Main-safe: every request does its work on [Dispatchers.Default]. A car
+ * asks for long lists a page at a time: only that page's items are made, and
+ * the grouping, sorting and search index are kept between requests (Catalog).
  *
  * [text] puts the app's own words (the lists' names, "Unknown artist",
  * counts) into the app's language: the service looks them up in its
@@ -72,40 +81,40 @@ class LibraryTree(
                     list.firstOrNull { it.key == key }?.let { songItem(id.substringBefore(SEP), it) }
                 }
                 id.startsWith(PLAYLIST) -> source.playlists().firstOrNull { PLAYLIST + it.id == id }?.let { node(id, it.name) }
-                id.startsWith(ALBUM) -> groupAlbums(source.songs()).firstOrNull { ALBUM + it.albumId == id }
+                id.startsWith(ALBUM) -> catalog().albums.firstOrNull { ALBUM + it.albumId == id }
                     ?.let { node(id, it.title ?: unknownAlbum, it.artist, artUri(it.cover)) }
-                id.startsWith(ARTIST) -> groupArtists(source.songs()).firstOrNull { artistId(it.name) == id }
-                    ?.let { node(id, it.name ?: unknownArtist, songCount(it.songCount), artUri(it.cover)) }
+                id.startsWith(ARTIST) -> catalog().artists.firstOrNull { artistId(it.name) == id }?.let(::artistNode)
                 else -> null
             }
         }
     }
 
-    /** A node's children, or null if [parentId] isn't a node. */
-    suspend fun children(parentId: String): List<MediaItem>? = onDefault {
+    /**
+     * A node's children, or null if [parentId] isn't a node: page [page] of
+     * [pageSize] (the default: all of them).
+     */
+    suspend fun children(parentId: String, page: Int = 0, pageSize: Int = Int.MAX_VALUE): List<MediaItem>? = onDefault {
         when (parentId) {
-            ROOT -> listOf(PLAYLISTS, ALBUMS, ARTISTS, SONGS).map { item(it)!! }
-            PLAYLISTS -> listOf(item(FAVORITES)!!, item(RECENT)!!) +
-                source.playlists().map { node(PLAYLIST + it.id, it.name, songCount(it.songCount)) }
-            ALBUMS -> groupAlbums(source.songs()).sortedBy { (it.title ?: "").lowercase() }
-                .map { node(ALBUM + it.albumId, it.title ?: unknownAlbum, it.artist ?: variousArtists, artUri(it.cover)) }
-            ARTISTS -> groupArtists(source.songs()).sortedBy { (it.name ?: "").lowercase() }
-                .map { node(artistId(it.name), it.name ?: unknownArtist, songCount(it.songCount), artUri(it.cover)) }
-            else -> songs(parentId)?.map { songItem(parentId, it) }
+            ROOT -> listOf(PLAYLISTS, ALBUMS, ARTISTS, SONGS).page(page, pageSize).map { item(it)!! }
+            PLAYLISTS -> (listOf(item(FAVORITES)!!, item(RECENT)!!) +
+                source.playlists().map { node(PLAYLIST + it.id, it.name, songCount(it.songCount)) }).page(page, pageSize)
+            ALBUMS -> catalog().albumsByTitle.page(page, pageSize).map(::albumNode)
+            ARTISTS -> catalog().artistsByName.page(page, pageSize).map(::artistNode)
+            else -> songs(parentId)?.page(page, pageSize)?.map { songItem(parentId, it) }
         }
     }
 
     /** The songs of a song list (a node whose children are songs), in play order. */
     suspend fun songs(listId: String): List<Song>? = onDefault {
         when {
-            listId == SONGS -> source.songs().sortedBy { it.title.lowercase() }
+            listId == SONGS -> catalog().songsByTitle
             listId == FAVORITES -> source.favorites()
             listId == RECENT -> source.recent()
             listId.startsWith(PLAYLIST) -> listId.removePrefix(PLAYLIST).toLongOrNull()?.let { source.playlistSongs(it) }
             listId.startsWith(ALBUM) -> listId.removePrefix(ALBUM).toLongOrNull()
-                ?.let { id -> albumOrder(source.songs().filter { it.albumId == id }) }
-            listId.startsWith(ARTIST) -> source.songs().filter { artistId(it.artist) == listId }.sortedBy { it.title.lowercase() }
-            listId.startsWith(SEARCH) -> search(listId.removePrefix(SEARCH)).songs
+                ?.let { id -> albumOrder(catalog().songs.filter { it.albumId == id }) }
+            listId.startsWith(ARTIST) -> catalog().songsByTitle.filter { artistId(it.artist) == listId }
+            listId.startsWith(SEARCH) -> catalog().search(listId.removePrefix(SEARCH)).songs
             else -> null
         }
     }
@@ -121,12 +130,24 @@ class LibraryTree(
         if (index < 0) null else list to index
     }
 
-    /** The car's search box: matching albums and artists (to open), then songs. */
-    suspend fun searchResults(query: String): List<MediaItem> = onDefault {
-        val found = search(query)
-        found.albums.map { node(ALBUM + it.albumId, it.title ?: unknownAlbum, it.artist ?: variousArtists, artUri(it.cover)) } +
-            found.artists.map { node(artistId(it.name), it.name ?: unknownArtist, songCount(it.songCount), artUri(it.cover)) } +
-            found.songs.map { songItem(SEARCH + query, it) }
+    /** How many results the car's search box has for [query] (see searchResults). */
+    suspend fun searchCount(query: String): Int = onDefault {
+        catalog().search(query).let { it.albums.size + it.artists.size + it.songs.size }
+    }
+
+    /**
+     * The car's search box: matching albums and artists (to open), then songs;
+     * page [page] of [pageSize] (the default: all of them).
+     */
+    suspend fun searchResults(query: String, page: Int = 0, pageSize: Int = Int.MAX_VALUE): List<MediaItem> = onDefault {
+        val found = catalog().search(query)
+        (found.albums + found.artists + found.songs).page(page, pageSize).map {
+            when (it) {
+                is AlbumGroup -> albumNode(it)
+                is ArtistGroup -> artistNode(it)
+                else -> songItem(SEARCH + query, it as Song)
+            }
+        }
     }
 
     /**
@@ -134,12 +155,13 @@ class LibraryTree(
      * matching song. A blank query (just "play music") plays the whole library.
      */
     suspend fun voiceSearch(query: String): List<Song> = onDefault {
-        val songs = source.songs()
-        if (query.isBlank()) return@onDefault songs.sortedBy { it.title.lowercase() }
+        val catalog = catalog()
+        val songs = catalog.songs
+        if (query.isBlank()) return@onDefault catalog.songsByTitle
         val wanted = SearchIndex.fold(query.trim())
         songs.filter { it.artist?.let(SearchIndex::fold) == wanted }.takeIf { it.isNotEmpty() }?.let { return@onDefault it }
         songs.filter { it.album?.let(SearchIndex::fold) == wanted }.takeIf { it.isNotEmpty() }?.let { return@onDefault albumOrder(it) }
-        search(query).songs
+        catalog.search(query).songs
     }
 
     /**
@@ -148,7 +170,42 @@ class LibraryTree(
      */
     private suspend fun <T> onDefault(block: suspend CoroutineScope.() -> T): T = withContext(Dispatchers.Default, block)
 
-    private suspend fun search(query: String) = source.songs().let { SearchIndex(it, groupAlbums(it), groupArtists(it)).query(query) }
+    /**
+     * What the tree works out from the library's songs, each part when first
+     * needed, kept until the source gives another list.
+     */
+    private class Catalog(val songs: List<Song>) {
+        val albums by lazy { groupAlbums(songs) }
+        val artists by lazy { groupArtists(songs) }
+        val songsByTitle by lazy { songs.sortedBy { it.title.lowercase() } }
+        val albumsByTitle by lazy { albums.sortedBy { (it.title ?: "").lowercase() } }
+        val artistsByName by lazy { artists.sortedBy { (it.name ?: "").lowercase() } }
+        private val index by lazy { SearchIndex(songs, albums, artists) }
+
+        // The car asks for a search's count, then its pages: one search for all.
+        @Volatile private var last: Pair<String, SearchResults>? = null
+
+        fun search(query: String): SearchResults =
+            last?.takeIf { it.first == query }?.second ?: index.query(query).also { last = query to it }
+    }
+
+    @Volatile private var catalog: Catalog? = null
+
+    private suspend fun catalog(): Catalog {
+        val songs = source.songs()
+        return catalog?.takeIf { it.songs === songs } ?: Catalog(songs).also { catalog = it }
+    }
+
+    private fun <T> List<T>.page(page: Int, pageSize: Int): List<T> {
+        val from = page.toLong() * pageSize
+        return if (from >= size) emptyList() else subList(from.toInt(), minOf(size.toLong(), from + pageSize).toInt())
+    }
+
+    private fun albumNode(album: AlbumGroup) =
+        node(ALBUM + album.albumId, album.title ?: unknownAlbum, album.artist ?: variousArtists, artUri(album.cover))
+
+    private fun artistNode(artist: ArtistGroup) =
+        node(artistId(artist.name), artist.name ?: unknownArtist, songCount(artist.songCount), artUri(artist.cover))
 
     @OptIn(UnstableApi::class)
     private fun node(id: String, title: String, subtitle: String? = null, art: Uri? = null, grid: Boolean = false): MediaItem =

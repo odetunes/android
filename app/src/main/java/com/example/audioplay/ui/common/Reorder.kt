@@ -62,18 +62,26 @@ private val HANDLE_MIN_HEIGHT = 48.dp
  */
 @Composable
 fun Modifier.reorderActions(index: Int, count: Int, onMove: (from: Int, to: Int) -> Unit): Modifier {
+    val actions = reorderActionList(index, count, onMove)
+    return semantics { customActions = actions }
+}
+
+/**
+ * [reorderActions] as a list, for a row with actions of its own besides
+ * (a row has one list of actions: set them together).
+ */
+@Composable
+fun reorderActionList(index: Int, count: Int, onMove: (from: Int, to: Int) -> Unit): List<CustomAccessibilityAction> {
     val moveUp = stringResource(R.string.reorder_move_up)
     val moveDown = stringResource(R.string.reorder_move_down)
     val moveToTop = stringResource(R.string.reorder_move_to_top)
     val moveToBottom = stringResource(R.string.reorder_move_to_bottom)
-    return semantics {
-        fun move(label: String, to: Int) = CustomAccessibilityAction(label) { onMove(index, to); true }
-        val last = count - 1
-        customActions = listOfNotNull(
-            move(moveUp, index - 1).takeIf { index > 0 },
-            move(moveDown, index + 1).takeIf { index < last },
-            move(moveToTop, 0).takeIf { index > 1 },
-            move(moveToBottom, last).takeIf { index < last - 1 },
-        )
-    }
+    fun move(label: String, to: Int) = CustomAccessibilityAction(label) { onMove(index, to); true }
+    val last = count - 1
+    return listOfNotNull(
+        move(moveUp, index - 1).takeIf { index > 0 },
+        move(moveDown, index + 1).takeIf { index < last },
+        move(moveToTop, 0).takeIf { index > 1 },
+        move(moveToBottom, last).takeIf { index < last - 1 },
+    )
 }

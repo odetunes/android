@@ -49,6 +49,17 @@ class LibraryTreeTest {
         assertEquals(listOf("favorites", "recent", "playlist:5"), tree.children(LibraryTree.PLAYLISTS)!!.map { it.mediaId })
     }
 
+    @Test fun `a page of a list is that part of it`() = runTest {
+        val all = tree.children(LibraryTree.SONGS)!!.map { it.mediaId }
+        assertEquals(all.subList(2, 4), tree.children(LibraryTree.SONGS, page = 1, pageSize = 2)!!.map { it.mediaId })
+        assertEquals(emptyList<String>(), tree.children(LibraryTree.SONGS, page = 2, pageSize = 2)!!.map { it.mediaId })
+    }
+
+    @Test fun `search counts albums, artists and songs, and pages through them in that order`() = runTest {
+        assertEquals(4, tree.searchCount("queen"))
+        assertEquals(listOf("album:7", "artist:Queen"), tree.searchResults("queen", page = 0, pageSize = 2).map { it.mediaId })
+    }
+
     @Test fun `a song not in its list, or not a song, plays nothing`() = runTest {
         assertNull(tree.playable(inList("album:8", "k/1")))
         assertNull(tree.playable("albums"))

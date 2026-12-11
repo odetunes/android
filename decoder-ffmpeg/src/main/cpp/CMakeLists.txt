@@ -26,3 +26,8 @@ target_link_libraries(ffmpegJNI PRIVATE android swresample avcodec avutil log)
 if(ANDROID_ABI STREQUAL "arm64-v8a")
     target_link_options(ffmpegJNI PRIVATE "-Wl,-Bsymbolic")
 endif()
+
+# FFmpeg is built with its functions public, so linked as they are, every one
+# would be exported from this library. Kept inside it (only the JNI functions
+# are exported), the linker can also drop the parts nothing calls.
+target_link_options(ffmpegJNI PRIVATE "-Wl,--exclude-libs,ALL" "-Wl,--gc-sections")

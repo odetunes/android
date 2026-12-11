@@ -56,7 +56,9 @@ data class WidgetLook(
         suspend fun read(context: Context, id: GlanceId) =
             from(getAppWidgetState(context, PreferencesGlanceStateDefinition, id))
 
-        suspend fun write(context: Context, id: GlanceId, look: WidgetLook) =
+        suspend fun write(context: Context, id: GlanceId, look: WidgetLook) {
             updateAppWidgetState(context, id) { look.writeTo(it) }
+            WidgetClock.widgetsChanged()
+        }
     }
 }

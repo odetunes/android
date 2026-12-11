@@ -251,14 +251,16 @@ class LibraryViewModel(
     val searchIndex: StateFlow<SearchIndex?> = groups.map { g -> SearchIndex(g.songs, g.albums, g.artists) }.derived(null)
 
     /** An artist's songs, in the Library tab's sort. */
-    fun artistSongs(name: String?): Flow<List<Song>> = sortedSongs.filterNotNull().map { list -> list.filter { it.artist == name } }
+    fun artistSongs(name: String?): Flow<List<Song>> =
+        sortedSongs.filterNotNull().map { list -> list.filter { it.artist == name } }.flowOn(Dispatchers.Default)
 
     /** An album's songs, in disc and track order. */
     fun albumSongs(albumId: Long): Flow<List<Song>> =
         songs.map { list -> albumOrder(list.filter { it.albumId == albumId }) }.flowOn(Dispatchers.Default)
 
     /** A folder's songs, in the Library tab's sort. */
-    fun folderSongs(path: String): Flow<List<Song>> = sortedSongs.filterNotNull().map { list -> list.filter { it.folder == path } }
+    fun folderSongs(path: String): Flow<List<Song>> =
+        sortedSongs.filterNotNull().map { list -> list.filter { it.folder == path } }.flowOn(Dispatchers.Default)
 
     // Hiding and deleting. Suspending, so the caller can follow up (Undo, a message).
 

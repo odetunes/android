@@ -2,6 +2,7 @@ package com.example.audioplay.playback
 
 import android.content.ComponentName
 import android.os.Bundle
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -162,7 +163,9 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
 internal fun ListenableFuture<MediaController>.connectedOrNull(): MediaController? =
     try {
         get()
-    } catch (_: ExecutionException) {
+    } catch (e: ExecutionException) {
+        // Not expected from this app's own service: worth a trace when it happens.
+        Log.w("PlaybackConnection", "The playback service refused the connection", e.cause)
         null
     } catch (_: CancellationException) {
         null

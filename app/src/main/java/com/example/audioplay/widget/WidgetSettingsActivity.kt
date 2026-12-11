@@ -93,7 +93,10 @@ class WidgetSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         setResult(RESULT_CANCELED, result(widgetId))
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+        // Only this app's widgets: the screen is open to other apps (launchers
+        // start it), so any number may arrive, or one already removed.
+        val owner = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)?.provider?.packageName
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || owner != packageName) {
             finish()
             return
         }
@@ -228,7 +231,10 @@ private fun widgetSize(context: Context, manager: AppWidgetManager, widgetId: In
     val width = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
     val height = options.getInt(if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
     if (width > 0 && height > 0) return DpSize(width.dp, height.dp)
+    // The widget's own size as declared; removed while this screen is open,
+    // the app's widget's (the same declaration).
     val info = manager.getAppWidgetInfo(widgetId)
+        ?: manager.installedProviders.first { it.provider.packageName == context.packageName }
     val density = context.resources.displayMetrics.density
     return DpSize((info.minWidth / density).dp, (info.minHeight / density).dp)
 }

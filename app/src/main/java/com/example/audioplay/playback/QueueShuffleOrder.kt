@@ -69,19 +69,22 @@ class QueueShuffleOrder private constructor(
             else -> positionOf[insertionIndex - 1] + 1
         }
         // Queue indices at or after the insertion move up by insertionCount.
-        val old = shuffled.map { if (it >= insertionIndex) it + insertionCount else it }
-        val inserted = List(insertionCount) { insertionIndex + it }
-        return copy((old.subList(0, at) + inserted + old.subList(at, old.size)).toIntArray())
+        val order = IntArray(shuffled.size + insertionCount)
+        for (p in 0 until at) order[p] = shuffled[p].let { if (it >= insertionIndex) it + insertionCount else it }
+        for (k in 0 until insertionCount) order[at + k] = insertionIndex + k
+        for (p in at until shuffled.size) order[p + insertionCount] = shuffled[p].let { if (it >= insertionIndex) it + insertionCount else it }
+        return copy(order)
     }
 
     override fun cloneAndRemove(indexFrom: Int, indexToExclusive: Int): ShuffleOrder {
         val count = indexToExclusive - indexFrom
-        return copy(
-            shuffled
-                .filter { it !in indexFrom until indexToExclusive }
-                .map { if (it >= indexToExclusive) it - count else it }
-                .toIntArray(),
-        )
+        val order = IntArray(shuffled.size - count)
+        var p = 0
+        for (index in shuffled) {
+            if (index in indexFrom until indexToExclusive) continue
+            order[p++] = if (index >= indexToExclusive) index - count else index
+        }
+        return copy(order)
     }
 
     override fun cloneAndMove(indexFrom: Int, indexToExclusive: Int, newIndexFrom: Int): ShuffleOrder {
