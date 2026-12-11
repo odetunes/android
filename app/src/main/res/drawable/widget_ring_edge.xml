@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- layout/widget_ring: a faint full ring, and over it the played part from
-     the top, clockwise. Both are tinted by the ProgressBar. Sized by the
-     circle: a 1/60 thick ring kept 1/60 in from its edge (3 dp at 180 dp). -->
+<!-- layout/widget_ring_edge: how far into the song, around the circle widget's edge: a 1/60 thick ring kept 1/60 in from it (3 dp at 180 dp).
+     A faint full ring, and over it the played part from the top, clockwise:
+     its length is the image's level (0-10000). Both take the view's colour. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@android:id/background">
+    <item>
         <shape
             android:shape="ring"
             android:innerRadiusRatio="2.1429"
@@ -12,7 +12,7 @@
             <solid android:color="#33FFFFFF" />
         </shape>
     </item>
-    <item android:id="@android:id/progress">
+    <item>
         <rotate
             android:fromDegrees="270"
             android:toDegrees="270">

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- layout/widget_ring_button: how far into the song, on the play button's rim: a 1/16 thick ring at its edge (about 3 dp).
+     A faint full ring, and over it the played part from the top, clockwise:
+     its length is the image's level (0-10000). Both take the view's colour. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape
+            android:shape="ring"
+            android:innerRadiusRatio="2.2857"
+            android:thicknessRatio="16"
+            android:useLevel="false">
+            <solid android:color="#33FFFFFF" />
+        </shape>
+    </item>
+    <item>
+        <rotate
+            android:fromDegrees="270"
+            android:toDegrees="270">
+            <shape
+                android:shape="ring"
+                android:innerRadiusRatio="2.2857"
+                android:thicknessRatio="16"
+                android:useLevel="true">
+                <solid android:color="@android:color/white" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>

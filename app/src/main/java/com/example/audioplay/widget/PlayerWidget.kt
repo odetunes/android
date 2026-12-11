@@ -3,9 +3,7 @@ package com.example.audioplay.widget
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Bitmap
-import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.text.TextPaint
@@ -26,8 +24,8 @@ import androidx.glance.text.TextAlign
 import androidx.media3.common.C
 import kotlin.math.sqrt
 import androidx.annotation.DrawableRes
+import androidx.annotation.LayoutRes
 import androidx.annotation.OptIn
-import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,7 +66,6 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
@@ -110,7 +107,8 @@ import com.example.audioplay.playback.sendCommand
  *
  * Each widget has its own look ([WidgetLook], set on its settings screen):
  * how solid its background is, its shape, and live playback: the time and
- * progress (a fill, or a ring on the circle), moving while a song plays.
+ * progress (a ring on the play button, or around the circle), moving while
+ * a song plays.
  *
  * Glance lets it be written like Compose, but it isn't drawn by the app: it
  * becomes RemoteViews, a description the launcher draws in its own process.
@@ -229,9 +227,8 @@ class PlayerWidget : GlanceAppWidget() {
                         else -> NotePlace(Alignment.CenterEnd, 96.dp, 120.dp)
                     },
                 )
-                time?.fraction?.let { fraction ->
-                    if (circle) ProgressRing(context, fraction, ink) else ProgressFill(fraction, frame.width, ink)
-                }
+                // The other shapes have it on the play button.
+                if (circle) time?.fraction?.let { ProgressRing(context, R.layout.widget_ring_edge, it, ink.edgeRingColor) }
                 when {
                     circle -> CircleLayout(context, song, ink, outline)
                     layout == Layout.SQUARE -> SquareLayout(context, song, time, ink, outline)
@@ -314,7 +311,7 @@ class PlayerWidget : GlanceAppWidget() {
             }
             if (withModes) ShuffleButton(context, song, ink)
             SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
-            PlayButton(context, song, ink, size = 46.dp, iconSize = 24.dp)
+            PlayButton(context, song, ink, size = 46.dp, iconSize = 24.dp, progress = time?.fraction)
             SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             if (withModes) RepeatButton(context, song, ink)
         }
@@ -342,7 +339,7 @@ class PlayerWidget : GlanceAppWidget() {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
                 SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(GlanceModifier.defaultWeight())
-                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON, progress = time?.fraction)
                 Spacer(GlanceModifier.defaultWeight())
                 SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             }
@@ -373,7 +370,7 @@ class PlayerWidget : GlanceAppWidget() {
                 Spacer(gap)
                 SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(gap)
-                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON, progress = time?.fraction)
                 Spacer(gap)
                 SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
                 Spacer(gap)
@@ -514,33 +511,17 @@ class PlayerWidget : GlanceAppWidget() {
     }
 
     /**
-     * The played part of the song, filling the widget from its start side in
-     * the accent colour, faintly, under the text and buttons.
+     * How far into the song, as a ring ([ring]: layout/widget_ring_edge or
+     * layout/widget_ring_button) filling the space it's given: the played
+     * part from the top, clockwise, over a faint full ring. [color]: its
+     * colour when it isn't the theme's (null: the layout's).
      */
     @Composable
-    private fun ProgressFill(fraction: Float, width: Dp, ink: Ink) {
-        Box(contentAlignment = Alignment.CenterStart, modifier = GlanceModifier.fillMaxSize()) {
-            Image(
-                provider = ImageProvider(R.drawable.widget_fill),
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                alpha = PROGRESS_FILL_ALPHA,
-                colorFilter = ColorFilter.tint(ink.active),
-                modifier = GlanceModifier.width(width * fraction).fillMaxHeight(),
-            )
-        }
-    }
-
-    /** The played part of the song, as a ring around the circle's edge (layout/widget_ring; Android 12+, as the circle). */
-    @RequiresApi(Build.VERSION_CODES.S)
-    @Composable
-    private fun ProgressRing(context: Context, fraction: Float, ink: Ink) {
-        val views = RemoteViews(context.packageName, R.layout.widget_ring).apply {
-            setProgressBar(R.id.widget_ring, RING_STEPS, (fraction * RING_STEPS).toInt(), false)
-            ink.ringColor?.let {
-                setColorStateList(R.id.widget_ring, "setProgressTintList", ColorStateList.valueOf(it))
-                setColorStateList(R.id.widget_ring, "setProgressBackgroundTintList", ColorStateList.valueOf(Color.White.toArgb()))
-            }
+    private fun ProgressRing(context: Context, @LayoutRes ring: Int, fraction: Float, @ColorInt color: Int?) {
+        val views = RemoteViews(context.packageName, ring).apply {
+            // Its image draws as much of the ring as its level says, out of 10000.
+            setInt(R.id.widget_ring, "setImageLevel", (fraction * MAX_LEVEL).toInt())
+            color?.let { setInt(R.id.widget_ring, "setColorFilter", it) }
         }
         AndroidRemoteViews(views, GlanceModifier.fillMaxSize())
     }
@@ -553,8 +534,9 @@ class PlayerWidget : GlanceAppWidget() {
         val fraction = time.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.let { (position.toFloat() / it).coerceIn(0f, 1f) }
     }
 
+    /** [progress]: how far into the song, as a ring on the button's rim (live playback), or null. */
     @Composable
-    private fun PlayButton(context: Context, song: WidgetSong?, ink: Ink, size: Dp, iconSize: Dp) {
+    private fun PlayButton(context: Context, song: WidgetSong?, ink: Ink, size: Dp, iconSize: Dp, progress: Float? = null) {
         val playing = song?.playing == true
         Box(
             contentAlignment = Alignment.Center,
@@ -565,6 +547,7 @@ class PlayerWidget : GlanceAppWidget() {
                 // that is behind never sends the wrong one.
                 .clickable(mediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)),
         ) {
+            progress?.let { ProgressRing(context, R.layout.widget_ring_button, it, ink.onButtonColor) }
             Image(
                 provider = ImageProvider(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
                 contentDescription = context.getString(if (playing) R.string.action_pause else R.string.action_play),
@@ -708,8 +691,10 @@ class PlayerWidget : GlanceAppWidget() {
          * time is a plain view, not Glance's: its layout has the theme's.)
          */
         @ColorInt val timeColor: Int?,
-        /** The progress ring's colour when it isn't the theme's (a plain view too; its faint track is then white). */
-        @ColorInt val ringColor: Int?,
+        /** The circle's edge ring's colour when it isn't the theme's primary (a plain view too). */
+        @ColorInt val edgeRingColor: Int?,
+        /** [onButton] as a plain view's colour (the play button's ring), when it isn't the theme's. */
+        @ColorInt val onButtonColor: Int?,
     ) {
         companion object {
             private val secondaryOnCover = Color.White.copy(alpha = 0.8f)
@@ -723,7 +708,8 @@ class PlayerWidget : GlanceAppWidget() {
                 inactive = ColorProvider(Color.White.copy(alpha = 0.6f)),
                 active = ColorProvider(accent?.button ?: Color.White),
                 timeColor = secondaryOnCover.toArgb(),
-                ringColor = (accent?.button ?: Color.White).toArgb(),
+                edgeRingColor = (accent?.button ?: Color.White).toArgb(),
+                onButtonColor = accent?.onButton?.toArgb(),
             )
 
             @Composable
@@ -735,7 +721,8 @@ class PlayerWidget : GlanceAppWidget() {
                 inactive = GlanceTheme.colors.onSurfaceVariant,
                 active = GlanceTheme.colors.primary,
                 timeColor = null,
-                ringColor = null,
+                edgeRingColor = null,
+                onButtonColor = null,
             )
         }
     }
@@ -838,11 +825,8 @@ private const val TITLE_SIZE = 15f
 private const val ARTIST_SIZE = 13f
 private const val TIME_SIZE = 13f
 
-/** How strongly the progress fill tints the played part. */
-private const val PROGRESS_FILL_ALPHA = 0.2f
-
-/** The progress ring's steps: finer than the ring's pixels. */
-private const val RING_STEPS = 10_000
+/** A drawable's whole level: a progress ring drawn all the way round. */
+private const val MAX_LEVEL = 10_000
 
 /**
  * A previous, next, shuffle or repeat press: sends the service its command

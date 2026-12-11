@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The progress ring on the circle widget's edge (drawable/widget_ring_edge).
+     Glance has no ring that shows an amount: PlayerWidget sets the image's
+     level and, over a cover, its colour (the theme's is this tint). The
+     launcher draws it without AppCompat, so android:tint, not app:tint. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_ring"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/widget_ring_edge"
+    tools:ignore="UseAppTint"
+    android:tint="@color/widget_primary" />

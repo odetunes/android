@@ -22,8 +22,9 @@ data class WidgetLook(
     /** A pill, or a circle at 2 x 2, instead of rounded corners (Android 12+, see [isRound]). */
     val round: Boolean = false,
     /**
-     * Shows how far into the song, as a time and as progress (a fill, a ring
-     * on the circle), both moving while it plays. See WidgetClock.
+     * Shows how far into the song, as a time and as a progress ring (on the
+     * play button, or around the circle), both moving while it plays. See
+     * WidgetClock.
      */
     val livePlayback: Boolean = false,
 ) {

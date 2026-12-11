@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Moves the live playback ([WidgetLook.livePlayback]) of the widgets that
  * show it, while a song plays.
  *
- * A widget can't move a progress fill or ring by itself: only its time
+ * A widget can't move a progress ring by itself: only its time
  * counts by itself, at normal speed (PlayerWidget's TimeText). So once a
  * second, with the time, they're drawn again where the song has got to
  * ([WidgetTime.positionAt] at [now]). Not while the screen is off, when no
