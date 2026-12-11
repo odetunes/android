@@ -341,12 +341,32 @@ fun PlayerSheet(
     }
     fun islandCorner() = with(density) { island.corner.toPx() } * (1f - state.fraction)
 
-    // Moving the card: it follows the finger (staying on screen, between the
-    // bars), and when let go glides to the corner of the half it's in, or
-    // would be in shortly at the speed it was flung.
+    // Moving the card: it follows the finger (between the bars; sideways off
+    // the screen too, fading), and when let go glides to the corner of the
+    // half it's in, or would be in shortly at the speed it was flung. Over
+    // half off a side by then, it slides off that side and asks to close
+    // (as ✕ does); kept, it comes back in its corner (see [shown]).
     val scope = rememberCoroutineScope()
+    val cardWidth = collapsedWidth.toFloat()
+    // How far the card at [x] is off the screen's side, as a share of its width.
+    fun offSide(x: Float) = if (cardWidth <= 0f) 0f else (maxOf(pageStart - x, x - cardEnd) / cardWidth).coerceIn(0f, 1f)
     fun settle(at: Offset, velocity: Velocity) {
         val ahead = at + Offset(velocity.x, velocity.y) * FLING_LOOKAHEAD_S
+        if (offSide(ahead.x) > 0.5f) {
+            val gone = if (ahead.x < pageStart) pageStart - cardWidth else cardEnd + cardWidth
+            scope.launch {
+                moving.animateTo(
+                    Offset(gone - spot(placed).x, moving.value.y),
+                    spring(stiffness = Spring.StiffnessMediumLow),
+                    Offset(velocity.x, velocity.y),
+                )
+                // Closed where it rests, out of sight, so it can come back there.
+                drag.snapTo(PlayerSheetValue.Closed)
+                moving.snapTo(Offset.Zero)
+                currentOnClose()
+            }
+            return
+        }
         val target = CardCorner.of(
             top = ahead.y < (cardTop + collapsedTop) / 2f,
             end = ahead.x > (pageStart + cardEnd) / 2f,
@@ -372,7 +392,7 @@ fun PlayerSheet(
             onDrag = { change, amount ->
                 change.consume()
                 at = Offset(
-                    (at.x + amount.x * toStart).coerceIn(pageStart, cardEnd),
+                    (at.x + amount.x * toStart).coerceIn(pageStart - cardWidth, cardEnd + cardWidth),
                     (at.y + amount.y).coerceIn(cardTop, collapsedTop),
                 )
                 tracker.addPosition(change.uptimeMillis, at)
@@ -395,7 +415,10 @@ fun PlayerSheet(
         // No fillMaxWidth: the layout below picks the width (the card's, or the screen's).
         modifier
             .offset { IntOffset(start(), top().roundToInt()) }
-            .graphicsLayer { if (!slidesAway) alpha = 1f - closing() / miniHeight }
+            .graphicsLayer {
+                val closingAlpha = if (slidesAway) 1f else 1f - closing() / miniHeight
+                alpha = closingAlpha * (1f - offSide(collapsed().x))
+            }
             // Drawn and touchable only within the visible part (see above).
             .clipToBounds()
             .layout { measurable, _ ->
