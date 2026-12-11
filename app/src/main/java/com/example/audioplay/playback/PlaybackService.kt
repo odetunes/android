@@ -40,7 +40,11 @@ import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.SavedPlayback
 import com.example.audioplay.data.SeekStep
+import com.example.audioplay.data.Song
+import com.example.audioplay.data.SortKeysFor
+import com.example.audioplay.data.SortOrder
 import com.example.audioplay.data.db.PlaybackStateEntity
+import com.example.audioplay.data.sortedBy
 import com.example.audioplay.data.toSong
 import com.example.audioplay.logBackgroundFailures
 import com.example.audioplay.playback.crossfade.Fade
@@ -53,6 +57,8 @@ import com.example.audioplay.playback.library.LibrarySource
 import com.example.audioplay.playback.library.LibraryTree
 import com.example.audioplay.playback.library.PlaylistRef
 import com.example.audioplay.ui.common.resolve
+import com.example.audioplay.ui.navigation.PlaySource
+import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.widget.WidgetClock
 import com.example.audioplay.widget.WidgetSong
 import com.example.audioplay.widget.WidgetState
@@ -61,6 +67,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlin.coroutines.resume
+import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -72,6 +79,7 @@ import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 /**
  * Owns the player. Runs independently of the UI, so playback continues with
@@ -564,11 +572,14 @@ class PlaybackService : MediaLibraryService() {
         if (!keepFadeIn) active.fade = null
     }
 
+    /** The library's songs (as its tab has them before sorting), read fresh. */
+    private suspend fun librarySongs(): List<Song> = app.database.songs().observeVisible().first().map { it.toSong() }
+
     /** The library as media browsers (Android Auto) see it; read fresh on each request. */
     private val tree by lazy {
         LibraryTree(
             source = object : LibrarySource {
-                override suspend fun songs() = app.database.songs().observeVisible().first().map { it.toSong() }
+                override suspend fun songs() = librarySongs()
                 override suspend fun playlists() = app.playlistRepository.playlists().first()
                     .map { PlaylistRef(it.playlist.id, it.playlist.name, it.songCount) }
                 override suspend fun playlistSongs(id: Long) = app.playlistRepository.songs(id).first().map { it.song }
@@ -795,6 +806,21 @@ class PlaybackService : MediaLibraryService() {
         player.shuffleModeEnabled = saved.shuffle
         player.repeatMode = saved.repeatMode
         return MediaSession.MediaItemsWithStartPosition(saved.songs.map { it.toMediaItem() }, saved.index, saved.positionMs)
+    }
+
+    /**
+     * Play with nothing to resume: the library, as its tab lists it (its
+     * sort), as the tab's Play all / Shuffle would: from the top, or with
+     * shuffle on, from a random song. Refused if the library is empty.
+     */
+    @OptIn(UnstableApi::class)
+    private suspend fun playLibrary(player: Player): MediaSession.MediaItemsWithStartPosition {
+        val order = app.settings.sortOrder(Tab.LIBRARY.name, SortOrder.DEFAULT).first()
+        val songs = withContext(Dispatchers.Default) { librarySongs().sortedBy(order, SortKeysFor.songs) }
+        if (songs.isEmpty()) throw UnsupportedOperationException("Nothing to play")
+        startList(PlaySource.encode(PlaySource.Library))
+        val start = if (player.shuffleModeEnabled) Random.nextInt(songs.size) else 0
+        return MediaSession.MediaItemsWithStartPosition(songs.map { it.toMediaItem() }, start, 0L)
     }
 
     // The queue (see QueueScope). Each change goes through [setList], which
@@ -1259,8 +1285,9 @@ class PlaybackService : MediaLibraryService() {
         /**
          * Play was pressed with nothing loaded: a headset button or the
          * widget while the app was closed, or the system's "resume" card
-         * after a reboot. Answers with the saved queue and position; Media3
-         * then loads it and (if [isForPlayback]) starts playing.
+         * after a reboot. Answers with the saved queue and position, or with
+         * none saved, the whole library ([playLibrary]); Media3 then loads it
+         * and (if [isForPlayback]) starts playing.
          */
         @OptIn(UnstableApi::class)
         override fun onPlaybackResumption(
@@ -1268,8 +1295,7 @@ class PlaybackService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             isForPlayback: Boolean,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = serviceScope.future {
-            val saved = store.load() ?: throw UnsupportedOperationException("Nothing to resume")
-            resume(saved, mediaSession.player)
+            store.load()?.let { resume(it, mediaSession.player) } ?: playLibrary(mediaSession.player)
         }
 
         override fun onCustomCommand(

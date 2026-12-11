@@ -220,6 +220,8 @@ class PlayerWidget : GlanceAppWidget() {
                         layout.tall -> R.drawable.widget_shade_square
                         else -> R.drawable.widget_shade_row
                     },
+                    // With nothing loaded, the app's logo in the note's place.
+                    mark = if (song == null) R.drawable.ic_logo else R.drawable.ic_music_note,
                     note = when {
                         circle -> NotePlace(Alignment.Center, diameter * 0.6f, 0.dp)
                         layout.tall -> NotePlace(Alignment.TopEnd, 130.dp, 0.dp)
@@ -239,16 +241,17 @@ class PlayerWidget : GlanceAppWidget() {
         }
     }
 
-    /** Where the faint music note goes when there's no cover. */
+    /** Where the faint music note (or the logo) goes when there's no cover. */
     private class NotePlace(val alignment: Alignment, val size: Dp, val endPadding: Dp)
 
     /**
      * The cover under its shade, or with no cover the theme's colour and a
-     * large, faint music note; all faded to [alpha], the widget's opacity
-     * setting (the text and buttons stay solid).
+     * large, faint [mark] (a music note, or with nothing loaded the app's
+     * logo); all faded to [alpha], the widget's opacity setting (the text
+     * and buttons stay solid).
      */
     @Composable
-    private fun Background(art: Bitmap?, alpha: Float, @DrawableRes shade: Int, note: NotePlace) {
+    private fun Background(art: Bitmap?, alpha: Float, @DrawableRes shade: Int, @DrawableRes mark: Int, note: NotePlace) {
         if (alpha == 0f) return
         if (art != null) {
             Image(
@@ -280,7 +283,7 @@ class PlayerWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.fillMaxSize().padding(end = note.endPadding),
             ) {
                 Image(
-                    provider = ImageProvider(R.drawable.ic_music_note),
+                    provider = ImageProvider(mark),
                     contentDescription = null,
                     alpha = 0.1f * alpha,
                     colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface),

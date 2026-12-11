@@ -6,9 +6,10 @@ import androidx.media3.session.SessionCommand
 /**
  * Where the list playing was started from: a list in the app (an album, a
  * playlist...), so the player can lead back to it. The UI sends it just
- * before loading the list (see playNow); the service keeps it with the list,
- * saves it, and publishes it in the session's extras. To the service it's
- * an opaque string: only the UI reads it (see PlaySource).
+ * before loading the list (see playNow); the service sets it itself only
+ * when it starts the library (PlaybackService.playLibrary). The service
+ * keeps it with the list, saves it, and publishes it in the session's
+ * extras; only the UI reads it (see PlaySource).
  */
 internal object SourceProtocol {
     val SET = SessionCommand("com.example.audioplay.SOURCE_SET", Bundle.EMPTY)
