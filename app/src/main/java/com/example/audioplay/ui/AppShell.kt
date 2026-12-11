@@ -748,6 +748,7 @@ fun AppShell() {
                                         val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
                                         val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
                                         val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
+                                        val hiResOutput by library.hiResOutput.collectAsStateWithLifecycle()
                                         val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
                                         val crossfade by library.crossfade.collectAsStateWithLifecycle()
                                         val seekStep by library.seekStep.collectAsStateWithLifecycle()
@@ -764,6 +765,8 @@ fun AppShell() {
                                             blurAvailable = systemBlur,
                                             onBarsBlur = library::setBarsBlur,
                                             onArtworkColors = library::setArtworkColors,
+                                            hiResOutput = hiResOutput,
+                                            onHiResOutput = library::setHiResOutput,
                                             skipSilence = skipSilence,
                                             onSkipSilence = library::setSkipSilence,
                                             volumeLevelling = levelling,

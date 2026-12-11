@@ -220,6 +220,9 @@
     <string name="settings_bitrate_title">Débit dans les listes de titres</string>
     <string name="settings_bitrate_summary">Le débit (kbit/s) de chaque titre sous sa durée</string>
     <string name="settings_lock_screen_buttons_title">Boutons de l\'écran de verrouillage</string>
+    <string name="settings_hi_res_title">Sortie haute résolution</string>
+    <string name="settings_hi_res_summary">Lit les morceaux haute résolution en pleine qualité. Désactive l\'égaliseur, la normalisation du volume et le saut des silences.</string>
+    <string name="settings_off_for_hi_res">Désactivé tant que la sortie haute résolution est activée</string>
     <string name="settings_skip_silence_title">Ignorer les silences</string>
     <string name="settings_skip_silence_summary">Passer les passages silencieux, comme les longues pauses entre les titres</string>
     <string name="settings_levelling_title">Normalisation du volume</string>
@@ -414,6 +417,7 @@
     <string name="eq_reset">Réinitialiser</string>
     <string name="eq_preamp">Préampli</string>
     <string name="eq_turn_on_hint">Activez l\'égaliseur pour modifier le son.</string>
+    <string name="eq_off_for_hi_res">Désactivé tant que la sortie haute résolution est activée. Désactivez-la dans les paramètres pour utiliser l\'égaliseur.</string>
     <!-- %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>

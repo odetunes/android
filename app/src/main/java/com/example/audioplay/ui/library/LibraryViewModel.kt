@@ -171,6 +171,13 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setSkipSilence(on) }
     }
 
+    val hiResOutput: StateFlow<Boolean> =
+        settings.hiResOutput.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setHiResOutput(on: Boolean) {
+        viewModelScope.launch { settings.setHiResOutput(on) }
+    }
+
     val volumeLevelling: StateFlow<VolumeLevelling> =
         settings.volumeLevelling.stateIn(viewModelScope, SharingStarted.Eagerly, VolumeLevelling.OFF)
 

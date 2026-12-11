@@ -245,6 +245,9 @@
     <string name="settings_bitrate_title">Şarkı listelerinde bit hızı</string>
     <string name="settings_bitrate_summary">Her şarkının kbps değeri, süresinin altında</string>
     <string name="settings_lock_screen_buttons_title">Kilit ekranı düğmeleri</string>
+    <string name="settings_hi_res_title">Yüksek çözünürlüklü çıkış</string>
+    <string name="settings_hi_res_summary">Yüksek çözünürlüklü şarkıları tam kalitede çalar. Ekolayzer, ses seviyesi dengeleme ve sessizliği atlama kapanır.</string>
+    <string name="settings_off_for_hi_res">Yüksek çözünürlüklü çıkış açıkken kapalı</string>
     <string name="settings_skip_silence_title">Sessizliği atla</string>
     <string name="settings_skip_silence_summary">Parçalar arasındaki uzun boşluklar gibi sessiz kısımları atlar</string>
     <string name="settings_levelling_title">Ses seviyesi dengeleme</string>
@@ -475,6 +478,7 @@
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Ön yükseltici</string>
 <string name="eq_turn_on_hint">Sesi değiştirmek için ekolayzırı açın.</string>
+<string name="eq_off_for_hi_res">Yüksek çözünürlüklü çıkış açıkken kapalı. Ekolayzeri kullanmak için Ayarlar\'dan kapatın.</string>
 <!-- A band's frequency. %1$d: the number -->
 <string name="eq_frequency_hz">%1$d Hz</string>
 <string name="eq_frequency_khz">%1$d kHz</string>

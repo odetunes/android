@@ -55,6 +55,8 @@ fun SettingsScreen(
     onArtworkColors: (ArtworkColors) -> Unit,
     showBitrate: Boolean,
     onShowBitrate: (Boolean) -> Unit,
+    hiResOutput: Boolean,
+    onHiResOutput: (Boolean) -> Unit,
     skipSilence: Boolean,
     onSkipSilence: (Boolean) -> Unit,
     volumeLevelling: VolumeLevelling,
@@ -149,16 +151,34 @@ fun SettingsScreen(
                 supportingContent = { Text(lockScreenButtons.label) },
             ) { Text(stringResource(R.string.settings_lock_screen_buttons_title)) }
             SwitchRow(
+                title = stringResource(R.string.settings_hi_res_title),
+                summary = stringResource(R.string.settings_hi_res_summary),
+                icon = R.drawable.ic_audio_waveform,
+                checked = hiResOutput,
+                onCheckedChange = onHiResOutput,
+            )
+            // Hi-res output plays songs with no processing: these are off then, and say why.
+            SwitchRow(
                 title = stringResource(R.string.settings_skip_silence_title),
-                summary = stringResource(R.string.settings_skip_silence_summary),
+                summary = stringResource(if (hiResOutput) R.string.settings_off_for_hi_res else R.string.settings_skip_silence_summary),
                 icon = R.drawable.ic_fast_forward,
-                checked = skipSilence,
+                checked = skipSilence && !hiResOutput,
+                enabled = !hiResOutput,
                 onCheckedChange = onSkipSilence,
             )
             ListItem(
                 onClick = { levellingOpen = true },
+                enabled = !hiResOutput,
                 leadingContent = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
-                supportingContent = { Text(stringResource(R.string.settings_levelling_summary, volumeLevelling.label)) },
+                supportingContent = {
+                    Text(
+                        if (hiResOutput) {
+                            stringResource(R.string.settings_off_for_hi_res)
+                        } else {
+                            stringResource(R.string.settings_levelling_summary, volumeLevelling.label)
+                        },
+                    )
+                },
             ) { Text(stringResource(R.string.settings_levelling_title)) }
             ListItem(
                 onClick = { crossfadeOpen = true },

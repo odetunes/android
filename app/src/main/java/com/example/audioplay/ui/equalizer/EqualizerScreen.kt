@@ -80,8 +80,9 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
         topBar = {
             DetailTopBar(title, null, onBack) {
                 SmallSwitch(
-                    checked = settings.enabled,
+                    checked = settings.enabled && !state.hiResOutput,
                     onCheckedChange = viewModel::setEnabled,
+                    enabled = !state.hiResOutput,
                     modifier = Modifier
                         .padding(end = 12.dp)
                         .semantics { contentDescription = title },
@@ -119,7 +120,8 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
                 ) { Text(stringResource(R.string.eq_reset)) }
             }
 
-            val enabled = settings.enabled
+            // With hi-res output on, the player plays songs unprocessed: nothing here applies.
+            val enabled = settings.enabled && !state.hiResOutput
             val res = LocalResources.current
             val preamp = stringResource(R.string.eq_preamp)
             val columns = gainColumns(listOf(preamp) + settings.bands.map { frequencyLabel(res, it.frequencyHz) })
@@ -130,7 +132,7 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
             }
             if (!enabled) {
                 Text(
-                    stringResource(R.string.eq_turn_on_hint),
+                    stringResource(if (state.hiResOutput) R.string.eq_off_for_hi_res else R.string.eq_turn_on_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

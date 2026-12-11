@@ -198,6 +198,9 @@
     <string name="settings_bitrate_title">Tốc độ bit trong danh sách bài hát</string>
     <string name="settings_bitrate_summary">kbps của mỗi bài hát, dưới thời lượng</string>
     <string name="settings_lock_screen_buttons_title">Nút trên màn hình khóa</string>
+    <string name="settings_hi_res_title">Đầu ra độ phân giải cao</string>
+    <string name="settings_hi_res_summary">Phát bài hát độ phân giải cao với chất lượng đầy đủ. Tắt bộ chỉnh âm, cân bằng âm lượng và bỏ qua khoảng lặng.</string>
+    <string name="settings_off_for_hi_res">Tắt khi đầu ra độ phân giải cao đang bật</string>
     <string name="settings_skip_silence_title">Bỏ qua khoảng lặng</string>
     <string name="settings_skip_silence_summary">Bỏ qua các đoạn im lặng, như khoảng trống dài giữa các bài</string>
     <string name="settings_levelling_title">Cân bằng âm lượng</string>
@@ -363,6 +366,7 @@
     <string name="eq_reset">Đặt lại</string>
     <string name="eq_preamp">Tiền khuếch đại</string>
     <string name="eq_turn_on_hint">Bật bộ cân bằng để thay đổi âm thanh.</string>
+    <string name="eq_off_for_hi_res">Tắt khi đầu ra độ phân giải cao đang bật. Hãy tắt nó trong Cài đặt để dùng bộ chỉnh âm.</string>
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
     <string name="eq_gain_db">%1$s dB</string>

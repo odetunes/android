@@ -22,11 +22,10 @@ class CrossfadeTest {
         assertEquals(1f, inMid * inMid + outMid * outMid, 0.001f)
     }
 
-    @Test fun `full volume outside the fade needs no work`() {
-        assertTrue(Fade.In(1_000_000).isUnity(1_000_000, 2_000_000))
-        assertFalse(Fade.In(1_000_000).isUnity(500_000, 1_500_000))
-        assertTrue(Fade.Out(10_000_000, 1_000_000).isUnity(0, 9_000_000))
-        assertFalse(Fade.Out(10_000_000, 1_000_000).isUnity(8_500_000, 9_500_000))
+    @Test fun `a fade in is over once its length has played, a fade out never`() {
+        assertFalse(Fade.In(1_000_000).isDoneAt(999_999))
+        assertTrue(Fade.In(1_000_000).isDoneAt(1_000_000))
+        assertFalse(Fade.Out(10_000_000, 1_000_000).isDoneAt(10_000_000))
     }
 
     private fun song(album: String?, disc: Int?, track: Int?, durationMs: Long? = 200_000) = MediaItem.Builder()

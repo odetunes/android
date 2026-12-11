@@ -11,6 +11,7 @@ import com.example.audioplay.data.EqualizerRepository
 import com.example.audioplay.playback.eq.EqPreset
 import com.example.audioplay.playback.eq.EqPresets
 import com.example.audioplay.playback.eq.EqSettings
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,8 @@ data class EqualizerState(
     val presets: List<EqPreset>,
     /** The preset the sliders match, or null for "Custom". */
     val active: EqPreset?,
+    /** Hi-res output is on (Settings): the player applies no equalizer then. */
+    val hiResOutput: Boolean,
 )
 
 /**
@@ -46,7 +49,7 @@ data class EqualizerState(
  * playback service follows the saved value, so the sound follows within
  * milliseconds without one disk write per frame.
  */
-class EqualizerViewModel(private val repository: EqualizerRepository) : ViewModel() {
+class EqualizerViewModel(private val repository: EqualizerRepository, hiResOutput: Flow<Boolean>) : ViewModel() {
 
     /** A change not yet saved, and the output it belongs to. */
     private data class Draft(val output: AudioOutput, val settings: EqSettings)
@@ -55,14 +58,14 @@ class EqualizerViewModel(private val repository: EqualizerRepository) : ViewMode
     private val draft = MutableStateFlow<Draft?>(null)
 
     val state: StateFlow<EqualizerState> =
-        combine(repository.current, draft, repository.allPresets) { (output, saved), unsaved, presets ->
+        combine(repository.current, draft, repository.allPresets, hiResOutput) { (output, saved), unsaved, presets, hiRes ->
             val pending = unsaved?.takeIf { it.output == output }
             val shown = pending?.settings ?: saved.settings
-            EqualizerState(output, pending != null || saved.own, shown, presets, EqPresets.matching(shown, presets))
+            EqualizerState(output, pending != null || saved.own, shown, presets, EqPresets.matching(shown, presets), hiRes)
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            EqualizerState(repository.output.value, true, EqSettings.FLAT, EqPresets.BUILT_IN, null),
+            EqualizerState(repository.output.value, true, EqSettings.FLAT, EqPresets.BUILT_IN, null, hiResOutput = false),
         )
 
     init {
@@ -114,7 +117,8 @@ class EqualizerViewModel(private val repository: EqualizerRepository) : ViewMode
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                EqualizerViewModel((this[APPLICATION_KEY] as AudioPlayApp).equalizerRepository)
+                val app = this[APPLICATION_KEY] as AudioPlayApp
+                EqualizerViewModel(app.equalizerRepository, app.settings.hiResOutput)
             }
         }
     }

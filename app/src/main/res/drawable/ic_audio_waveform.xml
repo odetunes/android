@@ -1,0 +1,14 @@
+<!-- Hugeicons "audio-waveform" (MIT), via Iconify: hi-res output. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?android:attr/colorControlNormal">
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="1.5"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M22 14h-.272c-.38 0-.57 0-.732-.036a1.5 1.5 0 0 1-1.084-.957c-.056-.156-.08-.345-.126-.721l-.164-1.306a1.119 1.119 0 0 0-2.223.027l-.8 8.001a1.102 1.102 0 0 1-2.193-.007L13.093 4.996a1.098 1.098 0 0 0-2.186 0L9.594 19a1.102 1.102 0 0 1-2.193.007l-.8-8a1.119 1.119 0 0 0-2.223-.028l-.164 1.306c-.047.376-.07.565-.126.72a1.5 1.5 0 0 1-1.084.958C2.842 14 2.652 14 2.272 14H2"/>
+</vector>

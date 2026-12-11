@@ -137,6 +137,18 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.SKIP_SILENCE] = on }
     }
 
+    /**
+     * Whether songs go out at full precision (float) instead of 16-bit: what
+     * 24-bit songs need to keep their detail. Off by default. While on, the
+     * player can't apply the equalizer, volume levelling or skip silence
+     * (Media3 runs no audio processing on float output).
+     */
+    val hiResOutput: Flow<Boolean> = data.map { it[SettingKeys.HI_RES_OUTPUT] ?: false }.distinctUntilChanged()
+
+    suspend fun setHiResOutput(on: Boolean) {
+        store.edit { it[SettingKeys.HI_RES_OUTPUT] = on }
+    }
+
     /** Whether songs are evened out by their ReplayGain tags. Off by default: songs play as they are. */
     val volumeLevelling: Flow<VolumeLevelling> =
         data
@@ -240,6 +252,7 @@ internal object SettingKeys {
     val LOCK_HIDING = switch("library.lockHiding")
     val LYRICS_ON = switch("player.lyrics")
     val SKIP_SILENCE = switch("player.skipSilence")
+    val HI_RES_OUTPUT = switch("player.hiResOutput")
     val VOLUME_LEVELLING = text("player.volumeLevelling")
     val CROSSFADE = text("player.crossfade")
     val SEEK_STEP = text("player.seekStep")

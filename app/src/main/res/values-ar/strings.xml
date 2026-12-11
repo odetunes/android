@@ -260,6 +260,9 @@
     <string name="settings_bitrate_title">معدل البت في قوائم الأغاني</string>
     <string name="settings_bitrate_summary">معدل كل أغنية بالكيلوبت/ث أسفل مدتها</string>
     <string name="settings_lock_screen_buttons_title">أزرار شاشة القفل</string>
+    <string name="settings_hi_res_title">إخراج عالي الدقة</string>
+    <string name="settings_hi_res_summary">تشغيل الأغاني عالية الدقة بجودتها الكاملة. يوقف معادل الصوت وموازنة مستوى الصوت وتخطي الصمت.</string>
+    <string name="settings_off_for_hi_res">متوقف أثناء تشغيل الإخراج عالي الدقة</string>
     <string name="settings_skip_silence_title">تخطي الصمت</string>
     <string name="settings_skip_silence_summary">تخطي المقاطع الهادئة، مثل الفواصل الطويلة بين المقاطع الصوتية</string>
     <string name="settings_levelling_title">موازنة مستوى الصوت</string>
@@ -506,6 +509,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">التضخيم المسبق</string>
     <string name="eq_turn_on_hint">فعّل معادل الصوت لتغيير الصوت.</string>
+    <string name="eq_off_for_hi_res">متوقف أثناء تشغيل الإخراج عالي الدقة. أوقفه من الإعدادات لاستخدام معادل الصوت.</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d هرتز</string>
     <string name="eq_frequency_khz">%1$d كيلوهرتز</string>

@@ -226,6 +226,9 @@
     <string name="settings_bitrate_title">Bitrate di daftar lagu</string>
     <string name="settings_bitrate_summary">kbps setiap lagu di bawah durasinya</string>
     <string name="settings_lock_screen_buttons_title">Tombol layar kunci</string>
+    <string name="settings_hi_res_title">Output resolusi tinggi</string>
+    <string name="settings_hi_res_summary">Putar lagu resolusi tinggi dengan kualitas penuh. Mematikan equalizer, penyeimbangan volume, dan lewati keheningan.</string>
+    <string name="settings_off_for_hi_res">Mati selama output resolusi tinggi aktif</string>
     <string name="settings_skip_silence_title">Lewati keheningan</string>
     <string name="settings_skip_silence_summary">Lewati bagian yang sunyi, seperti jeda panjang antarlagu</string>
     <string name="settings_levelling_title">Penyeimbang volume</string>
@@ -449,6 +452,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Preamp</string>
     <string name="eq_turn_on_hint">Aktifkan equalizer untuk mengubah suara.</string>
+    <string name="eq_off_for_hi_res">Mati selama output resolusi tinggi aktif. Matikan di Setelan untuk memakai equalizer.</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>

@@ -245,6 +245,9 @@
     <string name="settings_bitrate_title">Bitrate in song lists</string>
     <string name="settings_bitrate_summary">Each song\'s kbps under its length</string>
     <string name="settings_lock_screen_buttons_title">Lock screen buttons</string>
+    <string name="settings_hi_res_title">Hi-res output</string>
+    <string name="settings_hi_res_summary">Play high-resolution songs at full quality. Turns off the equalizer, volume levelling and skip silence.</string>
+    <string name="settings_off_for_hi_res">Off while hi-res output is on</string>
     <string name="settings_skip_silence_title">Skip silence</string>
     <string name="settings_skip_silence_summary">Skip quiet stretches, like long gaps between tracks</string>
     <string name="settings_levelling_title">Volume levelling</string>
@@ -475,6 +478,7 @@
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Preamp</string>
 <string name="eq_turn_on_hint">Turn the equalizer on to change the sound.</string>
+<string name="eq_off_for_hi_res">Off while hi-res output is on. Turn it off in Settings to use the equalizer.</string>
 <!-- A band's frequency. %1$d: the number -->
 <string name="eq_frequency_hz">%1$d Hz</string>
 <string name="eq_frequency_khz">%1$d kHz</string>

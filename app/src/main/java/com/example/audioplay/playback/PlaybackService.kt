@@ -33,6 +33,8 @@ import com.example.audioplay.MainActivity
 import com.example.audioplay.R
 import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.Crossfade
+import com.example.audioplay.data.VolumeLevelling
+import com.example.audioplay.playback.eq.EqSettings
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.SavedPlayback
@@ -41,7 +43,6 @@ import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.data.toSong
 import com.example.audioplay.logBackgroundFailures
 import com.example.audioplay.playback.crossfade.Fade
-import com.example.audioplay.playback.crossfade.FadeAudioProcessor
 import com.example.audioplay.playback.crossfade.crossfadesInto
 import com.example.audioplay.playback.eq.EqualizerAudioProcessor
 import com.example.audioplay.playback.gain.LevellingAudioProcessor
@@ -105,6 +106,17 @@ class PlaybackService : MediaLibraryService() {
 
     /** The player fading out the song a crossfade left; null when none is. */
     private var tail: Voice? = null
+
+    /** The sleep timer's fade out: each player's volume is this times its own crossfade fade (see [Voice.applyVolume]). */
+    private var sleepGain = 1f
+
+    /** While a crossfade's fades run: each player's volume following its song (see [followFades]). */
+    private var fadeTicker: Job? = null
+
+    /** The latest of the settings every player is built with (see [Voice]). */
+    private var eqSettings = EqSettings.FLAT
+    private var levellingMode = VolumeLevelling.OFF
+    private var skipSilence = false
     private var crossfade = Crossfade.OFF
     private var seekStep = SeekStep.S10
     private var crossfadeWatch: Job? = null
@@ -179,13 +191,17 @@ class PlaybackService : MediaLibraryService() {
             onCounted = { songKey -> app.appScope.launch { store.recordPlay(songKey) } },
         )
 
-        voiceA = Voice()
-        voiceB = Voice()
+        // 16-bit until the saved choice of output is read (see restore and setOutputMode).
+        voiceA = Voice(hiRes = false)
+        voiceB = Voice(hiRes = false)
         active = voiceA
         voiceA.exo.setAudioAttributes(MUSIC, /* handleAudioFocus = */ true)
         voiceA.exo.setHandleAudioBecomingNoisy(true)
         val player = exo
-        sleepTimer = SleepTimer(serviceScope, { exo }, { volume -> voices.forEach { it.exo.volume = volume } }) { state ->
+        sleepTimer = SleepTimer(serviceScope, { exo }, { gain ->
+            sleepGain = gain
+            voices.forEach { it.applyVolume() }
+        }) { state ->
             sleep = state
             publishExtras()
         }
@@ -207,7 +223,7 @@ class PlaybackService : MediaLibraryService() {
         // can connect: connections are handled on this thread, after onCreate.
         restoring = serviceScope.launch {
             try {
-                restore(player)
+                restore()
             } finally {
                 restoring = null
                 publishExtras()
@@ -224,11 +240,28 @@ class PlaybackService : MediaLibraryService() {
         }
         // Follow the equalizer for the current output: a change, or a switch
         // to other headphones, is heard within milliseconds.
-        serviceScope.launch { app.equalizerRepository.current.collect { (_, eq) -> voices.forEach { it.equalizer.settings = eq.settings } } }
+        serviceScope.launch {
+            app.equalizerRepository.current.collect { (_, eq) ->
+                eqSettings = eq.settings
+                voices.forEach { it.equalizer.settings = eq.settings }
+            }
+        }
         // Skip silence (Settings): ExoPlayer trims silent stretches as it plays.
-        serviceScope.launch { app.settings.skipSilence.collect { on -> voices.forEach { it.exo.skipSilenceEnabled = on } } }
+        serviceScope.launch {
+            app.settings.skipSilence.collect { on ->
+                skipSilence = on
+                voices.forEach { it.applySkipSilence() }
+            }
+        }
         // Volume levelling (Settings): heard from the next buffer, a few milliseconds.
-        serviceScope.launch { app.settings.volumeLevelling.collect { mode -> voices.forEach { it.levelling.mode = mode } } }
+        serviceScope.launch {
+            app.settings.volumeLevelling.collect { mode ->
+                levellingMode = mode
+                voices.forEach { it.levelling.mode = mode }
+            }
+        }
+        // Hi-res output (Settings): the players are rebuilt for it, playback carrying on.
+        serviceScope.launch { app.settings.hiResOutput.collect(::setOutputMode) }
         // Crossfade (Settings): from the next song that ends.
         serviceScope.launch { app.settings.crossfade.collect { crossfade = it } }
         // Seek step (Settings): every controller's back and forward, from the next press.
@@ -246,21 +279,41 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * One ExoPlayer and its own audio steps (an audio step belongs to one
-     * player's pipeline): volume levelling, the crossfade's fade, and our
-     * equalizer, which go into the audio sink, the part of ExoPlayer that
-     * feeds the phone's audio output; everything played passes through them.
-     * The sink is told each song's format as it reads it, tags included:
-     * that's where levelling gets each song's ReplayGain.
+     * player's pipeline): volume levelling and our equalizer, which go into
+     * the audio sink, the part of ExoPlayer that feeds the phone's audio
+     * output; everything played passes through them. The sink is told each
+     * song's format as it reads it, tags included: that's where levelling
+     * gets each song's ReplayGain.
+     *
+     * Built for one output, fixed for the player's life ([setOutputMode]
+     * builds new ones):
+     * - 16-bit: songs pass through those steps and Media3's own (speed, skip
+     *   silence), 24-bit songs cut to 16-bit first.
+     * - Hi-res ([hiRes], Settings): float, keeping 24-bit songs' detail.
+     *   Media3 runs no audio step on float output, and asks every decoder for
+     *   float (MP3 too), so none is given to it: every song plays the same way
+     *   (a 16-bit WAV, the one kind still arriving as 16-bit, isn't quietly
+     *   equalized). Skip silence stays off; speed is Android's own
+     *   (AudioTrack's playback parameters).
+     *
+     * Its volume is the sleep timer's fade times its own crossfade [fade]
+     * ([applyVolume]): volume acts on any output, float included.
      *
      * Audio focus and the headphones-unplugged pause belong to the active
-     * player only (see [startCrossfade]): a fading tail mustn't take the focus
+     * player only (see [takeOver]): a fading tail mustn't take the focus
      * from the song after it.
      */
     @OptIn(UnstableApi::class)
-    private inner class Voice {
-        val levelling = LevellingAudioProcessor()
-        val fade = FadeAudioProcessor()
-        val equalizer = EqualizerAudioProcessor()
+    private inner class Voice(val hiRes: Boolean) {
+        val levelling = LevellingAudioProcessor().also { it.mode = levellingMode }
+        val equalizer = EqualizerAudioProcessor(eqSettings)
+
+        /** The crossfade's fade of this player's song, while one is under way; its volume follows it. */
+        var fade: Fade? = null
+            set(value) {
+                field = value
+                applyVolume()
+            }
 
         private val renderers = object : DefaultRenderersFactory(this@PlaybackService) {
             override fun buildAudioSink(
@@ -269,10 +322,9 @@ class PlaybackService : MediaLibraryService() {
                 enableAudioOutputPlaybackParams: Boolean,
             ): AudioSink = object : ForwardingAudioSink(
                 DefaultAudioSink.Builder(context)
-                    // Float output would skip audio processors, the equalizer included.
-                    .setEnableFloatOutput(false)
-                    .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                    .setAudioProcessors(arrayOf(levelling, fade, equalizer))
+                    .setEnableFloatOutput(hiRes)
+                    .setEnableAudioOutputPlaybackParameters(hiRes || enableAudioOutputPlaybackParams)
+                    .setAudioProcessors(if (hiRes) emptyArray() else arrayOf(levelling, equalizer))
                     .build(),
             ) {
                 override fun configure(audioSinkConfig: AudioSink.AudioSinkConfig) {
@@ -299,6 +351,25 @@ class PlaybackService : MediaLibraryService() {
             addItems = ::enqueue,
             seekStepMs = { seekStep.ms },
         )
+
+        init {
+            applySkipSilence()
+            applyVolume()
+        }
+
+        fun applySkipSilence() {
+            exo.skipSilenceEnabled = skipSilence && !hiRes
+        }
+
+        /**
+         * Sets the volume for where its song is now: the sleep timer's fade
+         * times the crossfade's (a fade in that has played out is done with).
+         */
+        fun applyVolume() {
+            val positionUs = exo.currentPosition * 1000
+            fade?.let { if (it.isDoneAt(positionUs)) fade = null } // the setter applies the volume again
+            exo.volume = sleepGain * (fade?.gain(positionUs) ?: 1f)
+        }
     }
 
     // Crossfade: one song fading into the next as it ends by itself.
@@ -331,14 +402,12 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * The crossfade: the idle player takes the playlist, in the same play
-     * order, at the next song, and starts it silent, rising; it becomes the
-     * active player, the one the session and everything else follow. The
-     * old one keeps only the song it's playing and plays it out, falling
-     * silent at its end ([tail]). No song moves between players mid-play, so
-     * nothing stutters. Both fades follow each song's own position (see
-     * FadeAudioProcessor), so the incoming one's moment to start loading
-     * doesn't matter: it's silent then.
+     * The crossfade: the idle player takes over (see [takeOver]) at the next
+     * song, starting it silent, rising; the old one keeps only the song it's
+     * playing and plays it out, falling silent at its end ([tail]). No song
+     * moves between players mid-play, so nothing stutters. Both fades follow
+     * each song's own position (see [followFades]), so the incoming one's
+     * moment to start loading doesn't matter: it's silent then.
      */
     @OptIn(UnstableApi::class)
     private fun startCrossfade(nextIndex: Int, durationMs: Long, lengthMs: Long) {
@@ -346,26 +415,11 @@ class PlaybackService : MediaLibraryService() {
         val incoming = standby
         val from = outgoing.exo
         val to = incoming.exo
-        // Set up while it's still the idle one, so its events don't count as the active player's.
-        to.setMediaItems(List(from.mediaItemCount) { from.getMediaItemAt(it) }, nextIndex, 0)
-        to.shuffleModeEnabled = from.shuffleModeEnabled
-        to.setShuffleOrder(from.shuffleOrder) // after the items: setting them resets it
-        to.repeatMode = from.repeatMode
-        to.playbackParameters = from.playbackParameters
-        incoming.fade.fade = Fade.In(lengthMs * 1000)
-        outgoing.fade.fade = Fade.Out(durationMs * 1000, lengthMs * 1000)
-        // The focus goes with the active player (dropped first, so the
-        // outgoing one isn't told it lost it and pause).
-        from.setAudioAttributes(MUSIC, false)
-        from.setHandleAudioBecomingNoisy(false)
-        to.setAudioAttributes(MUSIC, true)
-        to.setHandleAudioBecomingNoisy(true)
-        to.prepare()
-        to.playWhenReady = true
-
-        active = incoming
+        // Silent before it holds a song: set while it has none, at position 0.
+        incoming.fade = Fade.In(lengthMs * 1000)
+        outgoing.fade = Fade.Out(durationMs * 1000, lengthMs * 1000)
+        takeOver(outgoing, incoming, nextIndex, 0, play = true)
         tail = outgoing
-        session?.setPlayer(incoming.scoped)
         // The outgoing player stops at the end of its song (now that it's not the active one).
         from.keepOnlyCurrent()
         from.repeatMode = Player.REPEAT_MODE_OFF // repeat all would loop the one song left
@@ -374,12 +428,78 @@ class PlaybackService : MediaLibraryService() {
             delay((lengthMs / from.playbackParameters.speed).toLong() + TAIL_GRACE_MS)
             endTail()
         }
+        followFades()
 
         // What the active player's events would have done for the new song.
         playCounter.onItemStarted(to.currentMediaItem?.mediaId, to.duration.orZero(), to.isPlaying)
         updateWidget(to)
         publishButtons()
         saveState()
+    }
+
+    /**
+     * [to] takes over playback from [from] and becomes the active player, the
+     * one the session and everything else follow: the same songs in the same
+     * play order, the same modes, speed and end-of-song stop, from [index] at
+     * [positionMs], playing if [play]. Set up while it's still the idle one,
+     * so its events don't count as the active player's. The audio focus goes
+     * with it (dropped first, so [from] isn't told it lost it and pause).
+     */
+    @OptIn(UnstableApi::class)
+    private fun takeOver(from: Voice, to: Voice, index: Int, positionMs: Long, play: Boolean) {
+        val a = from.exo
+        val b = to.exo
+        val hasSongs = a.mediaItemCount > 0
+        if (hasSongs) b.setMediaItems(List(a.mediaItemCount) { a.getMediaItemAt(it) }, index, positionMs)
+        b.shuffleModeEnabled = a.shuffleModeEnabled
+        b.setShuffleOrder(a.shuffleOrder) // after the items: setting them resets it
+        b.repeatMode = a.repeatMode
+        b.playbackParameters = a.playbackParameters
+        b.pauseAtEndOfMediaItems = a.pauseAtEndOfMediaItems
+        a.setAudioAttributes(MUSIC, false)
+        a.setHandleAudioBecomingNoisy(false)
+        b.setAudioAttributes(MUSIC, true)
+        b.setHandleAudioBecomingNoisy(true)
+        if (hasSongs) b.prepare()
+        b.playWhenReady = play
+        active = to
+        session?.setPlayer(to.scoped)
+    }
+
+    /**
+     * Hi-res output (Settings) turned on or off. A player's output is fixed
+     * when it's built (see [Voice]), so both are built anew: the new active
+     * one takes over where playback is (same songs, position, playing or
+     * not), a crossfade under way ending first, and the old ones are released.
+     */
+    private fun setOutputMode(hiRes: Boolean) {
+        if (hiRes == active.hiRes) return
+        cutCrossfade(keepFadeIn = false)
+        val old = active
+        val oldStandby = standby
+        val fresh = Voice(hiRes)
+        val freshStandby = Voice(hiRes)
+        takeOver(old, fresh, old.exo.currentMediaItemIndex, old.exo.currentPosition, old.exo.playWhenReady)
+        voiceA = fresh
+        voiceB = freshStandby
+        old.exo.release()
+        oldStandby.exo.release()
+    }
+
+    /**
+     * Keeps each player's volume on its crossfade fade while one with a fade
+     * plays: a step about every frame, so it follows the curve, not jumps.
+     * Stops once no fade is left or no fading player plays (paused, the
+     * volume stays where it is; playing again starts it anew).
+     */
+    private fun followFades() {
+        if (fadeTicker?.isActive == true) return
+        fadeTicker = serviceScope.launch {
+            while (voices.any { it.fade != null && it.exo.isPlaying }) {
+                voices.forEach { it.applyVolume() }
+                delay(FADE_STEP_MS)
+            }
+        }
     }
 
     /**
@@ -415,7 +535,7 @@ class PlaybackService : MediaLibraryService() {
         tailEnd?.cancel()
         voice.exo.stop()
         voice.exo.clearMediaItems()
-        voice.fade.fade = null
+        voice.fade = null
     }
 
     /**
@@ -427,7 +547,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun cutCrossfade(keepFadeIn: Boolean) {
         endTail()
-        if (!keepFadeIn) active.fade.fade = null
+        if (!keepFadeIn) active.fade = null
     }
 
     /** The library as media browsers (Android Auto) see it; read fresh on each request. */
@@ -600,9 +720,13 @@ class PlaybackService : MediaLibraryService() {
      */
     // MediaItemsWithStartPosition is @UnstableApi.
     @OptIn(UnstableApi::class)
-    private suspend fun restore(player: Player) {
-        store.loadSpeed()?.let(player::setPlaybackSpeed)
+    private suspend fun restore() {
+        // The players built for the chosen output before anything loads into them.
+        setOutputMode(app.settings.hiResOutput.first())
+        store.loadSpeed()?.let(exo::setPlaybackSpeed)
         val saved = store.load() ?: return
+        // Read after the waits: the output (so the player) may have changed meanwhile.
+        val player = exo
         // The user may have started something while we were reading.
         if (player.mediaItemCount > 0) return
         val resumed = resume(saved, player)
@@ -999,6 +1123,7 @@ class PlaybackService : MediaLibraryService() {
             if (isPlaying) {
                 startTicking()
                 watchForCrossfade()
+                followFades() // a fade in paused part way rises on
             } else {
                 tickJob?.cancel()
                 crossfadeWatch?.cancel()
@@ -1274,6 +1399,9 @@ class PlaybackService : MediaLibraryService() {
 
         /** After a crossfade's length, how long a fading song may still take to end. */
         const val TAIL_GRACE_MS = 2_000L
+
+        /** How often a crossfade's volumes follow their songs: about a frame, so the curve is smooth. */
+        const val FADE_STEP_MS = 20L
 
         /** Music, for both players; each handles audio focus only while active. */
         val MUSIC: AudioAttributes = AudioAttributes.Builder()

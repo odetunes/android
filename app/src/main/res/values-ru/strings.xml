@@ -247,6 +247,9 @@
     <string name="settings_bitrate_title">Битрейт в списках треков</string>
     <string name="settings_bitrate_summary">Битрейт (кбит/с) под длительностью каждого трека</string>
     <string name="settings_lock_screen_buttons_title">Кнопки на заблокированном экране</string>
+    <string name="settings_hi_res_title">Вывод Hi-Res</string>
+    <string name="settings_hi_res_summary">Воспроизводить песни высокого разрешения в полном качестве. Отключает эквалайзер, выравнивание громкости и пропуск тишины.</string>
+    <string name="settings_off_for_hi_res">Отключено, пока включён вывод Hi-Res</string>
     <string name="settings_skip_silence_title">Пропускать тишину</string>
     <string name="settings_skip_silence_summary">Пропускать тихие фрагменты, например длинные паузы между треками</string>
     <string name="settings_levelling_title">Выравнивание громкости</string>
@@ -485,6 +488,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Предусиление</string>
     <string name="eq_turn_on_hint">Включите эквалайзер, чтобы изменить звук.</string>
+    <string name="eq_off_for_hi_res">Отключено, пока включён вывод Hi-Res. Выключите его в настройках, чтобы пользоваться эквалайзером.</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Гц</string>
     <string name="eq_frequency_khz">%1$d кГц</string>

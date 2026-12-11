@@ -225,6 +225,9 @@
     <string name="settings_bitrate_title">曲リストにビットレートを表示</string>
     <string name="settings_bitrate_summary">各曲の再生時間の下に kbps を表示します</string>
     <string name="settings_lock_screen_buttons_title">ロック画面のボタン</string>
+    <string name="settings_hi_res_title">ハイレゾ出力</string>
+    <string name="settings_hi_res_summary">ハイレゾの曲を最高の音質で再生します。イコライザー、音量の均一化、無音部分のスキップはオフになります。</string>
+    <string name="settings_off_for_hi_res">ハイレゾ出力がオンの間はオフです</string>
     <string name="settings_skip_silence_title">無音部分をスキップ</string>
     <string name="settings_skip_silence_summary">曲間の長い空白など、静かな部分をスキップします</string>
     <string name="settings_levelling_title">音量の均一化</string>
@@ -448,6 +451,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">プリアンプ</string>
     <string name="eq_turn_on_hint">音を調整するには、イコライザーをオンにしてください。</string>
+    <string name="eq_off_for_hi_res">ハイレゾ出力がオンの間はオフです。イコライザーを使うには、設定でハイレゾ出力をオフにしてください。</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>

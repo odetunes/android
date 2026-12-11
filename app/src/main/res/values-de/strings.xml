@@ -245,6 +245,9 @@
     <string name="settings_bitrate_title">Bitrate in Songlisten</string>
     <string name="settings_bitrate_summary">kbit/s jedes Songs unter seiner Länge</string>
     <string name="settings_lock_screen_buttons_title">Sperrbildschirm-Tasten</string>
+    <string name="settings_hi_res_title">Hi-Res-Ausgabe</string>
+    <string name="settings_hi_res_summary">Hochauflösende Songs in voller Qualität abspielen. Schaltet Equalizer, Lautstärkeausgleich und Stille überspringen aus.</string>
+    <string name="settings_off_for_hi_res">Aus, solange die Hi-Res-Ausgabe an ist</string>
     <string name="settings_skip_silence_title">Stille überspringen</string>
     <string name="settings_skip_silence_summary">Leise Stellen überspringen, etwa lange Pausen zwischen Songs</string>
     <string name="settings_levelling_title">Lautstärkeausgleich</string>
@@ -475,6 +478,7 @@
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Vorverstärker</string>
 <string name="eq_turn_on_hint">Schalte den Equalizer ein, um den Klang zu ändern.</string>
+<string name="eq_off_for_hi_res">Aus, solange die Hi-Res-Ausgabe an ist. Schalte sie in den Einstellungen aus, um den Equalizer zu nutzen.</string>
 <!-- A band's frequency. %1$d: the number -->
 <string name="eq_frequency_hz">%1$d Hz</string>
 <string name="eq_frequency_khz">%1$d kHz</string>

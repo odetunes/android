@@ -226,6 +226,9 @@
     <string name="settings_bitrate_title">在歌曲清單中顯示位元率</string>
     <string name="settings_bitrate_summary">在每首歌曲的長度下方顯示 kbps</string>
     <string name="settings_lock_screen_buttons_title">螢幕鎖定畫面按鈕</string>
+    <string name="settings_hi_res_title">高解析度輸出</string>
+    <string name="settings_hi_res_summary">以完整音質播放高解析度歌曲。會關閉等化器、音量平衡和略過靜音。</string>
+    <string name="settings_off_for_hi_res">高解析度輸出開啟時無法使用</string>
     <string name="settings_skip_silence_title">略過靜音片段</string>
     <string name="settings_skip_silence_summary">略過無聲的段落，例如曲目之間較長的空白</string>
     <string name="settings_levelling_title">音量平衡</string>
@@ -452,6 +455,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">前級增益</string>
     <string name="eq_turn_on_hint">開啟等化器即可調整音效。</string>
+    <string name="eq_off_for_hi_res">高解析度輸出開啟時無法使用。如要使用等化器，請在設定中關閉高解析度輸出。</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>

@@ -240,6 +240,9 @@
     <string name="settings_bitrate_title">Tasa de bits en las listas de canciones</string>
     <string name="settings_bitrate_summary">Los kbps de cada canción debajo de su duración</string>
     <string name="settings_lock_screen_buttons_title">Botones de la pantalla de bloqueo</string>
+    <string name="settings_hi_res_title">Salida de alta resolución</string>
+    <string name="settings_hi_res_summary">Reproduce canciones de alta resolución con toda su calidad. Desactiva el ecualizador, la nivelación de volumen y la omisión de silencios.</string>
+    <string name="settings_off_for_hi_res">Desactivado mientras la salida de alta resolución está activada</string>
     <string name="settings_skip_silence_title">Omitir silencios</string>
     <string name="settings_skip_silence_summary">Omite los tramos silenciosos, como las pausas largas entre pistas</string>
     <string name="settings_levelling_title">Nivelación de volumen</string>
@@ -471,6 +474,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Preamplificador</string>
     <string name="eq_turn_on_hint">Activa el ecualizador para cambiar el sonido.</string>
+    <string name="eq_off_for_hi_res">Desactivado mientras la salida de alta resolución está activada. Desactívala en Ajustes para usar el ecualizador.</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>

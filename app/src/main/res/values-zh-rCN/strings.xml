@@ -226,6 +226,9 @@
     <string name="settings_bitrate_title">在歌曲列表中显示比特率</string>
     <string name="settings_bitrate_summary">在每首歌曲的时长下方显示 kbps</string>
     <string name="settings_lock_screen_buttons_title">锁屏按钮</string>
+    <string name="settings_hi_res_title">高解析度输出</string>
+    <string name="settings_hi_res_summary">以完整音质播放高解析度歌曲。会关闭均衡器、音量均衡和跳过静音。</string>
+    <string name="settings_off_for_hi_res">高解析度输出开启时不可用</string>
     <string name="settings_skip_silence_title">跳过静音</string>
     <string name="settings_skip_silence_summary">跳过安静的片段，例如曲目之间较长的间隔</string>
     <string name="settings_levelling_title">音量均衡</string>
@@ -452,6 +455,7 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">前置放大</string>
     <string name="eq_turn_on_hint">开启均衡器即可调整音效。</string>
+    <string name="eq_off_for_hi_res">高解析度输出开启时不可用。如需使用均衡器，请在设置中关闭高解析度输出。</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>

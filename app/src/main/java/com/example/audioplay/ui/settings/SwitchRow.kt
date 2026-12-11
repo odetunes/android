@@ -27,6 +27,8 @@ internal fun SwitchRow(
 ) {
     ListItem(
         modifier = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+        // Greys the title, summary and icon too, as a disabled clickable row does.
+        enabled = enabled,
         leadingContent = icon?.let { { Icon(painterResource(it), contentDescription = null) } },
         supportingContent = { Text(summary) },
         // The whole row is the touch target.
