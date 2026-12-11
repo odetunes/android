@@ -265,8 +265,10 @@ fun MiniPlayerCard(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // The card's colour (PlayerSheet draws it), for the fade under the name.
+    // The card's colour (PlayerSheet draws it), for the shade under the name.
     val scrim = MaterialTheme.colorScheme.secondaryContainer
+    // The name's height, measured: the shade covers it (see softBottomEdge).
+    var nameHeight by remember { mutableIntStateOf(0) }
     Surface(
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -284,7 +286,7 @@ fun MiniPlayerCard(
                     background = noArtBackground(),
                     noteColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     noteSpaceBelow = CARD_TEXT_HEIGHT, // clear of the name below
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().softBottomEdge(scrim, shadeHeight = { nameHeight }),
                 )
                 // The ✕ towards the corner, where the quarter circle's visual
                 // centre is, not its square's middle (which looks off towards the curve).
@@ -304,14 +306,14 @@ fun MiniPlayerCard(
                     }
                 }
                 // The name and the bar's "0:42 | 3:15 · Artist" line, over the
-                // artwork's bottom. The artwork fades into the card's own colour
-                // there and the text keeps the card's text colour, so they
-                // contrast in any theme (light fade + dark text, or the reverse).
+                // artwork's bottom. The artwork is shaded with the card's own
+                // colour there and the text keeps the card's text colour, so they
+                // contrast in any theme (light shade + dark text, or the reverse).
                 Column(
                     Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, scrim.copy(alpha = SCRIM_ALPHA))))
+                        .onSizeChanged { nameHeight = it.height }
                         .padding(start = CARD_PADDING, end = CARD_PADDING, top = 20.dp, bottom = 8.dp),
                 ) {
                     Text(
@@ -464,6 +466,30 @@ private fun Modifier.softEdge() = this
     }
 
 private const val SOFT_EDGE_START = 0.55f
+
+/**
+ * The card's [softEdge]: the content fades out towards its bottom only, from
+ * [SOFT_EDGE_START] of its height, into the card under it (the buttons' part).
+ * Over its bottom [shadeHeight] px (the name), a shade of [scrim] rising into
+ * it, faded with it: the card shows through below, as it is (blurred or not),
+ * so no band of the shade's colour shows where the artwork ends.
+ */
+private fun Modifier.softBottomEdge(scrim: Color, shadeHeight: () -> Int) = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        val shadeTop = size.height - shadeHeight()
+        if (shadeTop < size.height) {
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, scrim.copy(alpha = SCRIM_ALPHA)), startY = shadeTop, endY = size.height),
+                topLeft = Offset(0f, shadeTop),
+            )
+        }
+        drawRect(
+            Brush.verticalGradient(SOFT_EDGE_START to Color.Black, 1f to Color.Transparent),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /**
  * "0:42 | 3:15 · Artist", led by "≡ Queue ·" while a queue is active: so
