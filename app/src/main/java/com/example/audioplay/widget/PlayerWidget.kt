@@ -313,9 +313,9 @@ class PlayerWidget : GlanceAppWidget() {
                 if (time != null) TimeText(context, time, ink) else Artist(context, song, ink)
             }
             if (withModes) ShuffleButton(context, song, ink)
-            SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
+            SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink, enabled = song != null)
             PlayButton(context, song, ink, size = 46.dp, iconSize = 24.dp, progress = time?.fraction)
-            SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
+            SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink, enabled = song != null)
             if (withModes) RepeatButton(context, song, ink)
         }
     }
@@ -340,11 +340,11 @@ class PlayerWidget : GlanceAppWidget() {
                 SongText(context, song, time, ink)
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
-                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
+                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink, enabled = song != null)
                 Spacer(GlanceModifier.defaultWeight())
                 PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON, progress = time?.fraction)
                 Spacer(GlanceModifier.defaultWeight())
-                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
+                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink, enabled = song != null)
             }
         }
     }
@@ -371,11 +371,11 @@ class PlayerWidget : GlanceAppWidget() {
                 val gap = GlanceModifier.width(10.dp)
                 ShuffleButton(context, song, ink)
                 Spacer(gap)
-                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
+                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink, enabled = song != null)
                 Spacer(gap)
                 PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON, progress = time?.fraction)
                 Spacer(gap)
-                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
+                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink, enabled = song != null)
                 Spacer(gap)
                 RepeatButton(context, song, ink)
             }
@@ -407,11 +407,11 @@ class PlayerWidget : GlanceAppWidget() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = GlanceModifier.fillMaxWidth().height(LARGE_PLAY),
             ) {
-                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
+                SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink, enabled = song != null)
                 Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
                 PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
-                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
+                SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink, enabled = song != null)
             }
             Row(
                 verticalAlignment = Alignment.Top,
@@ -560,16 +560,21 @@ class PlayerWidget : GlanceAppWidget() {
         }
     }
 
+    /**
+     * Previous or next; [enabled] false (nothing loaded, so no list to move
+     * through): dimmed, and a press opens the app as the widget does.
+     */
     @Composable
-    private fun SkipButton(context: Context, @DrawableRes icon: Int, label: Int, command: SessionCommand, ink: Ink) {
+    private fun SkipButton(context: Context, @DrawableRes icon: Int, label: Int, command: SessionCommand, ink: Ink, enabled: Boolean) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = GlanceModifier.size(40.dp).clickable(playerCommand(command)),
+            modifier = GlanceModifier.size(40.dp).run { if (enabled) clickable(playerCommand(command)) else this },
         ) {
             Image(
                 provider = ImageProvider(icon),
                 contentDescription = context.getString(label),
                 colorFilter = ColorFilter.tint(ink.text),
+                alpha = if (enabled) 1f else DISABLED_ALPHA,
                 modifier = GlanceModifier.size(24.dp),
             )
         }
@@ -808,6 +813,9 @@ private val CORNER_RADIUS = 24.dp
 /** The play button in the two-cell layouts, and its icon. */
 private val LARGE_PLAY = 52.dp
 private val LARGE_PLAY_ICON = 26.dp
+
+/** A button that can't act now: Material's opacity for disabled content. */
+private const val DISABLED_ALPHA = 0.38f
 
 /** Shuffle's and repeat's touch area, and their icons. */
 private val MODE_BUTTON = 40.dp

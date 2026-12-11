@@ -1285,9 +1285,13 @@ class PlaybackService : MediaLibraryService() {
         /**
          * Play was pressed with nothing loaded: a headset button or the
          * widget while the app was closed, or the system's "resume" card
-         * after a reboot. Answers with the saved queue and position, or with
-         * none saved, the whole library ([playLibrary]); Media3 then loads it
-         * and (if [isForPlayback]) starts playing.
+         * after a reboot. Answers with the saved queue and position; Media3
+         * then loads it and (if [isForPlayback]) starts playing.
+         *
+         * With none saved, a press of Play starts the whole library
+         * ([playLibrary]). Not when [isForPlayback] is false: that's the
+         * system asking at start-up what its resume card could offer, and
+         * nothing was played to offer.
          */
         @OptIn(UnstableApi::class)
         override fun onPlaybackResumption(
@@ -1295,7 +1299,12 @@ class PlaybackService : MediaLibraryService() {
             controller: MediaSession.ControllerInfo,
             isForPlayback: Boolean,
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = serviceScope.future {
-            store.load()?.let { resume(it, mediaSession.player) } ?: playLibrary(mediaSession.player)
+            val saved = store.load()
+            when {
+                saved != null -> resume(saved, mediaSession.player)
+                isForPlayback -> playLibrary(mediaSession.player)
+                else -> throw UnsupportedOperationException("Nothing to resume")
+            }
         }
 
         override fun onCustomCommand(
