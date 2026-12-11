@@ -320,6 +320,7 @@
     <!-- Full player and mini player -->
     <string name="player_close">Đóng trình phát</string>
     <string name="player_go_to_list">Đi tới danh sách</string>
+    <string name="player_go_to_queue">Đi tới hàng đợi</string>
     <string name="player_queue">Hàng đợi</string>
     <string name="player_position">%1$s / %2$s</string>
     <string name="player_position_spoken">bài %1$s trên %2$s</string>

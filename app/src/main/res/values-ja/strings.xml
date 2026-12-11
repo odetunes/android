@@ -384,6 +384,7 @@
     <string name="player_close">プレーヤーを閉じる</string>
     <!-- Accessibility: what tapping the "Playing from …" title does -->
     <string name="player_go_to_list">リストに移動</string>
+    <string name="player_go_to_queue">キューに移動</string>
     <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
     <string name="player_queue">キュー</string>
     <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->

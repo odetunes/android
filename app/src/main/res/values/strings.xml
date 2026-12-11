@@ -410,8 +410,10 @@
 <!-- Full player and mini player -->
 <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
 <string name="player_close">Close player</string>
-<!-- Accessibility: what tapping the "Playing from …" title does -->
+<!-- Accessibility: what tapping the "Playing from …" title (or, with no queue, the song's "3 / 12 · Artist" line) does -->
 <string name="player_go_to_list">Go to the list</string>
+<!-- Accessibility: what tapping the "Queue · 3 / 12 · Artist" line does -->
+<string name="player_go_to_queue">Go to the queue</string>
 <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
 <string name="player_queue">Queue</string>
 <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->

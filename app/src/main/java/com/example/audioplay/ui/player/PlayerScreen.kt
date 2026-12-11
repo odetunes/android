@@ -77,6 +77,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick as onClickAction
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -198,7 +200,25 @@ fun PlayerScreen(
                 }
             }
         }
-        val name = @Composable { SongName(nowPlaying.title, nowPlaying.artist, queueActive, position) }
+        val name = @Composable {
+            SongName(
+                nowPlaying.title,
+                nowPlaying.artist,
+                queueActive,
+                position,
+                // Where Next and Previous move through: the queue, else the header's list.
+                onClick = when {
+                    queueActive -> onQueue
+                    playingFrom != null -> onPlayingFrom
+                    else -> null
+                },
+                clickLabel = when {
+                    queueActive -> stringResource(R.string.player_go_to_queue)
+                    playingFrom != null -> stringResource(R.string.player_go_to_list)
+                    else -> null
+                },
+            )
+        }
         val controls = @Composable {
             ExtraControls(
                 player,
@@ -292,10 +312,19 @@ private fun FillOrScroll(
  * The song's name over a line with where it is and its artist: "3 / 123 ·
  * Artist", led by "≡ Queue ·" while a queue is active (as in the mini
  * player), so it's clear what Next and Previous move through. Long lines
- * scroll sideways instead of being cut off.
+ * scroll sideways instead of being cut off. Tapping the line goes to what
+ * it counts through ([onClick], read out as [clickLabel]): the queue, or
+ * the list the header names; null, it isn't a button.
  */
 @Composable
-private fun SongName(title: String, artist: String?, queueActive: Boolean, position: PlayPosition?) {
+private fun SongName(
+    title: String,
+    artist: String?,
+    queueActive: Boolean,
+    position: PlayPosition?,
+    onClick: (() -> Unit)?,
+    clickLabel: String?,
+) {
     val style = MaterialTheme.typography.bodyLarge
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val shownArtist = artist ?: stringResource(R.string.unknown_artist)
@@ -307,6 +336,15 @@ private fun SongName(title: String, artist: String?, queueActive: Boolean, posit
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                // Tap area as the header's (see PlayingFromTitle): padded, and pulled back so the text stays put.
+                .then(
+                    if (onClick == null) Modifier
+                    else Modifier
+                        .offset(x = -TITLE_TAP_PADDING)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onClick)
+                        .padding(horizontal = TITLE_TAP_PADDING, vertical = 2.dp),
+                )
                 .basicMarquee()
                 // Read as words: "Queue, song 2 of 5, Artist", not "2 slash 5".
                 .clearAndSetSemantics {
@@ -315,6 +353,10 @@ private fun SongName(title: String, artist: String?, queueActive: Boolean, posit
                         spokenPosition,
                         shownArtist,
                     ).joinToString(", ")
+                    if (onClick != null) {
+                        role = Role.Button
+                        onClickAction(clickLabel) { onClick(); true }
+                    }
                 },
         ) {
             if (queueActive) {

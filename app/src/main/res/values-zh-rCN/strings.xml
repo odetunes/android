@@ -388,6 +388,7 @@
     <string name="player_close">关闭播放器</string>
     <!-- Accessibility: what tapping the "Playing from …" title does -->
     <string name="player_go_to_list">转到列表</string>
+    <string name="player_go_to_queue">转到播放队列</string>
     <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
     <string name="player_queue">播放队列</string>
     <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->

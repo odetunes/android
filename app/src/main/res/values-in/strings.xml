@@ -385,6 +385,7 @@
     <string name="player_close">Tutup pemutar</string>
     <!-- Accessibility: what tapping the "Playing from …" title does -->
     <string name="player_go_to_list">Buka daftar</string>
+    <string name="player_go_to_queue">Buka antrean</string>
     <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
     <string name="player_queue">Antrean</string>
     <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->

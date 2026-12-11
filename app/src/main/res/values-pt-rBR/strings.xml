@@ -405,6 +405,7 @@
     <string name="player_close">Fechar player</string>
     <!-- Accessibility: what tapping the "Playing from …" title does -->
     <string name="player_go_to_list">Ir para a lista</string>
+    <string name="player_go_to_queue">Ir para a fila</string>
     <!-- Shown before the position and artist while songs play from the queue: "Fila · 3 / 12 · Artista" -->
     <string name="player_queue">Fila</string>
     <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->

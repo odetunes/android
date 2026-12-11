@@ -359,6 +359,7 @@
     <!-- Full player and mini player -->
     <string name="player_close">Fermer le lecteur</string>
     <string name="player_go_to_list">Accéder à la liste</string>
+    <string name="player_go_to_queue">Accéder à la file d\'attente</string>
     <string name="player_queue">File d\'attente</string>
     <!-- %1$s: its number, %2$s: how many songs there are -->
     <string name="player_position">%1$s / %2$s</string>
