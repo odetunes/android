@@ -95,7 +95,6 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 Text(stringResource(R.string.about_developer_name), style = MaterialTheme.typography.titleMedium)
             }
             LinkRow("GitHub", R.drawable.ic_code, ProjectLinks.DEVELOPER_GITHUB)
-            LinkRow("X (Twitter)", R.drawable.ic_link, ProjectLinks.DEVELOPER_X)
         }
     }
 }

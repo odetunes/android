@@ -12,8 +12,7 @@ object ProjectLinks {
     val PLAY_STORE: String? = null
 
     // The developer
-    val DEVELOPER_GITHUB: String? = null
-    val DEVELOPER_X: String? = null
+    val DEVELOPER_GITHUB: String? = "https://github.com/jkrishna31"
 
     // Donations
     val BUY_ME_A_COFFEE: String? = null

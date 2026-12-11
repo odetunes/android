@@ -35,7 +35,8 @@ fun SupportScreen(onBack: () -> Unit) {
 
             SectionHeading(stringResource(R.string.support_free_ways), Modifier.padding(SectionHeadingDefaults.PagePadding))
             LinkRow(stringResource(R.string.support_star_on_github), R.drawable.ic_star, ProjectLinks.GITHUB_REPO)
-            LinkRow(stringResource(R.string.support_rate_on_google_play), R.drawable.ic_star, ProjectLinks.PLAY_STORE)
+            // Off until the app is on Google Play: set ProjectLinks.PLAY_STORE and bring this row back.
+            // LinkRow(stringResource(R.string.support_rate_on_google_play), R.drawable.ic_star, ProjectLinks.PLAY_STORE)
         }
     }
 }

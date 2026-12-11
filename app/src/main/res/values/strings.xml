@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!--
         Every text the app shows, in English. A translation is a copy of this
         file in values-<language>/ (values-hi/, values-es/, values-pt-rBR/...)
@@ -207,8 +207,8 @@
 <string name="licenses_view_license">View license</string>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">About Developer</string>
-<!-- Placeholder shown until the developer's real name is filled in -->
-<string name="about_developer_name">Developer name</string>
+<!-- The developer's name: a name, so never translated -->
+<string name="about_developer_name" translatable="false">Krishna</string>
 <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
 <string name="about_link_coming_soon">Link coming soon</string>
 
@@ -229,8 +229,8 @@
 <string name="support_free_ways">Free ways to help</string>
 <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
 <string name="support_star_on_github">Star us on GitHub</string>
-<!-- Link: rate the app in the Google Play store (keep the name Google Play) -->
-<string name="support_rate_on_google_play">Rate on Google Play</string>
+<!-- Link: rate the app in the Google Play store (keep the name Google Play). Unused until the app is on Google Play; kept with its translations for then. -->
+<string name="support_rate_on_google_play" tools:ignore="UnusedResources">Rate on Google Play</string>
 
     <!-- A song's bitrate. %1$s: kilobits per second (320) -->
     <string name="common_bitrate">%1$s kbps</string>

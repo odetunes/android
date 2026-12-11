@@ -208,7 +208,6 @@
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">О разработчике</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
-    <string name="about_developer_name">Имя разработчика</string>
     <!-- Under a link whose address isn't set up yet -->
     <string name="about_link_coming_soon">Ссылка скоро появится</string>
 

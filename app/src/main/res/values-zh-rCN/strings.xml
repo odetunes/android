@@ -187,7 +187,6 @@
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">关于开发者</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
-    <string name="about_developer_name">开发者姓名</string>
     <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
     <string name="about_link_coming_soon">链接即将推出</string>
 

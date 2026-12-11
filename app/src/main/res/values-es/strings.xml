@@ -201,7 +201,6 @@
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Acerca del desarrollador</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
-    <string name="about_developer_name">Nombre del desarrollador</string>
     <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
     <string name="about_link_coming_soon">Enlace disponible pronto</string>
 

@@ -186,7 +186,6 @@
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">開発者について</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
-    <string name="about_developer_name">開発者名</string>
     <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
     <string name="about_link_coming_soon">リンクは近日公開</string>
 
