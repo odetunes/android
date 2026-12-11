@@ -16,12 +16,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionToken
 import com.example.audioplay.data.Song
+import com.example.audioplay.playback.QueueProtocol.inAdd
 import com.google.common.util.concurrent.ListenableFuture
+import java.util.UUID
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 
@@ -49,15 +52,33 @@ class PlaybackConnection internal constructor(
      */
     val restoring: Boolean by restoringState
 
-    /** Plays [songs] right after the current song; the first add starts the queue (the service's rules). */
-    fun playNext(songs: List<Song>) {
+    /**
+     * Plays [songs] right after the current song; the first add starts the
+     * queue (the service's rules). Returns the add's id for [undoAdd]; null
+     * when nothing was loaded, as the songs then simply start playing.
+     */
+    fun playNext(songs: List<Song>): String? {
         val at = if (controller.mediaItemCount == 0) 0 else controller.currentMediaItemIndex + 1
-        controller.addMediaItems(at, songs.map { it.toMediaItem() })
+        return add(songs) { controller.addMediaItems(at, it) }
     }
 
-    /** Adds [songs] at the end of the queue; the first add starts it. */
-    fun addToQueue(songs: List<Song>) {
-        controller.addMediaItems(songs.map { it.toMediaItem() })
+    /** Adds [songs] at the end of the queue; the first add starts it. Returns the id for [undoAdd], as [playNext]. */
+    fun addToQueue(songs: List<Song>): String? = add(songs) { controller.addMediaItems(it) }
+
+    private fun add(songs: List<Song>, add: (List<MediaItem>) -> Unit): String? {
+        val undoable = controller.mediaItemCount > 0
+        val id = UUID.randomUUID().toString()
+        add(songs.map { it.toMediaItem().inAdd(id) })
+        return id.takeIf { undoable }
+    }
+
+    /**
+     * Takes back the add [addId] ([playNext], [addToQueue]): the queue as it
+     * was before (see PlaybackService.undoAdd). A song from it that has
+     * started playing stays.
+     */
+    fun undoAdd(addId: String) {
+        controller.sendCustomCommand(QueueProtocol.UNDO_ADD, QueueProtocol.undoArgs(addId))
     }
 
     /** Ends the queue; the song playing plays on, and the list continues after it. */

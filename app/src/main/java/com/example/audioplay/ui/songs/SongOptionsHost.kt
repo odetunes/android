@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
@@ -41,6 +42,8 @@ fun SongOptionsHost(
 ) {
     // The app frame's scope: changes and their messages outlive the sheet.
     val scope = rememberCoroutineScope()
+    // Undo goes through the connection there is then (it's made anew after a drop).
+    val currentConnection by rememberUpdatedState(connection)
     if (request == null) return
     val song = request.song
     var stage by rememberSaveable(request) { mutableStateOf(Stage.OPTIONS) }
@@ -63,13 +66,13 @@ fun SongOptionsHost(
                         onDismiss()
                     }
                     SongAction.PLAY_NEXT -> {
-                        connection?.playNext(listOf(song))
-                        tell(res.getString(R.string.song_playing_next))
+                        val added = connection?.playNext(listOf(song))
+                        tell(res.getString(R.string.song_playing_next), added?.let { { currentConnection?.undoAdd(it) } })
                         onDismiss()
                     }
                     SongAction.ADD_TO_QUEUE -> {
-                        connection?.addToQueue(listOf(song))
-                        tell(res.getString(R.string.song_added_to_queue))
+                        val added = connection?.addToQueue(listOf(song))
+                        tell(res.getString(R.string.song_added_to_queue), added?.let { { currentConnection?.undoAdd(it) } })
                         onDismiss()
                     }
                     SongAction.FAVORITE -> {

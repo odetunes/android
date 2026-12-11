@@ -22,6 +22,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import androidx.media3.exoplayer.source.ShuffleOrder
 import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -48,6 +49,7 @@ import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.data.sortedBy
 import com.example.audioplay.data.toSong
 import com.example.audioplay.logBackgroundFailures
+import com.example.audioplay.playback.QueueProtocol.addId
 import com.example.audioplay.playback.crossfade.Fade
 import com.example.audioplay.playback.crossfade.crossfadesInto
 import com.example.audioplay.playback.eq.EqualizerAudioProcessor
@@ -141,6 +143,12 @@ class PlaybackService : MediaLibraryService() {
 
     /** The list behind the queue; null = no queue (the playlist is the list). */
     private var list: ListContext<MediaItem>? = null
+
+    /** The add that started the queue, and the list's shuffle order then (see [undoAdd]); null without a queue. */
+    private var queueStart: QueueStart? = null
+
+    @OptIn(UnstableApi::class) // ShuffleOrder
+    private class QueueStart(val addId: String, val shuffleOrder: ShuffleOrder)
 
     /**
      * After Clear, the queued song still playing sits in the list only until
@@ -890,6 +898,7 @@ class PlaybackService : MediaLibraryService() {
     private fun setList(new: ListContext<MediaItem>?) {
         if (new == list) return
         guestIndex = null
+        queueStart = null
         list = new
         scoped.refresh()
         publishExtras()
@@ -929,6 +938,7 @@ class PlaybackService : MediaLibraryService() {
      * plays on undisturbed), the new songs following it (where either kind of
      * add lands then).
      */
+    @OptIn(UnstableApi::class) // shuffleOrder
     private fun enqueue(index: Int, items: List<MediaItem>) {
         if (items.isEmpty()) return
         if (list == null) {
@@ -942,8 +952,10 @@ class PlaybackService : MediaLibraryService() {
                 return
             }
             val current = exo.currentMediaItemIndex
+            val shuffleOrder = exo.shuffleOrder
             // Before trimming, so the playlist changes below are seen as the queue's.
             setList(ListContext(List(count) { exo.getMediaItemAt(it) }, anchor = current))
+            queueStart = items.first().addId?.let { QueueStart(it, shuffleOrder) }
             exo.keepOnlyCurrent()
             exo.addMediaItems(items)
             return
@@ -982,23 +994,62 @@ class PlaybackService : MediaLibraryService() {
      * list (in its own place if it's the queue's first song, else right
      * after it); the list continues after it.
      */
-    @OptIn(UnstableApi::class) // setShuffleOrder
     private fun clearQueue() {
         val context = list ?: return
         setList(null)
         if (exo.mediaItemCount == 0) return
-        val anchorId = context.songs.getOrNull(context.anchor)?.mediaId
-        val isAnchor = anchorId != null && anchorId == exo.currentMediaItem?.mediaId
+        backToList(context, isAnchor = context.isAnchor(exo.currentMediaItem), shuffleOrder = null)
+    }
+
+    /**
+     * Undo of a Play next or Add to queue ([addId], see QueueProtocol.inAdd):
+     * the queue as it was before it. Its songs leave the queue, unless one
+     * of them is playing (taking it away would cut it off; then all stay).
+     * If the add started the queue and the queue is still just the song
+     * that was playing then and the add's songs, the queue ends instead: the
+     * list comes back exactly as it was, shuffle order too ([queueStart]).
+     */
+    private fun undoAdd(addId: String) {
+        val added = (0 until exo.mediaItemCount).filter { exo.getMediaItemAt(it).addId == addId }
+        if (added.isEmpty() || exo.currentMediaItemIndex in added) return
+        val start = queueStart
+        val context = list
+        if (start?.addId == addId && context != null && exo.mediaItemCount == added.size + 1 && context.isAnchor(exo.currentMediaItem)) {
+            setList(null)
+            backToList(context, isAnchor = true, start.shuffleOrder)
+            return
+        }
+        // From the end, so the indices still to go stay put.
+        added.asReversed().forEach(exo::removeMediaItem)
+    }
+
+    /** Whether [item] is the song that was playing when the queue started. */
+    private fun ListContext<MediaItem>.isAnchor(item: MediaItem?): Boolean {
+        val anchorId = songs.getOrNull(anchor)?.mediaId
+        return anchorId != null && anchorId == item?.mediaId
+    }
+
+    /**
+     * The queue's over ([context] its list): the song playing plays on, now
+     * within the list (in its own place if [isAnchor], else right after it),
+     * the list continuing after it. In [shuffleOrder] if given (the list's
+     * own, from before the queue), else freshly shuffled from here.
+     */
+    @OptIn(UnstableApi::class) // setShuffleOrder
+    private fun backToList(context: ListContext<MediaItem>, isAnchor: Boolean, shuffleOrder: ShuffleOrder?) {
         val (before, after) = context.around(currentIsAnchor = isAnchor)
         exo.keepOnlyCurrent()
         if (before.isNotEmpty()) exo.addMediaItems(0, before)
         if (after.isNotEmpty()) exo.addMediaItems(after)
         // A song queued from elsewhere isn't part of the list: it leaves once played.
         guestIndex = exo.currentMediaItemIndex.takeIf { !isAnchor }
-        // A fresh shuffle of the list from here: the songs just put back
-        // would otherwise play in list order.
-        if (exo.shuffleModeEnabled) {
-            exo.setShuffleOrder(QueueShuffleOrder.shuffled(exo.mediaItemCount, exo.currentMediaItemIndex))
+        when {
+            // The list as it was (unless songs have gone from it since).
+            shuffleOrder != null && shuffleOrder.length == exo.mediaItemCount -> exo.setShuffleOrder(shuffleOrder)
+            // A fresh shuffle of the list from here: the songs just put back
+            // would otherwise play in list order.
+            exo.shuffleModeEnabled ->
+                exo.setShuffleOrder(QueueShuffleOrder.shuffled(exo.mediaItemCount, exo.currentMediaItemIndex))
         }
     }
 
@@ -1427,6 +1478,7 @@ class PlaybackService : MediaLibraryService() {
                 WidgetProtocol.PREVIOUS.customAction -> return afterRestore { session.player.seekToPrevious() }
                 WidgetProtocol.NEXT.customAction -> return afterRestore { session.player.seekToNext() }
                 QueueProtocol.CLEAR.customAction -> clearQueue()
+                QueueProtocol.UNDO_ADD.customAction -> QueueProtocol.addId(args)?.let(::undoAdd)
                 SourceProtocol.SET.customAction -> pendingSource = args.getString(SourceProtocol.ARG_SOURCE)
                 SearchProtocol.PLAY.customAction -> return playSearch(session, controller, args.getString(SearchProtocol.ARG_QUERY).orEmpty())
                 else -> return super.onCustomCommand(session, controller, customCommand, args)
