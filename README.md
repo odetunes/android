@@ -1,0 +1,49 @@
+<img src="fastlane/metadata/android/en-US/images/icon.png" width="96" alt="">
+
+# Ode Tunes for Android
+
+Play the music on your phone. No internet, no ads, no tracking.
+
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_albums.png" width="24%" alt="Albums">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_player.png" width="24%" alt="Player">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_lyrics.png" width="24%" alt="Lyrics">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_widgets.png" width="24%" alt="Widgets">
+</p>
+
+## Features
+
+- Songs, albums, artists, folders and playlists, with sort and search
+- Hide songs, and protect hidden songs with your screen lock
+- 10-band equalizer, remembered for each speaker or headphones
+- Crossfade, no gaps between songs, skip silence and volume levelling (ReplayGain)
+- Speed and pitch
+- Synced or plain lyrics, from .lrc files or the song's tags
+- Home-screen widgets, lock-screen controls and Android Auto
+- Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3 and DTS
+- Back up and restore playlists, favourites, history and settings
+- 13 languages, right-to-left layouts, screen readers and large text
+
+## Download
+
+Coming soon on the [Releases](https://github.com/odetunes/android/releases) page, then on IzzyOnDroid and F-Droid.
+
+## Privacy
+
+The app has no internet permission, so nothing can leave your phone. Read the [privacy policy](https://odetunes.github.io/privacy/).
+
+## Building
+
+You need Android Studio (or JDK 17 or newer) on macOS or Linux.
+
+```sh
+git clone --recurse-submodules https://github.com/odetunes/android.git
+cd android
+./gradlew assembleRelease
+```
+
+The first build compiles FFmpeg's audio decoders from source, which takes several minutes. See [decoder-ffmpeg/README.md](decoder-ffmpeg/README.md). Release builds come out unsigned unless you add a `keystore.properties` file (see `app/build.gradle.kts`).
+
+## License
+
+[GPL-3.0](LICENSE). FFmpeg is LGPL-2.1-or-later. The app's Open source licenses screen lists every library it uses.
