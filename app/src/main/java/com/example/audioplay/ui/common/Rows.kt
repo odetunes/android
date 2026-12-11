@@ -334,7 +334,7 @@ fun Artwork(
                 painterResource(R.drawable.ic_music_note),
                 contentDescription = null,
                 tint = noteColor,
-                modifier = Modifier.padding(bottom = noteSpaceBelow).fillMaxSize(0.45f),
+                modifier = Modifier.padding(bottom = noteSpaceBelow).fillMaxSize(NOTE_SIZE),
             )
         }
         AsyncImage(
@@ -434,4 +434,10 @@ fun formatDuration(ms: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
 
-private const val NOTE_ALPHA = 0.5f
+/**
+ * The music note standing in for a missing cover: how faint it is, and how
+ * big against the cover's space. Shared with the lock screen's stand-in
+ * (PlaceholderArtLoader), so both look the same.
+ */
+internal const val NOTE_ALPHA = 0.5f
+internal const val NOTE_SIZE = 0.45f

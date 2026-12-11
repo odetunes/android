@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
@@ -220,6 +221,15 @@ class PlaybackService : MediaLibraryService() {
 
         session = MediaLibrarySession.Builder(this, scoped, SessionCallback())
             .setSessionActivity(openApp)
+            // Media3's own cover loader (as it builds it), with the app's stand-in for songs without one.
+            .setBitmapLoader(
+                PlaceholderArtLoader(
+                    this,
+                    DataSourceBitmapLoader.Builder(this)
+                        .setMaximumOutputDimension(MediaSession.getBitmapDimensionLimit(this) * 2 - 1)
+                        .build(),
+                ),
+            )
             .setMediaButtonPreferences(MediaButtons.preferences(this, lockScreenButtons, player.shuffleModeEnabled, player.repeatMode))
             .build()
 

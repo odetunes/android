@@ -1,8 +1,10 @@
 package com.example.audioplay.ui.theme
 
 import android.app.Activity
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -34,6 +36,18 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
+/**
+ * The app's colours: the phone's own (dynamic colour, Android 12+), else the
+ * app's. Not composable, so pictures drawn outside the app's screens (the
+ * lock screen's stand-in cover, PlaceholderArtLoader) take them too.
+ */
+fun appColorScheme(context: Context, darkTheme: Boolean, dynamicColor: Boolean = true): ColorScheme = when {
+    dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    darkTheme -> DarkColorScheme
+    else -> LightColorScheme
+}
+
 @Composable
 fun AudioPlayTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -41,15 +55,7 @@ fun AudioPlayTheme(
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = appColorScheme(LocalContext.current, darkTheme, dynamicColor)
 
     MaterialTheme(
         colorScheme = colorScheme,
