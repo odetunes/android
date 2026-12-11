@@ -52,6 +52,7 @@ import com.example.audioplay.playback.library.LibrarySource
 import com.example.audioplay.playback.library.LibraryTree
 import com.example.audioplay.playback.library.PlaylistRef
 import com.example.audioplay.ui.common.resolve
+import com.example.audioplay.widget.WidgetClock
 import com.example.audioplay.widget.WidgetSong
 import com.example.audioplay.widget.WidgetState
 import com.example.audioplay.widget.WidgetTime
@@ -173,6 +174,9 @@ class PlaybackService : MediaLibraryService() {
     /** Loading the saved playback at start-up (see [afterRestore]). */
     private var restoring: Job? = null
     private var tickJob: Job? = null
+
+    /** Moves the widgets' live playback while playing (WidgetClock). */
+    private var widgetClock: Job? = null
 
     /** The playlist, list and anchor as last saved, so unchanged ones aren't rewritten. */
     private var savedQueueKeys: List<String>? = null
@@ -670,8 +674,8 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Tells the home-screen widget what's playing. It only redraws when
-     * something it shows changed (not on every position tick: while playing
-     * at normal speed, its live time counts by itself from here).
+     * something it shows changed (not on every position tick: its live
+     * playback moves on by itself from here, see WidgetClock).
      */
     @OptIn(UnstableApi::class)
     private fun updateWidget(player: Player) {
@@ -693,12 +697,12 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun widgetTime(player: Player): WidgetTime {
-        val counting = player.isPlaying && player.playbackParameters.speed == 1f
+        val speed = if (player.isPlaying) player.playbackParameters.speed else 0f
         return WidgetTime(
             position = player.currentPosition,
-            readAt = if (counting) SystemClock.elapsedRealtime() else 0,
+            readAt = if (speed != 0f) SystemClock.elapsedRealtime() else 0,
             duration = player.duration,
-            counting = counting,
+            speed = speed,
         )
     }
 
@@ -1057,7 +1061,7 @@ class PlaybackService : MediaLibraryService() {
                     Player.EVENT_TIMELINE_CHANGED,
                     Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
                     Player.EVENT_REPEAT_MODE_CHANGED,
-                    // The live time: it starts or stops counting, or jumps.
+                    // The live playback: it starts or stops moving, jumps, or changes speed.
                     Player.EVENT_IS_PLAYING_CHANGED,
                     Player.EVENT_POSITION_DISCONTINUITY,
                     Player.EVENT_PLAYBACK_PARAMETERS_CHANGED,
@@ -1122,10 +1126,13 @@ class PlaybackService : MediaLibraryService() {
             if (isPlaying) app.audioOutputs.refresh()
             if (isPlaying) {
                 startTicking()
+                widgetClock?.cancel()
+                widgetClock = serviceScope.launch { WidgetClock.run(this@PlaybackService) }
                 watchForCrossfade()
                 followFades() // a fade in paused part way rises on
             } else {
                 tickJob?.cancel()
+                widgetClock?.cancel()
                 crossfadeWatch?.cancel()
                 // Not playing (paused, the sound taken by a call, stopped,
                 // ended): a fading song is done too; the active one keeps its

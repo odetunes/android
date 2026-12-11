@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -91,6 +92,7 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
         },
     ) { padding ->
         ScrollingContent(padding, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            if (state.hiResOutput) HiResBanner(onTurnOff = viewModel::turnOffHiResOutput)
             Text(
                 stringResource(R.string.eq_tuning_for, state.output.name.resolve()),
                 style = MaterialTheme.typography.titleMedium,
@@ -130,9 +132,10 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
             settings.bands.forEachIndexed { i, band ->
                 GainRow(frequencyLabel(res, band.frequencyHz), band.gainDb, enabled, columns) { viewModel.setBand(i, it) }
             }
-            if (!enabled) {
+            // Off by its own switch (hi-res output says so in its banner at the top).
+            if (!settings.enabled && !state.hiResOutput) {
                 Text(
-                    stringResource(if (state.hiResOutput) R.string.eq_off_for_hi_res else R.string.eq_turn_on_hint),
+                    stringResource(R.string.eq_turn_on_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -314,4 +317,27 @@ private fun formatDb(res: Resources, db: Float): String {
         else -> "0"
     }
     return res.getString(R.string.eq_gain_db, signed)
+}
+
+/**
+ * Why nothing here can be changed while hi-res output is on, first on the
+ * screen, with the way out: the top switch and the sliders are disabled then.
+ */
+@Composable
+private fun HiResBanner(onTurnOff: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)) {
+            Icon(painterResource(R.drawable.ic_audio_waveform), contentDescription = null)
+            Text(
+                stringResource(R.string.eq_off_for_hi_res),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            )
+            TextButton(onClick = onTurnOff) { Text(stringResource(R.string.eq_turn_off_hi_res)) }
+        }
+    }
 }

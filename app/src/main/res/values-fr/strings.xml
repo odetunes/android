@@ -417,7 +417,8 @@
     <string name="eq_reset">Réinitialiser</string>
     <string name="eq_preamp">Préampli</string>
     <string name="eq_turn_on_hint">Activez l\'égaliseur pour modifier le son.</string>
-    <string name="eq_off_for_hi_res">Désactivé tant que la sortie haute résolution est activée. Désactivez-la dans les paramètres pour utiliser l\'égaliseur.</string>
+    <string name="eq_off_for_hi_res">L\'égaliseur est désactivé tant que la sortie haute résolution est activée.</string>
+    <string name="eq_turn_off_hi_res">Désactiver la haute résolution</string>
     <!-- %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
@@ -478,8 +479,8 @@
     <string name="widget_settings_shape_summary">Rond : une pilule s\'il est large, sinon un cercle</string>
     <string name="widget_shape_rounded">Arrondi</string>
     <string name="widget_shape_round">Rond</string>
-    <string name="widget_settings_live_time">Temps en direct</string>
-    <string name="widget_settings_live_time_summary">Affiche la position dans le titre, qui avance pendant la lecture</string>
+    <string name="widget_settings_live_playback">Lecture en direct</string>
+    <string name="widget_settings_live_playback_summary">Le temps et la progression avancent pendant la lecture d\'un morceau</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <string name="shell_library_read_failed">Impossible de lire la bibliothèque musicale.</string>

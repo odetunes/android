@@ -366,7 +366,8 @@
     <string name="eq_reset">Đặt lại</string>
     <string name="eq_preamp">Tiền khuếch đại</string>
     <string name="eq_turn_on_hint">Bật bộ cân bằng để thay đổi âm thanh.</string>
-    <string name="eq_off_for_hi_res">Tắt khi đầu ra độ phân giải cao đang bật. Hãy tắt nó trong Cài đặt để dùng bộ chỉnh âm.</string>
+    <string name="eq_off_for_hi_res">Bộ chỉnh âm tắt khi đầu ra độ phân giải cao đang bật.</string>
+    <string name="eq_turn_off_hi_res">Tắt độ phân giải cao</string>
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
     <string name="eq_gain_db">%1$s dB</string>
@@ -419,8 +420,8 @@
     <string name="widget_settings_shape_summary">Tròn: hình viên thuốc khi rộng, nếu không thì hình tròn</string>
     <string name="widget_shape_rounded">Bo góc</string>
     <string name="widget_shape_round">Tròn</string>
-    <string name="widget_settings_live_time">Thời gian trực tiếp</string>
-    <string name="widget_settings_live_time_summary">Hiện vị trí trong bài hát, chạy theo khi đang phát</string>
+    <string name="widget_settings_live_playback">Phát trực tiếp</string>
+    <string name="widget_settings_live_playback_summary">Thời gian và tiến trình chạy khi bài hát đang phát</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <string name="shell_library_read_failed">Không thể đọc thư viện nhạc.</string>

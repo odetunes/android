@@ -455,7 +455,8 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">前置放大</string>
     <string name="eq_turn_on_hint">开启均衡器即可调整音效。</string>
-    <string name="eq_off_for_hi_res">高解析度输出开启时不可用。如需使用均衡器，请在设置中关闭高解析度输出。</string>
+    <string name="eq_off_for_hi_res">高解析度输出开启时，均衡器不可用。</string>
+    <string name="eq_turn_off_hi_res">关闭高解析度</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
@@ -518,8 +519,8 @@
     <string name="widget_settings_shape_summary">圆形：宽时为胶囊形，否则为圆形</string>
     <string name="widget_shape_rounded">圆角</string>
     <string name="widget_shape_round">圆形</string>
-    <string name="widget_settings_live_time">实时时间</string>
-    <string name="widget_settings_live_time_summary">显示歌曲的播放位置，播放时随之走动</string>
+    <string name="widget_settings_live_playback">实时播放</string>
+    <string name="widget_settings_live_playback_summary">歌曲播放时，时间和进度随之推进</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

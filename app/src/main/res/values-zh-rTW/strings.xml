@@ -455,7 +455,8 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">前級增益</string>
     <string name="eq_turn_on_hint">開啟等化器即可調整音效。</string>
-    <string name="eq_off_for_hi_res">高解析度輸出開啟時無法使用。如要使用等化器，請在設定中關閉高解析度輸出。</string>
+    <string name="eq_off_for_hi_res">高解析度輸出開啟時，等化器無法使用。</string>
+    <string name="eq_turn_off_hi_res">關閉高解析度</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
@@ -518,8 +519,8 @@
     <string name="widget_settings_shape_summary">圓形：寬時為膠囊形，否則為圓形</string>
     <string name="widget_shape_rounded">圓角</string>
     <string name="widget_shape_round">圓形</string>
-    <string name="widget_settings_live_time">即時時間</string>
-    <string name="widget_settings_live_time_summary">顯示歌曲的播放位置，播放時會跟著走</string>
+    <string name="widget_settings_live_playback">即時播放</string>
+    <string name="widget_settings_live_playback_summary">歌曲播放時，時間和進度隨之前進</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

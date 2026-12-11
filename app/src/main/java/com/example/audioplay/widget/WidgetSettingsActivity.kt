@@ -149,19 +149,19 @@ private fun WidgetSettingsScreen(widgetId: Int, glanceId: GlanceId, onBack: () -
             BackgroundRow(current.opacity) { look = current.copy(opacity = it) }
             if (WidgetLook.canBeRound) ShapeRow(current.round) { look = current.copy(round = it) }
             SwitchRow(
-                title = stringResource(R.string.widget_settings_live_time),
-                summary = stringResource(R.string.widget_settings_live_time_summary),
-                icon = R.drawable.ic_live_time,
-                checked = current.liveTime,
-                onCheckedChange = { look = current.copy(liveTime = it) },
+                title = stringResource(R.string.widget_settings_live_playback),
+                summary = stringResource(R.string.widget_settings_live_playback_summary),
+                icon = R.drawable.ic_live_playback,
+                checked = current.livePlayback,
+                onCheckedChange = { look = current.copy(livePlayback = it) },
             )
         }
     }
 }
 
 private val LookSaver = listSaver<WidgetLook?, Any>(
-    save = { look -> look?.run { listOf(opacity, round, liveTime) }.orEmpty() },
-    restore = { saved -> WidgetLook(opacity = saved[0] as Int, round = saved[1] as Boolean, liveTime = saved[2] as Boolean) },
+    save = { look -> look?.run { listOf(opacity, round, livePlayback) }.orEmpty() },
+    restore = { saved -> WidgetLook(opacity = saved[0] as Int, round = saved[1] as Boolean, livePlayback = saved[2] as Boolean) },
 )
 
 /**

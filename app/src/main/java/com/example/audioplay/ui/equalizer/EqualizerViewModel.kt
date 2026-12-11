@@ -8,10 +8,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.EqualizerRepository
+import com.example.audioplay.data.Settings
 import com.example.audioplay.playback.eq.EqPreset
 import com.example.audioplay.playback.eq.EqPresets
 import com.example.audioplay.playback.eq.EqSettings
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +49,7 @@ data class EqualizerState(
  * playback service follows the saved value, so the sound follows within
  * milliseconds without one disk write per frame.
  */
-class EqualizerViewModel(private val repository: EqualizerRepository, hiResOutput: Flow<Boolean>) : ViewModel() {
+class EqualizerViewModel(private val repository: EqualizerRepository, private val settings: Settings) : ViewModel() {
 
     /** A change not yet saved, and the output it belongs to. */
     private data class Draft(val output: AudioOutput, val settings: EqSettings)
@@ -58,7 +58,7 @@ class EqualizerViewModel(private val repository: EqualizerRepository, hiResOutpu
     private val draft = MutableStateFlow<Draft?>(null)
 
     val state: StateFlow<EqualizerState> =
-        combine(repository.current, draft, repository.allPresets, hiResOutput) { (output, saved), unsaved, presets, hiRes ->
+        combine(repository.current, draft, repository.allPresets, settings.hiResOutput) { (output, saved), unsaved, presets, hiRes ->
             val pending = unsaved?.takeIf { it.output == output }
             val shown = pending?.settings ?: saved.settings
             EqualizerState(output, pending != null || saved.own, shown, presets, EqPresets.matching(shown, presets), hiRes)
@@ -89,6 +89,11 @@ class EqualizerViewModel(private val repository: EqualizerRepository, hiResOutpu
 
     fun setEnabled(enabled: Boolean) = edit { it.copy(enabled = enabled) }
 
+    /** Turns hi-res output off (Settings), so the equalizer applies again. */
+    fun turnOffHiResOutput() {
+        viewModelScope.launch { settings.setHiResOutput(false) }
+    }
+
     fun setPreamp(db: Float) = edit { it.copy(preampDb = db.inRange()) }
 
     fun setBand(index: Int, db: Float) = edit { s ->
@@ -118,7 +123,7 @@ class EqualizerViewModel(private val repository: EqualizerRepository, hiResOutpu
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as AudioPlayApp
-                EqualizerViewModel(app.equalizerRepository, app.settings.hiResOutput)
+                EqualizerViewModel(app.equalizerRepository, app.settings)
             }
         }
     }

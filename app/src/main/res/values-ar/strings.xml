@@ -509,7 +509,8 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">التضخيم المسبق</string>
     <string name="eq_turn_on_hint">فعّل معادل الصوت لتغيير الصوت.</string>
-    <string name="eq_off_for_hi_res">متوقف أثناء تشغيل الإخراج عالي الدقة. أوقفه من الإعدادات لاستخدام معادل الصوت.</string>
+    <string name="eq_off_for_hi_res">معادل الصوت متوقف أثناء تشغيل الإخراج عالي الدقة.</string>
+    <string name="eq_turn_off_hi_res">إيقاف الدقة العالية</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d هرتز</string>
     <string name="eq_frequency_khz">%1$d كيلوهرتز</string>
@@ -577,8 +578,8 @@
     <string name="widget_settings_shape_summary">دائري: كبسولة عندما تكون عريضة، ودائرة في غير ذلك</string>
     <string name="widget_shape_rounded">حواف مستديرة</string>
     <string name="widget_shape_round">دائري</string>
-    <string name="widget_settings_live_time">الوقت المباشر</string>
-    <string name="widget_settings_live_time_summary">يعرض موضع الأغنية، ويتقدّم أثناء تشغيلها</string>
+    <string name="widget_settings_live_playback">تشغيل مباشر</string>
+    <string name="widget_settings_live_playback_summary">يتقدّم الوقت وشريط التقدّم أثناء تشغيل الأغنية</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

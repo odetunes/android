@@ -478,7 +478,8 @@
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Ön yükseltici</string>
 <string name="eq_turn_on_hint">Sesi değiştirmek için ekolayzırı açın.</string>
-<string name="eq_off_for_hi_res">Yüksek çözünürlüklü çıkış açıkken kapalı. Ekolayzeri kullanmak için Ayarlar\'dan kapatın.</string>
+<string name="eq_off_for_hi_res">Yüksek çözünürlüklü çıkış açıkken ekolayzer kapalıdır.</string>
+<string name="eq_turn_off_hi_res">Yüksek çözünürlüğü kapat</string>
 <!-- A band's frequency. %1$d: the number -->
 <string name="eq_frequency_hz">%1$d Hz</string>
 <string name="eq_frequency_khz">%1$d kHz</string>
@@ -542,8 +543,8 @@
 <string name="widget_settings_shape_summary">Yuvarlak: genişse hap biçimi, değilse daire</string>
 <string name="widget_shape_rounded">Köşeleri yuvarlak</string>
 <string name="widget_shape_round">Yuvarlak</string>
-<string name="widget_settings_live_time">Canlı süre</string>
-<string name="widget_settings_live_time_summary">Şarkının neresinde olduğunu gösterir, çalarken ilerler</string>
+<string name="widget_settings_live_playback">Canlı oynatma</string>
+<string name="widget_settings_live_playback_summary">Şarkı çalarken süre ve ilerleme ilerler</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

@@ -451,7 +451,8 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">プリアンプ</string>
     <string name="eq_turn_on_hint">音を調整するには、イコライザーをオンにしてください。</string>
-    <string name="eq_off_for_hi_res">ハイレゾ出力がオンの間はオフです。イコライザーを使うには、設定でハイレゾ出力をオフにしてください。</string>
+    <string name="eq_off_for_hi_res">ハイレゾ出力がオンの間、イコライザーはオフです。</string>
+    <string name="eq_turn_off_hi_res">ハイレゾをオフ</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
@@ -514,8 +515,8 @@
     <string name="widget_settings_shape_summary">丸形：横長ならピル形、それ以外は円形</string>
     <string name="widget_shape_rounded">角丸</string>
     <string name="widget_shape_round">丸形</string>
-    <string name="widget_settings_live_time">再生時間</string>
-    <string name="widget_settings_live_time_summary">曲の再生位置を表示し、再生中は進みます</string>
+    <string name="widget_settings_live_playback">ライブ再生</string>
+    <string name="widget_settings_live_playback_summary">曲の再生中、時間と進行状況が進みます</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

@@ -488,7 +488,8 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Предусиление</string>
     <string name="eq_turn_on_hint">Включите эквалайзер, чтобы изменить звук.</string>
-    <string name="eq_off_for_hi_res">Отключено, пока включён вывод Hi-Res. Выключите его в настройках, чтобы пользоваться эквалайзером.</string>
+    <string name="eq_off_for_hi_res">Эквалайзер отключён, пока включён вывод Hi-Res.</string>
+    <string name="eq_turn_off_hi_res">Выключить Hi-Res</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Гц</string>
     <string name="eq_frequency_khz">%1$d кГц</string>
@@ -554,8 +555,8 @@
     <string name="widget_settings_shape_summary">Круглая: капсула, если виджет широкий, иначе круг</string>
     <string name="widget_shape_rounded">Скруглённая</string>
     <string name="widget_shape_round">Круглая</string>
-    <string name="widget_settings_live_time">Время</string>
-    <string name="widget_settings_live_time_summary">Показывает, сколько прошло от начала песни, и идёт во время воспроизведения</string>
+    <string name="widget_settings_live_playback">Живое воспроизведение</string>
+    <string name="widget_settings_live_playback_summary">Время и прогресс движутся, пока играет песня</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device -->

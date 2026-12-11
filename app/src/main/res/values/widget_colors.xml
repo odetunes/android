@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget's live time (layout/widget_time) is a plain view, not Glance's,
-     so it can't take GlanceTheme's colour; this is the same colour Glance uses
-     for secondary text (its baseline colours before Android 12, light theme;
-     values-v31 has the system colours). -->
+<!-- The widget's plain views, not Glance's, can't take GlanceTheme's colours:
+     the live time (layout/widget_time) and the circle's progress ring
+     (layout/widget_ring). These are the colours Glance uses (its baseline
+     colours before Android 12, light theme; values-v31 has the system
+     colours). The ring is only drawn from Android 12, with the circle. -->
 <resources>
+    <color name="widget_on_surface">#FF1C1B1F</color>
     <color name="widget_on_surface_variant">#FF49454F</color>
+    <color name="widget_primary">#FF6750A4</color>
 </resources>

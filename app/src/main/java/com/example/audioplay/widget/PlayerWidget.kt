@@ -3,13 +3,14 @@ package com.example.audioplay.widget
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.text.TextPaint
 import android.text.format.DateUtils
 import android.util.TypedValue
-import android.view.Gravity
 import android.widget.RemoteViews
 import androidx.annotation.ColorInt
 import androidx.compose.ui.graphics.toArgb
@@ -26,6 +27,7 @@ import androidx.media3.common.C
 import kotlin.math.sqrt
 import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +68,7 @@ import androidx.glance.layout.Column
 import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
@@ -106,7 +109,8 @@ import com.example.audioplay.playback.sendCommand
  * - two cells tall and wide (4 x 2): the title above all five buttons.
  *
  * Each widget has its own look ([WidgetLook], set on its settings screen):
- * how solid its background is, its shape, and a live time.
+ * how solid its background is, its shape, and live playback: the time and
+ * progress (a fill, or a ring on the circle), moving while a song plays.
  *
  * Glance lets it be written like Compose, but it isn't drawn by the app: it
  * becomes RemoteViews, a description the launcher draws in its own process.
@@ -138,6 +142,8 @@ class PlayerWidget : GlanceAppWidget() {
         provideContent {
             val look = WidgetLook.from(currentState<Preferences>())
             val song by remember { WidgetState.updates(context) }.collectAsState(first)
+            // Only a widget showing live playback redraws at each step.
+            val now = if (look.livePlayback) remember { WidgetClock.now }.collectAsState().value else 0L
             var cover by remember { mutableStateOf(firstCover) }
             LaunchedEffect(song?.key) {
                 val now = song
@@ -146,7 +152,7 @@ class PlayerWidget : GlanceAppWidget() {
             // Another song's cover is never shown: none until this one's has loaded.
             val current = cover.takeIf { it.key == song?.key }
             val accent = remember(current?.seed) { current?.seed?.let { CoverAccent.from(it) } }
-            GlanceTheme { Content(context, song, current?.art, accent, look) }
+            GlanceTheme { Content(context, song, current?.art, accent, look, now) }
         }
     }
 
@@ -175,12 +181,13 @@ class PlayerWidget : GlanceAppWidget() {
      */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         provideContent {
-            GlanceTheme { Content(context, song = null, art = null, accent = null, look = WidgetLook()) }
+            GlanceTheme { Content(context, song = null, art = null, accent = null, look = WidgetLook(), now = 0L) }
         }
     }
 
     @Composable
-    private fun Content(context: Context, song: WidgetSong?, art: Bitmap?, accent: CoverAccent?, look: WidgetLook) {
+    /** [now]: when to show the song's place at, for live playback (WidgetClock). */
+    private fun Content(context: Context, song: WidgetSong?, art: Bitmap?, accent: CoverAccent?, look: WidgetLook, now: Long) {
         val size = LocalSize.current
         val layout = Layout.of(size)
         // The circle: the largest the widget's cell holds, in its middle.
@@ -188,7 +195,7 @@ class PlayerWidget : GlanceAppWidget() {
         // Round: a pill when the widget is wide, else the circle, if it has
         // room for its parts (else rounded corners, as not round).
         val pill = look.isRound && size.width >= size.height * PILL_MIN_RATIO
-        val circle = look.isRound && !pill && CircleText(context, diameter, live = look.liveTime).fits
+        val circle = look.isRound && !pill && CircleText(context, diameter).fits
         val frame = if (circle) DpSize(diameter, diameter) else size
         val outline = Outline(
             height = frame.height,
@@ -199,7 +206,7 @@ class PlayerWidget : GlanceAppWidget() {
             },
         )
         val ink = if (art != null) Ink.onCover(accent) else Ink.onTheme()
-        val time = song?.time?.takeIf { look.liveTime }
+        val time = song?.time?.takeIf { look.livePlayback }?.let { ShownTime(it, now) }
         Box(contentAlignment = Alignment.Center, modifier = GlanceModifier.fillMaxSize()) {
             Box(
                 modifier = GlanceModifier
@@ -222,8 +229,11 @@ class PlayerWidget : GlanceAppWidget() {
                         else -> NotePlace(Alignment.CenterEnd, 96.dp, 120.dp)
                     },
                 )
+                time?.fraction?.let { fraction ->
+                    if (circle) ProgressRing(context, fraction, ink) else ProgressFill(fraction, frame.width, ink)
+                }
                 when {
-                    circle -> CircleLayout(context, song, time, ink, outline)
+                    circle -> CircleLayout(context, song, ink, outline)
                     layout == Layout.SQUARE -> SquareLayout(context, song, time, ink, outline)
                     layout == Layout.LARGE -> LargeLayout(context, song, time, ink, outline)
                     else -> RowLayout(context, song, time, ink, outline, withModes = layout == Layout.ROW)
@@ -285,10 +295,10 @@ class PlayerWidget : GlanceAppWidget() {
 
     /**
      * One row; [withModes]: shuffle and repeat around the main buttons. With
-     * the live time on, it takes the artist's line.
+     * live playback on, the time takes the artist's line.
      */
     @Composable
-    private fun RowLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline, withModes: Boolean) {
+    private fun RowLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline, withModes: Boolean) {
         // The text, in the middle of the height; it moves in from a rounded
         // outline. (The buttons' icons sit well inside their touch areas, so
         // the outline never reaches them.)
@@ -312,7 +322,7 @@ class PlayerWidget : GlanceAppWidget() {
 
     /** Shuffle and repeat in the top corners; the title above the main buttons. */
     @Composable
-    private fun SquareLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
+    private fun SquareLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline) {
         val bottomPadding = 12.dp
         val textGap = 8.dp
         val textBottom = outline.height - bottomPadding - LARGE_PLAY - textGap
@@ -341,7 +351,7 @@ class PlayerWidget : GlanceAppWidget() {
 
     /** The title above all five buttons, in one row around play. */
     @Composable
-    private fun LargeLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
+    private fun LargeLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline) {
         val bottomPadding = 14.dp
         val textGap = 10.dp
         val textBottom = outline.height - bottomPadding - LARGE_PLAY - textGap
@@ -374,12 +384,13 @@ class PlayerWidget : GlanceAppWidget() {
 
     /**
      * The circle: previous, play and next across the middle, play at the
-     * exact centre; the title above it and shuffle and repeat below. With the
-     * live time on, it goes under the title.
+     * exact centre; the title above it and shuffle and repeat below. Live
+     * playback shows as the progress ring around it (there's no room for a
+     * time line above the play button: the circle narrows too fast there).
      */
     @Composable
-    private fun CircleLayout(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink, outline: Outline) {
-        val text = CircleText(context, outline.height, live = time != null)
+    private fun CircleLayout(context: Context, song: WidgetSong?, ink: Ink, outline: Outline) {
+        val text = CircleText(context, outline.height)
         Column(GlanceModifier.fillMaxSize()) {
             // The two halves around the middle row take equal shares of the
             // rest, so the middle row sits at the centre.
@@ -388,11 +399,8 @@ class PlayerWidget : GlanceAppWidget() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(bottom = CIRCLE_TITLE_GAP),
             ) {
-                // Each line as wide as the circle is at its height.
+                // As wide as the circle is at its height.
                 Title(context, song, ink, centred = true, modifier = GlanceModifier.padding(horizontal = text.titleInset))
-                if (time != null) {
-                    TimeText(context, time, ink, small = true, modifier = GlanceModifier.padding(horizontal = text.timeInset))
-                }
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -419,19 +427,16 @@ class PlayerWidget : GlanceAppWidget() {
     }
 
     /**
-     * The circle's text lines ([live]: with the live time under the title),
-     * placed as [CircleLayout] places them: above the play button at the
-     * centre, each kept in from the edge as far as the circle is narrower
-     * at its height.
+     * The circle's title, placed as [CircleLayout] places it: above the play
+     * button at the centre, kept in from the edge as far as the circle is
+     * narrower at its height.
      */
-    private inner class CircleText(context: Context, private val diameter: Dp, live: Boolean) {
+    private inner class CircleText(context: Context, private val diameter: Dp) {
         private val outline = Outline(height = diameter, radius = diameter / 2)
-        private val textBottom = diameter / 2 - LARGE_PLAY / 2 - CIRCLE_TITLE_GAP
-        private val timeTop = textBottom - if (live) lineHeight(context, SMALL_TIME_SIZE) else 0.dp
-        private val titleTop = timeTop - lineHeight(context, TITLE_SIZE)
+        private val titleBottom = diameter / 2 - LARGE_PLAY / 2 - CIRCLE_TITLE_GAP
+        private val titleTop = titleBottom - lineHeight(context, TITLE_SIZE)
 
-        val titleInset = CIRCLE_TEXT_MARGIN + outline.cutInto(titleTop, timeTop)
-        val timeInset = CIRCLE_TEXT_MARGIN + outline.cutInto(timeTop, textBottom)
+        val titleInset = CIRCLE_TEXT_MARGIN + outline.cutInto(titleTop, titleBottom)
 
         /**
          * Whether the circle holds its parts: the title, the farthest from
@@ -441,17 +446,16 @@ class PlayerWidget : GlanceAppWidget() {
         val fits get() = diameter - titleInset * 2 >= CIRCLE_MIN_TITLE_WIDTH
     }
 
-    /** The title, the artist, and (on) the live time under them. */
+    /** The title, and under it the artist; with live playback on, the time instead (as in the row). */
     @Composable
-    private fun SongText(context: Context, song: WidgetSong?, time: WidgetTime?, ink: Ink) {
+    private fun SongText(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink) {
         Title(context, song, ink)
-        Artist(context, song, ink)
-        if (time != null) TimeText(context, time, ink)
+        if (time != null) TimeText(context, time, ink) else Artist(context, song, ink)
     }
 
     /** How tall [SongText] is. */
-    private fun textHeight(context: Context, time: WidgetTime?) =
-        lineHeight(context, TITLE_SIZE) + lineHeight(context, ARTIST_SIZE) + if (time != null) lineHeight(context, TIME_SIZE) else 0.dp
+    private fun textHeight(context: Context, time: ShownTime?) =
+        lineHeight(context, TITLE_SIZE) + lineHeight(context, if (time != null) TIME_SIZE else ARTIST_SIZE)
 
     /** The song's title; with nothing loaded, says so. */
     @Composable
@@ -482,32 +486,71 @@ class PlayerWidget : GlanceAppWidget() {
     /**
      * How far into the song, and its length ("01:23 / 03:45"). While it plays
      * at normal speed, a Chronometer (layout/widget_time) counts on by itself;
-     * otherwise (paused, another speed) the time is written as it was last
-     * read, and the service redraws the widget at each change.
+     * otherwise (paused, another speed) the time is written as it is at the
+     * clock's step, and moves with each step (WidgetClock).
      */
     @Composable
-    private fun TimeText(context: Context, time: WidgetTime, ink: Ink, small: Boolean = false, modifier: GlanceModifier = GlanceModifier) {
-        val size = if (small) SMALL_TIME_SIZE else TIME_SIZE
+    private fun TimeText(context: Context, shown: ShownTime, ink: Ink) {
+        val time = shown.time
         // The same format both ways: the Chronometer's count is its "%s".
         val format = if (time.duration == C.TIME_UNSET) "%s" else "%s / ${DateUtils.formatElapsedTime(time.duration / 1000)}"
         if (time.counting) {
             val views = RemoteViews(context.packageName, R.layout.widget_time).apply {
                 // It shows the time since its base: the moment the song was at 0.
                 setChronometer(R.id.widget_time, time.readAt - time.position, format, true)
-                setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, size)
-                if (small) setInt(R.id.widget_time, "setGravity", Gravity.CENTER_HORIZONTAL)
+                setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_SP, TIME_SIZE)
                 ink.timeColor?.let { setTextColor(R.id.widget_time, it) }
             }
             // Its own height, as a Text has (a plain view here fills the height it's given).
-            AndroidRemoteViews(views, modifier.fillMaxWidth().wrapContentHeight())
+            AndroidRemoteViews(views, GlanceModifier.fillMaxWidth().wrapContentHeight())
         } else {
             Text(
-                format.format(DateUtils.formatElapsedTime(time.position / 1000)),
+                format.format(DateUtils.formatElapsedTime(shown.position / 1000)),
                 maxLines = 1,
-                style = TextStyle(color = ink.secondary, fontSize = size.sp, textAlign = if (small) TextAlign.Center else TextAlign.Start),
-                modifier = modifier.fillMaxWidth(),
+                style = TextStyle(color = ink.secondary, fontSize = TIME_SIZE.sp),
+                modifier = GlanceModifier.fillMaxWidth(),
             )
         }
+    }
+
+    /**
+     * The played part of the song, filling the widget from its start side in
+     * the accent colour, faintly, under the text and buttons.
+     */
+    @Composable
+    private fun ProgressFill(fraction: Float, width: Dp, ink: Ink) {
+        Box(contentAlignment = Alignment.CenterStart, modifier = GlanceModifier.fillMaxSize()) {
+            Image(
+                provider = ImageProvider(R.drawable.widget_fill),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                alpha = PROGRESS_FILL_ALPHA,
+                colorFilter = ColorFilter.tint(ink.active),
+                modifier = GlanceModifier.width(width * fraction).fillMaxHeight(),
+            )
+        }
+    }
+
+    /** The played part of the song, as a ring around the circle's edge (layout/widget_ring; Android 12+, as the circle). */
+    @RequiresApi(Build.VERSION_CODES.S)
+    @Composable
+    private fun ProgressRing(context: Context, fraction: Float, ink: Ink) {
+        val views = RemoteViews(context.packageName, R.layout.widget_ring).apply {
+            setProgressBar(R.id.widget_ring, RING_STEPS, (fraction * RING_STEPS).toInt(), false)
+            ink.ringColor?.let {
+                setColorStateList(R.id.widget_ring, "setProgressTintList", ColorStateList.valueOf(it))
+                setColorStateList(R.id.widget_ring, "setProgressBackgroundTintList", ColorStateList.valueOf(Color.White.toArgb()))
+            }
+        }
+        AndroidRemoteViews(views, GlanceModifier.fillMaxSize())
+    }
+
+    /** The song's place to show, at [now] (WidgetClock's step). */
+    private class ShownTime(val time: WidgetTime, now: Long) {
+        val position = time.positionAt(now)
+
+        /** How much of the song has played, 0-1; null while its length is unknown. */
+        val fraction = time.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.let { (position.toFloat() / it).coerceIn(0f, 1f) }
     }
 
     @Composable
@@ -665,6 +708,8 @@ class PlayerWidget : GlanceAppWidget() {
          * time is a plain view, not Glance's: its layout has the theme's.)
          */
         @ColorInt val timeColor: Int?,
+        /** The progress ring's colour when it isn't the theme's (a plain view too; its faint track is then white). */
+        @ColorInt val ringColor: Int?,
     ) {
         companion object {
             private val secondaryOnCover = Color.White.copy(alpha = 0.8f)
@@ -678,6 +723,7 @@ class PlayerWidget : GlanceAppWidget() {
                 inactive = ColorProvider(Color.White.copy(alpha = 0.6f)),
                 active = ColorProvider(accent?.button ?: Color.White),
                 timeColor = secondaryOnCover.toArgb(),
+                ringColor = (accent?.button ?: Color.White).toArgb(),
             )
 
             @Composable
@@ -689,6 +735,7 @@ class PlayerWidget : GlanceAppWidget() {
                 inactive = GlanceTheme.colors.onSurfaceVariant,
                 active = GlanceTheme.colors.primary,
                 timeColor = null,
+                ringColor = null,
             )
         }
     }
@@ -791,8 +838,11 @@ private const val TITLE_SIZE = 15f
 private const val ARTIST_SIZE = 13f
 private const val TIME_SIZE = 13f
 
-/** The live time in the circle: a small line under the title. */
-private const val SMALL_TIME_SIZE = 12f
+/** How strongly the progress fill tints the played part. */
+private const val PROGRESS_FILL_ALPHA = 0.2f
+
+/** The progress ring's steps: finer than the ring's pixels. */
+private const val RING_STEPS = 10_000
 
 /**
  * A previous, next, shuffle or repeat press: sends the service its command

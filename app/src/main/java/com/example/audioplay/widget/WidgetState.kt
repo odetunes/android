@@ -32,29 +32,34 @@ data class WidgetSong(
 )
 
 /**
- * Where the song is, for the widget's live time. Read only at changes (play,
- * pause, a seek, a new song, a new speed): while [counting], the widget
- * counts on from [position] by itself.
+ * Where the song is, for the widget's live playback. Read only at changes
+ * (play, pause, a seek, a new song, a new speed): from then on it moves by
+ * itself ([positionAt]).
  */
 data class WidgetTime(
     /** How far into the song, in ms, at [readAt]. */
     val position: Long,
-    /** SystemClock.elapsedRealtime() when [position] was read; 0 when not [counting] (unused then). */
+    /** SystemClock.elapsedRealtime() when [position] was read; 0 when it isn't moving (unused then). */
     val readAt: Long,
     /** The song's length in ms; C.TIME_UNSET while unknown. */
     val duration: Long,
-    /** Playing at normal speed: the position moves one second a second. */
-    val counting: Boolean,
+    /** How fast [position] moves: the playback speed while playing, 0 otherwise. */
+    val speed: Float,
 ) {
-    /** The same time, no longer counting: stopped where the count had got to. */
-    fun stopped(): WidgetTime {
-        if (!counting) return this
-        val now = SystemClock.elapsedRealtime()
-        // The phone restarted since it was read (the clock started again):
-        // how far it got is unknown, so it stays where it was read.
-        val reached = position + if (now >= readAt) now - readAt else 0
-        return WidgetTime(if (duration == C.TIME_UNSET) reached else reached.coerceAtMost(duration), 0, duration, false)
+    /** At normal speed: one second a second, as a Chronometer counts by itself. */
+    val counting get() = speed == 1f
+
+    /** How far into the song at [now] (SystemClock.elapsedRealtime()). */
+    fun positionAt(now: Long): Long {
+        // Not moving; or the phone restarted since it was read (the clock
+        // started again): how far it got is unknown, so it stays where it was read.
+        if (speed == 0f || now < readAt) return position
+        val reached = position + ((now - readAt) * speed).toLong()
+        return if (duration == C.TIME_UNSET) reached else reached.coerceAtMost(duration)
     }
+
+    /** The same time, no longer moving: stopped where it had got to. */
+    fun stopped() = if (speed == 0f) this else WidgetTime(positionAt(SystemClock.elapsedRealtime()), 0, duration, 0f)
 }
 
 /**
@@ -122,7 +127,7 @@ object WidgetState {
                 position = prefs.getLong("position", 0),
                 readAt = prefs.getLong("position_read_at", 0),
                 duration = prefs.getLong("duration", C.TIME_UNSET),
-                counting = prefs.getBoolean("counting", false),
+                speed = prefs.getFloat("speed", 0f),
             ),
         )
     }
@@ -144,7 +149,7 @@ object WidgetState {
                 putLong("position", song.time.position)
                 putLong("position_read_at", song.time.readAt)
                 putLong("duration", song.time.duration)
-                putBoolean("counting", song.time.counting)
+                putFloat("speed", song.time.speed)
             }
         }
         return true

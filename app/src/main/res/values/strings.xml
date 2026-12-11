@@ -478,7 +478,8 @@
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Preamp</string>
 <string name="eq_turn_on_hint">Turn the equalizer on to change the sound.</string>
-<string name="eq_off_for_hi_res">Off while hi-res output is on. Turn it off in Settings to use the equalizer.</string>
+<string name="eq_off_for_hi_res">The equalizer is off while hi-res output is on.</string>
+<string name="eq_turn_off_hi_res">Turn off hi-res</string>
 <!-- A band's frequency. %1$d: the number -->
 <string name="eq_frequency_hz">%1$d Hz</string>
 <string name="eq_frequency_khz">%1$d kHz</string>
@@ -548,8 +549,8 @@
 <!-- A pill when the widget is wide, else a circle -->
 <string name="widget_shape_round">Round</string>
 <!-- Switch: the song's elapsed time and length, e.g. 01:23 / 03:45 -->
-<string name="widget_settings_live_time">Live time</string>
-<string name="widget_settings_live_time_summary">Shows how far into the song, counting while it plays</string>
+<string name="widget_settings_live_playback">Live playback</string>
+<string name="widget_settings_live_playback_summary">Time and progress move while a song plays</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

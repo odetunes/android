@@ -478,7 +478,8 @@
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Vorverstärker</string>
 <string name="eq_turn_on_hint">Schalte den Equalizer ein, um den Klang zu ändern.</string>
-<string name="eq_off_for_hi_res">Aus, solange die Hi-Res-Ausgabe an ist. Schalte sie in den Einstellungen aus, um den Equalizer zu nutzen.</string>
+<string name="eq_off_for_hi_res">Der Equalizer ist aus, solange die Hi-Res-Ausgabe an ist.</string>
+<string name="eq_turn_off_hi_res">Hi-Res ausschalten</string>
 <!-- A band's frequency. %1$d: the number -->
 <string name="eq_frequency_hz">%1$d Hz</string>
 <string name="eq_frequency_khz">%1$d kHz</string>
@@ -542,8 +543,8 @@
 <string name="widget_settings_shape_summary">Rund: eine Pille, wenn breit, sonst ein Kreis</string>
 <string name="widget_shape_rounded">Abgerundet</string>
 <string name="widget_shape_round">Rund</string>
-<string name="widget_settings_live_time">Live-Zeit</string>
-<string name="widget_settings_live_time_summary">Zeigt die Position im Song und zählt während der Wiedergabe mit</string>
+<string name="widget_settings_live_playback">Live-Wiedergabe</string>
+<string name="widget_settings_live_playback_summary">Zeit und Fortschritt laufen mit, während ein Song spielt</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->

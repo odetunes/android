@@ -452,7 +452,8 @@
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Preamp</string>
     <string name="eq_turn_on_hint">Aktifkan equalizer untuk mengubah suara.</string>
-    <string name="eq_off_for_hi_res">Mati selama output resolusi tinggi aktif. Matikan di Setelan untuk memakai equalizer.</string>
+    <string name="eq_off_for_hi_res">Equalizer mati selama output resolusi tinggi aktif.</string>
+    <string name="eq_turn_off_hi_res">Matikan resolusi tinggi</string>
     <!-- A band's frequency. %1$d: the number -->
     <string name="eq_frequency_hz">%1$d Hz</string>
     <string name="eq_frequency_khz">%1$d kHz</string>
@@ -515,8 +516,8 @@
     <string name="widget_settings_shape_summary">Bulat: pil saat lebar, selain itu lingkaran</string>
     <string name="widget_shape_rounded">Sudut membulat</string>
     <string name="widget_shape_round">Bulat</string>
-    <string name="widget_settings_live_time">Waktu langsung</string>
-    <string name="widget_settings_live_time_summary">Menampilkan posisi lagu, terus berjalan saat diputar</string>
+    <string name="widget_settings_live_playback">Pemutaran langsung</string>
+    <string name="widget_settings_live_playback_summary">Waktu dan progres bergerak saat lagu diputar</string>
 
     <!-- ===== Library, songs, playlists, queue, search ===== -->
     <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
