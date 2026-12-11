@@ -670,7 +670,7 @@
     <string name="song_delete_from_device">Vom Gerät löschen</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Wird als Nächstes gespielt</string>
+    <string name="song_playing_next">Als Nächstes eingereiht</string>
     <string name="song_added_to_queue">Zur Warteschlange hinzugefügt</string>
     <string name="song_added_favorite">Zu Favoriten hinzugefügt</string>
     <string name="song_removed_favorite">Aus Favoriten entfernt</string>

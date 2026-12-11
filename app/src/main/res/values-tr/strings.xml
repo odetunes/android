@@ -670,7 +670,7 @@
     <string name="song_delete_from_device">Cihazdan sil</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Sıradaki olarak çalınacak</string>
+    <string name="song_playing_next">Sıradaki olarak çalınmak üzere eklendi</string>
     <string name="song_added_to_queue">Sıraya eklendi</string>
     <string name="song_added_favorite">Favorilere eklendi</string>
     <string name="song_removed_favorite">Favorilerden kaldırıldı</string>

@@ -682,7 +682,7 @@
     <string name="song_delete_from_device">Delete from device</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Playing next</string>
+    <string name="song_playing_next">Added to play next</string>
     <string name="song_added_to_queue">Added to queue</string>
     <string name="song_added_favorite">Added to Favorite</string>
     <string name="song_removed_favorite">Removed from Favorite</string>

@@ -640,7 +640,7 @@
     <string name="song_delete_from_device">Hapus dari perangkat</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Diputar berikutnya</string>
+    <string name="song_playing_next">Ditambahkan untuk diputar berikutnya</string>
     <string name="song_added_to_queue">Ditambahkan ke antrean</string>
     <string name="song_added_favorite">Ditambahkan ke Favorit</string>
     <string name="song_removed_favorite">Dihapus dari Favorit</string>

@@ -643,7 +643,7 @@
     <string name="song_delete_from_device">从设备中删除</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">将在下一首播放</string>
+    <string name="song_playing_next">已添加到下一首播放</string>
     <string name="song_added_to_queue">已添加到播放队列</string>
     <string name="song_added_favorite">已添加到收藏</string>
     <string name="song_removed_favorite">已从收藏中移除</string>

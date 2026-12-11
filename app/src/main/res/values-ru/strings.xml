@@ -693,7 +693,7 @@
     <string name="song_delete_from_device">Удалить с устройства</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Будет воспроизведён следующим</string>
+    <string name="song_playing_next">Добавлено для воспроизведения следующим</string>
     <string name="song_added_to_queue">Добавлено в очередь</string>
     <string name="song_added_favorite">Добавлено в избранное</string>
     <string name="song_removed_favorite">Удалено из избранного</string>

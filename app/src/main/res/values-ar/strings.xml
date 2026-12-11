@@ -727,7 +727,7 @@
     <string name="song_delete_from_device">حذف من الجهاز</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">سيتم تشغيلها تاليًا</string>
+    <string name="song_playing_next">تمت الإضافة للتشغيل التالي</string>
     <string name="song_added_to_queue">تمت الإضافة إلى قائمة الانتظار</string>
     <string name="song_added_favorite">تمت الإضافة إلى المفضلة</string>
     <string name="song_removed_favorite">تمت الإزالة من المفضلة</string>

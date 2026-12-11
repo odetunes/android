@@ -639,7 +639,7 @@
     <string name="song_delete_from_device">デバイスから削除</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">次に再生します</string>
+    <string name="song_playing_next">次に再生に追加しました</string>
     <string name="song_added_to_queue">キューに追加しました</string>
     <string name="song_added_favorite">お気に入りに追加しました</string>
     <string name="song_removed_favorite">お気に入りから削除しました</string>

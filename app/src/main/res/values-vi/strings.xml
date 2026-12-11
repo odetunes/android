@@ -524,7 +524,7 @@
     <string name="song_delete_from_device">Xóa khỏi thiết bị</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Sẽ phát tiếp theo</string>
+    <string name="song_playing_next">Đã thêm để phát tiếp theo</string>
     <string name="song_added_to_queue">Đã thêm vào hàng đợi</string>
     <string name="song_added_favorite">Đã thêm vào Yêu thích</string>
     <string name="song_removed_favorite">Đã xóa khỏi Yêu thích</string>

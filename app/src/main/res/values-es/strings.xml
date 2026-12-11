@@ -674,7 +674,7 @@
     <string name="song_delete_from_device">Borrar del dispositivo</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Se reproducirá a continuación</string>
+    <string name="song_playing_next">Se agregó para reproducir a continuación</string>
     <string name="song_added_to_queue">Se agregó a la fila</string>
     <string name="song_added_favorite">Se agregó a Favoritos</string>
     <string name="song_removed_favorite">Se quitó de Favoritos</string>

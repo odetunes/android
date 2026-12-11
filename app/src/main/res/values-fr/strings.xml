@@ -599,7 +599,7 @@
     <string name="song_delete_from_device">Supprimer de l\'appareil</string>
 
     <!-- Song options: messages after an option -->
-    <string name="song_playing_next">Lecture ensuite</string>
+    <string name="song_playing_next">Ajouté en lecture suivante</string>
     <string name="song_added_to_queue">Ajouté à la file d\'attente</string>
     <string name="song_added_favorite">Ajouté aux favoris</string>
     <string name="song_removed_favorite">Retiré des favoris</string>
