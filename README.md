@@ -10,6 +10,12 @@ Play the music on your phone. No internet, no ads, no tracking.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_lyrics.png" width="24%" alt="Lyrics">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_widgets.png" width="24%" alt="Widgets">
 </p>
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_light-album.png" width="24%" alt="Light theme">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_equalizer.png" width="24%" alt="Equalizer">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_playlists.png" width="24%" alt="Playlists">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_whole-library.png" width="24%" alt="Whole library">
+</p>
 
 ## Features
 
