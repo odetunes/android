@@ -178,6 +178,12 @@
     <string name="about_description">Pemutar musik offline yang sederhana untuk lagu-lagu di ponsel Anda.</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">Versi %1$s</string>
+    <string name="about_licenses">Lisensi open source</string>
+    <string name="about_licenses_summary">Library yang digunakan untuk membuat aplikasi ini</string>
+    <string name="licenses_source">Kode sumber</string>
+    <string name="licenses_website">Situs web</string>
+    <string name="licenses_sponsor">Dukung</string>
+    <string name="licenses_view_license">Lihat lisensi</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Tentang developer</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

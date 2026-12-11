@@ -1,0 +1,19 @@
+{
+  "uniqueId": "org.ffmpeg:ffmpeg",
+  "name": "FFmpeg",
+  "artifactVersion": "6.0",
+  "description": "Decodes the audio formats Android can't: Apple Lossless (ALAC), Dolby Digital (AC-3, E-AC-3) and DTS. Built from source without changes; the source is in this app's repository (decoder-ffmpeg/ffmpeg).",
+  "website": "https://ffmpeg.org",
+  "developers": [
+    {
+      "name": "The FFmpeg developers",
+      "organisationUrl": "https://ffmpeg.org"
+    }
+  ],
+  "scm": {
+    "url": "https://github.com/FFmpeg/FFmpeg/tree/release/6.0"
+  },
+  "licenses": [
+    "LGPL-2.1-or-later"
+  ]
+}

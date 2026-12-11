@@ -197,6 +197,14 @@
 <string name="about_description">A simple, offline music player for the songs on your phone.</string>
 <!-- %1$s: the app's version, e.g. 1.2.0 -->
 <string name="about_version">Version %1$s</string>
+<!-- About Us row and screen title: the libraries the app uses and their licenses -->
+<string name="about_licenses">Open source licenses</string>
+<string name="about_licenses_summary">The libraries this app is built with</string>
+<!-- Open source licenses: buttons on a library, to its source code, website, a way to fund it, and its license text -->
+<string name="licenses_source">Source</string>
+<string name="licenses_website">Website</string>
+<string name="licenses_sponsor">Sponsor</string>
+<string name="licenses_view_license">View license</string>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">About Developer</string>
 <!-- Placeholder shown until the developer's real name is filled in -->

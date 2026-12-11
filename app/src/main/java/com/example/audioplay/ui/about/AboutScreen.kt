@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,9 +31,9 @@ import com.example.audioplay.ui.common.ScrollingContent
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SectionHeadingDefaults
 
-/** The app (logo, name, what it is, version) and who makes it. */
+/** The app (logo, name, what it is, version), its open source licenses, and who makes it. */
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
 
@@ -64,6 +65,12 @@ fun AboutScreen(onBack: () -> Unit) {
                     Text(stringResource(R.string.about_version, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+
+            ListItem(
+                onClick = onLicenses,
+                leadingContent = { Icon(painterResource(R.drawable.ic_license), contentDescription = null) },
+                supportingContent = { Text(stringResource(R.string.about_licenses_summary)) },
+            ) { Text(stringResource(R.string.about_licenses)) }
 
             SectionHeading(stringResource(R.string.about_developer), Modifier.padding(SectionHeadingDefaults.PagePadding))
             Row(

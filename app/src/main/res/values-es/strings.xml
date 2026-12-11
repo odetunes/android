@@ -192,6 +192,12 @@
     <string name="about_description">Un reproductor de música sencillo y sin conexión para las canciones de tu teléfono.</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">Versión %1$s</string>
+    <string name="about_licenses">Licencias de código abierto</string>
+    <string name="about_licenses_summary">Las bibliotecas con las que está hecha esta app</string>
+    <string name="licenses_source">Código fuente</string>
+    <string name="licenses_website">Sitio web</string>
+    <string name="licenses_sponsor">Patrocinar</string>
+    <string name="licenses_view_license">Ver licencia</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Acerca del desarrollador</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

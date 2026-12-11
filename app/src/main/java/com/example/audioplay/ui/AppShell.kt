@@ -81,6 +81,7 @@ import com.example.audioplay.playback.rememberIsPlaying
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.playback.rememberPlaybackConnection
 import com.example.audioplay.ui.about.AboutScreen
+import com.example.audioplay.ui.about.LicensesScreen
 import com.example.audioplay.ui.about.ProjectLinks
 import com.example.audioplay.ui.about.SupportScreen
 import com.example.audioplay.ui.common.AlbumHeader
@@ -111,6 +112,7 @@ import com.example.audioplay.ui.library.LibraryState
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.library.PermissionPrompt
 import com.example.audioplay.ui.navigation.AboutRoute
+import com.example.audioplay.ui.navigation.LicensesRoute
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.AppNavigationBar
 import com.example.audioplay.ui.navigation.AppNavigationRail
@@ -738,7 +740,10 @@ fun AppShell() {
                                         EqualizerScreen(onBack = ::back)
                                     }
                                     entry<AboutRoute> {
-                                        AboutScreen(onBack = ::back)
+                                        AboutScreen(onBack = ::back, onLicenses = { open(LicensesRoute) })
+                                    }
+                                    entry<LicensesRoute> {
+                                        LicensesScreen(onBack = ::back)
                                     }
                                     entry<SupportRoute> {
                                         SupportScreen(onBack = ::back)

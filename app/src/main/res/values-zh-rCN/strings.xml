@@ -178,6 +178,12 @@
     <string name="about_description">一款简单的离线音乐播放器，用于播放手机上的歌曲。</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">版本 %1$s</string>
+    <string name="about_licenses">开源许可</string>
+    <string name="about_licenses_summary">本应用使用的库</string>
+    <string name="licenses_source">源代码</string>
+    <string name="licenses_website">网站</string>
+    <string name="licenses_sponsor">赞助</string>
+    <string name="licenses_view_license">查看许可</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">关于开发者</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

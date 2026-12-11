@@ -6,6 +6,20 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.androidx.room)
+    alias(libs.plugins.aboutlibraries)
+}
+
+// About → Open source licenses: every library the app ships with and its
+// licence, collected from the dependencies at build time into
+// res/raw/aboutlibraries.json. Libraries that aren't Maven dependencies
+// (FFmpeg) are described in aboutlibraries/libraries.
+aboutLibraries {
+    // No network during the build (F-Droid builds offline); licence texts
+    // come from the plugin's own copies.
+    offlineMode = true
+    collect {
+        configPath = file("aboutlibraries")
+    }
 }
 
 room {
@@ -131,6 +145,8 @@ dependencies {
     // Blur of the page behind the mini player (Android 12+; a solid colour before).
     implementation(libs.haze)
     implementation(libs.haze.blur)
+    // About → Open source licenses: the list of libraries and their licences.
+    implementation(libs.aboutlibraries.compose.m3)
     // Home-screen widget, written in Compose style (Glance turns it into RemoteViews).
     implementation(libs.androidx.glance.appwidget)
     // Background jobs that survive the app closing (the widget preview's retry).

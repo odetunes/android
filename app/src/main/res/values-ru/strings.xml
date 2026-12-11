@@ -199,6 +199,12 @@
     <string name="about_description">Простой офлайн-плеер для музыки на вашем телефоне.</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">Версия %1$s</string>
+    <string name="about_licenses">Лицензии открытого ПО</string>
+    <string name="about_licenses_summary">Библиотеки, на которых построено приложение</string>
+    <string name="licenses_source">Исходный код</string>
+    <string name="licenses_website">Сайт</string>
+    <string name="licenses_sponsor">Поддержать</string>
+    <string name="licenses_view_license">Открыть лицензию</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">О разработчике</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

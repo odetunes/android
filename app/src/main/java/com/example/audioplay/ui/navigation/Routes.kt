@@ -93,4 +93,7 @@ fun Tab.pageRoute(): Route = when (this) {
 
 @Serializable data object AboutRoute : Route
 
+/** About → Open source licenses. */
+@Serializable data object LicensesRoute : Route
+
 @Serializable data object SupportRoute : Route

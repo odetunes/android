@@ -163,6 +163,12 @@
     <string name="about_title">Giới thiệu</string>
     <string name="about_description">Trình phát nhạc ngoại tuyến đơn giản cho các bài hát trên điện thoại của bạn.</string>
     <string name="about_version">Phiên bản %1$s</string>
+    <string name="about_licenses">Giấy phép nguồn mở</string>
+    <string name="about_licenses_summary">Các thư viện được dùng để xây dựng ứng dụng này</string>
+    <string name="licenses_source">Mã nguồn</string>
+    <string name="licenses_website">Trang web</string>
+    <string name="licenses_sponsor">Tài trợ</string>
+    <string name="licenses_view_license">Xem giấy phép</string>
     <string name="about_developer">Về nhà phát triển</string>
     <string name="about_developer_name">Tên nhà phát triển</string>
     <string name="about_link_coming_soon">Liên kết sắp có</string>

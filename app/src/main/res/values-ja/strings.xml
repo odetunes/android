@@ -177,6 +177,12 @@
     <string name="about_description">スマートフォン内の曲を再生する、シンプルなオフライン音楽プレーヤーです。</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">バージョン %1$s</string>
+    <string name="about_licenses">オープンソース ライセンス</string>
+    <string name="about_licenses_summary">このアプリで使われているライブラリ</string>
+    <string name="licenses_source">ソースコード</string>
+    <string name="licenses_website">ウェブサイト</string>
+    <string name="licenses_sponsor">支援する</string>
+    <string name="licenses_view_license">ライセンスを表示</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">開発者について</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

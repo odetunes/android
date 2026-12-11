@@ -178,6 +178,12 @@
     <string name="about_description">簡單的離線音樂播放器，播放你手機上的歌曲。</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">版本 %1$s</string>
+    <string name="about_licenses">開放原始碼授權</string>
+    <string name="about_licenses_summary">這個應用程式使用的程式庫</string>
+    <string name="licenses_source">原始碼</string>
+    <string name="licenses_website">網站</string>
+    <string name="licenses_sponsor">贊助</string>
+    <string name="licenses_view_license">查看授權</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">關於開發人員</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

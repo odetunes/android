@@ -191,6 +191,12 @@
     <string name="about_description">Um player de música simples e off-line para as músicas do seu smartphone.</string>
     <!-- %1$s: the app's version, e.g. 1.2.0 -->
     <string name="about_version">Versão %1$s</string>
+    <string name="about_licenses">Licenças de código aberto</string>
+    <string name="about_licenses_summary">As bibliotecas usadas para criar este app</string>
+    <string name="licenses_source">Código-fonte</string>
+    <string name="licenses_website">Site</string>
+    <string name="licenses_sponsor">Patrocinar</string>
+    <string name="licenses_view_license">Ver licença</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Sobre o desenvolvedor</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
