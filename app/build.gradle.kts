@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.jkrishna31.odetunes"
-        minSdk = 24
+        minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -65,6 +65,19 @@ android {
             }
         }
     }
+    // Strips debug symbols from FFmpeg's native code with the NDK that built it.
+    ndkVersion = libs.versions.ndk.get()
+    // Download sites (GitHub and others) get one APK per processor type,
+    // each carrying only that type's FFmpeg, plus a universal APK that runs
+    // on any phone. App bundles ignore this: Google Play splits them itself.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            isUniversalApk = true
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -81,6 +94,8 @@ android {
 }
 
 dependencies {
+    // FFmpeg's decoders for the formats Android can't play (ALAC, AC-3, E-AC-3, DTS), built from source.
+    implementation(project(":decoder-ffmpeg"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

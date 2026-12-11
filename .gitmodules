@@ -1,0 +1,5 @@
+[submodule "decoder-ffmpeg/ffmpeg"]
+	path = decoder-ffmpeg/ffmpeg
+	url = https://github.com/FFmpeg/FFmpeg.git
+	branch = release/6.0
+	shallow = true

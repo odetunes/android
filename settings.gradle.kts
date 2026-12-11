@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "AudioPlay"
 include(":app")
+include(":decoder-ffmpeg")

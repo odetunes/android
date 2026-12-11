@@ -338,6 +338,9 @@ class PlaybackService : MediaLibraryService() {
             }
 
         private val renderers = object : DefaultRenderersFactory(this@PlaybackService) {
+            // Android decodes what it can; FFmpeg takes the songs it can't (ALAC, AC-3, DTS).
+            init { setExtensionRendererMode(EXTENSION_RENDERER_MODE_ON) }
+
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
