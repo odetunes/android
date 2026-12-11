@@ -55,9 +55,13 @@ android {
             // R8 shrinks, optimises and renames all code, the app's included,
             // and drops unused resources. Classes found by name at run time
             // (Room, Glance actions, workers, serializers) are kept by the
-            // rules their libraries ship.
+            // rules their libraries ship, and by keep-rules.pro where those
+            // don't keep enough.
             optimization {
                 enable = true
+                keepRules {
+                    files.add(file("keep-rules.pro"))
+                }
             }
         }
     }
