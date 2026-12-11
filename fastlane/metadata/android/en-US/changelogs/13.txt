@@ -1,0 +1,8 @@
+First release.
+
+- Songs, albums, artists, folders and playlists, with sort and search
+- 10-band equalizer, crossfade, no gaps between songs, speed and pitch
+- Synced lyrics, home-screen widgets, lock-screen controls, Android Auto
+- Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3 and DTS
+- Back up and restore your playlists, history and settings
+- No internet permission: nothing leaves your phone
