@@ -1,3 +1,4 @@
+import com.android.build.api.variant.FilterConfiguration
 import java.util.Properties
 
 plugins {
@@ -21,6 +22,10 @@ aboutLibraries {
         configPath = file("aboutlibraries")
     }
 }
+
+// The processor types that get their own APK (see splits below). Their
+// order is part of each APK's version code, so only ever add to the end.
+val apkAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 
 room {
     // Each schema version is written here as JSON and committed, so database
@@ -88,7 +93,9 @@ android {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            // Lint only reads ABIs written out here, so it can't see x86_64 in apkAbis.
+            //noinspection ChromeOsAbiSupport
+            include(*apkAbis.toTypedArray())
             isUniversalApk = true
         }
     }
@@ -104,6 +111,27 @@ android {
     // English, the default folder's language, is set in res/resources.properties.
     androidResources {
         generateLocaleConfig = true
+    }
+}
+
+// APK files are named odetunes-<version>-<processor type>-<build type>.apk.
+base {
+    archivesName = "odetunes-${android.defaultConfig.versionName}"
+}
+
+// Every APK gets its own version code: versionCode × 10, plus 0 for the
+// universal APK and 1, 2, 3… for each processor type in apkAbis. So 1.0's
+// APKs are 10–14 and the next version's 20–24. Stores that serve one APK
+// per phone (F-Droid) need the codes to differ, and someone who installed
+// the universal APK can update with their phone's own, smaller one.
+androidComponents {
+    val versionCode = checkNotNull(android.defaultConfig.versionCode)
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+            val offset = abi?.let { apkAbis.indexOf(it) + 1 } ?: 0
+            output.versionCode.set(versionCode * 10 + offset)
+        }
     }
 }
 
