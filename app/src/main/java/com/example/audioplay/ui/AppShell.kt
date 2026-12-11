@@ -850,6 +850,7 @@ fun AppShell() {
                                 full = {
                                     val song = shownSong ?: return@PlayerSheet
                                     val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
+                                    val pitchFollowsSpeed by library.pitchFollowsSpeed.collectAsStateWithLifecycle()
                                     PlayerScreen(
                                         nowPlaying = song,
                                         player = player,
@@ -864,6 +865,8 @@ fun AppShell() {
                                         playingFrom = playingFrom,
                                         onPlayingFrom = ::openPlayingFrom,
                                         lyricsViewModel = lyrics,
+                                        pitchFollowsSpeed = pitchFollowsSpeed,
+                                        onPitchFollowsSpeedChange = library::setPitchFollowsSpeed,
                                     )
                                 },
                             )

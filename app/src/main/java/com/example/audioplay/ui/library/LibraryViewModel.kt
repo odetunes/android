@@ -171,6 +171,13 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setSkipSilence(on) }
     }
 
+    val pitchFollowsSpeed: StateFlow<Boolean> =
+        settings.pitchFollowsSpeed.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setPitchFollowsSpeed(on: Boolean) {
+        viewModelScope.launch { settings.setPitchFollowsSpeed(on) }
+    }
+
     val hiResOutput: StateFlow<Boolean> =
         settings.hiResOutput.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 

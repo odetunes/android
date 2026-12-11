@@ -130,6 +130,17 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.SHOW_BITRATE] = on }
     }
 
+    /**
+     * Whether pitch rises and falls with the speed (slower sounds deeper,
+     * like a record played slow), on top of the chosen semitones. Off by
+     * default: speed keeps the pitch.
+     */
+    val pitchFollowsSpeed: Flow<Boolean> = data.map { it[SettingKeys.PITCH_FOLLOWS_SPEED] ?: false }.distinctUntilChanged()
+
+    suspend fun setPitchFollowsSpeed(on: Boolean) {
+        store.edit { it[SettingKeys.PITCH_FOLLOWS_SPEED] = on }
+    }
+
     /** Whether silent stretches in songs are skipped. Off by default: songs play as they are. */
     val skipSilence: Flow<Boolean> = data.map { it[SettingKeys.SKIP_SILENCE] ?: false }.distinctUntilChanged()
 
@@ -252,6 +263,7 @@ internal object SettingKeys {
     val LOCK_HIDING = switch("library.lockHiding")
     val LYRICS_ON = switch("player.lyrics")
     val SKIP_SILENCE = switch("player.skipSilence")
+    val PITCH_FOLLOWS_SPEED = switch("player.pitchFollowsSpeed")
     val HI_RES_OUTPUT = switch("player.hiResOutput")
     val VOLUME_LEVELLING = text("player.volumeLevelling")
     val CROSSFADE = text("player.crossfade")

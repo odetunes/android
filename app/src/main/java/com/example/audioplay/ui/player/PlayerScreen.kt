@@ -87,7 +87,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberNextButtonState
 import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
-import androidx.media3.ui.compose.state.rememberPlaybackSpeedState
 import androidx.media3.ui.compose.state.rememberPreviousButtonState
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import androidx.media3.ui.compose.state.rememberRepeatButtonState
@@ -144,6 +143,8 @@ fun PlayerScreen(
     playingFrom: PlayingFrom?,
     onPlayingFrom: () -> Unit,
     lyricsViewModel: LyricsViewModel,
+    pitchFollowsSpeed: Boolean,
+    onPitchFollowsSpeedChange: (Boolean) -> Unit,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
@@ -207,6 +208,8 @@ fun PlayerScreen(
                 onClearQueue = onClearQueue,
                 lyricsOn = lyricsOn.takeIf { hasLyrics },
                 onToggleLyrics = { lyricsViewModel.setOn(!lyricsOn) },
+                pitchFollowsSpeed = pitchFollowsSpeed,
+                onPitchFollowsSpeedChange = onPitchFollowsSpeedChange,
             )
             Spacer(Modifier.height(8.dp))
             SeekBar(player)
@@ -348,7 +351,7 @@ private val PANE_GAP = 32.dp
  * queue while a queue is active, in the room the rest leaves: with its name
  * if that fits, else as its icon, else not at all (it's in the ⋯ menu too).
  * On the right the lyrics toggle (when the song has lyrics: [lyricsOn] not
- * null), playback speed and the favourite toggle.
+ * null), playback speed (and pitch) and the favourite toggle.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -360,6 +363,8 @@ private fun ExtraControls(
     onClearQueue: () -> Unit,
     lyricsOn: Boolean?,
     onToggleLyrics: () -> Unit,
+    pitchFollowsSpeed: Boolean,
+    onPitchFollowsSpeedChange: (Boolean) -> Unit,
 ) {
     val shuffle = rememberShuffleButtonState(player)
     val repeat = rememberRepeatButtonState(player)
@@ -406,7 +411,7 @@ private fun ExtraControls(
             if (lyricsOn != null) {
                 ToggleButton(R.drawable.ic_lyrics, stringResource(R.string.lyrics_title), on = lyricsOn, enabled = true, onClick = onToggleLyrics)
             }
-            SpeedButton(player)
+            SpeedButton(player, pitchFollowsSpeed, onPitchFollowsSpeedChange)
             IconButton(onClick = onToggleFavorite) {
                 Icon(
                     painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
@@ -433,57 +438,6 @@ private fun ClearQueueIconButton(onClick: () -> Unit) {
         }
     }
 }
-
-/**
- * The current speed ("1×"); tapped, a menu of speeds. Media3's speed state:
- * follows the player's speed, from here or anywhere else. ExoPlayer keeps the
- * pitch at any speed (voices don't go squeaky or deep).
- */
-@OptIn(UnstableApi::class)
-@Composable
-private fun SpeedButton(player: Player?, modifier: Modifier = Modifier) {
-    val speed = rememberPlaybackSpeedState(player)
-    var open by remember { mutableStateOf(false) }
-    val speedDescription = stringResource(R.string.player_speed, speedLabel(speed.playbackSpeed))
-    Box(modifier) {
-        // No background; the icons' colour and a slightly larger label, so
-        // "1×" sits with the heart beside it.
-        TextButton(
-            onClick = { open = true },
-            enabled = speed.isEnabled,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-            contentPadding = PaddingValues(horizontal = 8.dp),
-            modifier = Modifier.semantics { contentDescription = speedDescription },
-        ) { Text(speedLabel(speed.playbackSpeed), style = MaterialTheme.typography.titleMedium) }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            SPEEDS.forEach { s ->
-                val current = s == speed.playbackSpeed
-                DropdownMenuItem(
-                    // The menu names normal speed; the button stays short ("1×").
-                    text = {
-                        Text(
-                            if (s == 1f) stringResource(R.string.player_speed_normal, speedLabel(s)) else speedLabel(s),
-                            color = if (current) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                        )
-                    },
-                    trailingIcon = if (current) {
-                        { Icon(painterResource(R.drawable.ic_check), contentDescription = stringResource(R.string.player_speed_current)) }
-                    } else null,
-                    onClick = {
-                        speed.updatePlaybackSpeed(s)
-                        open = false
-                    },
-                )
-            }
-        }
-    }
-}
-
-private val SPEEDS = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
-
-/** 1 → "1×", 1.25 → "1.25×", 0.5 → "0.5×". */
-private fun speedLabel(speed: Float): String =
-    "%.2f".format(java.util.Locale.ROOT, speed).trimEnd('0').trimEnd('.') + "×"
 
 /**
  * The cover, swiped sideways to skip: left for the next song, right for the

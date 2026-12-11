@@ -396,11 +396,21 @@
     <string name="player_repeat_all">全部重複播放</string>
     <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
     <string name="player_speed">播放速度 %1$s</string>
+<string name="player_speed_pitch_title">速度與音調</string>
+<string name="player_speed_title">速度</string>
+<string name="player_pitch_title">音調</string>
+<string name="player_pitch_lower">降低音調</string>
+<string name="player_pitch_raise">升高音調</string>
+<string name="player_pitch_reset">重設</string>
+<string name="player_pitch_follows_speed">音調隨速度變化</string>
+<string name="player_pitch_follows_speed_summary">越慢越低沉，越快越高亢，就像唱片一樣</string>
+<string name="player_speed_pitch_changed">%1$s，音調已變更</string>
+<plurals name="player_pitch_semitones">
+    <item quantity="other">%1$s 個半音</item>
+</plurals>
     <!-- The speed menu's normal speed. %1$s: "1×" -->
-    <string name="player_speed_normal">%1$s（正常）</string>
-    <!-- Accessibility: the check mark beside the speed in use -->
-    <string name="player_speed_current">目前速度</string>
-    <!-- Accessibility: the position slider's name -->
+        <!-- Accessibility: the check mark beside the speed in use -->
+        <!-- Accessibility: the position slider's name -->
     <string name="player_seek">播放進度</string>
     <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
     <string name="player_seek_state">%1$s，總長 %2$s</string>

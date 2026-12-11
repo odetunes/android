@@ -417,10 +417,19 @@
 <string name="player_repeat_all">Tümünü tekrarla</string>
 <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
 <string name="player_speed">Oynatma hızı %1$s</string>
-<!-- The speed menu's normal speed. %1$s: "1×" -->
-<string name="player_speed_normal">%1$s (Normal)</string>
-<!-- Accessibility: the check mark beside the speed in use -->
-<string name="player_speed_current">Geçerli</string>
+<string name="player_speed_pitch_title">Hız ve perde</string>
+<string name="player_speed_title">Hız</string>
+<string name="player_pitch_title">Perde</string>
+<string name="player_pitch_lower">Perdeyi düşür</string>
+<string name="player_pitch_raise">Perdeyi yükselt</string>
+<string name="player_pitch_reset">Sıfırla</string>
+<string name="player_pitch_follows_speed">Perde hızı izlesin</string>
+<string name="player_pitch_follows_speed_summary">Yavaşken daha kalın, hızlıyken daha ince duyulur, plak gibi</string>
+<string name="player_speed_pitch_changed">%1$s, perde değişti</string>
+<plurals name="player_pitch_semitones">
+    <item quantity="one">%1$s yarım ton</item>
+    <item quantity="other">%1$s yarım ton</item>
+</plurals>
 <!-- Accessibility: the position slider's name -->
 <string name="player_seek">Konum</string>
 <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->

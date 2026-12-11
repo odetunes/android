@@ -24,6 +24,9 @@ data class SavedPlayback(
     val source: String? = null,
 )
 
+/** Playback speed and pitch (each 1 = normal), as saved. */
+data class SavedSpeed(val speed: Float, val pitch: Float)
+
 /**
  * Persists the play queue and position, and records counted plays.
  *
@@ -63,10 +66,10 @@ class PlaybackStore(db: AppDatabase, scope: CoroutineScope) {
     }
 
     /**
-     * The saved playback speed, or null if nothing was ever saved. Apart from
-     * [load]: the speed stays even when no songs were saved (player closed).
+     * The saved playback speed and pitch, or null if nothing was ever saved.
+     * Apart from [load]: they stay even when no songs were saved (player closed).
      */
-    suspend fun loadSpeed(): Float? = queue.loadState()?.speed
+    suspend fun loadSpeed(): SavedSpeed? = queue.loadState()?.let { SavedSpeed(it.speed, it.pitch) }
 
     /**
      * The saved queue, without songs whose file is gone. If the saved current

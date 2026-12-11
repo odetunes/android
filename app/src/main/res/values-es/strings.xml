@@ -411,11 +411,23 @@
     <string name="player_repeat_all">Repetir todo</string>
     <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
     <string name="player_speed">Velocidad de reproducción %1$s</string>
+<string name="player_speed_pitch_title">Velocidad y tono</string>
+<string name="player_speed_title">Velocidad</string>
+<string name="player_pitch_title">Tono</string>
+<string name="player_pitch_lower">Bajar el tono</string>
+<string name="player_pitch_raise">Subir el tono</string>
+<string name="player_pitch_reset">Restablecer</string>
+<string name="player_pitch_follows_speed">El tono sigue a la velocidad</string>
+<string name="player_pitch_follows_speed_summary">Más lento suena más grave y más rápido, más agudo, como un disco</string>
+<string name="player_speed_pitch_changed">%1$s, tono cambiado</string>
+<plurals name="player_pitch_semitones">
+    <item quantity="one">%1$s semitono</item>
+    <item quantity="many">%1$s de semitonos</item>
+    <item quantity="other">%1$s semitonos</item>
+</plurals>
     <!-- The speed menu's normal speed. %1$s: "1×" -->
-    <string name="player_speed_normal">%1$s (normal)</string>
-    <!-- Accessibility: the check mark beside the speed in use -->
-    <string name="player_speed_current">Actual</string>
-    <!-- Accessibility: the position slider's name -->
+        <!-- Accessibility: the check mark beside the speed in use -->
+        <!-- Accessibility: the position slider's name -->
     <string name="player_seek">Buscar posición</string>
     <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
     <string name="player_seek_state">%1$s de %2$s</string>

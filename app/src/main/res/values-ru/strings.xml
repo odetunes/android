@@ -423,11 +423,24 @@
     <string name="player_repeat_all">Повторять все</string>
     <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
     <string name="player_speed">Скорость воспроизведения %1$s</string>
+<string name="player_speed_pitch_title">Скорость и высота тона</string>
+<string name="player_speed_title">Скорость</string>
+<string name="player_pitch_title">Высота тона</string>
+<string name="player_pitch_lower">Понизить тон</string>
+<string name="player_pitch_raise">Повысить тон</string>
+<string name="player_pitch_reset">Сбросить</string>
+<string name="player_pitch_follows_speed">Тон меняется со скоростью</string>
+<string name="player_pitch_follows_speed_summary">Медленнее — ниже, быстрее — выше, как на пластинке</string>
+<string name="player_speed_pitch_changed">%1$s, тон изменён</string>
+<plurals name="player_pitch_semitones">
+    <item quantity="one">%1$s полутон</item>
+    <item quantity="few">%1$s полутона</item>
+    <item quantity="many">%1$s полутонов</item>
+    <item quantity="other">%1$s полутона</item>
+</plurals>
     <!-- The speed menu's normal speed. %1$s: "1×" -->
-    <string name="player_speed_normal">%1$s (обычная)</string>
-    <!-- Accessibility: the check mark beside the speed in use -->
-    <string name="player_speed_current">Текущая</string>
-    <!-- Accessibility: the position slider's name -->
+        <!-- Accessibility: the check mark beside the speed in use -->
+        <!-- Accessibility: the position slider's name -->
     <string name="player_seek">Перемотка</string>
     <!-- Accessibility: the position slider's value. %1$s: where the song is, %2$s: its length -->
     <string name="player_seek_state">%1$s из %2$s</string>

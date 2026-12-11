@@ -323,9 +323,19 @@
     <string name="player_repeat_one">Lặp lại một bài</string>
     <string name="player_repeat_all">Lặp lại tất cả</string>
     <string name="player_speed">Tốc độ phát %1$s</string>
-    <string name="player_speed_normal">%1$s (Bình thường)</string>
-    <string name="player_speed_current">Hiện tại</string>
-    <string name="player_seek">Tua</string>
+<string name="player_speed_pitch_title">Tốc độ và cao độ</string>
+<string name="player_speed_title">Tốc độ</string>
+<string name="player_pitch_title">Cao độ</string>
+<string name="player_pitch_lower">Hạ cao độ</string>
+<string name="player_pitch_raise">Tăng cao độ</string>
+<string name="player_pitch_reset">Đặt lại</string>
+<string name="player_pitch_follows_speed">Cao độ theo tốc độ</string>
+<string name="player_pitch_follows_speed_summary">Chậm hơn nghe trầm hơn, nhanh hơn nghe cao hơn, như đĩa than</string>
+<string name="player_speed_pitch_changed">%1$s, đã đổi cao độ</string>
+<plurals name="player_pitch_semitones">
+    <item quantity="other">%1$s nửa cung</item>
+</plurals>
+            <string name="player_seek">Tua</string>
     <string name="player_seek_state">%1$s trên %2$s</string>
     <plurals name="player_seek_back">
         <item quantity="other">Lùi %1$s giây</item>

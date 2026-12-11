@@ -748,7 +748,7 @@ class PlaybackService : MediaLibraryService() {
     private suspend fun restore() {
         // The players built for the chosen output before anything loads into them.
         setOutputMode(app.settings.hiResOutput.first())
-        store.loadSpeed()?.let(exo::setPlaybackSpeed)
+        store.loadSpeed()?.let { exo.playbackParameters = PlaybackParameters(it.speed, it.pitch) }
         val saved = store.load() ?: return
         // Read after the waits: the output (so the player) may have changed meanwhile.
         val player = exo
@@ -1024,6 +1024,7 @@ class PlaybackService : MediaLibraryService() {
         shuffle = player.shuffleModeEnabled,
         repeatMode = player.repeatMode,
         speed = player.playbackParameters.speed,
+        pitch = player.playbackParameters.pitch,
         // As last saved with the lists (saveQueue): a position save between
         // a queue change and its delayed save must not pair a new anchor
         // with the old list. The same for where the list is from.

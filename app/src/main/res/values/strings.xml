@@ -417,10 +417,22 @@
 <string name="player_repeat_all">Repeat all</string>
 <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
 <string name="player_speed">Playback speed %1$s</string>
-<!-- The speed menu's normal speed. %1$s: "1×" -->
-<string name="player_speed_normal">%1$s (Normal)</string>
-<!-- Accessibility: the check mark beside the speed in use -->
-<string name="player_speed_current">Current</string>
+<!-- The Speed &amp; pitch sheet (the player's speed button) -->
+<string name="player_speed_pitch_title">Speed &amp; pitch</string>
+<string name="player_speed_title">Speed</string>
+<string name="player_pitch_title">Pitch</string>
+<string name="player_pitch_lower">Lower pitch</string>
+<string name="player_pitch_raise">Raise pitch</string>
+<string name="player_pitch_reset">Reset</string>
+<string name="player_pitch_follows_speed">Pitch follows speed</string>
+<string name="player_pitch_follows_speed_summary">Slower sounds deeper and faster sounds higher, like a record</string>
+<!-- Accessibility: the speed button while pitch isn't as recorded. %1$s: player_speed, e.g. "Playback speed 1.25×" -->
+<string name="player_speed_pitch_changed">%1$s, pitch changed</string>
+<!-- Accessibility: the pitch, read with its shown value. %1$s: "+2", "0", "−3" -->
+<plurals name="player_pitch_semitones">
+    <item quantity="one">%1$s semitone</item>
+    <item quantity="other">%1$s semitones</item>
+</plurals>
 <!-- Accessibility: the position slider's name -->
 <string name="player_seek">Seek</string>
 <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
