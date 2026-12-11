@@ -14,6 +14,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.util.StuckPlayerException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.DefaultRenderersFactory
@@ -170,6 +171,9 @@ class PlaybackService : MediaLibraryService() {
      * to 0 once one plays, or a new list loads.
      */
     private var failedInARow = 0
+
+    /** The song [restartStuck] last played again; null once another song comes on. */
+    private var restartedStuck: String? = null
 
     /** Which buttons the system controls show beside previous and next (Settings). */
     private var lockScreenButtons = LockScreenButtons.SHUFFLE_CLOSE
@@ -359,7 +363,7 @@ class PlaybackService : MediaLibraryService() {
                 DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(hiRes)
                     .setEnableAudioOutputPlaybackParameters(hiRes || enableAudioOutputPlaybackParams)
-                    .setAudioProcessors(if (hiRes) emptyArray() else arrayOf(levelling, equalizer))
+                    .setAudioProcessorChain(SpeedPitchAudioChain(if (hiRes) emptyArray() else arrayOf(levelling, equalizer)))
                     .build(),
             ) {
                 override fun configure(audioSinkConfig: AudioSink.AudioSinkConfig) {
@@ -564,6 +568,21 @@ class PlaybackService : MediaLibraryService() {
             scoped.seekToNextMediaItem()
             exo.prepare() // out of the error; the active player may have changed (into the list)
         }
+    }
+
+    /**
+     * Media3 stopped the player for making no progress (no sound out, or the
+     * position not moving): that's the player's fault, not the song's, so it
+     * plays again from where it stopped, on fresh audio output. Stuck again
+     * before another song comes on, the song is taken as unplayable.
+     */
+    private fun restartStuck() {
+        val player = exo
+        if (player.playerError == null) return
+        val id = player.currentMediaItem?.mediaId
+        if (id != null && id == restartedStuck) return skipUnplayable()
+        restartedStuck = id
+        player.prepare() // keeps the position and whether it plays
     }
 
     /**
@@ -1178,6 +1197,7 @@ class PlaybackService : MediaLibraryService() {
             }
             // Also fires when a song repeats, which correctly counts as a new play.
             playCounter.onItemStarted(mediaItem?.mediaId, player.duration.orZero(), player.isPlaying)
+            restartedStuck = null
             saveState()
         }
 
@@ -1198,10 +1218,16 @@ class PlaybackService : MediaLibraryService() {
             }
         }
 
+        // StuckPlayerException is @UnstableApi.
+        @OptIn(UnstableApi::class)
         override fun onPlayerError(error: PlaybackException) {
             // Posted, not changed from inside the player's own callback.
             when {
                 voice === tail -> serviceScope.launch(Dispatchers.Main) { if (voice === tail) endTail() }
+                isActive && error.cause is StuckPlayerException -> {
+                    Log.w(TAG, "Stuck on ${voice.exo.currentMediaItem?.mediaId}", error)
+                    serviceScope.launch(Dispatchers.Main) { restartStuck() }
+                }
                 isActive -> {
                     Log.w(TAG, "Couldn't play ${voice.exo.currentMediaItem?.mediaId}", error)
                     serviceScope.launch(Dispatchers.Main) { skipUnplayable() }
