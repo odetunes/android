@@ -37,7 +37,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.jkrishna31.odetunes"
+        applicationId = "io.github.odetunes.android"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 37
         versionCode = 1

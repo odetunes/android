@@ -7,8 +7,8 @@ package com.example.audioplay.ui.about
  */
 object ProjectLinks {
     // The project
-    val GITHUB_REPO: String? = null
-    val GITHUB_ISSUES: String? = null
+    val GITHUB_REPO: String? = "https://github.com/odetunes/android"
+    val GITHUB_ISSUES: String? = "https://github.com/odetunes/android/issues"
     val PLAY_STORE: String? = null
 
     // The developer
