@@ -91,7 +91,11 @@ private class Seed(val argb: Int?)
 
 private val seeds = LruCache<String, Seed>(SEED_CACHE)
 
-private suspend fun artworkSeed(context: Context, art: SongArt): Int? {
+/**
+ * [art]'s cover's leading colour (null: none worth theming with), worked out
+ * once per song. Also colours the widget (PlayerWidget).
+ */
+internal suspend fun artworkSeed(context: Context, art: SongArt): Int? {
     seeds[art.cacheKey]?.let { return it.argb }
     val argb = withContext(Dispatchers.Default) { loadSongArt(context, art.uri, SEED_PX)?.let(::leadingColor) }
     seeds.put(art.cacheKey, Seed(argb))
@@ -119,7 +123,7 @@ private fun leadingColor(bitmap: Bitmap): Int? {
 }
 
 /** Material's tonal-spot scheme (Android's default for the wallpaper) seeded by [seed]. */
-private fun schemeFrom(seed: Int, dark: Boolean): ColorScheme {
+internal fun schemeFrom(seed: Int, dark: Boolean): ColorScheme {
     val scheme = SchemeTonalSpot(Hct.fromInt(seed), dark, 0.0)
     val m = MaterialDynamicColors()
     fun DynamicColor.color() = Color(getArgb(scheme))

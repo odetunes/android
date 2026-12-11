@@ -85,6 +85,8 @@ import coil3.toBitmap
 import com.example.audioplay.MainActivity
 import com.example.audioplay.R
 import com.example.audioplay.data.SongArt
+import com.example.audioplay.ui.theme.artworkSeed
+import com.example.audioplay.ui.theme.schemeFrom
 import com.example.audioplay.playback.MediaButtons
 import com.example.audioplay.playback.WidgetProtocol
 import com.example.audioplay.playback.nextRepeatMode
@@ -132,23 +134,40 @@ class PlayerWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         // The first drawing has its cover from the start: loaded before it.
         val first = WidgetState.read(context)
-        val firstCover = Cover(first?.key, first?.uri?.let { loadArt(context, first.key, it) })
+        val firstCover = loadCover(context, first)
         provideContent {
             val look = WidgetLook.from(currentState<Preferences>())
             val song by remember { WidgetState.updates(context) }.collectAsState(first)
             var cover by remember { mutableStateOf(firstCover) }
             LaunchedEffect(song?.key) {
                 val now = song
-                if (now?.key != cover.key) cover = Cover(now?.key, now?.uri?.let { loadArt(context, now.key, it) })
+                if (now?.key != cover.key) cover = loadCover(context, now)
             }
             // Another song's cover is never shown: none until this one's has loaded.
-            val art = cover.art.takeIf { cover.key == song?.key }
-            GlanceTheme { Content(context, song, art, look) }
+            val current = cover.takeIf { it.key == song?.key }
+            val accent = remember(current?.seed) { current?.seed?.let { CoverAccent.from(it) } }
+            GlanceTheme { Content(context, song, current?.art, accent, look) }
         }
     }
 
-    /** A loaded cover and the song it's for. */
-    private class Cover(val key: String?, val art: Bitmap?)
+    /** A loaded cover, its leading colour (see artworkSeed) and the song they're for. */
+    private class Cover(val key: String?, val art: Bitmap?, val seed: Int?)
+
+    private suspend fun loadCover(context: Context, song: WidgetSong?): Cover {
+        val art = song?.uri?.let { SongArt(song.key, it) }
+        return Cover(song?.key, art?.let { loadArt(context, it) }, art?.let { artworkSeed(context, it) })
+    }
+
+    /**
+     * The play button's and the on shuffle and repeat's colours from the
+     * cover, as the app's player takes its colours from it: the cover's dark
+     * scheme, whose light accents read on the cover under its dark shade.
+     */
+    private class CoverAccent(val button: Color, val onButton: Color) {
+        companion object {
+            fun from(seed: Int) = schemeFrom(seed, dark = true).let { CoverAccent(it.primary, it.onPrimary) }
+        }
+    }
 
     /**
      * The widget's picture in the launcher's widget list (Android 15+; sent by
@@ -156,12 +175,12 @@ class PlayerWidget : GlanceAppWidget() {
      */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         provideContent {
-            GlanceTheme { Content(context, song = null, art = null, look = WidgetLook()) }
+            GlanceTheme { Content(context, song = null, art = null, accent = null, look = WidgetLook()) }
         }
     }
 
     @Composable
-    private fun Content(context: Context, song: WidgetSong?, art: Bitmap?, look: WidgetLook) {
+    private fun Content(context: Context, song: WidgetSong?, art: Bitmap?, accent: CoverAccent?, look: WidgetLook) {
         val size = LocalSize.current
         val layout = Layout.of(size)
         // The circle: the largest the widget's cell holds, in its middle.
@@ -179,7 +198,7 @@ class PlayerWidget : GlanceAppWidget() {
                 else -> CORNER_RADIUS
             },
         )
-        val ink = if (art != null) Ink.onCover() else Ink.onTheme()
+        val ink = if (art != null) Ink.onCover(accent) else Ink.onTheme()
         val time = song?.time?.takeIf { look.liveTime }
         Box(contentAlignment = Alignment.Center, modifier = GlanceModifier.fillMaxSize()) {
             Box(
@@ -285,7 +304,7 @@ class PlayerWidget : GlanceAppWidget() {
             }
             if (withModes) ShuffleButton(context, song, ink)
             SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
-            PlayButton(context, song, size = 46.dp, iconSize = 24.dp)
+            PlayButton(context, song, ink, size = 46.dp, iconSize = 24.dp)
             SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             if (withModes) RepeatButton(context, song, ink)
         }
@@ -313,7 +332,7 @@ class PlayerWidget : GlanceAppWidget() {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
                 SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(GlanceModifier.defaultWeight())
-                PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(GlanceModifier.defaultWeight())
                 SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             }
@@ -344,7 +363,7 @@ class PlayerWidget : GlanceAppWidget() {
                 Spacer(gap)
                 SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(gap)
-                PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(gap)
                 SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
                 Spacer(gap)
@@ -382,7 +401,7 @@ class PlayerWidget : GlanceAppWidget() {
             ) {
                 SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink)
                 Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
-                PlayButton(context, song, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
+                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON)
                 Spacer(GlanceModifier.width(CIRCLE_KEYS_GAP))
                 SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink)
             }
@@ -492,13 +511,13 @@ class PlayerWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun PlayButton(context: Context, song: WidgetSong?, size: Dp, iconSize: Dp) {
+    private fun PlayButton(context: Context, song: WidgetSong?, ink: Ink, size: Dp, iconSize: Dp) {
         val playing = song?.playing == true
         Box(
             contentAlignment = Alignment.Center,
             modifier = GlanceModifier
                 .size(size)
-                .background(ImageProvider(R.drawable.widget_circle), colorFilter = ColorFilter.tint(GlanceTheme.colors.primary))
+                .background(ImageProvider(R.drawable.widget_circle), colorFilter = ColorFilter.tint(ink.button))
                 // The player's own play/pause, not the one drawn: a drawing
                 // that is behind never sends the wrong one.
                 .clickable(mediaKey(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)),
@@ -506,7 +525,7 @@ class PlayerWidget : GlanceAppWidget() {
             Image(
                 provider = ImageProvider(if (playing) R.drawable.ic_pause else R.drawable.ic_play),
                 contentDescription = context.getString(if (playing) R.string.action_pause else R.string.action_play),
-                colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
+                colorFilter = ColorFilter.tint(ink.onButton),
                 modifier = GlanceModifier.size(iconSize),
             )
         }
@@ -616,9 +635,9 @@ class PlayerWidget : GlanceAppWidget() {
      * enough for the launcher's limit on a widget's pictures (each layout
      * carries its own copy).
      */
-    private suspend fun loadArt(context: Context, key: String, uri: android.net.Uri): Bitmap? {
+    private suspend fun loadArt(context: Context, art: SongArt): Bitmap? {
         val request = ImageRequest.Builder(context)
-            .data(SongArt(key, uri))
+            .data(art)
             .size(512)
             .allowHardware(false)
             .build()
@@ -627,9 +646,14 @@ class PlayerWidget : GlanceAppWidget() {
 
     /**
      * The colours of the text and buttons: white over a cover (always under
-     * the dark shade), the theme's own colours otherwise.
+     * the dark shade) with the cover's accent (see [CoverAccent]; the
+     * theme's when the cover has no colour of its own, greys only), the
+     * theme's own colours otherwise.
      */
     private class Ink(
+        /** The play button's fill, and its icon. */
+        val button: ColorProvider,
+        val onButton: ColorProvider,
         val text: ColorProvider,
         val secondary: ColorProvider,
         /** Shuffle or repeat while off. */
@@ -645,16 +669,21 @@ class PlayerWidget : GlanceAppWidget() {
         companion object {
             private val secondaryOnCover = Color.White.copy(alpha = 0.8f)
 
-            fun onCover() = Ink(
+            @Composable
+            fun onCover(accent: CoverAccent?) = Ink(
+                button = accent?.let { ColorProvider(it.button) } ?: GlanceTheme.colors.primary,
+                onButton = accent?.let { ColorProvider(it.onButton) } ?: GlanceTheme.colors.onPrimary,
                 text = ColorProvider(Color.White),
                 secondary = ColorProvider(secondaryOnCover),
                 inactive = ColorProvider(Color.White.copy(alpha = 0.6f)),
-                active = ColorProvider(Color.White),
+                active = ColorProvider(accent?.button ?: Color.White),
                 timeColor = secondaryOnCover.toArgb(),
             )
 
             @Composable
             fun onTheme() = Ink(
+                button = GlanceTheme.colors.primary,
+                onButton = GlanceTheme.colors.onPrimary,
                 text = GlanceTheme.colors.onSurface,
                 secondary = GlanceTheme.colors.onSurfaceVariant,
                 inactive = GlanceTheme.colors.onSurfaceVariant,
