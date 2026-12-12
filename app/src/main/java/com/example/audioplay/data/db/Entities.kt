@@ -299,3 +299,24 @@ data class FileDetailsEntity(
     /** Bits per second, averaged over the file; null with no length. */
     val bitrate: Int?,
 )
+
+/**
+ * The tags read from a file Android doesn't list (one found in a picked
+ * folder; see Folders and EndTags), so each is read once. Kept by file name,
+ * size and the time it was last changed: a file tagged anew is read again,
+ * even when its size stays the same, and a moved one keeps its tags. A row
+ * with no tags marks a file read and found to have none. Not backed up: read
+ * again when needed. Added in version 17.
+ */
+@Entity(tableName = "file_tags", primaryKeys = ["fileName", "sizeBytes", "modifiedSec"])
+data class FileTagsEntity(
+    val fileName: String,
+    val sizeBytes: Long,
+    val modifiedSec: Long,
+    val title: String?,
+    val artist: String?,
+    val album: String?,
+    val year: Int?,
+    /** As Android stores it: disc number × 1000 + track number. */
+    val track: Int?,
+)

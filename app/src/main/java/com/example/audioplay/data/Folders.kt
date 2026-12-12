@@ -68,7 +68,8 @@ class Folders(context: Context, private val paths: StoragePaths) {
      * The music in the folders ([list]) that Android doesn't list
      * ([MUSIC_TYPES]), with what the file system tells: the file name as the
      * title and the folder's name as the album, as Android does for a file
-     * without tags. Its path is stored in MediaStore's form, so it's shown,
+     * without tags; its tags and length are read later, once (see
+     * FileDetails). Its path is stored in MediaStore's form, so it's shown,
      * filtered and matched like any song's.
      *
      * A folder that can't be read (an SD card taken out) gives nothing, as
@@ -141,10 +142,11 @@ class Folders(context: Context, private val paths: StoragePaths) {
 
         /**
          * File types the app plays that Android doesn't list, by extension:
-         * found only in picked folders. Raw E-AC-3 (Media3 reads it with its
-         * AC-3 reader; FFmpeg decodes it).
+         * found only in picked folders: raw E-AC-3 (Media3 reads it with its
+         * AC-3 reader), Monkey's Audio and WavPack (the app's own readers,
+         * [ApeExtractor] and [WavPackExtractor]). FFmpeg decodes all three.
          */
-        val MUSIC_TYPES = setOf("eac3", "ec3")
+        val MUSIC_TYPES = setOf("eac3", "ec3", "ape", "wv")
 
         private val COLUMNS = arrayOf(
             Document.COLUMN_DOCUMENT_ID,

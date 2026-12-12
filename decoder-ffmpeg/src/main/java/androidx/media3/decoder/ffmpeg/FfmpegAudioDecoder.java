@@ -75,7 +75,13 @@ public final class FfmpegAudioDecoder
     outputBufferSize =
         outputFloat ? INITIAL_OUTPUT_BUFFER_SIZE_32BIT : INITIAL_OUTPUT_BUFFER_SIZE_16BIT;
     nativeContext =
-        ffmpegInitialize(codecName, extraData, outputFloat, format.sampleRate, format.channelCount);
+        ffmpegInitialize(
+            codecName,
+            extraData,
+            outputFloat,
+            format.sampleRate,
+            format.channelCount,
+            getBitsPerSample(format.sampleMimeType, format.initializationData));
     if (nativeContext == 0) {
       throw new FfmpegDecoderException("Initialization failed.");
     }
@@ -151,15 +157,57 @@ public final class FfmpegAudioDecoder
     outputData = checkNotNull(outputBuffer.data);
     outputData.position(0);
     outputData.limit(result);
+    if (outputBuffer.shouldBeSkipped) {
+      keepFromOutputStart(outputBuffer, outputData, result);
+    }
     return null;
+  }
+
+  /**
+   * A buffer that starts before the output start time (where playback starts after a seek) is
+   * skipped whole. That loses audio when it also runs past that time, as an APE frame of several
+   * seconds does; this keeps the part from that time on instead.
+   */
+  private void keepFromOutputStart(
+      SimpleDecoderOutputBuffer outputBuffer, ByteBuffer outputData, int size) {
+    int bytesPerFrame = channelCount * (encoding == C.ENCODING_PCM_FLOAT ? 4 : 2);
+    if (bytesPerFrame <= 0 || sampleRate <= 0) {
+      return;
+    }
+    long startTimeUs = outputBuffer.timeUs;
+    // The first audio frame at or after the output start time.
+    int low = 0;
+    int high = size / bytesPerFrame;
+    while (low < high) {
+      int middle = (low + high) >>> 1;
+      if (isAtLeastOutputStartTimeUs(
+          startTimeUs + Util.sampleCountToDurationUs(middle, sampleRate))) {
+        high = middle;
+      } else {
+        low = middle + 1;
+      }
+    }
+    if (low * bytesPerFrame >= size) {
+      return; // All of it is before the output start time.
+    }
+    outputBuffer.shouldBeSkipped = false;
+    outputBuffer.timeUs = startTimeUs + Util.sampleCountToDurationUs(low, sampleRate);
+    outputData.position(low * bytesPerFrame);
   }
 
   // Called from native code
   @SuppressWarnings("unused")
   private ByteBuffer growOutputBuffer(SimpleDecoderOutputBuffer outputBuffer, int requiredSize) {
+    // The native code asks for each decoded chunk's worth more; doubling instead keeps a long
+    // frame (an APE frame grows it hundreds of times) from copying the buffer at every step.
+    ByteBuffer data = checkNotNull(outputBuffer.data);
+    if (data.capacity() >= requiredSize) {
+      data.limit(requiredSize); // grown ahead before; the limit is what a later grow keeps
+      return data;
+    }
     // Use it for new buffer so that hopefully we won't need to reallocate again
-    outputBufferSize = requiredSize;
-    return outputBuffer.grow(requiredSize);
+    outputBufferSize = Math.max(requiredSize, 2 * data.capacity());
+    return outputBuffer.grow(outputBufferSize);
   }
 
   @Override
@@ -200,10 +248,22 @@ public final class FfmpegAudioDecoder
         return getVorbisExtraData(initializationData);
       case MimeTypes.AUDIO_FLAC:
         return getFlacExtraData(initializationData);
+      case FfmpegFormats.AUDIO_APE:
+        return initializationData.get(0);
       default:
         // Other codecs do not require extra data.
         return null;
     }
+  }
+
+  /**
+   * The bits per sample a decoder must be told, or {@link Format#NO_VALUE}: FFmpeg's APE decoder
+   * reads it from its context, which FFmpeg's own reader fills in.
+   */
+  private static int getBitsPerSample(String mimeType, List<byte[]> initializationData) {
+    return FfmpegFormats.AUDIO_APE.equals(mimeType)
+        ? initializationData.get(1)[0] & 0xFF
+        : Format.NO_VALUE;
   }
 
   private static byte[] getAlacExtraData(List<byte[]> initializationData) {
@@ -302,7 +362,8 @@ public final class FfmpegAudioDecoder
       @Nullable byte[] extraData,
       boolean outputFloat,
       int rawSampleRate,
-      int rawChannelCount);
+      int rawChannelCount,
+      int rawBitsPerSample);
 
   private native int ffmpegDecode(
       long context,

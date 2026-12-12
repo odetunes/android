@@ -22,21 +22,52 @@ import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.ts.Ac3Extractor
 
 /**
- * Media3's file readers, with raw AC-3 files (.ac3) made seekable. Used by the
- * players and by [FileDetails], so a song plays and measures the same way.
- * A new one each time: Media3 sets options on the factory it is given.
+ * Media3's file readers, with raw AC-3 files (.ac3) made seekable, and the
+ * app's own for Monkey's Audio (.ape) and WavPack (.wv). Used by the players
+ * and by [FileDetails], so a song plays and measures the same way. A new one
+ * each time: Media3 sets options on the factory it is given.
  */
 @UnstableApi
 fun extractorsFactory(): ExtractorsFactory = object : ForwardingExtractorsFactory(DefaultExtractorsFactory()) {
-    override fun createExtractors(): Array<Extractor> = super.createExtractors().withSeekableAc3()
+    override fun createExtractors(): Array<Extractor> = super.createExtractors().withOwn()
 
     override fun createExtractors(uri: Uri, responseHeaders: Map<String, List<String>>): Array<Extractor> =
-        super.createExtractors(uri, responseHeaders).withSeekableAc3()
+        super.createExtractors(uri, responseHeaders).withOwn()
 }
 
+/**
+ * The app's readers first: each knows its file by its first bytes, where
+ * Media3's MP3 reader, tried on any file, could take a few bytes of an APE or
+ * WavPack frame for MP3.
+ */
 @UnstableApi
-private fun Array<Extractor>.withSeekableAc3() =
-    map { if (it is Ac3Extractor) SeekableAc3Extractor(it) else it }.toTypedArray()
+private fun Array<Extractor>.withOwn(): Array<Extractor> =
+    arrayOf<Extractor>(ApeExtractor(), WavPackExtractor()) +
+        map { if (it is Ac3Extractor) SeekableAc3Extractor(it) else it }
+
+/**
+ * The size of the ID3v2 tags at the input's position (as Media3's
+ * readers, and FFmpeg's, skip them before a file's own start). The peek
+ * position is put back to the read position.
+ */
+@UnstableApi
+internal fun peekId3Size(input: ExtractorInput): Int {
+    val header = ByteArray(ID3_HEADER)
+    var size = 0
+    while (input.peekFully(header, 0, ID3_HEADER, /* allowEndOfInput = */ true)) {
+        val h = ParsableByteArray(header)
+        if (h.readUnsignedInt24() != ID3_TAG) break
+        h.skipBytes(3) // version, flags
+        val tag = h.readSynchSafeInt()
+        size += ID3_HEADER + tag
+        if (!input.advancePeekPosition(tag, /* allowEndOfInput = */ true)) break
+    }
+    input.resetPeekPosition()
+    return size
+}
+
+private const val ID3_HEADER = 10
+private const val ID3_TAG = 0x494433 // "ID3"
 
 /**
  * Media3 reads a raw AC-3 file as one endless stream: no length, and a seek
@@ -86,7 +117,9 @@ private class SeekableAc3Extractor(private val ac3: Ac3Extractor) : Extractor {
     /** From the first frame in the file's start (after any ID3 tag); unseekable if there is none. */
     private fun seekMap(input: ExtractorInput): SeekMap {
         val length = input.length
-        val start = input.position + id3Size(input)
+        val id3 = peekId3Size(input)
+        input.advancePeekPosition(id3)
+        val start = input.position + id3
         val head = ByteArray(SEARCH_BYTES)
         var read = 0
         while (read < head.size) {
@@ -102,23 +135,6 @@ private class SeekableAc3Extractor(private val ac3: Ac3Extractor) : Extractor {
         val info = Ac3Util.parseAc3SyncframeInfo(ParsableBitArray(head).apply { setPosition(frame * 8) })
         if (info.bitrate <= 0 || info.frameSize <= 0) return SeekMap.Unseekable(C.TIME_UNSET)
         return ConstantBitrateSeekMap(length, start + frame, info.bitrate, info.frameSize)
-    }
-
-    /** The size of the ID3 tags at the file's start (peeked, then put back), as [Ac3Extractor.sniff] skips them. */
-    private fun id3Size(input: ExtractorInput): Int {
-        val header = ByteArray(ID3_HEADER)
-        var size = 0
-        while (input.peekFully(header, 0, ID3_HEADER, /* allowEndOfInput = */ true)) {
-            val h = ParsableByteArray(header)
-            if (h.readUnsignedInt24() != ID3_TAG) break
-            h.skipBytes(3) // version, flags
-            val tag = h.readSynchSafeInt()
-            size += ID3_HEADER + tag
-            input.advancePeekPosition(tag)
-        }
-        input.resetPeekPosition()
-        input.advancePeekPosition(size)
-        return size
     }
 
     /** Media3's track, with each sample moved to after [startUs]. */
@@ -145,7 +161,5 @@ private class SeekableAc3Extractor(private val ac3: Ac3Extractor) : Extractor {
         const val HEADER_BYTES = 16
         const val SYNC_0 = 0x0B.toByte()
         const val SYNC_1 = 0x77.toByte()
-        const val ID3_HEADER = 10
-        const val ID3_TAG = 0x494433 // "ID3"
     }
 }

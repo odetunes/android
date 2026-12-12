@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.inspector.MetadataRetriever
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.FileDetailsEntity
+import com.example.audioplay.data.db.FileTagsEntity
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.guava.await
@@ -19,23 +20,41 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Length and bitrate for the files MediaStore gives no length: Matroska
- * (.mka) and raw AC-3 (.ac3), which Android can't read but the app plays.
- * Media3 reads each such file once, in the background, and the result is
- * kept (see [FileDetailsEntity]).
+ * What Android doesn't tell of some files, read by the app instead, each file
+ * once, in the background, and kept:
+ *
+ * - length and bitrate, for the files MediaStore gives no length: Matroska
+ *   (.mka) and raw AC-3 (.ac3), and the music found in picked folders; read by
+ *   Media3 (see [FileDetailsEntity]);
+ * - tags, for the music found in picked folders, which Android doesn't read
+ *   (see [readEndTags] and [FileTagsEntity]).
  */
 class FileDetails(context: Context, db: AppDatabase) {
 
     private val context = context.applicationContext
     private val dao = db.fileDetails()
+    private val tagsDao = db.fileTags()
 
-    /** [files], with what was read filled in where MediaStore had no length. */
+    /** [files], with what was read filled in. */
     suspend fun fill(files: List<ScannedFile>): List<ScannedFile> {
-        if (files.none { it.durationMs <= 0 }) return files
-        val read = dao.all().associateBy { it.fileName to it.sizeBytes }
+        val lengths = if (files.any { it.durationMs <= 0 }) dao.all().associateBy { it.key } else emptyMap()
+        val tags = if (files.any { it.fromFolder }) tagsDao.all().associateBy { it.key } else emptyMap()
+        if (lengths.isEmpty() && tags.isEmpty()) return files
         return files.map { file ->
-            val details = read[file.key]?.takeIf { file.durationMs <= 0 && it.durationMs > 0 } ?: return@map file
-            file.copy(durationMs = details.durationMs, bitrate = file.bitrate ?: details.bitrate)
+            var filled = file
+            lengths[file.key]?.takeIf { file.durationMs <= 0 && it.durationMs > 0 }?.let {
+                filled = filled.copy(durationMs = it.durationMs, bitrate = file.bitrate ?: it.bitrate)
+            }
+            if (file.fromFolder) tags[file.tagsKey]?.let {
+                filled = filled.copy(
+                    title = it.title ?: file.title,
+                    artist = it.artist ?: file.artist,
+                    album = it.album ?: file.album,
+                    year = it.year ?: file.year,
+                    track = it.track ?: file.track,
+                )
+            }
+            filled
         }
     }
 
@@ -43,9 +62,15 @@ class FileDetails(context: Context, db: AppDatabase) {
      * Reads the files in [files] (as scanned) that have no length and haven't
      * been read, and forgets what was read of files no longer there.
      *
-     * @return whether a length was found, so [fill] now gives more.
+     * @return whether a length or tags were found, so [fill] now gives more.
      */
     suspend fun readNew(files: List<ScannedFile>): Boolean = withContext(Dispatchers.IO) {
+        val lengths = readNewLengths(files)
+        val tags = readNewTags(files)
+        lengths || tags
+    }
+
+    private suspend fun readNewLengths(files: List<ScannedFile>): Boolean {
         val unknown = files.filter { it.durationMs <= 0 }.distinctBy { it.key }
         val read = dao.all()
         val wanted = unknown.mapTo(HashSet()) { it.key }
@@ -60,7 +85,25 @@ class FileDetails(context: Context, db: AppDatabase) {
             dao.upsert(FileDetailsEntity(file.key.first, file.sizeBytes, durationMs, bitrate))
             if (durationMs > 0) found = true
         }
-        found
+        return found
+    }
+
+    /** As [readNewLengths], for the tags of the files from picked folders. */
+    private suspend fun readNewTags(files: List<ScannedFile>): Boolean {
+        val wanted = files.filter { it.fromFolder }.associateBy { it.tagsKey }
+        val read = tagsDao.all()
+        read.filter { it.key !in wanted }.takeIf { it.isNotEmpty() }?.let { tagsDao.delete(it) }
+        val done = read.mapTo(HashSet()) { it.key }
+        var found = false
+        for ((key, file) in wanted) {
+            if (key in done) continue
+            val tags = readEndTags(context.contentResolver, file.uri)
+            tagsDao.upsert(
+                FileTagsEntity(key.first, key.second, key.third, tags?.title, tags?.artist, tags?.album, tags?.year, tags?.track),
+            )
+            if (tags != null) found = true
+        }
+        return found
     }
 
     /** The file's length in ms, 0 if Media3 couldn't tell. */
@@ -80,6 +123,12 @@ class FileDetails(context: Context, db: AppDatabase) {
 
     private val ScannedFile.key get() = path.substringAfterLast('/') to sizeBytes
     private val FileDetailsEntity.key get() = fileName to sizeBytes
+
+    private val ScannedFile.fromFolder get() = documentUri != null
+
+    /** A folder file's last change is its "added" time (see Folders.musicFiles). */
+    private val ScannedFile.tagsKey get() = Triple(path.substringAfterLast('/'), sizeBytes, dateAddedSec)
+    private val FileTagsEntity.key get() = Triple(fileName, sizeBytes, modifiedSec)
 
     private companion object {
         const val TAG = "FileDetails"

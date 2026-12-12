@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.util.Size
 import coil3.ImageLoader
 import coil3.asImage
@@ -76,10 +77,21 @@ class SongArtFetcher(
 /**
  * A song's cover, about [px] square, or null if it has none. Android 10+ keeps
  * a system thumbnail cache we can ask; older versions need us to read the
- * picture embedded in the file's tags. Blocking: call it off the main thread.
- * Used for the app's images ([SongArtFetcher]) and for other apps' (ArtProvider).
+ * picture embedded in the file's tags. Neither knows the APE tags of the files
+ * found in picked folders (Monkey's Audio, WavPack), which are read here
+ * instead. Blocking: call it off the main thread. Used for the app's images
+ * ([SongArtFetcher]) and for other apps' (ArtProvider).
  */
-fun loadSongArt(context: Context, uri: Uri, px: Int): Bitmap? {
+fun loadSongArt(context: Context, uri: Uri, px: Int): Bitmap? =
+    platformArt(context, uri, px)
+        ?: if (DocumentsContract.isDocumentUri(context, uri)) {
+            readEndTagCover(context.contentResolver, uri)?.let { decodeSampled(it, px) }
+        } else {
+            null
+        }
+
+/** The cover as Android reads it. */
+private fun platformArt(context: Context, uri: Uri, px: Int): Bitmap? {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         return try {
             context.contentResolver.loadThumbnail(uri, Size(px, px), null)
@@ -96,17 +108,20 @@ fun loadSongArt(context: Context, uri: Uri, px: Int): Bitmap? {
             // ("setDataSource failed", or IllegalArgumentException).
             return null
         }
-        val bytes = retriever.embeddedPicture ?: return null
-        // Decode at a reduced size: full-size covers can be several MB each.
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= px && bounds.outHeight / (sample * 2) >= px) {
-            sample *= 2
-        }
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+        return retriever.embeddedPicture?.let { decodeSampled(it, px) }
     } finally {
         retriever.release()
     }
+}
+
+/** A picture's bytes decoded at about [px] square: full-size covers can be several MB each. */
+private fun decodeSampled(bytes: ByteArray, px: Int): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    var sample = 1
+    while (bounds.outWidth / (sample * 2) >= px && bounds.outHeight / (sample * 2) >= px) {
+        sample *= 2
+    }
+    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
 }

@@ -647,3 +647,16 @@ abstract class FileDetailsDao {
     @Delete
     abstract suspend fun delete(rows: List<FileDetailsEntity>)
 }
+
+@Dao
+abstract class FileTagsDao {
+
+    @Query("SELECT * FROM file_tags")
+    abstract suspend fun all(): List<FileTagsEntity>
+
+    @Upsert
+    abstract suspend fun upsert(row: FileTagsEntity)
+
+    @Delete
+    abstract suspend fun delete(rows: List<FileTagsEntity>)
+}

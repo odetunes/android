@@ -7,8 +7,9 @@ plugins {
 }
 
 // The formats FFmpeg decodes for the app: Apple Lossless, Dolby Digital
-// (AC-3), Dolby Digital Plus (E-AC-3) and DTS. Each name is an FFmpeg decoder.
-val decoders = listOf("alac", "ac3", "eac3", "dca")
+// (AC-3), Dolby Digital Plus (E-AC-3), DTS, Monkey's Audio (APE) and WavPack.
+// Each name is an FFmpeg decoder.
+val decoders = listOf("alac", "ac3", "eac3", "dca", "ape", "wavpack")
 val ffmpegOutput = layout.buildDirectory.dir("ffmpeg")
 
 android {
