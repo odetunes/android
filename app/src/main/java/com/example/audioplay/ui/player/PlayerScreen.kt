@@ -3,7 +3,6 @@ package com.example.audioplay.ui.player
 import androidx.annotation.OptIn
 import androidx.annotation.PluralsRes
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +52,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,16 +109,18 @@ import com.example.audioplay.playback.PlayPosition
 import com.example.audioplay.playback.rememberPlayPosition
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.MediaControlsLayout
+import com.example.audioplay.ui.common.ScrollOnceText
 import com.example.audioplay.ui.common.ValueSlider
 import com.example.audioplay.ui.common.formatCount
 import com.example.audioplay.ui.common.formatDuration
 import com.example.audioplay.ui.common.resolve
+import com.example.audioplay.ui.common.scrollOnce
 import com.example.audioplay.ui.common.windowSizeClass
 import com.example.audioplay.ui.navigation.PlayingFrom
+import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.abs
 
 /**
  * The full player: artwork, title and artist (led by where the song is in
@@ -217,6 +219,7 @@ fun PlayerScreen(
         }
         val name = @Composable {
             SongName(
+                nowPlaying.key,
                 nowPlaying.title,
                 nowPlaying.artist,
                 queueActive,
@@ -337,6 +340,7 @@ private fun FillOrScroll(
  */
 @Composable
 private fun SongName(
+    songKey: String,
     title: String,
     artist: String?,
     queueActive: Boolean,
@@ -351,53 +355,56 @@ private fun SongName(
     val spokenPosition = position?.let { stringResource(R.string.player_position_spoken, formatCount(it.number), formatCount(it.count)) }
     val shownPosition = position?.let { stringResource(R.string.player_position, formatCount(it.number), formatCount(it.count)) }
     Column(Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, modifier = Modifier.basicMarquee())
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                // Tap area as the header's (see PlayingFromTitle): padded, and pulled back so the text stays put.
-                .then(
-                    if (onClick == null) Modifier
-                    else Modifier
-                        .offset(x = -TITLE_TAP_PADDING)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onClick)
-                        .padding(horizontal = TITLE_TAP_PADDING, vertical = 2.dp),
-                )
-                .basicMarquee()
-                // Read as words: "Queue, song 2 of 5, Artist", not "2 slash 5".
-                .clearAndSetSemantics {
-                    contentDescription = listOfNotNull(
+        ScrollOnceText(title, MaterialTheme.typography.titleLarge, passKey = songKey)
+        // A new song: a new pass.
+        key(songKey) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    // Tap area as the header's (see PlayingFromTitle): padded, and pulled back so the text stays put.
+                    .then(
+                        if (onClick == null) Modifier
+                        else Modifier
+                            .offset(x = -TITLE_TAP_PADDING)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onClick)
+                            .padding(horizontal = TITLE_TAP_PADDING, vertical = 2.dp),
+                    )
+                    .scrollOnce()
+                    // Read as words: "Queue, song 2 of 5, Artist", not "2 slash 5".
+                    .clearAndSetSemantics {
+                        contentDescription = listOfNotNull(
+                            queue,
+                            spokenPosition,
+                            shownArtist,
+                        ).joinToString(", ")
+                        if (onClick != null) {
+                            role = Role.Button
+                            onClickAction(clickLabel) { onClick(); true }
+                        }
+                    },
+            ) {
+                if (queueActive) {
+                    Icon(
+                        painterResource(R.drawable.ic_queue_music),
+                        contentDescription = null,
+                        tint = color,
+                        // As tall as the letters, at any text size.
+                        modifier = Modifier.padding(end = QUEUE_ICON_GAP).size(with(LocalDensity.current) { style.fontSize.toDp() }),
+                    )
+                }
+                Text(
+                    listOfNotNull(
                         queue,
-                        spokenPosition,
+                        shownPosition,
                         shownArtist,
-                    ).joinToString(", ")
-                    if (onClick != null) {
-                        role = Role.Button
-                        onClickAction(clickLabel) { onClick(); true }
-                    }
-                },
-        ) {
-            if (queueActive) {
-                Icon(
-                    painterResource(R.drawable.ic_queue_music),
-                    contentDescription = null,
-                    tint = color,
-                    // As tall as the letters, at any text size.
-                    modifier = Modifier.padding(end = QUEUE_ICON_GAP).size(with(LocalDensity.current) { style.fontSize.toDp() }),
+                    ).joinToString(" · "),
+                    style = style,
+                    color = color,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
-            Text(
-                listOfNotNull(
-                    queue,
-                    shownPosition,
-                    shownArtist,
-                ).joinToString(" · "),
-                style = style,
-                color = color,
-                maxLines = 1,
-                softWrap = false,
-            )
         }
     }
 }

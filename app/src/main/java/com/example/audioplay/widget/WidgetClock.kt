@@ -1,12 +1,23 @@
 package com.example.audioplay.widget
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.PowerManager
 import android.os.SystemClock
-import androidx.glance.GlanceId
+import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,30 +50,47 @@ object WidgetClock {
     /**
      * Steps while a song plays: the playback service runs it then, and
      * cancels it when it stops. Off the main thread, where the playback
-     * session runs; the widgets showing live playback are looked up only
-     * when they change, not at every step.
+     * session runs. It sleeps, without waking at all, while the screen is off
+     * or no widget shows live playback, and starts stepping again (drawing
+     * the place at once) when the screen comes on or such a widget appears.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run(context: Context) = withContext(Dispatchers.Default) {
-        val power = context.getSystemService(PowerManager::class.java)
         val widgets = GlanceAppWidgetManager(context)
         val widget = PlayerWidget()
-        var live = emptyList<GlanceId>()
-        var readAt = -1
-        while (true) {
-            delay(STEP_MS)
-            if (!power.isInteractive) continue
-            val version = changes.value
-            if (version != readAt) {
-                readAt = version
-                live = widgets.getGlanceIds(PlayerWidget::class.java).filter { WidgetLook.read(context, it).livePlayback }
-            }
-            if (live.isEmpty()) continue
-            // A widget being drawn redraws from the new step. Glance stops
-            // drawing a widget soon after its last update; updating each one
-            // keeps it drawn, or starts drawing it again.
-            ticks.value = SystemClock.elapsedRealtime()
-            live.forEach { widget.update(context, it) }
+        // The widgets showing live playback, read again only when they change.
+        val live = changes.mapLatest {
+            widgets.getGlanceIds(PlayerWidget::class.java).filter { WidgetLook.read(context, it).livePlayback }
         }
+        combine(screenOn(context), live) { on, ids -> if (on) ids else emptyList() }
+            .distinctUntilChanged()
+            .collectLatest { ids ->
+                if (ids.isEmpty()) return@collectLatest
+                while (true) {
+                    // A widget being drawn redraws from the new step. Glance stops
+                    // drawing a widget soon after its last update; updating each one
+                    // keeps it drawn, or starts drawing it again.
+                    ticks.value = SystemClock.elapsedRealtime()
+                    ids.forEach { widget.update(context, it) }
+                    delay(STEP_MS)
+                }
+            }
+    }
+
+    /** Whether the screen is on: now, then each time it turns on or off (Android's own broadcasts). */
+    private fun screenOn(context: Context): Flow<Boolean> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(intent.action == Intent.ACTION_SCREEN_ON)
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        trySend(context.getSystemService(PowerManager::class.java).isInteractive)
+        awaitClose { context.unregisterReceiver(receiver) }
     }
 
     /** As often as the time changes: the progress moves with it. */
