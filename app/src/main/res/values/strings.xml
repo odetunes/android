@@ -226,6 +226,8 @@
 <string name="support_any_amount">Any amount</string>
 <!-- Under "Patreon": a monthly donation -->
 <string name="support_monthly">Monthly</string>
+<!-- Under "Liberapay": a repeating donation, at the giver's choice of period -->
+<string name="support_weekly_to_yearly">Weekly, monthly or yearly</string>
 <string name="support_free_ways">Free ways to help</string>
 <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
 <string name="support_star_on_github">Star us on GitHub</string>

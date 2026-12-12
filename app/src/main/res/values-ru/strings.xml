@@ -225,6 +225,7 @@
     <string name="support_any_amount">Любая сумма</string>
     <!-- Under "Patreon": a monthly donation -->
     <string name="support_monthly">Ежемесячно</string>
+    <string name="support_weekly_to_yearly">Еженедельно, ежемесячно или ежегодно</string>
     <string name="support_free_ways">Бесплатные способы помочь</string>
     <!-- Link: give the project a star on GitHub -->
     <string name="support_star_on_github">Поставьте звезду на GitHub</string>

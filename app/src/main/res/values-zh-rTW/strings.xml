@@ -204,6 +204,7 @@
     <string name="support_any_amount">任意金額</string>
     <!-- Under "Patreon": a monthly donation -->
     <string name="support_monthly">每月</string>
+    <string name="support_weekly_to_yearly">每週、每月或每年</string>
     <string name="support_free_ways">免費的支持方式</string>
     <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
     <string name="support_star_on_github">在 GitHub 上給我們星星</string>

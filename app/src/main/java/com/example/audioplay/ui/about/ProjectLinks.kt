@@ -19,5 +19,6 @@ object ProjectLinks {
     val KO_FI: String? = null
     val PAYPAL: String? = null
     val PATREON: String? = null
+    val LIBERAPAY: String? = null
     val GITHUB_SPONSORS: String? = null
 }

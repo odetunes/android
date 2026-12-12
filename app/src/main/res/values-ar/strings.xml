@@ -238,6 +238,7 @@
     <string name="support_any_amount">أي مبلغ</string>
     <!-- Under "Patreon": a monthly donation -->
     <string name="support_monthly">شهريًا</string>
+    <string name="support_weekly_to_yearly">أسبوعيًا أو شهريًا أو سنويًا</string>
     <string name="support_free_ways">طرق مجانية للمساعدة</string>
     <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
     <string name="support_star_on_github">امنحنا نجمة على GitHub</string>

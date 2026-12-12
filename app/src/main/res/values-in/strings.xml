@@ -204,6 +204,7 @@
     <string name="support_any_amount">Berapa pun jumlahnya</string>
     <!-- Under "Patreon": a monthly donation -->
     <string name="support_monthly">Bulanan</string>
+    <string name="support_weekly_to_yearly">Mingguan, bulanan, atau tahunan</string>
     <string name="support_free_ways">Cara gratis untuk membantu</string>
     <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
     <string name="support_star_on_github">Beri kami bintang di GitHub</string>

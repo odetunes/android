@@ -27,11 +27,12 @@ fun SupportScreen(onBack: () -> Unit) {
             )
 
             SectionHeading(stringResource(R.string.support_donate), Modifier.padding(SectionHeadingDefaults.PagePadding))
-            LinkRow("Buy Me a Coffee", R.drawable.ic_local_cafe, ProjectLinks.BUY_ME_A_COFFEE, stringResource(R.string.support_one_time_by_card))
-            LinkRow("Ko-fi", R.drawable.ic_local_cafe, ProjectLinks.KO_FI, stringResource(R.string.support_one_time_or_monthly))
-            LinkRow("PayPal", R.drawable.ic_credit_card, ProjectLinks.PAYPAL, stringResource(R.string.support_any_amount))
-            LinkRow("Patreon", R.drawable.ic_favorite, ProjectLinks.PATREON, stringResource(R.string.support_monthly))
-            LinkRow("GitHub Sponsors", R.drawable.ic_favorite, ProjectLinks.GITHUB_SPONSORS, stringResource(R.string.support_one_time_or_monthly))
+            LinkRow("Buy Me a Coffee", R.drawable.ic_brand_buy_me_a_coffee, ProjectLinks.BUY_ME_A_COFFEE, stringResource(R.string.support_one_time_by_card))
+            LinkRow("Ko-fi", R.drawable.ic_brand_kofi, ProjectLinks.KO_FI, stringResource(R.string.support_one_time_or_monthly))
+            LinkRow("PayPal", R.drawable.ic_brand_paypal, ProjectLinks.PAYPAL, stringResource(R.string.support_any_amount))
+            LinkRow("Patreon", R.drawable.ic_brand_patreon, ProjectLinks.PATREON, stringResource(R.string.support_monthly))
+            LinkRow("Liberapay", R.drawable.ic_brand_liberapay, ProjectLinks.LIBERAPAY, stringResource(R.string.support_weekly_to_yearly))
+            LinkRow("GitHub Sponsors", R.drawable.ic_brand_github_sponsors, ProjectLinks.GITHUB_SPONSORS, stringResource(R.string.support_one_time_or_monthly))
 
             SectionHeading(stringResource(R.string.support_free_ways), Modifier.padding(SectionHeadingDefaults.PagePadding))
             LinkRow(stringResource(R.string.support_star_on_github), R.drawable.ic_star, ProjectLinks.GITHUB_REPO)

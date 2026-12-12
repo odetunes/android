@@ -180,6 +180,7 @@
     <string name="support_one_time_or_monthly">Một lần hoặc hằng tháng</string>
     <string name="support_any_amount">Số tiền bất kỳ</string>
     <string name="support_monthly">Hằng tháng</string>
+    <string name="support_weekly_to_yearly">Hằng tuần, hằng tháng hoặc hằng năm</string>
     <string name="support_free_ways">Cách giúp đỡ miễn phí</string>
     <string name="support_star_on_github">Gắn sao cho chúng tôi trên GitHub</string>
     <string name="support_rate_on_google_play">Đánh giá trên Google Play</string>
