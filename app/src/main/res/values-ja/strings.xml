@@ -263,9 +263,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">このスマートフォンで画面ロックを設定する必要があります</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">歌詞フォルダ</string>
+    <string name="settings_folders_title">フォルダ</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">.lrc ファイルがあるフォルダを選択します</string>
+    <string name="settings_folders_summary">歌詞ファイルや、Android が一覧に表示しない音楽があるフォルダを選択します</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">バックアップ</string>
     <string name="settings_backup_summary">プレイリスト、お気に入り、履歴、設定をファイルに保存します</string>
@@ -355,15 +355,15 @@
     <string name="navigation_header_button_description">ヘッダーのボタン: %1$s。変更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">これらのフォルダ（またはその中のフォルダ）に曲と同じ名前の .lrc ファイルがあると、その歌詞がプレーヤーに表示されます。</string>
-    <string name="lyrics_folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
-    <string name="lyrics_folders_empty">フォルダはまだありません。</string>
+    <string name="folders_message">アプリはこれらのフォルダ（とその中のフォルダ）から、Android が渡さないものを読み込みます：曲と同じ名前の .lrc ファイルの歌詞と、Android が一覧に表示しない音楽ファイルです。</string>
+    <string name="folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
+    <string name="folders_empty">フォルダはまだありません。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">%1$s を削除</string>
+    <string name="folders_remove">%1$s を削除</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD カード（%1$s）</string>
+    <string name="folders_sd_card">SD カード（%1$s）</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">内部ストレージ</string>
+    <string name="folders_internal_storage">内部ストレージ</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">バックアップを保存しました。</string>

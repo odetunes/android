@@ -264,9 +264,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Perlu kunci layar di ponsel ini</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Folder lirik</string>
+    <string name="settings_folders_title">Folder</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Pilih folder tempat file .lrc Anda berada</string>
+    <string name="settings_folders_summary">Pilih folder berisi file lirik, atau musik yang tidak ditampilkan Android</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Cadangkan</string>
     <string name="settings_backup_summary">Simpan playlist, favorit, riwayat, dan setelan ke file</string>
@@ -356,15 +356,15 @@
     <string name="navigation_header_button_description">Tombol header: %1$s. Ubah</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Lirik dalam file .lrc yang namanya sama dengan lagu, di salah satu folder ini (atau folder di dalamnya), ditampilkan di pemutar.</string>
-    <string name="lyrics_folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
-    <string name="lyrics_folders_empty">Belum ada folder.</string>
+    <string name="folders_message">Aplikasi membaca folder ini, dan folder di dalamnya, untuk hal yang tidak diberikan Android: lirik dalam file .lrc bernama sama dengan lagu, dan file musik yang tidak ditampilkan Android.</string>
+    <string name="folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
+    <string name="folders_empty">Belum ada folder.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Buang %1$s</string>
+    <string name="folders_remove">Buang %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">Kartu SD (%1$s)</string>
+    <string name="folders_sd_card">Kartu SD (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Penyimpanan internal</string>
+    <string name="folders_internal_storage">Penyimpanan internal</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Cadangan disimpan.</string>

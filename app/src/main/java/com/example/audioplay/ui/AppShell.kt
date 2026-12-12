@@ -821,7 +821,7 @@ fun AppShell() {
                                         val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
                                         val crossfade by library.crossfade.collectAsStateWithLifecycle()
                                         val seekStep by library.seekStep.collectAsStateWithLifecycle()
-                                        val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
+                                        val pickedFolders by library.pickedFolders.collectAsStateWithLifecycle()
                                         SettingsScreen(
                                             onBack = { back() },
                                             miniPlayerStyle = miniStyle,
@@ -861,9 +861,9 @@ fun AppShell() {
                                             // A backup lists what's excluded; a restore can bring it back.
                                             onBackup = { hidingLock.guard(backupFiles.backup) },
                                             onRestore = { hidingLock.guard(backupFiles.restore) },
-                                            lyricsFolders = lyricsFolders.takeIf { lyrics.needsFolders },
-                                            onAddLyricsFolder = lyrics::addFolder,
-                                            onRemoveLyricsFolder = lyrics::removeFolder,
+                                            folders = pickedFolders,
+                                            onAddFolder = library::addPickedFolder,
+                                            onRemoveFolder = library::removePickedFolder,
                                         )
                                     }
                                     entry<QueueRoute> {

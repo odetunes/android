@@ -61,7 +61,7 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
         val byPlaylist = HashMap<Long, MutableList<SongArt>>()
         for (row in rows) {
             val songs = byPlaylist.getOrPut(row.playlistId) { ArrayList(COVER_CANDIDATES) }
-            if (songs.size < COVER_CANDIDATES) songs += SongArt(row.songKey, songUri(row.mediaStoreId))
+            if (songs.size < COVER_CANDIDATES) songs += SongArt(row.songKey, row.uri)
         }
         byPlaylist
     }

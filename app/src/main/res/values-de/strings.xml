@@ -284,9 +284,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Erfordert eine Displaysperre auf diesem Smartphone</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Songtext-Ordner</string>
+    <string name="settings_folders_title">Ordner</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Wähle die Ordner mit deinen .lrc-Dateien</string>
+    <string name="settings_folders_summary">Wähle Ordner mit Songtext-Dateien oder mit Musik, die Android nicht auflistet</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Sichern</string>
     <string name="settings_backup_summary">Playlists, Favoriten, Verlauf und Einstellungen in einer Datei speichern</string>
@@ -380,15 +380,15 @@
     <string name="navigation_header_button_description">Kopfzeilen-Schaltfläche: %1$s. Ändern</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Songtexte in einer .lrc-Datei mit demselben Namen wie der Song, in einem dieser Ordner (oder einem Unterordner davon), werden im Player angezeigt.</string>
-    <string name="lyrics_folders_refused">Android hat keinen dauerhaften Zugriff auf diesen Ordner erlaubt. Versuch einen anderen.</string>
-    <string name="lyrics_folders_empty">Noch keine Ordner.</string>
+    <string name="folders_message">Die App liest diese Ordner und ihre Unterordner für das, was Android ihr nicht gibt: Songtexte in einer .lrc-Datei mit dem Namen des Songs und Musikdateien, die Android nicht auflistet.</string>
+    <string name="folders_refused">Android hat keinen dauerhaften Zugriff auf diesen Ordner erlaubt. Versuch einen anderen.</string>
+    <string name="folders_empty">Noch keine Ordner.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">%1$s entfernen</string>
+    <string name="folders_remove">%1$s entfernen</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD-Karte (%1$s)</string>
+    <string name="folders_sd_card">SD-Karte (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Interner Speicher</string>
+    <string name="folders_internal_storage">Interner Speicher</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Sicherung gespeichert.</string>

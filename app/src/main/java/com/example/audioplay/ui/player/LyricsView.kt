@@ -56,6 +56,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.Lyrics
+import com.example.audioplay.data.Folders
 import com.example.audioplay.data.LyricsRepository
 import com.example.audioplay.data.Settings
 import com.example.audioplay.playback.NowPlaying
@@ -65,8 +66,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Lyrics for the player, the on/off choice, and the folders .lrc files are read from. */
-class LyricsViewModel(private val repository: LyricsRepository, private val settings: Settings) : ViewModel() {
+/** Lyrics for the player, and the on/off choice. */
+class LyricsViewModel(private val repository: LyricsRepository, private val settings: Settings, folders: Folders) : ViewModel() {
 
     val on: StateFlow<Boolean> = settings.lyricsOn.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
@@ -74,11 +75,8 @@ class LyricsViewModel(private val repository: LyricsRepository, private val sett
         viewModelScope.launch { settings.setLyricsOn(on) }
     }
 
-    val folders: StateFlow<List<Uri>> = repository.folders
-    val needsFolders: Boolean = repository.needsFolders
-
-    fun addFolder(tree: Uri) = repository.addFolder(tree)
-    fun removeFolder(tree: Uri) = repository.removeFolder(tree)
+    /** The picked folders: when one is added, a .lrc file may now be readable. */
+    val folders: StateFlow<List<Uri>> = folders.list
 
     suspend fun lyrics(songKey: String, uri: Uri): Lyrics? = repository.lyrics(songKey, uri)
 
@@ -86,7 +84,7 @@ class LyricsViewModel(private val repository: LyricsRepository, private val sett
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as AudioPlayApp
-                LyricsViewModel(app.lyricsRepository, app.settings)
+                LyricsViewModel(app.lyricsRepository, app.settings, app.folders)
             }
         }
     }

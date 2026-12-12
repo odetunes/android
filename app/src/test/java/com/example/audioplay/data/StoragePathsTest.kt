@@ -31,4 +31,13 @@ class StoragePathsTest {
         assertEquals("primary:Music/a.lrc", StoragePaths.documentId("external_primary/Music/a.lrc"))
         assertEquals("1A2B-3C4D:Music/a.lrc", StoragePaths.documentId("1a2b-3c4d/Music/a.lrc"))
     }
+
+    @Test
+    fun `a document id becomes the path MediaStore's files get, and back`() {
+        assertEquals("external_primary/Music/a.ape", owner.fromDocumentId("primary:Music/a.ape", modern = true))
+        assertEquals("1a2b-3c4d/Music/a.ape", owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = true))
+        assertEquals("/storage/emulated/0/Music/a.ape", owner.fromDocumentId("primary:Music/a.ape", modern = false))
+        assertEquals("/storage/1A2B-3C4D/Music/a.ape", owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = false))
+        assertEquals("1A2B-3C4D:Music/a.ape", StoragePaths.documentId(owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = true)))
+    }
 }

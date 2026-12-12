@@ -31,7 +31,7 @@ import androidx.room.RoomDatabase
         SongSectionEntity::class,
         FileDetailsEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -49,6 +49,8 @@ import androidx.room.RoomDatabase
     // 13 → 14 a new table (song_sections) and two nullable columns
     // (playback_state.loopStartMs / loopEndMs; null = no A-B repeat).
     // 14 → 15 a new table (file_details).
+    // 15 → 16 songs.mediaStoreId may be null and a nullable column
+    // (songs.documentUri): songs found in picked folders (Room rebuilds the table).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -63,6 +65,7 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
         AutoMigration(from = 14, to = 15),
+        AutoMigration(from = 15, to = 16),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {

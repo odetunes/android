@@ -12,6 +12,7 @@ import com.example.audioplay.data.AudioOutputs
 import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.EqualizerRepository
 import com.example.audioplay.data.LibraryFilters
+import com.example.audioplay.data.Folders
 import com.example.audioplay.data.LyricsRepository
 import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.PlaylistCoverFetcher
@@ -40,7 +41,8 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
 
     val database by lazy { AppDatabase.build(this) }
     val storagePaths by lazy { StoragePaths(primaryStorageRoot()) }
-    val songRepository by lazy { SongRepository(this, database, storagePaths) }
+    val folders by lazy { Folders(this, storagePaths) }
+    val songRepository by lazy { SongRepository(this, database, storagePaths, folders) }
     val libraryFilters by lazy { LibraryFilters(database) }
     val playlistCovers by lazy { PlaylistCovers(this) }
     val playlistRepository by lazy { PlaylistRepository(database, storagePaths, playlistCovers) }
@@ -49,7 +51,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
     val audioOutputs by lazy { AudioOutputs(this) }
     val equalizerRepository by lazy { EqualizerRepository(settings, database, audioOutputs) }
     val backupRepository by lazy { BackupRepository(database, settings, storagePaths, playlistCovers) }
-    val lyricsRepository by lazy { LyricsRepository(this, songRepository) }
+    val lyricsRepository by lazy { LyricsRepository(this, songRepository, folders) }
 
     /**
      * For work that must finish even if the screen or service that started it

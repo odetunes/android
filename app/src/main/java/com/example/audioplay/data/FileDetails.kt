@@ -68,7 +68,7 @@ class FileDetails(context: Context, db: AppDatabase) {
     private suspend fun lengthMs(file: ScannedFile): Long {
         val us = try {
             withTimeoutOrNull(READ_TIMEOUT_MS) {
-                retriever(context, songUri(file.mediaStoreId)).use { it.retrieveDurationUs().await() }
+                retriever(context, file.uri).use { it.retrieveDurationUs().await() }
             }
         } catch (e: IOException) {
             // Media3 reports an unreadable or malformed file as an IOException.

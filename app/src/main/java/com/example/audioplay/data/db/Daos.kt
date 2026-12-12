@@ -74,6 +74,10 @@ abstract class SongDao {
     @Query("SELECT path, sizeBytes FROM songs WHERE key = :key")
     abstract suspend fun file(key: String): SongFileColumns?
 
+    /** Where the song's file is read from; null for an unknown key. Blocking: for ArtProvider's own thread. */
+    @Query("SELECT mediaStoreId, documentUri FROM songs WHERE key = :key")
+    abstract fun address(key: String): SongAddress?
+
 
     /** The library: songs on the device, minus hidden ones. */
     @Query(
@@ -180,7 +184,7 @@ abstract class PlaylistDao {
     /** Every playlist's listed songs in playlist order, for the automatic covers (see PLAYLIST_SONGS). */
     @Query(
         """
-        SELECT e.playlistId, s.key AS songKey, s.mediaStoreId
+        SELECT e.playlistId, s.key AS songKey, s.mediaStoreId, s.documentUri
         FROM playlist_entries e
         JOIN songs s ON s.key = e.songKey
         WHERE $LISTED_SONG

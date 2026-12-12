@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.audioplay.data.songUri
 
 /**
  * One audio file we have seen, keyed by OUR stable [key] (not MediaStore's id,
@@ -22,7 +23,8 @@ import androidx.room.PrimaryKey
 )
 data class SongEntity(
     @PrimaryKey val key: String,
-    val mediaStoreId: Long,
+    /** MediaStore's id for the file; null for a file only found in a picked folder (Android doesn't list it). */
+    val mediaStoreId: Long?,
     /** "<volume>/<relative path><file name>", e.g. "external_primary/Music/Live/a.mp3". */
     val path: String,
     val title: String,
@@ -42,6 +44,12 @@ data class SongEntity(
     val bitrate: Int?,
     /** null = the file is on the device now. */
     val removedAtMs: Long?,
+    /**
+     * The file's address through the folder it was found in (see Folders),
+     * for a file Android doesn't list; null for one MediaStore lists. Added
+     * in schema version 16.
+     */
+    val documentUri: String? = null,
 )
 
 @Entity(tableName = "playlists")
@@ -230,7 +238,14 @@ data class PlaylistSummary(
 )
 
 /** A listed song of a playlist, in playlist order, for its automatic cover. */
-data class PlaylistCoverSong(val playlistId: Long, val songKey: String, val mediaStoreId: Long)
+data class PlaylistCoverSong(val playlistId: Long, val songKey: String, val mediaStoreId: Long?, val documentUri: String?) {
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
+
+/** Where a song's file is read from (see songUri). */
+data class SongAddress(val mediaStoreId: Long?, val documentUri: String?) {
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
 
 /** An entry's place in its playlist. */
 data class EntryPosition(val id: Long, val position: String)

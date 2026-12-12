@@ -1,7 +1,6 @@
 package com.example.audioplay.data
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
@@ -13,9 +12,6 @@ import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import androidx.media3.inspector.MetadataRetriever
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -27,49 +23,16 @@ import java.io.InputStream
  * or in the song file's own tags. Synced lyrics win over plain ones; between
  * two of a kind, the .lrc file (it's what the user added).
  *
- * From Android 10 the music permission doesn't cover .lrc files, so the user
- * picks the folders they're in ([folders]), through Android's folder picker.
- * Before that, the storage permission covers them.
+ * From Android 10 the music permission doesn't cover .lrc files: they're
+ * read from the folders the user picked (see [Folders]). Before that, the
+ * storage permission covers them.
  */
-class LyricsRepository(private val context: Context, private val songs: SongRepository) {
+class LyricsRepository(private val context: Context, private val songs: SongRepository, private val folders: Folders) {
 
     private val resolver = context.contentResolver
 
-    /** Folders the user let us read .lrc files from (Android 10+). */
-    private val _folders = MutableStateFlow(grantedFolders())
-    val folders: StateFlow<List<Uri>> = _folders.asStateFlow()
-
-    /** Whether .lrc files need folders picked (Android 10+). */
-    val needsFolders: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-
-    /**
-     * Keeps read access to [tree]. false when Android won't keep it: a folder
-     * from an app that doesn't offer lasting access, or too many kept already.
-     */
-    fun addFolder(tree: Uri): Boolean {
-        val kept = try {
-            resolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            true
-        } catch (_: SecurityException) {
-            false
-        }
-        _folders.value = grantedFolders()
-        return kept
-    }
-
-    fun removeFolder(tree: Uri) {
-        try {
-            resolver.releasePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (_: SecurityException) {
-            // Already gone (revoked in system settings): nothing to release.
-        }
-        _folders.value = grantedFolders()
-    }
-
-    private fun grantedFolders(): List<Uri> =
-        resolver.persistedUriPermissions
-            .filter { it.isReadPermission && DocumentsContract.isTreeUri(it.uri) }
-            .map { it.uri }
+    /** Whether .lrc files need folders picked (Android 10+; see Folders). */
+    private val needsFolders: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
     /** The song's lyrics, or null if it has none. */
     suspend fun lyrics(songKey: String, uri: Uri): Lyrics? = withContext(Dispatchers.IO) {
@@ -96,7 +59,7 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
         }
         for (name in names) {
             val docId = StoragePaths.documentId(name)
-            for (tree in _folders.value) {
+            for (tree in folders.list.value) {
                 if (tree.authority != EXTERNAL_STORAGE) continue
                 val treeId = DocumentsContract.getTreeDocumentId(tree)
                 if (!docId.startsWith(if (treeId.endsWith(":")) treeId else "$treeId/")) continue
@@ -107,6 +70,8 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
                     null // no such file in this folder (FileNotFoundException), or unreadable
                 } catch (_: SecurityException) {
                     null // the folder's access was revoked
+                } catch (_: IllegalArgumentException) {
+                    null // Android's storage provider reports a missing file this way too
                 }
                 if (text != null) return text
             }

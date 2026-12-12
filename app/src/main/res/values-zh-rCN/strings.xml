@@ -264,9 +264,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">需要在此手机上设置屏幕锁定</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">歌词文件夹</string>
+    <string name="settings_folders_title">文件夹</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">选择 .lrc 文件所在的文件夹</string>
+    <string name="settings_folders_summary">选择包含歌词文件或 Android 未列出的音乐的文件夹</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">备份</string>
     <string name="settings_backup_summary">将播放列表、收藏、播放记录和设置保存到文件</string>
@@ -359,15 +359,15 @@
     <string name="navigation_header_button_description">标题栏按钮：%1$s。更改</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">如果这些文件夹（或其中的子文件夹）中有与歌曲同名的 .lrc 歌词文件，播放器中就会显示歌词。</string>
-    <string name="lyrics_folders_refused">Android 不允许长期访问该文件夹。请尝试其他文件夹。</string>
-    <string name="lyrics_folders_empty">尚未添加文件夹。</string>
+    <string name="folders_message">应用会读取这些文件夹及其中的子文件夹，以获取 Android 不提供的内容：与歌曲同名的 .lrc 文件中的歌词，以及 Android 未列出的音乐文件。</string>
+    <string name="folders_refused">Android 不允许长期访问该文件夹。请尝试其他文件夹。</string>
+    <string name="folders_empty">尚未添加文件夹。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">移除“%1$s”</string>
+    <string name="folders_remove">移除“%1$s”</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD 卡（%1$s）</string>
+    <string name="folders_sd_card">SD 卡（%1$s）</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">内部存储空间</string>
+    <string name="folders_internal_storage">内部存储空间</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">备份已保存。</string>

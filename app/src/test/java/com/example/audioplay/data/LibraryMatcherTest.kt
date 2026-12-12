@@ -44,7 +44,7 @@ class LibraryMatcherTest {
         val after = scan(table, listOf(file(51, "v/a.mp3", title = "Song 1", size = 1001), file(52, "v/b.mp3", title = "Song 2", size = 1002)))
         assertEquals(table.keyOf("v/a.mp3"), after.keyOf("v/a.mp3"))
         assertEquals(table.keyOf("v/b.mp3"), after.keyOf("v/b.mp3"))
-        assertEquals(51, after.single { it.path == "v/a.mp3" }.mediaStoreId)
+        assertEquals(51L, after.single { it.path == "v/a.mp3" }.mediaStoreId)
     }
 
     @Test fun `moved file keeps its key by fingerprint`() {

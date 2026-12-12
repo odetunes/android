@@ -1,7 +1,6 @@
 package com.example.audioplay.playback.library
 
 import android.content.ContentProvider
-import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
@@ -10,7 +9,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.core.net.toUri
 import com.example.audioplay.data.loadSongArt
-import com.example.audioplay.data.songUri
+import com.example.audioplay.AudioPlayApp
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
@@ -20,7 +19,7 @@ import java.io.IOException
  * browsers) can't read the music files themselves, so a song's artwork
  * address points here, and this hands back the cover as a JPEG.
  *
- *   content://<app id>.art/<MediaStore id>
+ *   content://<app id>.art/<song key>
  *
  * Not exported: an app may read it only once granted (see [grant]), as the
  * playback service does for each trusted media browser that connects.
@@ -33,8 +32,12 @@ class ArtProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val context = context ?: throw FileNotFoundException(uri.toString())
-        val id = uri.lastPathSegment?.toLongOrNull() ?: throw FileNotFoundException(uri.toString())
-        val cover = loadSongArt(context, songUri(id), SIZE_PX)
+        val key = uri.lastPathSegment ?: throw FileNotFoundException(uri.toString())
+        // By our key, not by the file's address: a song may be one Android
+        // doesn't list (see Folders), and a reader can only ask for songs.
+        val song = (context.applicationContext as AudioPlayApp).database.songs().address(key)
+            ?: throw FileNotFoundException("No song: $uri")
+        val cover = loadSongArt(context, song.uri, SIZE_PX)
             ?: throw FileNotFoundException("No cover: $uri")
         // The reader gets one end of a pipe; the JPEG is written into the
         // other on the platform's shared pool (a car opening a grid of covers
@@ -60,8 +63,8 @@ class ArtProvider : ContentProvider() {
 
         private fun base(context: Context): Uri = "content://${context.packageName}.art".toUri()
 
-        /** Where a song's cover can be read, by its MediaStore id. */
-        fun uri(context: Context, mediaStoreId: Long): Uri = ContentUris.withAppendedId(base(context), mediaStoreId)
+        /** Where a song's cover can be read, by its [songKey]. */
+        fun uri(context: Context, songKey: String): Uri = base(context).buildUpon().appendPath(songKey).build()
 
         /** Lets [packageName] read every cover (until the app's process ends). */
         fun grant(context: Context, packageName: String) {

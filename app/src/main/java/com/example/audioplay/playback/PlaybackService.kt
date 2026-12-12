@@ -834,7 +834,7 @@ class PlaybackService : MediaLibraryService() {
                 override suspend fun favorites() = app.playlistRepository.favoriteSongs().first()
                 override suspend fun recent() = app.playlistRepository.recent(RECENT_IN_CAR).first()
             },
-            artUri = { ArtProvider.uri(this, it.mediaStoreId) },
+            artUri = { ArtProvider.uri(this, it.key) },
             text = { it.resolve(resources) },
         )
     }

@@ -230,8 +230,8 @@
     <string name="settings_lock_hidden_title">Khóa bài hát ẩn</string>
     <string name="settings_lock_hidden_summary">Yêu cầu phương thức khóa màn hình để xem hoặc thay đổi mục bị loại trừ, sao lưu hoặc khôi phục</string>
     <string name="settings_lock_hidden_unavailable">Cần đặt khóa màn hình trên điện thoại này</string>
-    <string name="settings_lyrics_folders_title">Thư mục lời bài hát</string>
-    <string name="settings_lyrics_folders_summary">Chọn các thư mục chứa tệp .lrc của bạn</string>
+    <string name="settings_folders_title">Thư mục</string>
+    <string name="settings_folders_summary">Chọn thư mục có tệp lời bài hát, hoặc có nhạc mà Android không liệt kê</string>
     <string name="settings_backup_title">Sao lưu</string>
     <string name="settings_backup_summary">Lưu danh sách phát, mục yêu thích, lịch sử và cài đặt vào một tệp</string>
     <string name="settings_restore_title">Khôi phục</string>
@@ -299,12 +299,12 @@
     <string name="navigation_header_button_description">Nút đầu trang: %1$s. Thay đổi</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Lời bài hát trong tệp .lrc cùng tên với bài hát, nằm trong một trong các thư mục này (hoặc thư mục con), sẽ hiện trong trình phát.</string>
-    <string name="lyrics_folders_refused">Android không cho phép truy cập lâu dài vào thư mục đó. Hãy thử thư mục khác.</string>
-    <string name="lyrics_folders_empty">Chưa có thư mục nào.</string>
-    <string name="lyrics_folders_remove">Gỡ bỏ %1$s</string>
-    <string name="lyrics_folders_sd_card">Thẻ SD (%1$s)</string>
-    <string name="lyrics_folders_internal_storage">Bộ nhớ trong</string>
+    <string name="folders_message">Ứng dụng đọc các thư mục này, và các thư mục bên trong, để tìm những gì Android không cung cấp: lời bài hát trong tệp .lrc cùng tên với bài hát, và các tệp nhạc Android không liệt kê.</string>
+    <string name="folders_refused">Android không cho phép truy cập lâu dài vào thư mục đó. Hãy thử thư mục khác.</string>
+    <string name="folders_empty">Chưa có thư mục nào.</string>
+    <string name="folders_remove">Gỡ bỏ %1$s</string>
+    <string name="folders_sd_card">Thẻ SD (%1$s)</string>
+    <string name="folders_internal_storage">Bộ nhớ trong</string>
 
     <!-- Backup and restore messages -->
     <string name="backup_saved">Đã lưu bản sao lưu.</string>

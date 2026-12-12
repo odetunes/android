@@ -6,11 +6,13 @@ import android.database.ContentObserver
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
 import androidx.annotation.RequiresApi
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.HiddenSongEntity
+import java.io.FileNotFoundException
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -21,9 +23,11 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -37,7 +41,7 @@ data class SongFile(val path: String, val location: String, val sizeBytes: Long)
  *
  * Scanning needs the audio read permission.
  */
-class SongRepository(context: Context, db: AppDatabase, private val paths: StoragePaths) {
+class SongRepository(context: Context, db: AppDatabase, private val paths: StoragePaths, private val folders: Folders) {
 
     private val resolver = context.applicationContext.contentResolver
     private val dao = db.songs()
@@ -46,7 +50,8 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
 
     /**
      * The songs on the device, kept current. While collected, it also rescans
-     * MediaStore whenever MediaStore reports a change.
+     * whenever MediaStore reports a change, and when the picked folders
+     * change (see Folders).
      */
     fun library(): Flow<List<Song>> = channelFlow {
         val scannedOnce = MutableStateFlow(false)
@@ -54,7 +59,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             // A media scan fires many notifications in a burst. While a sync is
             // running, conflate keeps only the latest signal: one more sync
             // afterwards, not one per notification.
-            mediaStoreChanges().conflate().collect {
+            merge(mediaStoreChanges(), folders.list.drop(1).map { }).conflate().collect {
                 sync()
                 scannedOnce.value = true
             }
@@ -114,8 +119,10 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
      * reports the change.
      */
     @RequiresApi(Build.VERSION_CODES.R)
-    fun trashRequest(songs: List<Song>): PendingIntent =
-        MediaStore.createTrashRequest(resolver, songs.map { it.uri }, true)
+    fun trashRequest(songs: List<Song>): PendingIntent {
+        require(songs.none { it.fromFolder }) { "Only MediaStore's files go to the trash" }
+        return MediaStore.createTrashRequest(resolver, songs.map { it.uri }, true)
+    }
 
     /**
      * Android 10 and earlier: deletes the file. On Android 10 this throws
@@ -126,7 +133,25 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
      * @return true if the file was deleted.
      */
     suspend fun deleteFile(song: Song): Boolean = withContext(Dispatchers.IO) {
-        resolver.delete(song.uri, null, null) > 0
+        if (!song.fromFolder) return@withContext resolver.delete(song.uri, null, null) > 0
+        // A file from a picked folder: deleted through the folder's access
+        // (no trash for those). MediaStore doesn't report it, so the
+        // library is read again here.
+        val deleted = try {
+            DocumentsContract.deleteDocument(resolver, song.uri)
+        } catch (e: FileNotFoundException) {
+            Log.w(TAG, "Already gone: ${song.uri}", e)
+            true
+        } catch (e: IllegalArgumentException) {
+            // Android's storage provider reports a missing file this way too.
+            Log.w(TAG, "Already gone: ${song.uri}", e)
+            true
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No access to delete ${song.uri}", e)
+            false
+        }
+        if (deleted) sync()
+        deleted
     }
 
     /**
@@ -167,7 +192,13 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
      * scan changes nothing: read as "no files", it would empty the library.
      */
     private suspend fun scanOrNull(): List<ScannedFile>? = try {
-        withContext(Dispatchers.IO) { scan() }
+        withContext(Dispatchers.IO) {
+            val listed = scan() ?: return@withContext null
+            // Music Android doesn't list, from the picked folders. If a phone
+            // lists such a file after all, MediaStore's row is the one kept.
+            val paths = listed.mapTo(HashSet(listed.size * 2)) { it.path }
+            listed + folders.musicFiles().filter { it.path !in paths }
+        }
     } catch (e: SecurityException) {
         Log.w(TAG, "Library scan refused: audio permission was revoked", e)
         null

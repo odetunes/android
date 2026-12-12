@@ -4,7 +4,8 @@ import com.example.audioplay.data.db.SongEntity
 
 /** One audio file as a MediaStore scan reports it. */
 data class ScannedFile(
-    val mediaStoreId: Long,
+    /** null for a file found in a picked folder ([documentUri] then). */
+    val mediaStoreId: Long?,
     /** "<volume>/<relative path><file name>"; unique per file on the device. */
     val path: String,
     val title: String,
@@ -19,7 +20,12 @@ data class ScannedFile(
     val track: Int?,
     /** Bits per second; null if unknown (MediaStore has it from Android 11). */
     val bitrate: Int?,
-)
+    /** The file's address through the picked folder it was found in; null for one MediaStore lists. */
+    val documentUri: String? = null,
+) {
+    /** Where the file is read from (see songUri). */
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
 
 /**
  * Matches a fresh MediaStore scan to the songs we already know, so each file
@@ -119,5 +125,6 @@ object LibraryMatcher {
         track = track,
         bitrate = bitrate,
         removedAtMs = null,
+        documentUri = documentUri,
     )
 }

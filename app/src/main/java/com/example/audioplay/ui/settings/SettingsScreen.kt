@@ -73,9 +73,9 @@ fun SettingsScreen(
     includeExcludeSummary: String,
     onBackup: () -> Unit,
     onRestore: () -> Unit,
-    lyricsFolders: List<Uri>?,
-    onAddLyricsFolder: (Uri) -> Boolean,
-    onRemoveLyricsFolder: (Uri) -> Unit,
+    folders: List<Uri>,
+    onAddFolder: (Uri) -> Boolean,
+    onRemoveFolder: (Uri) -> Unit,
 ) {
     val activity = LocalActivity.current
     var themeOpen by rememberSaveable { mutableStateOf(false) }
@@ -88,7 +88,7 @@ fun SettingsScreen(
     var levellingOpen by rememberSaveable { mutableStateOf(false) }
     var crossfadeOpen by rememberSaveable { mutableStateOf(false) }
     var seekStepOpen by rememberSaveable { mutableStateOf(false) }
-    var lyricsOpen by rememberSaveable { mutableStateOf(false) }
+    var foldersOpen by rememberSaveable { mutableStateOf(false) }
 
     BarScaffold(topBar = { DetailTopBar(stringResource(R.string.settings_title), null, onBack, look = it) }) {
         ScrollingContent {
@@ -222,20 +222,17 @@ fun SettingsScreen(
                 enabled = hidingLock.available,
                 onCheckedChange = { on -> hidingLock.confirm { onLockHiding(on) } },
             )
-            // null: Android before 10, where .lrc files need no folders picked.
-            if (lyricsFolders != null) {
-                val res = LocalResources.current
-                CenteredListItem(
-                    onClick = { lyricsOpen = true },
-                    leadingContent = { Icon(painterResource(R.drawable.ic_lyrics), contentDescription = null) },
-                    supportingContent = {
-                        Text(
-                            if (lyricsFolders.isEmpty()) stringResource(R.string.settings_lyrics_folders_summary)
-                            else lyricsFolders.joinToString(", ") { folderLabel(it, res) },
-                        )
-                    },
-                ) { Text(stringResource(R.string.settings_lyrics_folders_title)) }
-            }
+            val res = LocalResources.current
+            CenteredListItem(
+                onClick = { foldersOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
+                supportingContent = {
+                    Text(
+                        if (folders.isEmpty()) stringResource(R.string.settings_folders_summary)
+                        else folders.joinToString(", ") { folderLabel(it, res) },
+                    )
+                },
+            ) { Text(stringResource(R.string.settings_folders_title)) }
             CenteredListItem(
                 onClick = onBackup,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
@@ -251,9 +248,7 @@ fun SettingsScreen(
 
     if (languageOpen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LanguageDialog(onDismiss = { languageOpen = false })
     if (themeOpen) ThemeDialog(onDismiss = { themeOpen = false })
-    if (lyricsOpen && lyricsFolders != null) {
-        LyricsFoldersDialog(lyricsFolders, onAddLyricsFolder, onRemoveLyricsFolder, onDismiss = { lyricsOpen = false })
-    }
+    if (foldersOpen) FoldersDialog(folders, onAddFolder, onRemoveFolder, onDismiss = { foldersOpen = false })
     if (startOpen) {
         ChoiceDialog(
             title = stringResource(R.string.settings_start_screen_title),

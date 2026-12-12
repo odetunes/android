@@ -255,8 +255,8 @@
     <string name="settings_lock_hidden_title">Verrouiller les titres masqués</string>
     <string name="settings_lock_hidden_summary">Demander le verrouillage de l\'écran pour voir ou modifier les exclusions, sauvegarder ou restaurer</string>
     <string name="settings_lock_hidden_unavailable">Nécessite un verrouillage de l\'écran sur ce téléphone</string>
-    <string name="settings_lyrics_folders_title">Dossiers de paroles</string>
-    <string name="settings_lyrics_folders_summary">Choisissez les dossiers contenant vos fichiers .lrc</string>
+    <string name="settings_folders_title">Dossiers</string>
+    <string name="settings_folders_summary">Choisissez des dossiers contenant des paroles ou de la musique qu\'Android ne liste pas</string>
     <string name="settings_backup_title">Sauvegarder</string>
     <string name="settings_backup_summary">Enregistrer les playlists, favoris, l\'historique et les paramètres dans un fichier</string>
     <string name="settings_restore_title">Restaurer</string>
@@ -333,14 +333,14 @@
     <string name="navigation_header_button_description">Bouton d\'en-tête : %1$s. Modifier</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Les paroles d\'un fichier .lrc portant le même nom que le titre, dans l\'un de ces dossiers (ou un dossier qu\'ils contiennent), s\'affichent dans le lecteur.</string>
-    <string name="lyrics_folders_refused">Android n\'a pas autorisé un accès durable à ce dossier. Essayez-en un autre.</string>
-    <string name="lyrics_folders_empty">Aucun dossier pour l\'instant.</string>
+    <string name="folders_message">L\'application lit ces dossiers, et les dossiers qu\'ils contiennent, pour ce qu\'Android ne lui donne pas : les paroles dans un fichier .lrc portant le nom du titre, et les fichiers musicaux qu\'Android ne liste pas.</string>
+    <string name="folders_refused">Android n\'a pas autorisé un accès durable à ce dossier. Essayez-en un autre.</string>
+    <string name="folders_empty">Aucun dossier pour l\'instant.</string>
     <!-- %1$s: the folder -->
-    <string name="lyrics_folders_remove">Retirer %1$s</string>
+    <string name="folders_remove">Retirer %1$s</string>
     <!-- %1$s: the card's id -->
-    <string name="lyrics_folders_sd_card">Carte SD (%1$s)</string>
-    <string name="lyrics_folders_internal_storage">Mémoire de stockage interne</string>
+    <string name="folders_sd_card">Carte SD (%1$s)</string>
+    <string name="folders_internal_storage">Mémoire de stockage interne</string>
 
     <!-- Backup and restore messages -->
     <string name="backup_saved">Sauvegarde enregistrée.</string>

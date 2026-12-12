@@ -303,9 +303,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">يتطلب ضبط قفل شاشة على هذا الهاتف</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">مجلدات كلمات الأغاني</string>
+    <string name="settings_folders_title">المجلدات</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">اختر المجلدات التي تحتوي على ملفات .lrc</string>
+    <string name="settings_folders_summary">اختر مجلدات فيها ملفات كلمات أو موسيقى لا يعرضها Android</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">نسخ احتياطي</string>
     <string name="settings_backup_summary">حفظ قوائم التشغيل والمفضلة والسجل والإعدادات في ملف</string>
@@ -403,15 +403,15 @@
     <string name="navigation_header_button_description">زر الرأس: %1$s. تغيير</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">تظهر في المشغّل كلمات الأغنية الموجودة في ملف .lrc يحمل اسم الأغنية نفسه، داخل أحد هذه المجلدات (أو مجلد بداخلها).</string>
-    <string name="lyrics_folders_refused">لم يسمح Android بالوصول الدائم إلى هذا المجلد. جرّب مجلدًا آخر.</string>
-    <string name="lyrics_folders_empty">لا توجد مجلدات بعد.</string>
+    <string name="folders_message">يقرأ التطبيق هذه المجلدات والمجلدات التي بداخلها لما لا يقدّمه له Android: الكلمات في ملف ‎.lrc يحمل اسم الأغنية، وملفات الموسيقى التي لا يعرضها Android.</string>
+    <string name="folders_refused">لم يسمح Android بالوصول الدائم إلى هذا المجلد. جرّب مجلدًا آخر.</string>
+    <string name="folders_empty">لا توجد مجلدات بعد.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">إزالة %1$s</string>
+    <string name="folders_remove">إزالة %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">بطاقة SD ‏(%1$s)</string>
+    <string name="folders_sd_card">بطاقة SD ‏(%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">مساحة التخزين الداخلية</string>
+    <string name="folders_internal_storage">مساحة التخزين الداخلية</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">تم حفظ النسخة الاحتياطية.</string>

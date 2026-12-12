@@ -27,13 +27,13 @@ import com.example.audioplay.R
 import com.example.audioplay.ui.common.AppDialog
 
 /**
- * The folders .lrc files are read from. Android 10+ lets an app read files
- * other than music only in folders the user picks; a folder covers the
- * folders inside it. [onAdd] returns false when Android won't keep access
- * to the folder picked; the dialog then says so.
+ * The folders the app may read (see Folders): for .lrc lyrics files and for
+ * music Android doesn't list. A folder covers the folders inside it. [onAdd]
+ * returns false when Android won't keep access to the folder picked; the
+ * dialog then says so.
  */
 @Composable
-fun LyricsFoldersDialog(
+fun FoldersDialog(
     folders: List<Uri>,
     onAdd: (Uri) -> Boolean,
     onRemove: (Uri) -> Unit,
@@ -45,23 +45,23 @@ fun LyricsFoldersDialog(
     }
     val res = LocalResources.current
     AppDialog(
-        title = stringResource(R.string.settings_lyrics_folders_title),
+        title = stringResource(R.string.settings_folders_title),
         onDismissRequest = onDismiss,
         text = {
             Text(
-                stringResource(R.string.lyrics_folders_message),
+                stringResource(R.string.folders_message),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (refused) {
                 Text(
-                    stringResource(R.string.lyrics_folders_refused),
+                    stringResource(R.string.folders_refused),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 16.dp),
                 )
             }
             if (folders.isEmpty()) {
-                Text(stringResource(R.string.lyrics_folders_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+                Text(stringResource(R.string.folders_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
             }
             folders.forEach { folder ->
                 val name = folderLabel(folder, res)
@@ -69,7 +69,7 @@ fun LyricsFoldersDialog(
                     Icon(painterResource(R.drawable.ic_folder), contentDescription = null)
                     Text(name, modifier = Modifier.weight(1f).padding(start = 16.dp))
                     IconButton(onClick = { onRemove(folder) }) {
-                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.lyrics_folders_remove, name))
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.folders_remove, name))
                     }
                 }
             }
@@ -88,9 +88,9 @@ fun folderLabel(tree: Uri, res: Resources): String {
     }
     val volume = id.substringBefore(':')
     val path = id.substringAfter(':', "")
-    val card = if (volume == "primary") null else res.getString(R.string.lyrics_folders_sd_card, volume)
+    val card = if (volume == "primary") null else res.getString(R.string.folders_sd_card, volume)
     return when {
-        path.isEmpty() -> card ?: res.getString(R.string.lyrics_folders_internal_storage)
+        path.isEmpty() -> card ?: res.getString(R.string.folders_internal_storage)
         card != null -> "$card/$path"
         else -> path
     }

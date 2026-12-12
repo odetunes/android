@@ -289,9 +289,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Needs a screen lock on this phone</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Lyrics folders</string>
+    <string name="settings_folders_title">Folders</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Pick the folders your .lrc files are in</string>
+    <string name="settings_folders_summary">Pick folders with lyrics files, or with music Android doesn\'t list</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Back up</string>
     <string name="settings_backup_summary">Save playlists, favourites, history and settings to a file</string>
@@ -385,15 +385,15 @@
     <string name="navigation_header_button_description">Header button: %1$s. Change</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Lyrics in a .lrc file with the same name as the song, in one of these folders (or a folder inside them), show in the player.</string>
-    <string name="lyrics_folders_refused">Android didn\'t allow lasting access to that folder. Try another one.</string>
-    <string name="lyrics_folders_empty">No folders yet.</string>
+    <string name="folders_message">The app reads these folders, and the folders inside them, for what Android doesn\'t give it: lyrics in a .lrc file named like the song, and music files Android doesn\'t list.</string>
+    <string name="folders_refused">Android didn\'t allow lasting access to that folder. Try another one.</string>
+    <string name="folders_empty">No folders yet.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Remove %1$s</string>
+    <string name="folders_remove">Remove %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD card (%1$s)</string>
+    <string name="folders_sd_card">SD card (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Internal storage</string>
+    <string name="folders_internal_storage">Internal storage</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Backup saved.</string>
