@@ -229,7 +229,7 @@
 <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
 <string name="support_one_time_or_monthly">One-time or monthly</string>
 <!-- Under "PayPal": donate any amount -->
-<string name="support_any_amount">Any amount</string>
+<string name="support_any_amount" tools:ignore="UnusedResources">Any amount</string>
 <!-- Under "Patreon": a monthly donation -->
 <string name="support_monthly">Monthly</string>
 <!-- Under "Liberapay": a repeating donation, at the giver's choice of period -->
