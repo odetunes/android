@@ -86,6 +86,7 @@ import com.example.audioplay.ui.about.AboutScreen
 import com.example.audioplay.ui.about.LicensesScreen
 import com.example.audioplay.ui.about.ProjectLinks
 import com.example.audioplay.ui.about.SupportScreen
+import com.example.audioplay.ui.common.AppSnackbarHost
 import com.example.audioplay.ui.common.AlbumHeader
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.AppSnackbarHost
@@ -973,7 +974,7 @@ fun AppShell() {
             connection = connection,
             playingKey = nowPlaying?.key,
             sections = sections,
-        )
+        ) { scope.tell(snackbar, it) }
 
 
         if (sleepDialogOpen && connection != null) {

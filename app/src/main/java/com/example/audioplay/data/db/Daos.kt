@@ -78,6 +78,10 @@ abstract class SongDao {
     @Query("SELECT mediaStoreId, documentUri FROM songs WHERE key = :key")
     abstract fun address(key: String): SongAddress?
 
+    /** The song's file, to read it, and where the song starts in it; null if it's gone. */
+    @Query("SELECT mediaStoreId, documentUri, startMs FROM songs WHERE key = :key AND removedAtMs IS NULL")
+    abstract suspend fun source(key: String): SongSource?
+
 
     /** The library: songs on the device, minus hidden ones. */
     @Query(
