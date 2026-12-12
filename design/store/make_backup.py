@@ -1,5 +1,5 @@
-"""Makes the store-screenshot backup: playlists, favourites, play counts and
-equalizer presets for the songs make_music.py writes.
+"""Makes the store-screenshot backup: playlists, favourites, play counts,
+saved sections and equalizer presets for the songs make_music.py writes.
 
 Usage: python3 make_backup.py BASE.json OUT.json
 BASE.json is a backup saved from the app (Settings > Back up) on the phone
@@ -39,6 +39,10 @@ OLDER_PLAYS = [("Midnight Signal", 13), ("Harbour Lights", 12), ("Slow Bloom", 1
                ("Homeward", 5), ("Arcade Rain", 5), ("Silver Thread", 4), ("Salt and Cedar", 4), ("First Snow", 3),
                ("Rooftop Ballad", 3), ("Wet Leaves", 2), ("Quiet Engines", 2)]
 
+# Named parts of songs (Sections in the player): (song, name, start s, end s, created days ago).
+SECTIONS = [("Afterglow City", "Intro", 0, 24, 6), ("Afterglow City", "Chorus", 71, 118, 6),
+            ("Afterglow City", "Synth solo", 162, 205, 3), ("Paper Lanterns", "Second verse", 64, 101, 2)]
+
 EQ_PRESETS = [  # (name, preamp dB, 10 band gains dB, created days ago)
     ("Warm Vinyl", -2.0, [3.0, 2.5, 1.5, 0.5, 0.0, -0.5, -1.0, -1.5, -1.0, 0.0], 15),
     ("Night Bass", -3.0, [5.0, 4.0, 3.0, 1.5, 0.0, 0.0, 0.5, 1.0, 1.5, 2.0], 10),
@@ -71,6 +75,8 @@ def main(base_path, out_path):
     backup["plays"] = ([{"song": ids[t], "plays": n, "lastAtMs": now - hours * HOUR} for t, n, hours in RECENT_PLAYS] +
                        [{"song": ids[t], "plays": n, "lastAtMs": now - (11 + i) * DAY}
                         for i, (t, n) in enumerate(OLDER_PLAYS)])
+    backup["sections"] = [{"song": ids[t], "name": name, "startMs": start * 1000, "endMs": end * 1000,
+                           "createdAtMs": now - days * DAY} for t, name, start, end, days in SECTIONS]
     backup["eqPresets"] = [{"name": name, "preampDb": preamp, "gainsDb": ",".join(str(g) for g in gains),
                             "createdAtMs": now - days * DAY} for name, preamp, gains, days in EQ_PRESETS]
 

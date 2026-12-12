@@ -19,14 +19,19 @@ screenshots carry no copyrighted content.
 1. **Songs.** `python3 make_music.py OUT` writes 30 songs in 6 albums to
    `OUT/Music/<Artist>/<Album>/`, tagged with title, artist, album, track, year,
    genre and cover (`covers/`), and four with synced lyrics (`lyrics/`). Copy `OUT/Music`
-   to the phone's `Music` folder.
+   to the phone's `Music` folder, then have Android read their tags:
+   `adb shell content call --uri content://media --method scan_volume --arg external_primary`
+   (files pushed with `adb push` are otherwise listed without their tags, and the app
+   skips them).
 2. **Wallpaper.** Export `wallpaper.svg` to PNG and set it as the home screen wallpaper.
 3. **Playlists and play counts.** In the app, make a backup (Settings > Back up),
    copy it here, and run `python3 make_backup.py backup.json showcase.json`. It
-   keeps the backup's settings and adds 5 playlists, 8 favourites, play counts and
-   3 equalizer presets for the songs above. Restore `showcase.json` in the app.
+   keeps the backup's settings and adds 5 playlists, 8 favourites, play counts,
+   4 saved parts of songs and 3 equalizer presets for the songs above. Restore
+   `showcase.json` in the app. The debug build (`.debug`) keeps its own data, so it
+   can hold the showcase without touching your own library.
 4. **Screens.** Take the screenshots at 1080 x 2400, named as in `SHOTS` in
-   `compose.py` (`albums.png`, `player.png`, ...). Use the system's demo mode for a
+   `compose.py` (`albums.png`, `sections.png`, ...). Use the system's demo mode for a
    clean status bar. Vary the settings across them so each shows something new:
    light and dark, the compact bar, the card player, every widget shape.
 5. **Frames.** `python3 compose.py RAW_DIR OUT_DIR` puts each screen under its

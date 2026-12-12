@@ -6,15 +6,15 @@ Play the music on your phone. No internet, no ads, no tracking.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_albums.png" width="24%" alt="Albums">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_player.png" width="24%" alt="Player">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_sections.png" width="24%" alt="Saved parts of a song">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_lyrics.png" width="24%" alt="Lyrics">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_widgets.png" width="24%" alt="Widgets">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_widgets.png" width="24%" alt="Widgets">
 </p>
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_light-album.png" width="24%" alt="Light theme">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_equalizer.png" width="24%" alt="Equalizer">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_playlists.png" width="24%" alt="Playlists">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_whole-library.png" width="24%" alt="Whole library">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_settings.png" width="24%" alt="Playback settings">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_playlists.png" width="24%" alt="Playlists">
 </p>
 
 ## Features
@@ -24,6 +24,7 @@ Play the music on your phone. No internet, no ads, no tracking.
 - 10-band equalizer, remembered for each speaker or headphones
 - Crossfade, no gaps between songs, skip silence and volume levelling (ReplayGain)
 - Speed and pitch
+- A-B repeat, and named parts of songs saved to play again
 - Synced or plain lyrics, from .lrc files or the song's tags
 - Home-screen widgets, lock-screen controls and Android Auto
 - Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3 and DTS

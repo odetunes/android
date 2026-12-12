@@ -11,14 +11,14 @@ W, H = 1080, 1920
 
 # (file, caption lines, glow colour, crop height of the raw screen or None for all of it)
 SHOTS = [
-    ("albums", ["Your music,", "beautifully laid out"], "#7b5cff", None),
-    ("player", ["Every cover colours", "the player"], "#f2895c", None),
+    ("albums", ["No internet. No ads.", "No tracking."], "#7b5cff", None),
+    ("sections", ["Loop any part,", "save it by name"], "#f2895c", None),
     ("lyrics", ["Synced lyrics that", "follow along"], "#d77fc0", None),
     ("light-album", ["Light or dark,", "your way"], "#2a9d8f", None),
     ("equalizer", ["A 10-band equalizer", "for every output"], "#8f86ff", None),
+    ("settings", ["Crossfade, gapless,", "ReplayGain and more"], "#5a8cff", None),
     ("playlists", ["Playlists, favourites", "and your top songs"], "#e0607e", None),
     ("widgets", ["Widgets in every", "shape and size"], "#5a6cff", 1860),
-    ("whole-library", ["No internet. No ads.", "No tracking."], "#ff4f8b", None),
 ]
 
 TOP = 330      # where the screen starts, below the caption

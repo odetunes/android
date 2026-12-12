@@ -11,6 +11,7 @@ Ode Tunes plays the music stored on your phone. It has no internet access at all
 • 10-band equalizer with presets, remembered for each speaker or headphones
 • Crossfade, no gaps between songs on albums that play straight through, skip silence and volume levelling (ReplayGain)
 • Speed and pitch, changed separately or together like a record
+• Repeat part of a song (A-B), and save parts by name to play again
 • Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3 and DTS
 • Sleep timer, shuffle and repeat, and a queue you can reorder
 • Pauses when headphones are unplugged and never resumes on the speaker by surprise

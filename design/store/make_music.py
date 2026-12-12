@@ -140,11 +140,11 @@ def main(out):
             words = open(os.path.join(HERE, "lyrics", lyric + ".lrc")).read() if lyric else None
             tags = {"TIT2": title, "TPE1": a["artist"], "TPE2": a["artist"], "TALB": a["album"],
                     "TRCK": f"{i + 1}/{len(a['songs'])}", "TYER": str(a["year"]), "TCON": a["genre"]}
-            out = os.path.join(folder, f"{i + 1:02d} {title}.mp3")
-            with open(out, "wb") as f:
+            song = os.path.join(folder, f"{i + 1:02d} {title}.mp3")
+            with open(song, "wb") as f:
                 f.write(id3(tags, cover, words))
                 f.write(open(raw, "rb").read())
-            print(out, flush=True)
+            print(song, flush=True)
     for f in os.listdir(tmp):
         os.remove(os.path.join(tmp, f))
     os.rmdir(tmp)
