@@ -250,6 +250,7 @@ class PlayerWidget : GlanceAppWidget() {
         )
         val ink = if (art != null) Ink.onCover(accent) else Ink.onTheme()
         val time = song?.time?.takeIf { look.livePlayback }?.let { ShownTime(it, now) }
+        val narrow = if (layout == Layout.NARROW && !circle) NarrowFit(context, size.width, time, outline) else null
         Box(contentAlignment = Alignment.Center, modifier = GlanceModifier.fillMaxSize()) {
             Box(
                 modifier = GlanceModifier
@@ -272,6 +273,8 @@ class PlayerWidget : GlanceAppWidget() {
                     note = when {
                         circle -> NotePlace(Alignment.Center, diameter * 0.6f, 0.dp)
                         layout.tall -> NotePlace(Alignment.TopEnd, 130.dp, 0.dp)
+                        // Behind the buttons, as in the circle: the text is above them or gone.
+                        narrow != null && !narrow.beside -> NotePlace(Alignment.Center, min(96.dp, outline.height), 0.dp)
                         // In the row, between the title and the buttons.
                         else -> NotePlace(Alignment.CenterEnd, 96.dp, 120.dp)
                     },
@@ -280,9 +283,10 @@ class PlayerWidget : GlanceAppWidget() {
                 if (circle) time?.fraction?.let { ProgressRing(context, R.layout.widget_ring_edge, it, ink.edgeRingColor) }
                 when {
                     circle -> CircleLayout(context, song, ink, outline)
-                    layout == Layout.SQUARE -> SquareLayout(context, song, time, ink, outline)
+                    layout == Layout.SQUARE -> StackLayout(context, song, time, ink, outline, withModes = true, play = LARGE_PLAY, playIcon = LARGE_PLAY_ICON)
                     layout == Layout.LARGE -> LargeLayout(context, song, time, ink, outline)
-                    else -> RowLayout(context, song, time, ink, outline, withModes = layout == Layout.ROW)
+                    narrow != null -> NarrowLayout(context, song, time, ink, outline, narrow)
+                    else -> RowLayout(context, song, time, ink, outline, withModes = true)
                 }
             }
         }
@@ -347,54 +351,94 @@ class PlayerWidget : GlanceAppWidget() {
 
     /**
      * One row; [withModes]: shuffle and repeat around the main buttons. With
-     * live playback on, the time takes the artist's line.
+     * live playback on, the time takes the artist's line. [withText] false:
+     * the buttons alone, in the middle (see [NarrowLayout]).
      */
     @Composable
-    private fun RowLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline, withModes: Boolean) {
-        // The text, in the middle of the height; it moves in from a rounded
-        // outline. (The buttons' icons sit well inside their touch areas, so
-        // the outline never reaches them.)
-        val textHeight = lineHeight(context, TITLE_SIZE) + lineHeight(context, if (time != null) TIME_SIZE else ARTIST_SIZE)
-        val textTop = (outline.height - textHeight) / 2
+    private fun RowLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline, withModes: Boolean, withText: Boolean = true) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = GlanceModifier.fillMaxSize().padding(start = 18.dp + outline.cutInto(textTop, textTop + textHeight), end = 8.dp),
+            horizontalAlignment = if (withText) Alignment.Start else Alignment.CenterHorizontally,
+            modifier = GlanceModifier.fillMaxSize().padding(start = if (withText) rowTextStart(context, time, outline) else ROW_END, end = ROW_END),
         ) {
-            Column(GlanceModifier.defaultWeight()) {
-                Title(context, song, ink)
-                if (time != null) TimeText(context, time, ink) else Artist(context, song, ink)
+            if (withText) {
+                Column(GlanceModifier.defaultWeight()) {
+                    SongText(context, song, time, ink)
+                }
             }
             if (withModes) ShuffleButton(context, song, ink)
             SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink, enabled = song != null)
-            PlayButton(context, song, ink, size = 46.dp, iconSize = 24.dp, progress = time?.fraction)
+            PlayButton(context, song, ink, size = ROW_PLAY, iconSize = ROW_PLAY_ICON, progress = time?.fraction)
             SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink, enabled = song != null)
             if (withModes) RepeatButton(context, song, ink)
         }
     }
 
-    /** Shuffle and repeat in the top corners; the title above the main buttons. */
+    /**
+     * Where the row's text starts: in the middle of the height, it moves in
+     * from a rounded outline. (The buttons' icons sit well inside their touch
+     * areas, so the outline never reaches them.)
+     */
+    private fun rowTextStart(context: Context, time: ShownTime?, outline: Outline): Dp {
+        val textHeight = textHeight(context, time)
+        val textTop = (outline.height - textHeight) / 2
+        return ROW_START + outline.cutInto(textTop, textTop + textHeight)
+    }
+
+    /**
+     * Where the one-cell layout without room for shuffle and repeat (2 x 1,
+     * 3 x 1) puts its text: [beside] the buttons when it has the room the
+     * 4 x 1 row gives it; else above them, as in the square, [stackedLines]
+     * of it as the height holds; else (0) none, the buttons alone (a title
+     * cut to a letter or two says nothing). The buttons always stay.
+     */
+    private inner class NarrowFit(context: Context, width: Dp, time: ShownTime?, outline: Outline) {
+        val beside = width - rowTextStart(context, time, outline) - ROW_END - ROW_KEYS >= ROW_MIN_TEXT
+        val stackedLines = if (beside) 0 else (2 downTo 1).firstOrNull { lines ->
+            STACK_TOP + textHeight(context, time, lines) + STACK_TEXT_GAP + ROW_PLAY + STACK_BOTTOM <= outline.height
+        } ?: 0
+    }
+
+    /** The one-cell layout without room for shuffle and repeat, as [fit] places it. */
     @Composable
-    private fun SquareLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline) {
-        val bottomPadding = 12.dp
-        val textGap = 8.dp
-        val textBottom = outline.height - bottomPadding - LARGE_PLAY - textGap
-        val cut = outline.cutInto(textBottom - textHeight(context, time), textBottom)
-        Column(GlanceModifier.fillMaxSize().padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = bottomPadding)) {
-            Row(GlanceModifier.fillMaxWidth()) {
-                ShuffleButton(context, song, ink)
-                Spacer(GlanceModifier.defaultWeight())
-                RepeatButton(context, song, ink)
+    private fun NarrowLayout(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline, fit: NarrowFit) {
+        when {
+            fit.beside -> RowLayout(context, song, time, ink, outline, withModes = false)
+            fit.stackedLines > 0 -> StackLayout(context, song, time, ink, outline, withModes = false, play = ROW_PLAY, playIcon = ROW_PLAY_ICON, lines = fit.stackedLines)
+            else -> RowLayout(context, song, time, ink, outline, withModes = false, withText = false)
+        }
+    }
+
+    /**
+     * The text above previous, play and next; [withModes]: shuffle and repeat
+     * in the top corners (the square). [lines]: the title, and the artist or
+     * time under it (2) or not (1).
+     */
+    @Composable
+    private fun StackLayout(
+        context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, outline: Outline,
+        withModes: Boolean, play: Dp, playIcon: Dp, lines: Int = 2,
+    ) {
+        val textBottom = outline.height - STACK_BOTTOM - play - STACK_TEXT_GAP
+        val cut = outline.cutInto(textBottom - textHeight(context, time, lines), textBottom)
+        Column(GlanceModifier.fillMaxSize().padding(start = 10.dp, top = STACK_TOP, end = 10.dp, bottom = STACK_BOTTOM)) {
+            if (withModes) {
+                Row(GlanceModifier.fillMaxWidth()) {
+                    ShuffleButton(context, song, ink)
+                    Spacer(GlanceModifier.defaultWeight())
+                    RepeatButton(context, song, ink)
+                }
             }
             Column(
                 verticalAlignment = Alignment.Bottom,
-                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(start = 6.dp + cut, end = 6.dp + cut, bottom = textGap),
+                modifier = GlanceModifier.defaultWeight().fillMaxWidth().padding(start = 6.dp + cut, end = 6.dp + cut, bottom = STACK_TEXT_GAP),
             ) {
-                SongText(context, song, time, ink)
+                SongText(context, song, time, ink, lines)
             }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
                 SkipButton(context, R.drawable.ic_skip_previous, R.string.action_previous, WidgetProtocol.PREVIOUS, ink, enabled = song != null)
                 Spacer(GlanceModifier.defaultWeight())
-                PlayButton(context, song, ink, size = LARGE_PLAY, iconSize = LARGE_PLAY_ICON, progress = time?.fraction)
+                PlayButton(context, song, ink, size = play, iconSize = playIcon, progress = time?.fraction)
                 Spacer(GlanceModifier.defaultWeight())
                 SkipButton(context, R.drawable.ic_skip_next, R.string.action_next, WidgetProtocol.NEXT, ink, enabled = song != null)
             }
@@ -498,16 +542,20 @@ class PlayerWidget : GlanceAppWidget() {
         val fits get() = diameter - titleInset * 2 >= CIRCLE_MIN_TITLE_WIDTH
     }
 
-    /** The title, and under it the artist; with live playback on, the time instead (as in the row). */
+    /**
+     * The title, and under it the artist; with live playback on, the time
+     * instead. [lines] 1: the title alone.
+     */
     @Composable
-    private fun SongText(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink) {
+    private fun SongText(context: Context, song: WidgetSong?, time: ShownTime?, ink: Ink, lines: Int = 2) {
         Title(context, song, ink)
+        if (lines < 2) return
         if (time != null) TimeText(context, time, ink) else Artist(context, song, ink)
     }
 
     /** How tall [SongText] is. */
-    private fun textHeight(context: Context, time: ShownTime?) =
-        lineHeight(context, TITLE_SIZE) + lineHeight(context, if (time != null) TIME_SIZE else ARTIST_SIZE)
+    private fun textHeight(context: Context, time: ShownTime?, lines: Int = 2) =
+        lineHeight(context, TITLE_SIZE) + if (lines < 2) 0.dp else lineHeight(context, if (time != null) TIME_SIZE else ARTIST_SIZE)
 
     /** The song's title; with nothing loaded, says so. */
     @Composable
@@ -620,7 +668,7 @@ class PlayerWidget : GlanceAppWidget() {
     private fun SkipButton(context: Context, @DrawableRes icon: Int, label: Int, command: SessionCommand, ink: Ink, enabled: Boolean) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = GlanceModifier.size(40.dp).run { if (enabled) clickable(playerCommand(command)) else this },
+            modifier = GlanceModifier.size(SKIP_BUTTON).run { if (enabled) clickable(playerCommand(command)) else this },
         ) {
             Image(
                 provider = ImageProvider(icon),
@@ -922,6 +970,28 @@ private const val DISABLED_ALPHA = 0.38f
 /** Shuffle's and repeat's touch area, and their icons. */
 private val MODE_BUTTON = 40.dp
 private val MODE_ICON = 20.dp
+
+/** Previous's and next's touch area. */
+private val SKIP_BUTTON = 40.dp
+
+/** The play button in the one-cell layouts, and its icon. */
+private val ROW_PLAY = 46.dp
+private val ROW_PLAY_ICON = 24.dp
+
+/** In the row: before its text (and the outline's cut), and after the last button. */
+private val ROW_START = 18.dp
+private val ROW_END = 8.dp
+
+/** Previous, play and next side by side. */
+private val ROW_KEYS = SKIP_BUTTON * 2 + ROW_PLAY
+
+/** The room the 4 x 1 row leaves its text at its narrowest: the least that's worth showing beside the buttons. */
+private val ROW_MIN_TEXT = ROW_MIN_WIDTH - ROW_START - ROW_END - ROW_KEYS - MODE_BUTTON * 2
+
+/** The stacked layouts' (the square's) padding above and below, and from the text to the buttons. */
+private val STACK_TOP = 10.dp
+private val STACK_BOTTOM = 12.dp
+private val STACK_TEXT_GAP = 8.dp
 
 /**
  * In the circle, from the play button: to the title above it, to the shuffle
