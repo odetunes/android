@@ -19,6 +19,7 @@ import androidx.media3.common.util.StuckPlayerException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
@@ -37,6 +38,7 @@ import com.example.audioplay.MainActivity
 import com.example.audioplay.R
 import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.Crossfade
+import com.example.audioplay.data.extractorsFactory
 import com.example.audioplay.data.VolumeLevelling
 import com.example.audioplay.playback.eq.EqSettings
 import com.example.audioplay.data.LockScreenButtons
@@ -392,6 +394,7 @@ class PlaybackService : MediaLibraryService() {
         }
 
         val exo: ExoPlayer = ExoPlayer.Builder(this@PlaybackService, renderers)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(this@PlaybackService, extractorsFactory()))
             .setAudioAttributes(MUSIC, /* handleAudioFocus = */ false)
             .setWakeMode(C.WAKE_MODE_LOCAL) // keep the CPU awake while playing, screen off
             .build()

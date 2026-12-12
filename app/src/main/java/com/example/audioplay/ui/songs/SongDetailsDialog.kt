@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.UiText
+import com.example.audioplay.data.sampleRateHz
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.bitrateLabel
 import com.example.audioplay.ui.common.formatDuration
@@ -158,7 +159,9 @@ private suspend fun readFacts(context: Context, song: Song, library: LibraryView
         location = file?.location,
         sizeBytes = file?.sizeBytes?.takeIf { it > 0 },
         format = file?.path?.let(::formatLabel),
-        bitrate = bitrate?.takeIf { it > 0 },
-        sampleRateHz = sampleRate?.takeIf { it > 0 },
+        // Where Android can't tell: the library's (MediaStore's, or the app's
+        // own reading of the file), and Media3's reading of it.
+        bitrate = bitrate?.takeIf { it > 0 } ?: song.bitrate,
+        sampleRateHz = sampleRate?.takeIf { it > 0 } ?: sampleRateHz(context, song.uri),
     )
 }

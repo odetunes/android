@@ -2,6 +2,7 @@ package com.example.audioplay.data.db
 
 import com.example.audioplay.data.LengthLimit
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -618,4 +619,17 @@ internal fun firstChange(saved: List<String>, keys: List<String>): Int? {
     val common = minOf(saved.size, keys.size)
     for (i in 0 until common) if (saved[i] != keys[i]) return i
     return if (saved.size == keys.size) null else common
+}
+
+@Dao
+abstract class FileDetailsDao {
+
+    @Query("SELECT * FROM file_details")
+    abstract suspend fun all(): List<FileDetailsEntity>
+
+    @Upsert
+    abstract suspend fun upsert(row: FileDetailsEntity)
+
+    @Delete
+    abstract suspend fun delete(rows: List<FileDetailsEntity>)
 }

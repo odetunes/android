@@ -268,3 +268,19 @@ data class LibraryOptionsEntity(
     /** Songs longer than this are left out; 0 = off. */
     @ColumnInfo(defaultValue = "0") val maxDurationMs: Long = 0,
 )
+
+/**
+ * What we read ourselves from a file MediaStore gives no length (Matroska,
+ * raw AC-3), so each is read once. Kept by file name and size, not path: a
+ * moved file keeps its length, and with it its match to its song (see
+ * LibraryMatcher). Not backed up: read again when needed. Added in version 15.
+ */
+@Entity(tableName = "file_details", primaryKeys = ["fileName", "sizeBytes"])
+data class FileDetailsEntity(
+    val fileName: String,
+    val sizeBytes: Long,
+    /** 0 = the file couldn't be read; it isn't tried again until it changes. */
+    val durationMs: Long,
+    /** Bits per second, averaged over the file; null with no length. */
+    val bitrate: Int?,
+)

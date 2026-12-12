@@ -42,6 +42,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     private val resolver = context.applicationContext.contentResolver
     private val dao = db.songs()
     private val hidden = db.hidden()
+    private val details = FileDetails(context, db)
 
     /**
      * The songs on the device, kept current. While collected, it also rescans
@@ -139,13 +140,20 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     private suspend fun sync(): Int? = withContext(Dispatchers.Default) {
         val newKey = { UUID.randomUUID().toString() }
         val first = scanOrNull() ?: return@withContext null
+        var scanned = first
         // Usually nothing is gone and this is the only match and write.
-        val changed = dao.applyScan(first, System.currentTimeMillis(), allowRemovals = false, newKey)
+        var changed = dao.applyScan(details.fill(first), System.currentTimeMillis(), allowRemovals = false, newKey)
             ?: run {
                 delay(CONFIRM_MS)
-                val confirmed = LibraryMatcher.confirmed(first, scanOrNull() ?: return@withContext null)
-                dao.applyScan(confirmed, System.currentTimeMillis(), allowRemovals = true, newKey)
-            }
+                scanned = LibraryMatcher.confirmed(first, scanOrNull() ?: return@withContext null)
+                dao.applyScan(details.fill(scanned), System.currentTimeMillis(), allowRemovals = true, newKey)
+            } ?: return@withContext null
+        // Files MediaStore gives no length, read by us the first time they are
+        // seen; their songs show already, and get their length when it's read.
+        // No removals here: a newer sync may have run in the meantime.
+        if (details.readNew(scanned)) {
+            changed += dao.applyScan(details.fill(scanned), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
+        }
         Log.d(TAG, "Scanned ${first.size} files, $changed rows changed")
         changed
     }
