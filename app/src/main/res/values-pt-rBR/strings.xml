@@ -749,4 +749,9 @@
     <string name="sections_delete_title">Excluir trecho?</string>
     <string name="sections_delete_text">“%1$s” será excluído. Não é possível desfazer.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Salvar como arquivo</string>
+    <string name="sections_saving">Salvando “%1$s”</string>
+    <string name="sections_saved">“%1$s” salvo</string>
+    <string name="sections_save_unsupported">O formato desta música não pode ser salvo como arquivo</string>
+    <string name="sections_save_failed">Não foi possível salvar o arquivo</string>
 </resources>

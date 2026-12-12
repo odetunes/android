@@ -73,6 +73,10 @@ abstract class SongDao {
     @Query("SELECT path, sizeBytes FROM songs WHERE key = :key")
     abstract suspend fun file(key: String): SongFileColumns?
 
+    /** The song's file in MediaStore, to read it; null if it's gone. */
+    @Query("SELECT mediaStoreId FROM songs WHERE key = :key AND removedAtMs IS NULL")
+    abstract suspend fun mediaStoreId(key: String): Long?
+
 
     /** The library: songs on the device, minus hidden ones. */
     @Query(

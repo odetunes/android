@@ -587,4 +587,9 @@
     <string name="sections_delete_title">Xóa đoạn?</string>
     <string name="sections_delete_text">“%1$s” sẽ bị xóa. Không thể hoàn tác thao tác này.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Lưu thành tệp</string>
+    <string name="sections_saving">Đang lưu “%1$s”</string>
+    <string name="sections_saved">Đã lưu “%1$s”</string>
+    <string name="sections_save_unsupported">Không thể lưu định dạng của bài hát này thành tệp</string>
+    <string name="sections_save_failed">Không thể lưu tệp</string>
 </resources>

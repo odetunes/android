@@ -710,4 +710,9 @@
     <string name="sections_delete_title">区間を削除しますか？</string>
     <string name="sections_delete_text">「%1$s」を削除します。この操作は元に戻せません。</string>
     <string name="sections_range">%1$s〜%2$s</string>
+    <string name="sections_save_file">ファイルとして保存</string>
+    <string name="sections_saving">「%1$s」を保存中</string>
+    <string name="sections_saved">「%1$s」を保存しました</string>
+    <string name="sections_save_unsupported">この曲の形式はファイルとして保存できません</string>
+    <string name="sections_save_failed">ファイルを保存できませんでした</string>
 </resources>

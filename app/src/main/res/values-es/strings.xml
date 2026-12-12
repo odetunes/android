@@ -747,4 +747,9 @@
     <string name="sections_delete_title">¿Eliminar sección?</string>
     <string name="sections_delete_text">Se eliminará «%1$s». Esta acción no se puede deshacer.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Guardar como archivo</string>
+    <string name="sections_saving">Guardando «%1$s»</string>
+    <string name="sections_saved">«%1$s» guardada</string>
+    <string name="sections_save_unsupported">El formato de esta canción no se puede guardar como archivo</string>
+    <string name="sections_save_failed">No se pudo guardar el archivo</string>
 </resources>

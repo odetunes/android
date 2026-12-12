@@ -711,4 +711,9 @@
     <string name="sections_delete_title">Hapus bagian?</string>
     <string name="sections_delete_text">“%1$s” akan dihapus. Tindakan ini tidak dapat diurungkan.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Simpan sebagai file</string>
+    <string name="sections_saving">Menyimpan “%1$s”</string>
+    <string name="sections_saved">“%1$s” disimpan</string>
+    <string name="sections_save_unsupported">Format lagu ini tidak dapat disimpan sebagai file</string>
+    <string name="sections_save_failed">Tidak dapat menyimpan file</string>
 </resources>

@@ -667,4 +667,9 @@
     <string name="sections_delete_title">Supprimer la section ?</string>
     <string name="sections_delete_text">« %1$s » sera supprimée. Cette action est irréversible.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Enregistrer comme fichier</string>
+    <string name="sections_saving">Enregistrement de « %1$s »</string>
+    <string name="sections_saved">« %1$s » enregistrée</string>
+    <string name="sections_save_unsupported">Le format de ce titre ne peut pas être enregistré comme fichier</string>
+    <string name="sections_save_failed">Impossible d\'enregistrer le fichier</string>
 </resources>

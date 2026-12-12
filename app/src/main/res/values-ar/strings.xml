@@ -803,4 +803,9 @@
     <string name="sections_delete_title">حذف المقطع؟</string>
     <string name="sections_delete_text">سيتم حذف «%1$s». لا يمكن التراجع عن ذلك.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">حفظ كملف</string>
+    <string name="sections_saving">جارٍ حفظ «%1$s»</string>
+    <string name="sections_saved">تم حفظ «%1$s»</string>
+    <string name="sections_save_unsupported">لا يمكن حفظ تنسيق هذه الأغنية كملف</string>
+    <string name="sections_save_failed">تعذّر حفظ الملف</string>
 </resources>

@@ -742,4 +742,9 @@
     <string name="sections_delete_title">Abschnitt löschen?</string>
     <string name="sections_delete_text">„%1$s“ wird gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Als Datei speichern</string>
+    <string name="sections_saving">„%1$s“ wird gespeichert</string>
+    <string name="sections_saved">„%1$s“ gespeichert</string>
+    <string name="sections_save_unsupported">Das Format dieses Titels kann nicht als Datei gespeichert werden</string>
+    <string name="sections_save_failed">Die Datei konnte nicht gespeichert werden</string>
 </resources>

@@ -767,4 +767,9 @@
     <string name="sections_delete_title">Удалить фрагмент?</string>
     <string name="sections_delete_text">«%1$s» будет удалён. Это действие нельзя отменить.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Сохранить как файл</string>
+    <string name="sections_saving">Сохранение «%1$s»</string>
+    <string name="sections_saved">«%1$s» сохранён</string>
+    <string name="sections_save_unsupported">Формат этого трека нельзя сохранить как файл</string>
+    <string name="sections_save_failed">Не удалось сохранить файл</string>
 </resources>

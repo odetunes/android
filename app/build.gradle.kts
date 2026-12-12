@@ -174,6 +174,8 @@ dependencies {
     implementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.ui.compose)
     implementation(libs.androidx.media3.inspector)
+    // Writes a saved part of a song to a new file (Sections > Save as file).
+    implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.navigation3.runtime)

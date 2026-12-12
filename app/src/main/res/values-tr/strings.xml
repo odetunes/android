@@ -742,4 +742,9 @@
     <string name="sections_delete_title">Bölüm silinsin mi?</string>
     <string name="sections_delete_text">“%1$s” silinecek. Bu işlem geri alınamaz.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Dosya olarak kaydet</string>
+    <string name="sections_saving">“%1$s” kaydediliyor</string>
+    <string name="sections_saved">“%1$s” kaydedildi</string>
+    <string name="sections_save_unsupported">Bu şarkının biçimi dosya olarak kaydedilemez</string>
+    <string name="sections_save_failed">Dosya kaydedilemedi</string>
 </resources>

@@ -756,4 +756,9 @@
     <string name="sections_delete_title">Delete section?</string>
     <string name="sections_delete_text">“%1$s” will be deleted. This can\'t be undone.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Save as file</string>
+    <string name="sections_saving">Saving “%1$s”</string>
+    <string name="sections_saved">Saved “%1$s”</string>
+    <string name="sections_save_unsupported">This song\'s format can\'t be saved as a file</string>
+    <string name="sections_save_failed">Couldn\'t save the file</string>
 </resources>

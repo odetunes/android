@@ -714,4 +714,9 @@
     <string name="sections_delete_title">刪除片段？</string>
     <string name="sections_delete_text">將刪除「%1$s」。此動作無法復原。</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">另存為檔案</string>
+    <string name="sections_saving">正在儲存「%1$s」</string>
+    <string name="sections_saved">已儲存「%1$s」</string>
+    <string name="sections_save_unsupported">此歌曲的格式無法儲存為檔案</string>
+    <string name="sections_save_failed">無法儲存檔案</string>
 </resources>
