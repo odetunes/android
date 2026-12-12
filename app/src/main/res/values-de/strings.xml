@@ -199,6 +199,8 @@
 <string name="about_version">Version %1$s</string>
 <string name="about_licenses">Open-Source-Lizenzen</string>
 <string name="about_licenses_summary">Die Bibliotheken, mit denen diese App gebaut ist</string>
+<string name="about_acknowledgements">Danksagungen</string>
+<string name="about_acknowledgements_text">Entwickelt mit Hilfe von Claude, dem KI-Assistenten von Anthropic, als Programmierpartner. Jede Funktion wurde vom Entwickler entworfen, geprüft und auf echten Geräten getestet.</string>
 <string name="licenses_source">Quellcode</string>
 <string name="licenses_website">Website</string>
 <string name="licenses_sponsor">Unterstützen</string>

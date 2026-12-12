@@ -201,6 +201,8 @@
     <string name="about_version">Версия %1$s</string>
     <string name="about_licenses">Лицензии открытого ПО</string>
     <string name="about_licenses_summary">Библиотеки, на которых построено приложение</string>
+<string name="about_acknowledgements">Благодарности</string>
+<string name="about_acknowledgements_text">Создано с помощью Claude, ИИ-ассистента от Anthropic, как партнёра по программированию. Каждую функцию разработчик спроектировал, проверил и протестировал на реальных устройствах.</string>
     <string name="licenses_source">Исходный код</string>
     <string name="licenses_website">Сайт</string>
     <string name="licenses_sponsor">Поддержать</string>

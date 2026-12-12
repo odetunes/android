@@ -14,6 +14,9 @@ object ProjectLinks {
     // The developer
     val DEVELOPER_GITHUB: String? = "https://github.com/jkrishna31"
 
+    /** Acknowledged in About: the AI assistant the app was built with. */
+    const val CLAUDE = "https://claude.com"
+
     // Donations
     val BUY_ME_A_COFFEE: String? = "https://buymeacoffee.com/jkrishna31"
     val KO_FI: String? = null

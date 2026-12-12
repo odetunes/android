@@ -180,6 +180,8 @@
     <string name="about_version">Versi %1$s</string>
     <string name="about_licenses">Lisensi open source</string>
     <string name="about_licenses_summary">Library yang digunakan untuk membuat aplikasi ini</string>
+<string name="about_acknowledgements">Ucapan terima kasih</string>
+<string name="about_acknowledgements_text">Dibuat dengan bantuan Claude, asisten AI dari Anthropic, sebagai rekan pemrograman. Setiap fitur dirancang, ditinjau, dan diuji di perangkat sungguhan oleh pengembang.</string>
     <string name="licenses_source">Kode sumber</string>
     <string name="licenses_website">Situs web</string>
     <string name="licenses_sponsor">Dukung</string>

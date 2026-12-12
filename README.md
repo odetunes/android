@@ -50,6 +50,10 @@ cd android
 
 The first build compiles FFmpeg's audio decoders from source, which takes several minutes. See [decoder-ffmpeg/README.md](decoder-ffmpeg/README.md). Release builds come out unsigned unless you add a `keystore.properties` file (see `app/build.gradle.kts`).
 
+## Acknowledgements
+
+Ode Tunes was built with the help of [Claude](https://claude.com), Anthropic's AI assistant, as a coding partner. Every feature was designed, reviewed and tested on real devices by the developer.
+
 ## License
 
 [GPL-3.0](LICENSE). FFmpeg is LGPL-2.1-or-later. The app's Open source licenses screen lists every library it uses.
