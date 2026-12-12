@@ -3,7 +3,6 @@ package com.example.audioplay.ui.settings
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.SmallSwitch
 
 /**
@@ -28,7 +28,7 @@ internal fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
 ) {
-    ListItem(
+    CenteredListItem(
         modifier = Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
         // Greys the title, summary and icon too, as a disabled clickable row does.
         enabled = enabled,

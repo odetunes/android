@@ -18,11 +18,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,8 +51,11 @@ import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.UiText
 import com.example.audioplay.ui.common.AppDialog
+import com.example.audioplay.ui.common.BarScaffold
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LocalHidingLock
+import com.example.audioplay.ui.common.LocalPageCover
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SheetTitle
@@ -106,9 +107,9 @@ fun IncludeExcludeScreen(
     val lock = LocalHidingLock.current
     val title = stringResource(R.string.settings_include_exclude_title)
     if (!lock.isOpen) {
-        Scaffold(topBar = { DetailTopBar(title, null, onBack) }) { padding ->
+        BarScaffold(topBar = { DetailTopBar(title, null, onBack, look = it) }) {
             Column(
-                Modifier.padding(padding).fillMaxSize().padding(24.dp),
+                Modifier.fillMaxSize().padding(top = LocalPageCover.current.top).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             ) {
@@ -138,8 +139,8 @@ fun IncludeExcludeScreen(
     val excludeTitle = stringResource(R.string.include_exclude_title)
     val excludeCaption = stringResource(R.string.include_exclude_caption)
 
-    Scaffold(topBar = { DetailTopBar(title, null, onBack) }) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = pageCoverPadding()) {
+    BarScaffold(topBar = { DetailTopBar(title, null, onBack, look = it) }) {
+        LazyColumn(contentPadding = pageCoverPadding()) {
             section(
                 key = "only",
                 title = onlyTitle,
@@ -172,7 +173,7 @@ fun IncludeExcludeScreen(
             item(key = "divider-2") { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
 
             item(key = "duration") {
-                ListItem(
+                CenteredListItem(
                     onClick = { durationOpen = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_timer), contentDescription = null) },
                     supportingContent = { Text(lengthLimitLabel(lengthLimit).resolve()) },
@@ -259,7 +260,7 @@ private fun LazyListScope.section(key: String, title: String, caption: String) {
 private fun LazyListScope.rules(rules: List<FolderRule>, onRemove: (String) -> Unit) {
     items(rules, key = { "rule:${it.folder}" }) { rule ->
         val name = FolderTree.nameOf(rule.folder)
-        ListItem(
+        CenteredListItem(
             leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
             supportingContent = { OneLine(rule.folder) },
             trailingContent = {
@@ -274,7 +275,7 @@ private fun LazyListScope.rules(rules: List<FolderRule>, onRemove: (String) -> U
 
 @Composable
 private fun EmptyRow(text: String) {
-    ListItem(
+    CenteredListItem(
         colors = ListItemDefaults.colors(
             containerColor = Color.Transparent,
             headlineColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -284,7 +285,7 @@ private fun EmptyRow(text: String) {
 
 @Composable
 private fun AddFolderRow(onClick: () -> Unit) {
-    ListItem(
+    CenteredListItem(
         onClick = onClick,
         leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -329,7 +330,7 @@ private fun FolderPickerSheet(title: String, tree: FolderTree?, onPick: (String)
                 else -> LazyColumn(Modifier.weight(1f, fill = false)) {
                     if (children.isEmpty()) item { EmptyRow(stringResource(R.string.include_no_subfolders)) }
                     items(children, key = { it.path }) { node ->
-                        ListItem(
+                        CenteredListItem(
                             onClick = { current = node.path },
                             leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                             supportingContent = { Text(LocalResources.current.songCount(node.songCount)) },

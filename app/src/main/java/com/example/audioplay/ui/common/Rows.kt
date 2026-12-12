@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -358,9 +359,17 @@ fun DetailTopBar(
     subtitle: String?,
     onBack: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    /** As [BarScaffold] hands it: see-through, with no fill even when the page scrolls under it. */
+    look: TopBarLook = TopBarLook.Solid,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
+        modifier = look.modifier,
+        colors = if (look.seeThrough) {
+            TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent)
+        } else {
+            TopAppBarDefaults.topAppBarColors()
+        },
         actions = actions,
         scrollBehavior = scrollBehavior,
         navigationIcon = {
@@ -391,6 +400,16 @@ fun CenteredMessage(text: String, modifier: Modifier = Modifier) {
             Text(text, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/**
+ * A row's trailing ›: tapping the row opens another screen of the app (not
+ * a dialog, an action, or a page in the browser). Silent for screen readers:
+ * the row already reads as a button.
+ */
+@Composable
+fun OpensPageIcon() {
+    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null)
 }
 
 /** Text on one line, cut with "…" when it doesn't fit (a name, a path, a count in a bar). */

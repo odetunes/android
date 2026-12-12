@@ -190,6 +190,8 @@
     <string name="licenses_website">Site web</string>
     <string name="licenses_sponsor">Soutenir</string>
     <string name="licenses_view_license">Voir la licence</string>
+    <string name="licenses_show_links">Afficher les liens</string>
+    <string name="licenses_hide_links">Masquer les liens</string>
     <string name="about_developer">À propos du développeur</string>
     <string name="about_link_coming_soon">Lien bientôt disponible</string>
 
@@ -198,7 +200,6 @@
     <!-- %1$s: the app's name -->
     <string name="support_intro">%1$s est gratuit, sans publicité ni suivi. Si vous l\'appréciez, vous pouvez nous aider à le faire vivre.</string>
     <string name="support_donate">Faire un don</string>
-    <string name="support_one_time_by_card">Ponctuel, par carte</string>
     <string name="support_one_time_or_monthly">Ponctuel ou mensuel</string>
     <string name="support_any_amount">Montant libre</string>
     <string name="support_monthly">Mensuel</string>
@@ -637,4 +638,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Supprimer ce titre ?</string>
     <string name="song_delete_text">« %1$s » sera supprimé de votre appareil. Cette action est irréversible.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Répétition A-B</string>
+    <string name="loop_state_off">Désactivée. Touchez pour marquer le début</string>
+    <string name="loop_state_start">Début marqué à %1$s. Touchez pour marquer la fin</string>
+    <string name="loop_state_on">Répète de %1$s à %2$s. Touchez pour arrêter</string>
+    <string name="sections_title">Sections</string>
+    <string name="sections_empty">Aucune section enregistrée. Marquez un passage avec A-B dans le lecteur, ou ajoutez-en une ici.</string>
+    <string name="sections_current_loop">Boucle en cours</string>
+    <string name="sections_stop">Arrêter la répétition</string>
+    <string name="sections_repeating">En répétition · %1$s</string>
+    <string name="sections_new">Nouvelle section</string>
+    <string name="sections_edit">Modifier la section</string>
+    <string name="sections_default_name">Section %1$d</string>
+    <string name="sections_start">Début</string>
+    <string name="sections_end">Fin</string>
+    <string name="sections_now">Maintenant</string>
+    <string name="sections_earlier">%1$s 0,1 seconde plus tôt</string>
+    <string name="sections_later">%1$s 0,1 seconde plus tard</string>
+    <string name="sections_too_short">Une section doit durer au moins une demi-seconde</string>
+    <string name="sections_delete_title">Supprimer la section ?</string>
+    <string name="sections_delete_text">« %1$s » sera supprimée. Cette action est irréversible.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

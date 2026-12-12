@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -42,7 +40,9 @@ import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.playback.QueueSnapshot
 import com.example.audioplay.playback.rememberQueue
 import com.example.audioplay.ui.common.Artwork
+import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.BelowTopCover
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.OneLine
@@ -66,14 +66,17 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 @Composable
 fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit, onRemoved: (undo: suspend () -> Unit) -> Unit) {
     val queue = activeQueue(connection)
-    Scaffold(
-        topBar = {
-            DetailTopBar(stringResource(R.string.tab_queue), queue?.let { queueSummary(it) }, onBack) {
+    BarScaffold(
+        topBar = { look ->
+            DetailTopBar(stringResource(R.string.tab_queue), queue?.let { queueSummary(it) }, onBack, look = look) {
                 // The song playing plays on; the list continues after it.
                 if (queue != null && connection != null) TextButton(onClick = connection::clearQueue) { Text(stringResource(R.string.action_clear)) }
             }
         },
-    ) { padding -> QueueList(connection, queue, onRemoved, Modifier.padding(padding)) }
+    ) {
+        // Fixed at the top (the shuffle note), so below a see-through bar, as on the Queue page.
+        BelowTopCover { QueueList(connection, queue, onRemoved) }
+    }
 }
 
 /**
@@ -255,7 +258,7 @@ private fun QueueRow(
             }
         },
     ) {
-        ListItem(
+        CenteredListItem(
             onClick = onClick,
             modifier = Modifier.semantics { customActions = actions },
             colors = if (isCurrent) {

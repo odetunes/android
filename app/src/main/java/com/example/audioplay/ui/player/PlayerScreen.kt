@@ -64,7 +64,10 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -81,7 +84,10 @@ import androidx.compose.ui.semantics.onClick as onClickAction
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.C
@@ -97,6 +103,7 @@ import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import androidx.media3.ui.compose.state.rememberShuffleButtonState
 import androidx.window.core.layout.WindowSizeClass
 import com.example.audioplay.R
+import com.example.audioplay.playback.Loop
 import com.example.audioplay.playback.NowPlaying
 import com.example.audioplay.playback.PlayPosition
 import com.example.audioplay.playback.rememberPlayPosition
@@ -119,7 +126,9 @@ import kotlin.math.abs
  * ExtraControls, a seek bar, and the controls (previous, back, play/pause,
  * forward, next); in one column, or in a short window (a phone in landscape)
  * the artwork beside the rest. The ⋯ menu opens the queue (and clears it,
- * while there is one), the equalizer and the sleep timer. The header says where the
+ * while there is one), the song's saved sections, the equalizer and the
+ * sleep timer. [loop] is the song's A-B repeat (null: none), shown by the
+ * A-B button ([onLoopButton]) and on the seek bar. The header says where the
  * list is from ([playingFrom]); tapping it goes there ([onPlayingFrom]).
  *
  * Every control uses Media3's Compose state holders: each knows from the
@@ -147,8 +156,13 @@ fun PlayerScreen(
     lyricsViewModel: LyricsViewModel,
     pitchFollowsSpeed: Boolean,
     onPitchFollowsSpeedChange: (Boolean) -> Unit,
+    loop: Loop?,
+    onLoopButton: () -> Unit,
+    onSections: () -> Unit,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
+    // Here, above the two layouts: kept through a rotation (see SpeedButton).
+    var speedSheetOpen by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         // See-through: PlayerSheet paints the background (it grows from the island).
         containerColor = Color.Transparent,
@@ -175,6 +189,7 @@ fun PlayerScreen(
                             MenuItem(stringResource(R.string.tab_queue), R.drawable.ic_queue_music) { menuOpen = false; onQueue() }
                             // Always here while a queue is active; beside shuffle and repeat only when there's room.
                             if (queueActive) MenuItem(stringResource(R.string.player_clear_queue), R.drawable.ic_playlist_remove) { menuOpen = false; onClearQueue() }
+                            MenuItem(stringResource(R.string.sections_title), R.drawable.ic_bookmark) { menuOpen = false; onSections() }
                             MenuItem(stringResource(R.string.eq_title), R.drawable.ic_equalizer) { menuOpen = false; onEqualizer() }
                             MenuItem(stringResource(R.string.sleep_title), R.drawable.ic_bedtime) { menuOpen = false; onSleep() }
                         }
@@ -230,9 +245,13 @@ fun PlayerScreen(
                 onToggleLyrics = { lyricsViewModel.setOn(!lyricsOn) },
                 pitchFollowsSpeed = pitchFollowsSpeed,
                 onPitchFollowsSpeedChange = onPitchFollowsSpeedChange,
+                loop = loop,
+                onLoopButton = onLoopButton,
+                speedSheetOpen = speedSheetOpen,
+                onSpeedSheetOpenChange = { speedSheetOpen = it },
             )
             Spacer(Modifier.height(8.dp))
-            SeekBar(player)
+            SeekBar(player, loop)
             Spacer(Modifier.height(8.dp))
             Controls(player)
         }
@@ -389,8 +408,8 @@ private val QUEUE_ICON_GAP = 4.dp
 private val PANE_GAP = 32.dp
 
 /**
- * The row above the seek bar: shuffle and repeat on the left, then Clear
- * queue while a queue is active, in the room the rest leaves: with its name
+ * The row above the seek bar: shuffle, repeat and A-B repeat on the left,
+ * then Clear queue while a queue is active, in the room the rest leaves: with its name
  * if that fits, else as its icon, else not at all (it's in the ⋯ menu too).
  * On the right the lyrics toggle (when the song has lyrics: [lyricsOn] not
  * null), playback speed (and pitch) and the favourite toggle.
@@ -407,6 +426,10 @@ private fun ExtraControls(
     onToggleLyrics: () -> Unit,
     pitchFollowsSpeed: Boolean,
     onPitchFollowsSpeedChange: (Boolean) -> Unit,
+    loop: Loop?,
+    onLoopButton: () -> Unit,
+    speedSheetOpen: Boolean,
+    onSpeedSheetOpenChange: (Boolean) -> Unit,
 ) {
     val shuffle = rememberShuffleButtonState(player)
     val repeat = rememberRepeatButtonState(player)
@@ -433,6 +456,7 @@ private fun ExtraControls(
             enabled = repeat.isEnabled,
             onClick = repeat::onClick,
         )
+        LoopButton(loop, enabled = player != null, onClick = onLoopButton)
         // In the room between: the buttons on either side are measured first,
         // so large text never pushes them off.
         FirstThatFits(
@@ -453,7 +477,7 @@ private fun ExtraControls(
             if (lyricsOn != null) {
                 ToggleButton(R.drawable.ic_lyrics, stringResource(R.string.lyrics_title), on = lyricsOn, enabled = true, onClick = onToggleLyrics)
             }
-            SpeedButton(player, pitchFollowsSpeed, onPitchFollowsSpeedChange)
+            SpeedButton(player, pitchFollowsSpeed, onPitchFollowsSpeedChange, speedSheetOpen, onSpeedSheetOpenChange)
             IconButton(onClick = onToggleFavorite) {
                 Icon(
                     painterResource(if (favorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border),
@@ -464,6 +488,49 @@ private fun ExtraControls(
         }
     }
 }
+
+/**
+ * A-B repeat: the first press marks A where the song is, the second marks
+ * B and the part between repeats, the third ends it. "A-B" for its icon:
+ * dim when off, A lit once marked, both lit while it repeats. Drawn at an
+ * icon's fixed size, like the icons beside it, so the row never outgrows
+ * the screen with large text; TalkBack reads its name and what it's at.
+ */
+@Composable
+private fun LoopButton(loop: Loop?, enabled: Boolean, onClick: () -> Unit) {
+    val lit = if (enabled) MaterialTheme.colorScheme.primary else IconButtonDefaults.iconButtonColors().disabledContentColor
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) OFF_ALPHA else OFF_ALPHA / 2)
+    val label = stringResource(R.string.loop_ab_repeat)
+    val end = loop?.endMs
+    val state = when {
+        loop == null -> stringResource(R.string.loop_state_off)
+        end == null -> stringResource(R.string.loop_state_start, formatDuration(loop.startMs))
+        else -> stringResource(R.string.loop_state_on, formatDuration(loop.startMs), formatDuration(end))
+    }
+    val glyph = with(LocalDensity.current) { LOOP_GLYPH_SIZE.toSp() }
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.semantics {
+            contentDescription = label
+            stateDescription = state
+        },
+    ) {
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(color = if (loop != null) lit else dim)) { append("A") }
+                withStyle(SpanStyle(color = if (end != null) lit else dim)) { append("-B") }
+            },
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = glyph, lineHeight = glyph),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+/** The A-B button's letters: an icon's size, fixed (see LoopButton). */
+private val LOOP_GLYPH_SIZE = 15.dp
 
 /** Clear queue without its name, where that doesn't fit: the tooltip (touch and hold) and TalkBack give it. */
 // Kotlin's own OptIn: Material's markers are Kotlin ones (the file's OptIn, androidx's, is for Media3's).
@@ -556,11 +623,12 @@ private const val SKIP_WAIT_MS = 600L
 /**
  * Position slider with elapsed and total time. While the finger is down the
  * slider shows where it is; the player only seeks on release (seeking on every
- * pixel would stutter the audio).
+ * pixel would stutter the audio). An A-B repeat ([loop]) is marked on it: A,
+ * and B with a line under the part between.
  */
 @OptIn(UnstableApi::class)
 @Composable
-private fun SeekBar(player: Player?) {
+private fun SeekBar(player: Player?, loop: Loop?) {
     // Ticks once a second: enough for a seconds display, and cheap.
     val progress = rememberProgressStateWithTickInterval(player, tickIntervalMs = 1_000)
     val duration = progress.durationMs.takeIf { it != C.TIME_UNSET && it > 0 } ?: 0L
@@ -569,6 +637,9 @@ private fun SeekBar(player: Player?) {
     val shownMs = (fraction * duration).toLong()
     val seekLabel = stringResource(R.string.player_seek)
     val seekState = stringResource(R.string.player_seek_state, formatDuration(shownMs), formatDuration(duration))
+
+    val markColor = MaterialTheme.colorScheme.tertiary
+    val marks: (DrawScope.() -> Unit)? = loop?.takeIf { duration > 0 }?.let { { drawLoop(it, duration, markColor) } }
 
     MediaControlsLayout {
         ValueSlider(
@@ -579,6 +650,7 @@ private fun SeekBar(player: Player?) {
                 dragging = null
             },
             enabled = duration > 0,
+            trackOverlay = marks,
             modifier = Modifier
                 .fillMaxWidth()
                 .semantics {
@@ -592,6 +664,28 @@ private fun SeekBar(player: Player?) {
         }
     }
 }
+
+/**
+ * [loop]'s marks on the seek bar's track ([durationMs] long): a tick across
+ * it at A, and at B with a line under the part between, like a bracket.
+ */
+private fun DrawScope.drawLoop(loop: Loop, durationMs: Long, color: Color) {
+    val stroke = LOOP_MARK_WIDTH.toPx()
+    val reach = LOOP_MARK_REACH.toPx()
+    fun x(ms: Long) = (ms.toFloat() / durationMs).coerceIn(0f, 1f) * size.width
+    fun tick(at: Float) = drawLine(color, Offset(at, -reach), Offset(at, size.height + reach), stroke, StrokeCap.Round)
+    val a = x(loop.startMs)
+    loop.endMs?.let { end ->
+        val b = x(end)
+        drawLine(color, Offset(a, size.height + reach), Offset(b, size.height + reach), stroke, StrokeCap.Round)
+        tick(b)
+    }
+    tick(a)
+}
+
+private val LOOP_MARK_WIDTH = 3.dp
+/** How far the loop's ticks reach past the track, above and below. */
+private val LOOP_MARK_REACH = 6.dp
 
 @OptIn(UnstableApi::class)
 @Composable

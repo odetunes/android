@@ -1,6 +1,7 @@
 package com.example.audioplay.data
 
 import com.example.audioplay.data.db.SongPlaysEntity
+import com.example.audioplay.data.db.SongSectionEntity
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -11,7 +12,8 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Everything the user made in the app, as one JSON file: playlists (with
- * their cover pictures), favourites, hidden songs, play history, equalizer presets, what the library
+ * their cover pictures), favourites, hidden songs, play history, saved
+ * sections of songs, equalizer presets, what the library
  * includes, and the settings. Music files aren't in it: they stay where they
  * are, and a restore finds them again by their path (see [resolveSongs]).
  *
@@ -33,6 +35,8 @@ data class Backup(
     /** What backups made before [plays] held instead: one mark per counted play. Read, no longer written. */
     val history: List<BackupMark> = emptyList(),
     val eqPresets: List<BackupEqPreset> = emptyList(),
+    /** Saved sections of songs (A-B repeat). */
+    val sections: List<BackupSection> = emptyList(),
     val folderRules: List<BackupFolderRule> = emptyList(),
     val lengthLimit: LengthLimit? = null,
     /** The DataStore settings by key: text values... */
@@ -112,6 +116,10 @@ data class BackupMark(val song: String, val atMs: Long)
 /** A song's [plays] and when it was last played. */
 @Serializable
 data class BackupPlays(val song: String, val plays: Int, val lastAtMs: Long)
+
+/** A song's saved section: its [name], from [startMs] to [endMs]. */
+@Serializable
+data class BackupSection(val song: String, val name: String, val startMs: Long, val endMs: Long, val createdAtMs: Long = 0)
 
 @Serializable
 data class BackupEqPreset(val name: String, val preampDb: Float, val gainsDb: String, val createdAtMs: Long = 0)
@@ -194,5 +202,23 @@ fun playlistAdditions(backup: List<String>, existing: List<String>): List<String
         val n = held[key] ?: 0
         if (n > 0) held[key] = n - 1
         n == 0
+    }
+}
+
+/**
+ * The sections a backup adds, by song on this phone ([keyOf]: backup id →
+ * phone key; songs not on this phone are left out): those the song doesn't
+ * have yet. A section is the same when its name (any case) and both ends
+ * are, so restoring the same backup again adds nothing.
+ */
+fun sectionAdditions(backup: List<BackupSection>, existing: List<SongSectionEntity>, keyOf: Map<String, String>): List<SongSectionEntity> {
+    fun sameness(songKey: String, name: String, startMs: Long, endMs: Long) = listOf(songKey, name.trim().lowercase(), startMs, endMs)
+    val held = existing.mapTo(HashSet()) { sameness(it.songKey, it.name, it.startMs, it.endMs) }
+    return backup.mapNotNull { section ->
+        val key = keyOf[section.song] ?: return@mapNotNull null
+        val name = section.name.trim()
+        if (name.isEmpty() || section.endMs <= section.startMs) return@mapNotNull null // damaged
+        if (!held.add(sameness(key, name, section.startMs, section.endMs))) return@mapNotNull null
+        SongSectionEntity(songKey = key, name = name, startMs = section.startMs, endMs = section.endMs, createdAtMs = section.createdAtMs)
     }
 }

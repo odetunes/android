@@ -1,6 +1,7 @@
 package com.example.audioplay.data
 
 import com.example.audioplay.data.db.SongPlaysEntity
+import com.example.audioplay.data.db.SongSectionEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,6 +17,7 @@ class BackupTest {
             favorites = listOf(BackupMark("k1", 2)),
             plays = listOf(BackupPlays("k1", 2, 4)),
             eqPresets = listOf(BackupEqPreset("Bass", -1f, "3,2,0,0,0", 6)),
+            sections = listOf(BackupSection("k1", "Solo", 61_000, 75_500, 7)),
             folderRules = listOf(BackupFolderRule("Music/", include = true)),
             lengthLimit = LengthLimit(15_000, 0),
             settings = mapOf("miniPlayer.style" to "CARD"),
@@ -91,5 +93,27 @@ class BackupTest {
         assertEquals(listOf("c", "a"), playlistAdditions(listOf("a", "b", "c", "a"), listOf("b", "a")))
         assertEquals(emptyList<String>(), playlistAdditions(listOf("a", "b"), listOf("a", "b", "b")))
         assertEquals(listOf("a", "b"), playlistAdditions(listOf("a", "b"), emptyList()))
+    }
+
+    @Test
+    fun `sections are added to songs on this phone, once`() {
+        val keyOf = mapOf("b1" to "k1", "b2" to "k2")
+        val existing = listOf(SongSectionEntity(1, "k1", "Solo", 1_000, 5_000, 0))
+        val backup = listOf(
+            BackupSection("b1", " solo ", 1_000, 5_000, 3), // the phone has it (any case, trimmed)
+            BackupSection("b1", "Solo", 1_000, 6_000, 3), // other times: another section
+            BackupSection("b2", "Intro", 0, 4_000, 4),
+            BackupSection("b2", "Intro", 0, 4_000, 4), // twice in the backup: once
+            BackupSection("gone", "Bridge", 0, 4_000, 5), // song not on this phone
+            BackupSection("b2", "  ", 0, 4_000, 5), // damaged: no name
+            BackupSection("b2", "Back", 4_000, 4_000, 5), // damaged: no length
+        )
+        assertEquals(
+            listOf(
+                SongSectionEntity(songKey = "k1", name = "Solo", startMs = 1_000, endMs = 6_000, createdAtMs = 3),
+                SongSectionEntity(songKey = "k2", name = "Intro", startMs = 0, endMs = 4_000, createdAtMs = 4),
+            ),
+            sectionAdditions(backup, existing, keyOf),
+        )
     }
 }

@@ -205,6 +205,8 @@
 <string name="licenses_website">Website</string>
 <string name="licenses_sponsor">Sponsor</string>
 <string name="licenses_view_license">View license</string>
+<string name="licenses_show_links">Show links</string>
+<string name="licenses_hide_links">Hide links</string>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">About Developer</string>
 <!-- The developer's name: a name, so never translated -->
@@ -219,7 +221,6 @@
 <!-- Section heading over the donation services -->
 <string name="support_donate">Donate</string>
 <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-<string name="support_one_time_by_card">One-time, by card</string>
 <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
 <string name="support_one_time_or_monthly">One-time or monthly</string>
 <!-- Under "PayPal": donate any amount -->
@@ -727,4 +728,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Delete this song?</string>
     <string name="song_delete_text">“%1$s” will be deleted from your device. This can\'t be undone.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">A-B repeat</string>
+    <string name="loop_state_off">Off. Tap to mark the start</string>
+    <string name="loop_state_start">Start marked at %1$s. Tap to mark the end</string>
+    <string name="loop_state_on">Repeating %1$s to %2$s. Tap to stop</string>
+    <string name="sections_title">Sections</string>
+    <string name="sections_empty">No saved sections yet. Mark a part with A-B in the player, or add one here.</string>
+    <string name="sections_current_loop">Current loop</string>
+    <string name="sections_stop">Stop repeating</string>
+    <string name="sections_repeating">Repeating · %1$s</string>
+    <string name="sections_new">New section</string>
+    <string name="sections_edit">Edit section</string>
+    <string name="sections_default_name">Section %1$d</string>
+    <string name="sections_start">Start</string>
+    <string name="sections_end">End</string>
+    <string name="sections_now">Now</string>
+    <string name="sections_earlier">%1$s 0.1 seconds earlier</string>
+    <string name="sections_later">%1$s 0.1 seconds later</string>
+    <string name="sections_too_short">A section must be at least half a second long</string>
+    <string name="sections_delete_title">Delete section?</string>
+    <string name="sections_delete_text">“%1$s” will be deleted. This can\'t be undone.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

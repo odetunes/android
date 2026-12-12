@@ -184,6 +184,8 @@
     <string name="licenses_website">Situs web</string>
     <string name="licenses_sponsor">Dukung</string>
     <string name="licenses_view_license">Lihat lisensi</string>
+    <string name="licenses_show_links">Tampilkan tautan</string>
+    <string name="licenses_hide_links">Sembunyikan tautan</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Tentang developer</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
@@ -197,7 +199,6 @@
     <!-- Section heading over the donation services -->
     <string name="support_donate">Donasi</string>
     <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-    <string name="support_one_time_by_card">Sekali, dengan kartu</string>
     <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
     <string name="support_one_time_or_monthly">Sekali atau bulanan</string>
     <!-- Under "PayPal": donate any amount -->
@@ -683,4 +684,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Hapus lagu ini?</string>
     <string name="song_delete_text">“%1$s” akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Ulangi A-B</string>
+    <string name="loop_state_off">Mati. Ketuk untuk menandai awal</string>
+    <string name="loop_state_start">Awal ditandai di %1$s. Ketuk untuk menandai akhir</string>
+    <string name="loop_state_on">Mengulang %1$s sampai %2$s. Ketuk untuk berhenti</string>
+    <string name="sections_title">Bagian</string>
+    <string name="sections_empty">Belum ada bagian tersimpan. Tandai bagian dengan A-B di pemutar, atau tambahkan di sini.</string>
+    <string name="sections_current_loop">Loop saat ini</string>
+    <string name="sections_stop">Berhenti mengulang</string>
+    <string name="sections_repeating">Mengulang · %1$s</string>
+    <string name="sections_new">Bagian baru</string>
+    <string name="sections_edit">Edit bagian</string>
+    <string name="sections_default_name">Bagian %1$d</string>
+    <string name="sections_start">Awal</string>
+    <string name="sections_end">Akhir</string>
+    <string name="sections_now">Sekarang</string>
+    <string name="sections_earlier">%1$s 0,1 detik lebih awal</string>
+    <string name="sections_later">%1$s 0,1 detik lebih lambat</string>
+    <string name="sections_too_short">Bagian harus berdurasi minimal setengah detik</string>
+    <string name="sections_delete_title">Hapus bagian?</string>
+    <string name="sections_delete_text">“%1$s” akan dihapus. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

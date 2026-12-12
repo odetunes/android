@@ -4,6 +4,7 @@ import android.util.Log
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.PlaybackStateEntity
 import com.example.audioplay.playback.ListContext
+import com.example.audioplay.playback.Loop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,8 @@ data class SavedPlayback(
     val list: ListContext<Song>? = null,
     /** Where the list was started from (see PlaybackService.source). */
     val source: String? = null,
+    /** The current song's A-B repeat; null = none (or that song is gone). */
+    val loop: Loop? = null,
 )
 
 /** Playback speed and pitch (each 1 = normal), as saved. */
@@ -84,16 +87,18 @@ class PlaybackStore(db: AppDatabase, scope: CoroutineScope) {
         // Mapping a long queue's rows is too much for the main thread.
         return withContext(Dispatchers.Default) {
             val index = rows.indexOfFirst { it.idx >= state.currentIndex }.takeIf { it >= 0 } ?: 0
+            val sameSong = rows[index].idx == state.currentIndex
             SavedPlayback(
                 songs = rows.map { it.song.toSong() },
                 index = index,
-                positionMs = if (rows[index].idx == state.currentIndex) state.positionMs else 0,
+                positionMs = if (sameSong) state.positionMs else 0,
                 shuffle = state.shuffle,
                 repeatMode = state.repeatMode,
                 list = state.queueAnchor?.let { anchor ->
                     ListContext(listRows.map { it.song.toSong() }, ListContext.remapAnchor(listRows.map { it.idx }, anchor))
                 },
                 source = state.source,
+                loop = state.loopStartMs?.takeIf { sameSong }?.let { Loop(rows[index].song.key, it, state.loopEndMs) },
             )
         }
     }

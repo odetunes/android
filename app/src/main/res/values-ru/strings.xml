@@ -205,6 +205,8 @@
     <string name="licenses_website">Сайт</string>
     <string name="licenses_sponsor">Поддержать</string>
     <string name="licenses_view_license">Открыть лицензию</string>
+    <string name="licenses_show_links">Показать ссылки</string>
+    <string name="licenses_hide_links">Скрыть ссылки</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">О разработчике</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
@@ -218,7 +220,6 @@
     <!-- Section heading over the donation services -->
     <string name="support_donate">Пожертвовать</string>
     <!-- Under "Buy Me a Coffee": how one donates there -->
-    <string name="support_one_time_by_card">Разово, картой</string>
     <!-- Under "Ko-fi" and "GitHub Sponsors" -->
     <string name="support_one_time_or_monthly">Разово или ежемесячно</string>
     <!-- Under "PayPal": donate any amount -->
@@ -736,4 +737,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Удалить этот трек?</string>
     <string name="song_delete_text">Трек «%1$s» будет удалён с устройства. Это действие нельзя отменить.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Повтор A-B</string>
+    <string name="loop_state_off">Выкл. Нажмите, чтобы отметить начало</string>
+    <string name="loop_state_start">Начало отмечено на %1$s. Нажмите, чтобы отметить конец</string>
+    <string name="loop_state_on">Повтор с %1$s до %2$s. Нажмите, чтобы остановить</string>
+    <string name="sections_title">Фрагменты</string>
+    <string name="sections_empty">Сохранённых фрагментов пока нет. Отметьте часть кнопкой A-B в плеере или добавьте фрагмент здесь.</string>
+    <string name="sections_current_loop">Текущий повтор</string>
+    <string name="sections_stop">Остановить повтор</string>
+    <string name="sections_repeating">Повторяется · %1$s</string>
+    <string name="sections_new">Новый фрагмент</string>
+    <string name="sections_edit">Изменить фрагмент</string>
+    <string name="sections_default_name">Фрагмент %1$d</string>
+    <string name="sections_start">Начало</string>
+    <string name="sections_end">Конец</string>
+    <string name="sections_now">Сейчас</string>
+    <string name="sections_earlier">%1$s на 0,1 секунды раньше</string>
+    <string name="sections_later">%1$s на 0,1 секунды позже</string>
+    <string name="sections_too_short">Фрагмент должен длиться не меньше полсекунды</string>
+    <string name="sections_delete_title">Удалить фрагмент?</string>
+    <string name="sections_delete_text">«%1$s» будет удалён. Это действие нельзя отменить.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

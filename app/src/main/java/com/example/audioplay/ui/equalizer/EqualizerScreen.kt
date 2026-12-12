@@ -16,12 +16,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,6 +51,8 @@ import com.example.audioplay.R
 import com.example.audioplay.playback.eq.EqPreset
 import com.example.audioplay.playback.eq.EqPresets
 import com.example.audioplay.playback.eq.EqSettings
+import com.example.audioplay.ui.common.BarScaffold
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.NameDialog
@@ -77,9 +77,9 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
     var presetsOpen by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.eq_title)
 
-    Scaffold(
-        topBar = {
-            DetailTopBar(title, null, onBack) {
+    BarScaffold(
+        topBar = { look ->
+            DetailTopBar(title, null, onBack, look = look) {
                 SmallSwitch(
                     checked = settings.enabled && !state.hiResOutput,
                     onCheckedChange = viewModel::setEnabled,
@@ -90,8 +90,8 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
                 )
             }
         },
-    ) { padding ->
-        ScrollingContent(padding, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    ) {
+        ScrollingContent(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (state.hiResOutput) HiResBanner(onTurnOff = viewModel::turnOffHiResOutput)
             Text(
                 stringResource(R.string.eq_tuning_for, state.output.name.resolve()),
@@ -230,7 +230,7 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
         SheetTitle(stringResource(R.string.eq_presets_title), Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "save") {
-                ListItem(
+                CenteredListItem(
                     onClick = { saving = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                     colors = transparent,
@@ -239,7 +239,7 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
             }
             items(state.presets, key = { it.key }) { preset ->
                 val active = preset.key == state.active?.key
-                ListItem(
+                CenteredListItem(
                     onClick = {
                         viewModel.apply(preset)
                         onDismiss()

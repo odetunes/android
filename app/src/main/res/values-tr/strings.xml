@@ -203,6 +203,8 @@
 <string name="licenses_website">Web sitesi</string>
 <string name="licenses_sponsor">Destek ol</string>
 <string name="licenses_view_license">Lisansı görüntüle</string>
+<string name="licenses_show_links">Bağlantıları göster</string>
+<string name="licenses_hide_links">Bağlantıları gizle</string>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">Geliştirici hakkında</string>
 <!-- Placeholder shown until the developer's real name is filled in -->
@@ -216,7 +218,6 @@
 <!-- Section heading over the donation services -->
 <string name="support_donate">Bağış yap</string>
 <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-<string name="support_one_time_by_card">Tek seferlik, kartla</string>
 <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
 <string name="support_one_time_or_monthly">Tek seferlik veya aylık</string>
 <!-- Under "PayPal": donate any amount -->
@@ -713,4 +714,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Bu şarkı silinsin mi?</string>
     <string name="song_delete_text">“%1$s” cihazınızdan silinecek. Bu işlem geri alınamaz.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">A-B tekrarı</string>
+    <string name="loop_state_off">Kapalı. Başlangıcı işaretlemek için dokunun</string>
+    <string name="loop_state_start">Başlangıç %1$s olarak işaretlendi. Bitişi işaretlemek için dokunun</string>
+    <string name="loop_state_on">%1$s ile %2$s arası tekrarlanıyor. Durdurmak için dokunun</string>
+    <string name="sections_title">Bölümler</string>
+    <string name="sections_empty">Henüz kayıtlı bölüm yok. Oynatıcıda A-B ile bir kısmı işaretleyin veya buradan ekleyin.</string>
+    <string name="sections_current_loop">Geçerli döngü</string>
+    <string name="sections_stop">Tekrarı durdur</string>
+    <string name="sections_repeating">Tekrarlanıyor · %1$s</string>
+    <string name="sections_new">Yeni bölüm</string>
+    <string name="sections_edit">Bölümü düzenle</string>
+    <string name="sections_default_name">Bölüm %1$d</string>
+    <string name="sections_start">Başlangıç</string>
+    <string name="sections_end">Bitiş</string>
+    <string name="sections_now">Şimdi</string>
+    <string name="sections_earlier">%1$s 0,1 saniye önce</string>
+    <string name="sections_later">%1$s 0,1 saniye sonra</string>
+    <string name="sections_too_short">Bir bölüm en az yarım saniye uzunluğunda olmalıdır</string>
+    <string name="sections_delete_title">Bölüm silinsin mi?</string>
+    <string name="sections_delete_text">“%1$s” silinecek. Bu işlem geri alınamaz.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

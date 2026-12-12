@@ -16,7 +16,7 @@ import kotlin.io.encoding.Base64
  * Backing up everything the user made to one file, and restoring it.
  *
  * A restore MERGES: nothing on the phone is removed. Playlists, favourites,
- * hidden songs and presets are added where missing (a playlist of the same
+ * hidden songs, sections and presets are added where missing (a playlist of the same
  * name gets the songs it lacks, and the backup's cover picture if it has none); each song's play count becomes the higher
  * of the two; settings, folder rules and the length limit take the backup's
  * values.
@@ -54,6 +54,7 @@ class BackupRepository(
                 hidden = dao.hidden().map { BackupMark(it.songKey, it.hiddenAtMs) },
                 plays = dao.plays().map { BackupPlays(it.songKey, it.plays, it.lastPlayedAtMs) },
                 eqPresets = dao.eqPresets().map { BackupEqPreset(it.name, it.preampDb, it.gainsDb, it.createdAtMs) },
+                sections = dao.sections().map { BackupSection(it.songKey, it.name, it.startMs, it.endMs, it.createdAtMs) },
                 folderRules = db.libraryFilters().rules().map { BackupFolderRule(it.folder, it.include, it.addedAtMs) },
                 lengthLimit = options?.let { LengthLimit(it.minDurationMs, it.maxDurationMs) },
                 settings = text,
@@ -104,6 +105,8 @@ class BackupRepository(
                 dao.insertHidden(backup.hidden.mapNotNull { m -> keyOf[m.song]?.let { HiddenSongEntity(it, m.atMs) } })
 
                 db.history().merge(restoredPlays(backup, keyOf))
+
+                dao.insertSections(sectionAdditions(backup.sections, dao.sections(), keyOf))
 
                 val presetNames = dao.eqPresets().map { it.name.trim().lowercase() }.toSet()
                 dao.insertEqPresets(

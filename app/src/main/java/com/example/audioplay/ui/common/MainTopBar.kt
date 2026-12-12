@@ -1,5 +1,15 @@
 package com.example.audioplay.ui.common
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,9 +35,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.ViewMode
@@ -51,6 +65,8 @@ fun MainTopBar(
     title: String,
     /** A small line under [title] (e.g. the Library's song count); null: none. */
     subtitle: String?,
+    /** The tab's place in the bottom bar: says which way a new title slides in. */
+    titleOrder: Int,
     onOpenDrawer: () -> Unit,
     /** null: none (the page is the header button's own). */
     header: HeaderButton?,
@@ -62,17 +78,16 @@ fun MainTopBar(
     onRefresh: () -> Unit,
     onSleep: () -> Unit,
     sleep: SleepState,
-    modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    /** The bar's fill: transparent when it's see-through, over a blur ([modifier]). */
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    /** As [BarScaffold] hands it: see-through over a blur, or solid. */
+    look: TopBarLook = TopBarLook.Solid,
     extraActions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
-        modifier = modifier,
+        modifier = look.modifier,
         // ☰ in the same colour as Search and ⋯ (Material gives it the brighter title colour).
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor,
+            containerColor = if (look.seeThrough) Color.Transparent else MaterialTheme.colorScheme.surface,
             navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         navigationIcon = {
@@ -97,10 +112,33 @@ fun MainTopBar(
                     )
                     Spacer(Modifier.width(12.dp))
                 }
-                Column {
-                    OneLine(title)
-                    subtitle?.let {
-                        OneLine(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Another tab: Material's shared axis. Both titles glide
+                // sideways the way the pages slide below, through the whole
+                // change; the old one fades out early, then the new one in. A new count on the same tab just shows
+                // (keyed by the title). Runs only on a change; none with
+                // animations off in Android.
+                val nudgePx = with(LocalDensity.current) { TITLE_NUDGE.roundToPx() }
+                val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                AnimatedContent(
+                    targetState = ShownTitle(title, subtitle, titleOrder),
+                    contentKey = { it.title },
+                    transitionSpec = {
+                        // A later tab comes in from the end side (the right, or the left right to left).
+                        val fromRight = (targetState.order > initialState.order) != rtl
+                        val side = if (fromRight) nudgePx else -nudgePx
+                        val slide = tween<IntOffset>(TITLE_CHANGE_MS, easing = FastOutSlowInEasing)
+                        (fadeIn(tween(TITLE_CHANGE_MS - TITLE_FADE_OUT_MS, delayMillis = TITLE_FADE_OUT_MS, easing = LinearOutSlowInEasing)) +
+                            slideInHorizontally(slide) { side }) togetherWith
+                            (fadeOut(tween(TITLE_FADE_OUT_MS, easing = FastOutLinearInEasing)) + slideOutHorizontally(slide) { -side }) using null
+                    },
+                    contentAlignment = Alignment.CenterStart,
+                    label = "title",
+                ) { (shownTitle, shownSubtitle) ->
+                    Column {
+                        OneLine(shownTitle)
+                        shownSubtitle?.let {
+                            OneLine(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -186,3 +224,14 @@ fun sleepLabel(sleep: SleepState, ticking: Boolean): String? {
  * and ⋯): bolder than the 1.5 elsewhere, as the bar's only plain icons.
  */
 private const val TOP_BAR_STROKE = 2f
+
+/** The top bar's title and count, with the tab's place (for the slide's direction). */
+private data class ShownTitle(val title: String, val subtitle: String?, val order: Int)
+
+/**
+ * A change of tab's title: it all takes [TITLE_CHANGE_MS], moving this far
+ * sideways; the old title is gone after its first 35% ([TITLE_FADE_OUT_MS]).
+ */
+private const val TITLE_CHANGE_MS = 300
+private const val TITLE_FADE_OUT_MS = 105
+private val TITLE_NUDGE = 16.dp

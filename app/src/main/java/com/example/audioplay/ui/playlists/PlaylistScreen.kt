@@ -5,7 +5,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -14,7 +13,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -34,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
 import com.example.audioplay.data.PlaylistItem
 import com.example.audioplay.data.Song
+import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
@@ -126,10 +125,10 @@ fun PlaylistScreen(
     var renaming by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
+    BarScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
-            DetailTopBar(name, LocalResources.current.songCount(items.size), onBack, scrollBehavior) {
+        topBar = { look ->
+            DetailTopBar(name, LocalResources.current.songCount(items.size), onBack, scrollBehavior, look) {
                 PlayAllActions(visible = buttonsAway && items.isNotEmpty(), onPlayAll = playAll)
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
@@ -171,8 +170,8 @@ fun PlaylistScreen(
                 }
             }
         },
-    ) { padding ->
-        RefreshBox(refresh, Modifier.padding(padding)) {
+    ) {
+        RefreshBox(refresh) {
             when {
                 saved == null -> Unit // first read still running: nothing, rather than a flash of "empty"
                 // In a list so the pull-to-refresh still gets the pull.

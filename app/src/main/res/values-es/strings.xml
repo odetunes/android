@@ -198,6 +198,8 @@
     <string name="licenses_website">Sitio web</string>
     <string name="licenses_sponsor">Patrocinar</string>
     <string name="licenses_view_license">Ver licencia</string>
+    <string name="licenses_show_links">Mostrar enlaces</string>
+    <string name="licenses_hide_links">Ocultar enlaces</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Acerca del desarrollador</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
@@ -211,7 +213,6 @@
     <!-- Section heading over the donation services -->
     <string name="support_donate">Donar</string>
     <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-    <string name="support_one_time_by_card">Una sola vez, con tarjeta</string>
     <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
     <string name="support_one_time_or_monthly">Una sola vez o mensual</string>
     <!-- Under "PayPal": donate any amount -->
@@ -717,4 +718,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">¿Borrar esta canción?</string>
     <string name="song_delete_text">Se borrará “%1$s” de tu dispositivo. Esta acción no se puede deshacer.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Repetir A-B</string>
+    <string name="loop_state_off">Desactivado. Toca para marcar el inicio</string>
+    <string name="loop_state_start">Inicio marcado en %1$s. Toca para marcar el final</string>
+    <string name="loop_state_on">Repitiendo de %1$s a %2$s. Toca para detener</string>
+    <string name="sections_title">Secciones</string>
+    <string name="sections_empty">Aún no hay secciones guardadas. Marca una parte con A-B en el reproductor o añade una aquí.</string>
+    <string name="sections_current_loop">Bucle actual</string>
+    <string name="sections_stop">Dejar de repetir</string>
+    <string name="sections_repeating">Repitiendo · %1$s</string>
+    <string name="sections_new">Nueva sección</string>
+    <string name="sections_edit">Editar sección</string>
+    <string name="sections_default_name">Sección %1$d</string>
+    <string name="sections_start">Inicio</string>
+    <string name="sections_end">Final</string>
+    <string name="sections_now">Ahora</string>
+    <string name="sections_earlier">%1$s 0,1 segundos antes</string>
+    <string name="sections_later">%1$s 0,1 segundos después</string>
+    <string name="sections_too_short">Una sección debe durar al menos medio segundo</string>
+    <string name="sections_delete_title">¿Eliminar sección?</string>
+    <string name="sections_delete_text">Se eliminará «%1$s». Esta acción no se puede deshacer.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

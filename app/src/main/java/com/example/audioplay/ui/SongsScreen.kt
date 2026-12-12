@@ -1,10 +1,8 @@
 package com.example.audioplay.ui
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
 import com.example.audioplay.data.Song
+import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.PlayAllActions
@@ -59,21 +58,22 @@ fun SongsScreen(
     // Tints the top bar while the list is scrolled under it.
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playAll = { shuffle: Boolean -> onPlayAll(list, shuffle) }
-    Scaffold(
+    BarScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = {
+        topBar = { look ->
             val showTitle = header == null || buttonsAway
             DetailTopBar(
                 if (showTitle) title else "",
                 if (showTitle) listOfNotNull(loaded?.let { LocalResources.current.songCount(it.size) }, detail).joinToString(" · ") else null,
                 onBack,
                 scrollBehavior,
+                look,
             ) {
                 PlayAllActions(visible = buttonsAway && list.isNotEmpty(), onPlayAll = playAll)
             }
         },
-    ) { padding ->
-        RefreshBox(refresh, Modifier.padding(padding)) {
+    ) {
+        RefreshBox(refresh) {
             SongList(
                 loaded,
                 onPlay,

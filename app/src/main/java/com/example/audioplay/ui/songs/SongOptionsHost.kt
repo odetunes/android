@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
+import com.example.audioplay.data.Song
 import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.ui.common.NameDialog
@@ -30,6 +31,7 @@ private enum class Stage { OPTIONS, PICK_PLAYLIST, NEW_PLAYLIST, DETAILS, DELETE
  * message, with Undo where the change can be undone.
  *
  * Lives once in the app frame; any screen opens it by setting [request].
+ * Sections closes it and hands the song to [onSections] (a sheet of its own).
  */
 @Composable
 fun SongOptionsHost(
@@ -39,6 +41,7 @@ fun SongOptionsHost(
     library: LibraryViewModel,
     playlists: PlaylistsViewModel,
     snackbar: SnackbarHostState,
+    onSections: (Song) -> Unit,
 ) {
     // The app frame's scope: changes and their messages outlive the sheet.
     val scope = rememberCoroutineScope()
@@ -104,6 +107,10 @@ fun SongOptionsHost(
                             tell(res.getString(R.string.song_unexcluded)) { library.hide(song) }
                         }
                         onDismiss()
+                    }
+                    SongAction.SECTIONS -> {
+                        onDismiss()
+                        onSections(song)
                     }
                     SongAction.DETAILS -> stage = Stage.DETAILS
                     SongAction.DELETE -> stage = Stage.DELETE

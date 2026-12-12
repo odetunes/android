@@ -93,6 +93,7 @@ import com.example.audioplay.ui.common.LocalIsPlaying
 import com.example.audioplay.ui.common.LocalPageCover
 import com.example.audioplay.ui.common.LocalPlayingSongKey
 import com.example.audioplay.ui.common.LocalReveal
+import com.example.audioplay.ui.common.LocalSeeThroughBars
 import com.example.audioplay.ui.common.LocalShowBitrate
 import com.example.audioplay.ui.common.PageCover
 import com.example.audioplay.ui.common.Reveal
@@ -112,7 +113,6 @@ import com.example.audioplay.ui.library.LibraryState
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.library.PermissionPrompt
 import com.example.audioplay.ui.navigation.AboutRoute
-import com.example.audioplay.ui.navigation.LicensesRoute
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.AppNavigationBar
 import com.example.audioplay.ui.navigation.AppNavigationRail
@@ -123,6 +123,7 @@ import com.example.audioplay.ui.navigation.FolderRoute
 import com.example.audioplay.ui.navigation.HeaderButton
 import com.example.audioplay.ui.navigation.HomeRoute
 import com.example.audioplay.ui.navigation.IncludeExcludeRoute
+import com.example.audioplay.ui.navigation.LicensesRoute
 import com.example.audioplay.ui.navigation.NavLayout
 import com.example.audioplay.ui.navigation.NavLayoutStore
 import com.example.audioplay.ui.navigation.NavigationRoute
@@ -143,6 +144,9 @@ import com.example.audioplay.ui.navigation.playingFrom
 import com.example.audioplay.ui.navigation.route
 import com.example.audioplay.ui.navigation.usesNavigationRail
 import com.example.audioplay.ui.player.LyricsViewModel
+import com.example.audioplay.ui.player.SectionsHost
+import com.example.audioplay.ui.player.SectionsRequest
+import com.example.audioplay.ui.player.SectionsViewModel
 import com.example.audioplay.ui.player.MiniPlayer
 import com.example.audioplay.ui.player.MiniPlayerCard
 import com.example.audioplay.ui.player.PlayerScreen
@@ -181,6 +185,7 @@ fun AppShell() {
     val library: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
     val playlists: PlaylistsViewModel = viewModel(factory = PlaylistsViewModel.Factory)
     val lyrics: LyricsViewModel = viewModel(factory = LyricsViewModel.Factory)
+    val sections: SectionsViewModel = viewModel(factory = SectionsViewModel.Factory)
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     // Messages are shown from callbacks: their texts are looked up there.
@@ -229,6 +234,8 @@ fun AppShell() {
     // The song whose options are open (any screen can open them).
     var songOptions by rememberSaveable(stateSaver = SongOptionsRequest.Saver) { mutableStateOf(null) }
     val openOptions: (SongOptionsRequest) -> Unit = { songOptions = it }
+    // A song's saved sections: from its options, or the player's ⋯ menu.
+    var sectionsFor by rememberSaveable(stateSaver = SectionsRequest.Saver) { mutableStateOf(null) }
 
     fun open(route: Route) {
         backStack.add(route)
@@ -336,7 +343,7 @@ fun AppShell() {
     val railMode = usesNavigationRail()
     val railShown = railMode && !playerCovered
     var railWidth by remember { mutableIntStateOf(0) }
-    val playlistFiles = rememberPlaylistFiles(playlists, onOpen = ::open) { scope.tell(snackbar, it) }
+    val playlistFiles = rememberPlaylistFiles(playlists, onOpen = { open(it) }) { scope.tell(snackbar, it) }
     val onQueueRemoved: (suspend () -> Unit) -> Unit = remember(scope, snackbar, res) {
         { undo ->
             val text = res.getString(R.string.song_removed_from, res.getString(R.string.tab_queue))
@@ -441,6 +448,7 @@ fun AppShell() {
             LocalPageCover provides PageCover(bottom = miniSpace + barCover),
             LocalReveal provides reveal,
             LocalHidingLock provides hidingLock,
+            LocalSeeThroughBars provides seeThroughBars,
         ) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
@@ -483,7 +491,7 @@ fun AppShell() {
                             AppNavigationRail(
                                 tabs = bar,
                                 selected = openTab.takeIf { inTab },
-                                onSelect = ::selectTab,
+                                onSelect = { selectTab(it) },
                                 modifier = Modifier.onSizeChanged { railWidth = it.width },
                             )
                         }
@@ -501,7 +509,7 @@ fun AppShell() {
                                     AppNavigationBar(
                                         tabs = bar,
                                         selected = openTab.takeIf { inTab },
-                                        onSelect = ::selectTab,
+                                        onSelect = { selectTab(it) },
                                         compact = navLayout.compactBar,
                                         modifier = Modifier
                                             .onSizeChanged { bottomBarHeight = it.height }
@@ -580,9 +588,9 @@ fun AppShell() {
                                     library = library,
                                     playlists = playlists,
                                     connection = connection,
-                                    onOpen = ::open,
-                                    playFrom = ::playFrom,
-                                    playAllFrom = ::playAllFrom,
+                                    onOpen = { open(it) },
+                                    playFrom = { playFrom(it) },
+                                    playAllFrom = { playAllFrom(it) },
                                     onOptions = openOptions,
                                     onFolderAction = { folder, action ->
                                         scope.launch {
@@ -614,14 +622,13 @@ fun AppShell() {
                                             tabs = bar,
                                             pager = tabPager,
                                             header = navLayout.header,
-                                            onHeader = ::onHeader,
+                                            onHeader = { onHeader(it) },
                                             pages = pages,
                                             loading = libraryState == LibraryState.Loading,
                                             sleep = connection?.sleep ?: SleepState.Off,
                                             onOpenDrawer = { scope.launch { drawerState.open() } },
                                             refresh = refresh,
                                             onSleep = { sleepDialogOpen = true },
-                                            blurTopBar = seeThroughBars,
                                         )
                                     }
                                     entry<PageRoute> { route ->
@@ -629,25 +636,24 @@ fun AppShell() {
                                             tabs = listOf(route.tab),
                                             pager = rememberPagerState { 1 },
                                             header = navLayout.header,
-                                            onHeader = ::onHeader,
+                                            onHeader = { onHeader(it) },
                                             pages = pages,
                                             loading = libraryState == LibraryState.Loading,
                                             sleep = connection?.sleep ?: SleepState.Off,
                                             onOpenDrawer = {},
                                             refresh = refresh,
                                             onSleep = { sleepDialogOpen = true },
-                                            blurTopBar = seeThroughBars,
-                                            onBack = ::back,
+                                            onBack = { back() },
                                         )
                                     }
                                     entry<NavigationRoute> {
-                                        NavigationScreen(navLayout, onChange = ::setNavLayout, onBack = ::back)
+                                        NavigationScreen(navLayout, onChange = { setNavLayout(it) }, onBack = { back() })
                                     }
                                     entry<ArtistRoute> { route ->
                                         SongsScreen(
                                             title = route.name ?: stringResource(R.string.unknown_artist),
                                             songs = remember(route) { library.artistSongs(route.name) },
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Artist(route.name)),
                                             onPlayAll = playAllFrom(PlaySource.Artist(route.name)),
                                             source = PlaySource.Artist(route.name),
@@ -660,7 +666,7 @@ fun AppShell() {
                                         SongsScreen(
                                             title = route.title ?: stringResource(R.string.unknown_album),
                                             songs = remember(route) { library.albumSongs(route.albumId) },
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Album(route.albumId, route.title)),
                                             onPlayAll = playAllFrom(PlaySource.Album(route.albumId, route.title)),
                                             source = PlaySource.Album(route.albumId, route.title),
@@ -675,7 +681,7 @@ fun AppShell() {
                                         SongsScreen(
                                             title = FolderTree.nameOf(route.path),
                                             songs = remember(route) { library.folderSongs(route.path) },
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Folder(route.path)),
                                             onPlayAll = playAllFrom(PlaySource.Folder(route.path)),
                                             source = PlaySource.Folder(route.path),
@@ -688,7 +694,7 @@ fun AppShell() {
                                         SongsScreen(
                                             title = stringResource(R.string.tab_favorites),
                                             songs = remember { playlists.favorites.filterNotNull() },
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Favorites),
                                             onPlayAll = playAllFrom(PlaySource.Favorites),
                                             source = PlaySource.Favorites,
@@ -701,7 +707,7 @@ fun AppShell() {
                                         SongsScreen(
                                             title = stringResource(R.string.list_recent),
                                             songs = remember { playlists.recent() },
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Recent),
                                             onPlayAll = playAllFrom(PlaySource.Recent),
                                             source = PlaySource.Recent,
@@ -714,7 +720,7 @@ fun AppShell() {
                                         SongsScreen(
                                             title = stringResource(R.string.list_top, PlaylistsViewModel.TOP_N),
                                             songs = remember { playlists.top() },
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Top),
                                             onPlayAll = playAllFrom(PlaySource.Top),
                                             source = PlaySource.Top,
@@ -728,7 +734,7 @@ fun AppShell() {
                                             playlistId = route.playlistId,
                                             initialName = route.name,
                                             viewModel = playlists,
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             onPlay = playFrom(PlaySource.Playlist(route.playlistId, route.name)),
                                             onPlayAll = playAllFrom(PlaySource.Playlist(route.playlistId, route.name)),
                                             onOptions = openOptions,
@@ -738,30 +744,30 @@ fun AppShell() {
                                         )
                                     }
                                     entry<IncludeExcludeRoute> {
-                                        IncludeExcludeScreen(library, onBack = ::back, onPlay = playFrom(null), onOptions = openOptions)
+                                        IncludeExcludeScreen(library, onBack = { back() }, onPlay = playFrom(null), onOptions = openOptions)
                                     }
                                     entry<SearchRoute> { route ->
                                         val index by library.searchIndex.collectAsStateWithLifecycle()
                                         SearchScreen(
                                             index,
-                                            onBack = ::back,
-                                            onOpen = ::open,
+                                            onBack = { back() },
+                                            onOpen = { open(it) },
                                             onPlay = { songs, i, source -> playFrom(source)(songs, i) },
                                             onOptions = openOptions,
                                             initialQuery = route.query,
                                         )
                                     }
                                     entry<EqualizerRoute> {
-                                        EqualizerScreen(onBack = ::back)
+                                        EqualizerScreen(onBack = { back() })
                                     }
                                     entry<AboutRoute> {
-                                        AboutScreen(onBack = ::back, onLicenses = { open(LicensesRoute) })
+                                        AboutScreen(onBack = { back() }, onLicenses = { open(LicensesRoute) })
                                     }
                                     entry<LicensesRoute> {
-                                        LicensesScreen(onBack = ::back)
+                                        LicensesScreen(onBack = { back() })
                                     }
                                     entry<SupportRoute> {
-                                        SupportScreen(onBack = ::back)
+                                        SupportScreen(onBack = { back() })
                                     }
                                     entry<SettingsRoute> {
                                         val rules by library.folderRules.collectAsStateWithLifecycle()
@@ -774,7 +780,7 @@ fun AppShell() {
                                         val seekStep by library.seekStep.collectAsStateWithLifecycle()
                                         val lyricsFolders by lyrics.folders.collectAsStateWithLifecycle()
                                         SettingsScreen(
-                                            onBack = ::back,
+                                            onBack = { back() },
                                             miniPlayerStyle = miniStyle,
                                             lockScreenButtons = lockButtons,
                                             onLockScreenButtons = library::setLockScreenButtons,
@@ -816,7 +822,7 @@ fun AppShell() {
                                         )
                                     }
                                     entry<QueueRoute> {
-                                        QueueScreen(connection, onBack = ::back, onRemoved = onQueueRemoved)
+                                        QueueScreen(connection, onBack = { back() }, onRemoved = onQueueRemoved)
                                     }
                                 },
                             )
@@ -849,7 +855,7 @@ fun AppShell() {
                                 endInset = pageEndInset,
                                 bottomInset = if (railMode) WindowInsets.systemBars.getBottom(density) else bottomBarHeight,
                                 shown = miniShown,
-                                onClose = ::requestClosePlayer,
+                                onClose = { requestClosePlayer() },
                                 mini = {
                                     val song = shownSong ?: return@PlayerSheet
                                     val openPlayer = { scope.launch { playerSheet.expand() }; Unit }
@@ -883,10 +889,13 @@ fun AppShell() {
                                         onEqualizer = { openFromPlayer(EqualizerRoute) },
                                         onSleep = { sleepDialogOpen = true },
                                         playingFrom = playingFrom,
-                                        onPlayingFrom = ::openPlayingFrom,
+                                        onPlayingFrom = { openPlayingFrom() },
                                         lyricsViewModel = lyrics,
                                         pitchFollowsSpeed = pitchFollowsSpeed,
                                         onPitchFollowsSpeedChange = library::setPitchFollowsSpeed,
+                                        loop = connection?.loop?.takeIf { it.songKey == song.key },
+                                        onLoopButton = { connection?.pressLoopButton() },
+                                        onSections = { sectionsFor = SectionsRequest(song.key, song.title) },
                                     )
                                 },
                             )
@@ -903,6 +912,15 @@ fun AppShell() {
             library = library,
             playlists = playlists,
             snackbar = snackbar,
+            onSections = { song -> sectionsFor = SectionsRequest(song.key, song.title, song) },
+        )
+
+        SectionsHost(
+            request = sectionsFor,
+            onDismiss = { sectionsFor = null },
+            connection = connection,
+            playingKey = nowPlaying?.key,
+            sections = sections,
         )
 
 

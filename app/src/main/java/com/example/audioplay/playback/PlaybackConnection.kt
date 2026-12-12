@@ -36,6 +36,7 @@ class PlaybackConnection internal constructor(
     private val queueState: MutableState<Boolean>,
     private val sourceState: MutableState<String?>,
     private val restoringState: MutableState<Boolean>,
+    private val loopState: MutableState<Loop?>,
 ) {
     /** The sleep timer, as the service last reported it. */
     val sleep: SleepState by sleepState
@@ -51,6 +52,45 @@ class PlaybackConnection internal constructor(
      * RestoreProtocol): the player is empty meanwhile, but not closed.
      */
     val restoring: Boolean by restoringState
+
+    /** The A-B repeat on the song playing, as the service last reported it; null = none. */
+    val loop: Loop? by loopState
+
+    /**
+     * The player's A-B button: the first press marks A where the song is,
+     * the second marks B (the part between then repeats), the third ends
+     * the loop. A B too close to A is ignored by the service: A stays marked.
+     */
+    fun pressLoopButton() {
+        val song = controller.currentMediaItem?.mediaId ?: return
+        val position = controller.currentPosition
+        val current = loop?.takeIf { it.songKey == song }
+        when {
+            current == null -> setLoop(Loop(song, position, null))
+            !current.isOn -> setLoop(current.copy(endMs = position))
+            else -> clearLoop()
+        }
+    }
+
+    /** Repeats [loop]; for a song that isn't playing, it starts when that song does (see [playSection]). */
+    fun setLoop(loop: Loop) {
+        controller.sendCustomCommand(LoopProtocol.SET, LoopProtocol.args(loop))
+    }
+
+    fun clearLoop() {
+        controller.sendCustomCommand(LoopProtocol.CLEAR, Bundle.EMPTY)
+    }
+
+    /**
+     * Repeats part of [song], from [startMs] to [endMs]: in place if it's
+     * the song playing (the list stays); otherwise the song starts, as Play
+     * in its options does, and the loop with it.
+     */
+    fun playSection(song: Song, startMs: Long, endMs: Long) {
+        setLoop(Loop(song.key, startMs, endMs))
+        if (controller.currentMediaItem?.mediaId != song.key) controller.playNow(listOf(song))
+        else controller.play()
+    }
 
     /**
      * Plays [songs] right after the current song; the first add starts the
@@ -125,6 +165,7 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
     val queueState = remember { mutableStateOf(false) }
     val sourceState = remember { mutableStateOf<String?>(null) }
     val restoringState = remember { mutableStateOf(false) }
+    val loopState = remember { mutableStateOf<Loop?>(null) }
     // Bumped when the link drops by itself: restarts the effect, which connects anew.
     var attempt by remember { mutableIntStateOf(0) }
 
@@ -140,6 +181,7 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
                     queueState.value = QueueProtocol.isActive(extras)
                     sourceState.value = SourceProtocol.from(extras)
                     restoringState.value = RestoreProtocol.isRestoring(extras)
+                    loopState.value = LoopProtocol.from(extras)
                 }
 
                 @OptIn(UnstableApi::class) // SessionError
@@ -163,7 +205,8 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
                 queueState.value = QueueProtocol.isActive(controller.sessionExtras)
                 sourceState.value = SourceProtocol.from(controller.sessionExtras)
                 restoringState.value = RestoreProtocol.isRestoring(controller.sessionExtras)
-                connection = PlaybackConnection(controller, sleepState, queueState, sourceState, restoringState)
+                loopState.value = LoopProtocol.from(controller.sessionExtras)
+                connection = PlaybackConnection(controller, sleepState, queueState, sourceState, restoringState, loopState)
             },
             ContextCompat.getMainExecutor(context),
         )

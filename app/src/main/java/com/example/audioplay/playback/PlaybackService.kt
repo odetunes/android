@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
@@ -188,6 +189,15 @@ class PlaybackService : MediaLibraryService() {
 
     /** The sleep timer's state, published with the queue's in the session extras. */
     private var sleep: SleepState = SleepState.Off
+
+    /** A-B repeat on the song playing (see [Loop], [setLoop]); null = none. Published in the session extras. */
+    private var loop: Loop? = null
+
+    /** A loop sent for a song that isn't playing yet: it starts when that song does (see [setLoop]). */
+    private var pendingLoop: Loop? = null
+
+    /** Cancels the message that takes playback back to A each time it reaches B (see [armLoop]); null when none is sent. */
+    private var cancelLoopEnd: (() -> Unit)? = null
 
     private lateinit var app: AudioPlayApp
     private lateinit var store: PlaybackStore
@@ -440,6 +450,8 @@ class PlaybackService : MediaLibraryService() {
         val player = exo
         // Repeat one replays the song; the sleep timer's end-of-song stops at its end.
         if (!player.isPlaying || player.repeatMode == Player.REPEAT_MODE_ONE || player.pauseAtEndOfMediaItems) return
+        // A-B repeat never lets the song reach its end.
+        if (loop?.isOn == true) return
         val duration = player.duration
         if (duration == C.TIME_UNSET || duration <= 0 || duration - player.currentPosition > lengthMs) return
         val next = player.nextMediaItemIndex
@@ -516,6 +528,7 @@ class PlaybackService : MediaLibraryService() {
         b.playWhenReady = play
         active = to
         session?.setPlayer(to.scoped)
+        armLoop() // the jump back to A is the new player's now
     }
 
     /**
@@ -611,6 +624,115 @@ class PlaybackService : MediaLibraryService() {
         if (crossfade != Crossfade.OFF || tail != null) return
         spare?.exo?.release()
         spare = null
+    }
+
+    // A-B repeat (see Loop).
+
+    /**
+     * Sets the loop; null ends it. A loop for the song playing starts now;
+     * one for another song waits for that song to start (a section picked
+     * from a song's options: its song is sent to play right after, or just
+     * before). Too short a part is ignored: the loop stays as it was.
+     */
+    private fun setLoop(new: Loop?) {
+        if (new != null && new.songKey != exo.currentMediaItem?.mediaId) {
+            pendingLoop = new
+            return
+        }
+        pendingLoop = null
+        applyLoop(new)
+    }
+
+    /**
+     * Makes [new] the loop of the song playing (null: none). Playing from
+     * outside the part, playback moves to A: a loop is heard from its start.
+     */
+    private fun applyLoop(new: Loop?) {
+        val fitted = new?.normalized(exo.duration.takeIf { it != C.TIME_UNSET })
+        if (new != null && fitted == null) return
+        if (fitted == loop) return
+        loop = fitted
+        armLoop()
+        if (fitted != null && fitted.isOn && !fitted.contains(exo.currentPosition)) exo.seekTo(fitted.startMs)
+        publishExtras()
+        saveState()
+    }
+
+    /**
+     * The jump back: a message the active player delivers when playback
+     * reaches B (on this thread), again after every pass, since it isn't
+     * deleted after delivery. Exact to the player's own position, and no
+     * timer to keep running while the screen is off.
+     */
+    @OptIn(UnstableApi::class) // PlayerMessage
+    private fun armLoop() {
+        cancelLoopEnd?.invoke()
+        cancelLoopEnd = null
+        val current = loop ?: return
+        val end = current.endMs ?: return
+        val player = exo
+        if (player.currentMediaItem?.mediaId != current.songKey) return
+        val message = player.createMessage { _, _ -> onLoopEnd() }
+            .setLooper(Looper.getMainLooper())
+            .setPosition(player.currentMediaItemIndex, end)
+            .setDeleteAfterDelivery(false)
+            .send()
+        cancelLoopEnd = { message.cancel() }
+    }
+
+    /**
+     * Playback reached B: back to A. With the sleep timer set to the end of
+     * the song, one pass of the loop is the song: it stops there instead.
+     */
+    private fun onLoopEnd() {
+        val current = loop ?: return
+        if (!current.isOn || exo.currentMediaItem?.mediaId != current.songKey) return
+        if (sleep == SleepState.EndOfSong) {
+            exo.pause()
+            sleepTimer.cancel()
+        }
+        exo.seekTo(current.startMs)
+    }
+
+    /**
+     * The song's length became known (it ended a moment ago where it was
+     * guessed): the loop is fitted to it again (see Loop.normalized).
+     */
+    private fun fitLoopToSong() {
+        val current = loop ?: return
+        val fitted = current.normalized(exo.duration.takeIf { it != C.TIME_UNSET })
+        if (fitted != current) applyLoop(fitted)
+    }
+
+    /**
+     * Another song came on: a loop waiting for it starts, and the song
+     * before's loop ends. Only a song repeating by itself (repeat one) keeps
+     * its loop (just its A: a loop on never lets the song end).
+     */
+    private fun loopOnSongChange(key: String?, reason: Int) {
+        val waiting = pendingLoop
+        if (waiting != null && waiting.songKey == key) {
+            pendingLoop = null
+            // Posted: it may seek, which isn't done from inside the player's own callback.
+            serviceScope.launch(Dispatchers.Main) {
+                if (exo.currentMediaItem?.mediaId == waiting.songKey) applyLoop(waiting)
+            }
+            return
+        }
+        if (key != null) pendingLoop = null
+        val current = loop ?: return
+        if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT && current.songKey == key) armLoop() else applyLoop(null)
+    }
+
+    /**
+     * A seek (a tap on the seek bar, back or forward, Previous restarting
+     * the song) out of the part, with the loop on: back to A. While it's
+     * on, only the part plays.
+     */
+    private fun keepInLoop() {
+        val current = loop ?: return
+        if (!current.isOn || exo.currentMediaItem?.mediaId != current.songKey) return
+        if (!current.contains(exo.currentPosition)) exo.seekTo(current.startMs)
     }
 
     /**
@@ -874,6 +996,8 @@ class PlaybackService : MediaLibraryService() {
         publishExtras()
         player.shuffleModeEnabled = saved.shuffle
         player.repeatMode = saved.repeatMode
+        // Starts as its song loads (see loopOnSongChange).
+        pendingLoop = saved.loop
         return MediaSession.MediaItemsWithStartPosition(items, saved.index, saved.positionMs)
     }
 
@@ -924,6 +1048,7 @@ class PlaybackService : MediaLibraryService() {
         // Active, not just set: a loading that ended before launch returned
         // (nothing to read) leaves its finished job in [restoring].
         RestoreProtocol.putRestoring(extras, restoring?.isActive == true)
+        LoopProtocol.put(extras, loop)
         session?.setSessionExtras(extras)
     }
 
@@ -1092,6 +1217,9 @@ class PlaybackService : MediaLibraryService() {
     /** ✕ (mini player or system controls): stop, empty the player, drop the queue. */
     private fun close() {
         source = null
+        loop = null
+        pendingLoop = null
+        armLoop()
         setList(null)
         publishExtras()
         endTail()
@@ -1144,6 +1272,8 @@ class PlaybackService : MediaLibraryService() {
 
     private fun state(player: Player) = PlaybackStateEntity(
         currentIndex = player.currentMediaItemIndex,
+        loopStartMs = loop?.takeIf { it.songKey == player.currentMediaItem?.mediaId }?.startMs,
+        loopEndMs = loop?.takeIf { it.songKey == player.currentMediaItem?.mediaId }?.endMs,
         positionMs = player.currentPosition,
         shuffle = player.shuffleModeEnabled,
         repeatMode = player.repeatMode,
@@ -1237,6 +1367,7 @@ class PlaybackService : MediaLibraryService() {
             // Another song: Next, Previous, or one picked. (The crossfade's own
             // move happens while the incoming player is still the idle one.)
             cutCrossfade(keepFadeIn = false)
+            loopOnSongChange(mediaItem?.mediaId, reason)
             // Moved off the song left over from a cleared queue: it leaves the list.
             guestIndex?.let { guest ->
                 if (exo.currentMediaItemIndex != guest) {
@@ -1261,6 +1392,8 @@ class PlaybackService : MediaLibraryService() {
             if (playbackState == Player.STATE_READY) {
                 failedInARow = 0
                 playCounter.onDurationKnown(player.duration.orZero())
+                // Posted: it may seek, which isn't done from inside the player's own callback.
+                serviceScope.launch(Dispatchers.Main) { fitLoopToSong() }
             }
             // The queue played out (repeat off): the list continues. Posted,
             // not changed from inside the player's own callback.
@@ -1361,7 +1494,12 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
-            if (isActive && reason == Player.DISCONTINUITY_REASON_SEEK) cutCrossfade(keepFadeIn = false)
+            if (!isActive) return
+            if (reason == Player.DISCONTINUITY_REASON_SEEK) cutCrossfade(keepFadeIn = false)
+            if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
+                // Posted, not changed from inside the player's own callback.
+                serviceScope.launch(Dispatchers.Main) { keepInLoop() }
+            }
         }
 
         override fun onPlaybackSuppressionReasonChanged(reason: Int) {
@@ -1425,6 +1563,7 @@ class PlaybackService : MediaLibraryService() {
                 .apply { WidgetProtocol.commands.forEach(::add) }
                 .add(SourceProtocol.SET)
                 .add(SearchProtocol.PLAY)
+                .apply { LoopProtocol.commands.forEach(::add) }
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(commands)
@@ -1481,6 +1620,9 @@ class PlaybackService : MediaLibraryService() {
                 QueueProtocol.UNDO_ADD.customAction -> QueueProtocol.addId(args)?.let(::undoAdd)
                 SourceProtocol.SET.customAction -> pendingSource = args.getString(SourceProtocol.ARG_SOURCE)
                 SearchProtocol.PLAY.customAction -> return playSearch(session, controller, args.getString(SearchProtocol.ARG_QUERY).orEmpty())
+                // After the saved playback loads: it may bring its own loop.
+                LoopProtocol.SET.customAction -> return afterRestore { LoopProtocol.fromArgs(args)?.let(::setLoop) }
+                LoopProtocol.CLEAR.customAction -> return afterRestore { setLoop(null) }
                 else -> return super.onCustomCommand(session, controller, customCommand, args)
             }
             return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))

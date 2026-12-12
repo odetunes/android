@@ -2,6 +2,7 @@ package com.example.audioplay.ui.player
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,7 +58,9 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -197,7 +201,7 @@ private fun ArtCap(nowPlaying: NowPlaying, modifier: Modifier = Modifier) {
 @Composable
 private fun SongLines(player: Player?, nowPlaying: NowPlaying, queueActive: Boolean, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Text(nowPlaying.title, style = titleStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        SongTitle(nowPlaying, titleStyle())
         Subtitle(player, nowPlaying, queueActive)
     }
 }
@@ -316,13 +320,7 @@ fun MiniPlayerCard(
                         .onSizeChanged { nameHeight = it.height }
                         .padding(start = CARD_PADDING, end = CARD_PADDING, top = 20.dp, bottom = 8.dp),
                 ) {
-                    Text(
-                        nowPlaying.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    SongTitle(nowPlaying, MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
                     Subtitle(player, nowPlaying, queueActive)
                 }
             }
@@ -490,6 +488,55 @@ private fun Modifier.softBottomEdge(scrim: Color, shadeHeight: () -> Int) = this
             blendMode = BlendMode.DstIn,
         )
     }
+
+/**
+ * The song's name, one line. A name too long for its room scrolls through
+ * once when the song comes on (so it can be read), then rests at its start,
+ * its far end faded out ("…" can't end text that moves). Short names stand
+ * still, unfaded. Nothing moves after that one pass, so the bar, always on
+ * screen, never keeps catching the eye or redrawing.
+ */
+@Composable
+private fun SongTitle(nowPlaying: NowPlaying, style: TextStyle) {
+    var roomPx by remember { mutableIntStateOf(0) }
+    var textPx by remember { mutableIntStateOf(0) }
+    val overflows = roomPx in 1..<textPx
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // A new song: a new pass.
+    key(nowPlaying.key) {
+        Text(
+            nowPlaying.title,
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+            // Laid out at full length inside the marquee: its width says whether it fits.
+            onTextLayout = { textPx = it.size.width },
+            modifier = Modifier
+                .fillMaxWidth()
+                .onSizeChanged { roomPx = it.width }
+                .then(if (overflows) Modifier.fadeEnd(rtl) else Modifier)
+                .basicMarquee(iterations = 1, initialDelayMillis = TITLE_SCROLL_DELAY_MS),
+        )
+    }
+}
+
+/** Fades the content out over its last [TITLE_FADE_WIDTH] (on the left in a right-to-left language). */
+private fun Modifier.fadeEnd(rtl: Boolean) = this
+    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+    .drawWithContent {
+        drawContent()
+        val fade = TITLE_FADE_WIDTH.toPx().coerceAtMost(size.width)
+        val solid = if (rtl) fade else size.width - fade
+        val edge = if (rtl) 0f else size.width
+        drawRect(
+            Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = solid, endX = edge),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+
+/** How long a long name waits before its one pass (Compose's own default). */
+private const val TITLE_SCROLL_DELAY_MS = 1_200
+private val TITLE_FADE_WIDTH = 24.dp
 
 /**
  * "0:42 | 3:15 · Artist", led by "≡ Queue ·" while a queue is active: so

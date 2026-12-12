@@ -184,6 +184,8 @@
     <string name="licenses_website">网站</string>
     <string name="licenses_sponsor">赞助</string>
     <string name="licenses_view_license">查看许可</string>
+    <string name="licenses_show_links">显示链接</string>
+    <string name="licenses_hide_links">隐藏链接</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">关于开发者</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
@@ -197,7 +199,6 @@
     <!-- Section heading over the donation services -->
     <string name="support_donate">捐赠</string>
     <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-    <string name="support_one_time_by_card">一次性，银行卡支付</string>
     <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
     <string name="support_one_time_or_monthly">一次性或按月</string>
     <!-- Under "PayPal": donate any amount -->
@@ -686,4 +687,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">要删除这首歌曲吗？</string>
     <string name="song_delete_text">“%1$s”将从你的设备中删除。此操作无法撤消。</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">A-B 重复</string>
+    <string name="loop_state_off">关闭。点按以标记起点</string>
+    <string name="loop_state_start">已在 %1$s 标记起点。点按以标记终点</string>
+    <string name="loop_state_on">正在重复 %1$s 至 %2$s。点按以停止</string>
+    <string name="sections_title">片段</string>
+    <string name="sections_empty">还没有保存的片段。在播放器中用 A-B 标记一段，或在此添加。</string>
+    <string name="sections_current_loop">当前循环</string>
+    <string name="sections_stop">停止重复</string>
+    <string name="sections_repeating">正在重复 · %1$s</string>
+    <string name="sections_new">新建片段</string>
+    <string name="sections_edit">编辑片段</string>
+    <string name="sections_default_name">片段 %1$d</string>
+    <string name="sections_start">起点</string>
+    <string name="sections_end">终点</string>
+    <string name="sections_now">当前位置</string>
+    <string name="sections_earlier">%1$s提前 0.1 秒</string>
+    <string name="sections_later">%1$s延后 0.1 秒</string>
+    <string name="sections_too_short">片段至少需要半秒长</string>
+    <string name="sections_delete_title">删除片段？</string>
+    <string name="sections_delete_text">将删除“%1$s”。此操作无法撤消。</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

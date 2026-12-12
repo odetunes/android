@@ -3,17 +3,13 @@ package com.example.audioplay.ui.settings
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -26,9 +22,12 @@ import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.VolumeLevelling
+import com.example.audioplay.ui.common.BarScaffold
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.ChoiceDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LocalHidingLock
+import com.example.audioplay.ui.common.OpensPageIcon
 import com.example.audioplay.ui.common.ScrollingContent
 import com.example.audioplay.ui.common.label
 import com.example.audioplay.ui.navigation.Tab
@@ -87,9 +86,9 @@ fun SettingsScreen(
     var seekStepOpen by rememberSaveable { mutableStateOf(false) }
     var lyricsOpen by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(topBar = { DetailTopBar(stringResource(R.string.settings_title), null, onBack) }) { padding ->
-        ScrollingContent(padding) {
-            ListItem(
+    BarScaffold(topBar = { DetailTopBar(stringResource(R.string.settings_title), null, onBack, look = it) }) {
+        ScrollingContent {
+            CenteredListItem(
                 onClick = { themeOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_brightness_6), contentDescription = null) },
                 supportingContent = { activity?.let { Text(ThemePreference.get(it).label) } },
@@ -97,7 +96,7 @@ fun SettingsScreen(
             // Android 13+ only: earlier versions have no per-app language (the app follows the phone's).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val context = LocalContext.current
-                ListItem(
+                CenteredListItem(
                     onClick = { languageOpen = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_language), contentDescription = null) },
                     supportingContent = {
@@ -105,18 +104,19 @@ fun SettingsScreen(
                     },
                 ) { Text(stringResource(R.string.settings_language_title)) }
             }
-            ListItem(
+            CenteredListItem(
                 onClick = { startOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_home), contentDescription = null) },
                 // A start page since taken out of the bar: the app opens on the bar's first.
                 supportingContent = { Text(startScreenLabel(startScreen?.let { if (it in barTabs) it else barTabs.first() })) },
             ) { Text(stringResource(R.string.settings_start_screen_title)) }
-            ListItem(
+            CenteredListItem(
                 onClick = onNavigation,
                 leadingContent = { Icon(painterResource(R.drawable.ic_bottom_bar), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.settings_navigation_summary)) },
+                trailingContent = { OpensPageIcon() },
             ) { Text(stringResource(R.string.settings_navigation_title)) }
-            ListItem(
+            CenteredListItem(
                 onClick = { miniStyleOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_play), contentDescription = null) },
                 supportingContent = { Text(miniPlayerStyle.label) },
@@ -130,7 +130,7 @@ fun SettingsScreen(
                 enabled = blurAvailable,
                 onCheckedChange = onBarsBlur,
             )
-            ListItem(
+            CenteredListItem(
                 onClick = { artworkColorsOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_palette), contentDescription = null) },
                 supportingContent = { Text(artworkColors.label) },
@@ -145,7 +145,7 @@ fun SettingsScreen(
                     onCheckedChange = onShowBitrate,
                 )
             }
-            ListItem(
+            CenteredListItem(
                 onClick = { lockOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
                 supportingContent = { Text(lockScreenButtons.label) },
@@ -166,7 +166,7 @@ fun SettingsScreen(
                 enabled = !hiResOutput,
                 onCheckedChange = onSkipSilence,
             )
-            ListItem(
+            CenteredListItem(
                 onClick = { levellingOpen = true },
                 enabled = !hiResOutput,
                 leadingContent = { Icon(painterResource(R.drawable.ic_volume_up), contentDescription = null) },
@@ -180,20 +180,21 @@ fun SettingsScreen(
                     )
                 },
             ) { Text(stringResource(R.string.settings_levelling_title)) }
-            ListItem(
+            CenteredListItem(
                 onClick = { crossfadeOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_crossfade), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.settings_crossfade_summary, crossfade.label)) },
             ) { Text(stringResource(R.string.settings_crossfade_title)) }
-            ListItem(
+            CenteredListItem(
                 onClick = { seekStepOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_seek_back), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.settings_seek_step_summary, seekStep.label)) },
             ) { Text(stringResource(R.string.settings_seek_step_title)) }
-            ListItem(
+            CenteredListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
                 supportingContent = { Text(includeExcludeSummary) },
+                trailingContent = { OpensPageIcon() },
             ) { Text(stringResource(R.string.settings_include_exclude_title)) }
             // Changed only with the phone's screen lock, so it can't be switched off without it.
             val hidingLock = LocalHidingLock.current
@@ -212,7 +213,7 @@ fun SettingsScreen(
             // null: Android before 10, where .lrc files need no folders picked.
             if (lyricsFolders != null) {
                 val res = LocalResources.current
-                ListItem(
+                CenteredListItem(
                     onClick = { lyricsOpen = true },
                     leadingContent = { Icon(painterResource(R.drawable.ic_lyrics), contentDescription = null) },
                     supportingContent = {
@@ -223,12 +224,12 @@ fun SettingsScreen(
                     },
                 ) { Text(stringResource(R.string.settings_lyrics_folders_title)) }
             }
-            ListItem(
+            CenteredListItem(
                 onClick = onBackup,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.settings_backup_summary)) },
             ) { Text(stringResource(R.string.settings_backup_title)) }
-            ListItem(
+            CenteredListItem(
                 onClick = onRestore,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_download), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.settings_restore_summary)) },

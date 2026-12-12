@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -26,7 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
+import com.example.audioplay.ui.common.BarScaffold
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.DetailTopBar
+import com.example.audioplay.ui.common.OpensPageIcon
 import com.example.audioplay.ui.common.ScrollingContent
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SectionHeadingDefaults
@@ -37,8 +38,8 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
     val context = LocalContext.current
     val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
 
-    Scaffold(topBar = { DetailTopBar(stringResource(R.string.about_title), null, onBack) }) { padding ->
-        ScrollingContent(padding) {
+    BarScaffold(topBar = { DetailTopBar(stringResource(R.string.about_title), null, onBack, look = it) }) {
+        ScrollingContent {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
@@ -66,10 +67,11 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 }
             }
 
-            ListItem(
+            CenteredListItem(
                 onClick = onLicenses,
                 leadingContent = { Icon(painterResource(R.drawable.ic_license), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.about_licenses_summary)) },
+                trailingContent = { OpensPageIcon() },
             ) { Text(stringResource(R.string.about_licenses)) }
 
             SectionHeading(stringResource(R.string.about_developer), Modifier.padding(SectionHeadingDefaults.PagePadding))

@@ -467,6 +467,25 @@ abstract class EqPresetDao {
     abstract suspend fun delete(id: Long)
 }
 
+/** Saved sections of songs (see [SongSectionEntity]). */
+@Dao
+abstract class SectionDao {
+
+    /** A song's sections, in the order they come in the song. */
+    @Query("SELECT * FROM song_sections WHERE songKey = :songKey ORDER BY startMs, endMs, id")
+    abstract fun observe(songKey: String): Flow<List<SongSectionEntity>>
+
+    /** Also puts a deleted one back as it was (same id), for Undo. */
+    @Insert
+    abstract suspend fun insert(section: SongSectionEntity): Long
+
+    @Query("UPDATE song_sections SET name = :name, startMs = :startMs, endMs = :endMs WHERE id = :id")
+    abstract suspend fun update(id: Long, name: String, startMs: Long, endMs: Long)
+
+    @Query("DELETE FROM song_sections WHERE id = :id")
+    abstract suspend fun delete(id: Long)
+}
+
 /** A song and its [SongEntity.path]. */
 data class SongPathColumns(val key: String, val path: String)
 
@@ -542,7 +561,8 @@ abstract class BackupDao {
         """
         SELECT * FROM songs WHERE key IN (
             SELECT songKey FROM playlist_entries UNION SELECT songKey FROM favorites
-            UNION SELECT songKey FROM hidden_songs UNION SELECT songKey FROM song_plays)
+            UNION SELECT songKey FROM hidden_songs UNION SELECT songKey FROM song_plays
+            UNION SELECT songKey FROM song_sections)
         """,
     )
     abstract suspend fun referencedSongs(): List<SongEntity>
@@ -568,6 +588,12 @@ abstract class BackupDao {
 
     @Query("SELECT * FROM library_options WHERE id = 0")
     abstract suspend fun options(): LibraryOptionsEntity?
+
+    @Query("SELECT * FROM song_sections ORDER BY id")
+    abstract suspend fun sections(): List<SongSectionEntity>
+
+    @Insert
+    abstract suspend fun insertSections(rows: List<SongSectionEntity>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertFavorites(rows: List<FavoriteEntity>)

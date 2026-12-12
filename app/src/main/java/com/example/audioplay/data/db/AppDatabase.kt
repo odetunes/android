@@ -28,8 +28,9 @@ import androidx.room.RoomDatabase
         EqPresetEntity::class,
         FolderRuleEntity::class,
         LibraryOptionsEntity::class,
+        SongSectionEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -44,6 +45,8 @@ import androidx.room.RoomDatabase
     // 10 → 11 a nullable column (songs.bitrate; the next scan fills it).
     // 11 → 12 a nullable column (playlists.cover; null = the automatic cover).
     // 12 → 13 a column with a default (playback_state.pitch, 1 = as recorded).
+    // 13 → 14 a new table (song_sections) and two nullable columns
+    // (playback_state.loopStartMs / loopEndMs; null = no A-B repeat).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -56,6 +59,7 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -68,6 +72,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun eqPresets(): EqPresetDao
     abstract fun libraryFilters(): LibraryFilterDao
     abstract fun backup(): BackupDao
+    abstract fun sections(): SectionDao
 
     companion object {
         fun build(context: Context): AppDatabase =

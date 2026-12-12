@@ -110,6 +110,25 @@ data class HiddenSongEntity(
 )
 
 /**
+ * A part of a song the user saved under a name, to repeat it again later
+ * (A-B repeat, see Loop): from [startMs] to [endMs]. A song may have many.
+ * Added in schema version 14.
+ */
+@Entity(
+    tableName = "song_sections",
+    foreignKeys = [ForeignKey(entity = SongEntity::class, parentColumns = ["key"], childColumns = ["songKey"])],
+    indices = [Index("songKey")],
+)
+data class SongSectionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val songKey: String,
+    val name: String,
+    val startMs: Long,
+    val endMs: Long,
+    val createdAtMs: Long,
+)
+
+/**
  * An equalizer preset the user saved. The built-in presets are in code
  * (EqPresets), not here. [gainsDb] holds one value per band, in band order,
  * comma-separated. Added in schema version 4.
@@ -190,6 +209,12 @@ data class PlaybackStateEntity(
      * Added in schema version 9.
      */
     val source: String? = null,
+    /**
+     * The current song's A-B repeat (see Loop): where A is, and B (null:
+     * only A was set). Both null = no loop. Added in schema version 14.
+     */
+    val loopStartMs: Long? = null,
+    val loopEndMs: Long? = null,
 )
 
 /** A queue (or queue_list) row joined with its song. */

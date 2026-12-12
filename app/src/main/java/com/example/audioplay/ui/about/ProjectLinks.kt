@@ -15,10 +15,10 @@ object ProjectLinks {
     val DEVELOPER_GITHUB: String? = "https://github.com/jkrishna31"
 
     // Donations
-    val BUY_ME_A_COFFEE: String? = null
+    val BUY_ME_A_COFFEE: String? = "https://buymeacoffee.com/jkrishna31"
     val KO_FI: String? = null
     val PAYPAL: String? = null
-    val PATREON: String? = null
+    val PATREON: String? = "https://www.patreon.com/jkrishna31"
     val LIBERAPAY: String? = null
     val GITHUB_SPONSORS: String? = null
 }

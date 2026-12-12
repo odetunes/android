@@ -2,7 +2,6 @@ package com.example.audioplay.ui.common
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,19 +16,18 @@ import androidx.compose.ui.Modifier
  * scroll clear of what floats over the page. The column counterpart of
  * [pageCoverPadding] for lists.
  *
- * [padding]: the Scaffold's. [modifier] applies inside the scrolling area
- * (e.g. the content's own margins).
+ * Inside a [BarScaffold], whose page cover already includes a see-through
+ * top bar. [modifier] applies inside the scrolling area (e.g. the content's
+ * own margins).
  */
 @Composable
 fun ScrollingContent(
-    padding: PaddingValues,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val cover = LocalPageCover.current
     Column(
         Modifier
-            .padding(padding)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(top = cover.top, bottom = cover.bottom)

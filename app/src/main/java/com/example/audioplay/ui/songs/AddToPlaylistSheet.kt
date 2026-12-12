@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.audioplay.R
 import com.example.audioplay.data.db.PlaylistSummary
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SheetTitle
 import com.example.audioplay.ui.common.SheetTitleDefaults
@@ -37,14 +37,14 @@ fun AddToPlaylistSheet(
         SheetTitle(stringResource(R.string.song_add_to_playlist), Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "new") {
-                ListItem(
+                CenteredListItem(
                     onClick = onNew,
                     leadingContent = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
                     colors = transparent,
                 ) { Text(stringResource(R.string.playlist_new)) }
             }
             items(playlists, key = { it.playlist.id }) { summary ->
-                ListItem(
+                CenteredListItem(
                     onClick = { onPick(summary) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_queue_music), contentDescription = null) },
                     supportingContent = { Text(LocalResources.current.songCount(summary.songCount)) },

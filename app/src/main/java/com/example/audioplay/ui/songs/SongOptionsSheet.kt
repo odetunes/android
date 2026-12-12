@@ -8,7 +8,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -25,6 +24,7 @@ import com.example.audioplay.R
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.ui.common.Artwork
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.OneLine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -57,7 +57,7 @@ data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.L
 }
 
 enum class SongAction {
-    PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, HIDE, UNHIDE, DETAILS, DELETE,
+    PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, SECTIONS, HIDE, UNHIDE, DETAILS, DELETE,
 }
 
 /** The options for one song, as a bottom sheet. Only shows them: [onAction] does the work. */
@@ -85,7 +85,7 @@ fun SongOptionsSheet(
                 .padding(bottom = 8.dp),
         ) {
             // Which song this is about.
-            ListItem(
+            CenteredListItem(
                 leadingContent = { Artwork(SongArt(song)) },
                 supportingContent = { OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { stringResource(R.string.unknown_artist) }) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
@@ -103,6 +103,7 @@ fun SongOptionsSheet(
             if (place is SongPlace.Playlist) {
                 Option(stringResource(R.string.song_remove_from_playlist, place.name), R.drawable.ic_playlist_remove) { onAction(SongAction.REMOVE_FROM_PLAYLIST) }
             }
+            Option(stringResource(R.string.sections_title), R.drawable.ic_bookmark) { onAction(SongAction.SECTIONS) }
             if (place == SongPlace.Hidden) {
                 Option(stringResource(R.string.song_include_again), R.drawable.ic_visibility) { onAction(SongAction.UNHIDE) }
             } else {
@@ -117,7 +118,7 @@ fun SongOptionsSheet(
 @Composable
 private fun Option(label: String, icon: Int, destructive: Boolean = false, onClick: () -> Unit) {
     val color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    ListItem(
+    CenteredListItem(
         onClick = onClick,
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         colors = ListItemDefaults.colors(

@@ -20,6 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -92,20 +94,27 @@ private fun rememberSpeedAndPitch(player: Player?): SpeedAndPitch {
 /**
  * The current speed ("1×"), with a dot while the pitch isn't as recorded;
  * tapped, the Speed & pitch sheet. Follows the player's speed and pitch,
- * changed from here or anywhere else.
+ * changed from here or anywhere else. Whether the sheet is open
+ * ([sheetOpen]) is the caller's: the player builds its controls in another
+ * place in each layout, so state kept here would be lost on a rotation.
  */
 @Composable
-internal fun SpeedButton(player: Player?, pitchFollowsSpeed: Boolean, onPitchFollowsSpeedChange: (Boolean) -> Unit) {
+internal fun SpeedButton(
+    player: Player?,
+    pitchFollowsSpeed: Boolean,
+    onPitchFollowsSpeedChange: (Boolean) -> Unit,
+    sheetOpen: Boolean,
+    onSheetOpenChange: (Boolean) -> Unit,
+) {
     val state = rememberSpeedAndPitch(player)
     val speed = state.parameters.speed
     val pitchChanged = state.parameters.pitch != 1f
-    var open by remember { mutableStateOf(false) }
     val speedDescription = stringResource(R.string.player_speed, speedLabel(speed))
     val description = if (pitchChanged) stringResource(R.string.player_speed_pitch_changed, speedDescription) else speedDescription
     // No background; the icons' colour and a slightly larger label, so
     // "1×" sits with the heart beside it.
     TextButton(
-        onClick = { open = true },
+        onClick = { onSheetOpenChange(true) },
         enabled = state.enabled,
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
         contentPadding = PaddingValues(horizontal = 8.dp),
@@ -115,13 +124,13 @@ internal fun SpeedButton(player: Player?, pitchFollowsSpeed: Boolean, onPitchFol
             Text(speedLabel(speed), style = MaterialTheme.typography.titleMedium)
         }
     }
-    if (open) {
+    if (sheetOpen) {
         SpeedPitchSheet(
             parameters = state.parameters,
             followsSpeed = pitchFollowsSpeed,
             onChange = { player?.playbackParameters = it },
             onFollowsSpeedChange = onPitchFollowsSpeedChange,
-            onDismiss = { open = false },
+            onDismiss = { onSheetOpenChange(false) },
         )
     }
 }
@@ -144,7 +153,13 @@ private fun SpeedPitchSheet(
     fun set(speed: Float, semitones: Int, followsSpeed: Boolean) =
         onChange(PlaybackParameters(speed, PitchSteps.pitch(speed, semitones, followsSpeed)))
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // Hidden or fully open, never half-open (as the song options): with a
+    // half-open height, Back didn't always close it.
+    val sheet = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         // Scrolls when taller than the room (landscape, large text).
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             SheetTitle(stringResource(R.string.player_speed_pitch_title), Modifier.padding(SheetTitleDefaults.Padding))

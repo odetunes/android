@@ -218,6 +218,8 @@
     <string name="licenses_website">الموقع الإلكتروني</string>
     <string name="licenses_sponsor">الرعاية</string>
     <string name="licenses_view_license">عرض الترخيص</string>
+    <string name="licenses_show_links">إظهار الروابط</string>
+    <string name="licenses_hide_links">إخفاء الروابط</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">عن المطوّر</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
@@ -231,7 +233,6 @@
     <!-- Section heading over the donation services -->
     <string name="support_donate">تبرّع</string>
     <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-    <string name="support_one_time_by_card">مرة واحدة، بالبطاقة</string>
     <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
     <string name="support_one_time_or_monthly">مرة واحدة أو شهريًا</string>
     <!-- Under "PayPal": donate any amount -->
@@ -770,4 +771,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">هل تريد حذف هذه الأغنية؟</string>
     <string name="song_delete_text">سيتم حذف «%1$s» من جهازك. لا يمكن التراجع عن هذا الإجراء.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">تكرار A-B</string>
+    <string name="loop_state_off">متوقف. انقر لتحديد البداية</string>
+    <string name="loop_state_start">تم تحديد البداية عند %1$s. انقر لتحديد النهاية</string>
+    <string name="loop_state_on">يتكرر من %1$s إلى %2$s. انقر للإيقاف</string>
+    <string name="sections_title">المقاطع</string>
+    <string name="sections_empty">لا توجد مقاطع محفوظة بعد. حدّد جزءًا باستخدام A-B في المشغل، أو أضف مقطعًا هنا.</string>
+    <string name="sections_current_loop">الحلقة الحالية</string>
+    <string name="sections_stop">إيقاف التكرار</string>
+    <string name="sections_repeating">يتكرر · %1$s</string>
+    <string name="sections_new">مقطع جديد</string>
+    <string name="sections_edit">تعديل المقطع</string>
+    <string name="sections_default_name">المقطع %1$d</string>
+    <string name="sections_start">البداية</string>
+    <string name="sections_end">النهاية</string>
+    <string name="sections_now">الآن</string>
+    <string name="sections_earlier">%1$s أبكر بـ 0.1 ثانية</string>
+    <string name="sections_later">%1$s أبطأ بـ 0.1 ثانية</string>
+    <string name="sections_too_short">يجب ألا يقل طول المقطع عن نصف ثانية</string>
+    <string name="sections_delete_title">حذف المقطع؟</string>
+    <string name="sections_delete_text">سيتم حذف «%1$s». لا يمكن التراجع عن ذلك.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

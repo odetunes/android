@@ -203,6 +203,8 @@
 <string name="licenses_website">Website</string>
 <string name="licenses_sponsor">Unterstützen</string>
 <string name="licenses_view_license">Lizenz ansehen</string>
+<string name="licenses_show_links">Links anzeigen</string>
+<string name="licenses_hide_links">Links ausblenden</string>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">Über den Entwickler</string>
 <!-- Placeholder shown until the developer's real name is filled in -->
@@ -216,7 +218,6 @@
 <!-- Section heading over the donation services -->
 <string name="support_donate">Spenden</string>
 <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-<string name="support_one_time_by_card">Einmalig, per Karte</string>
 <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
 <string name="support_one_time_or_monthly">Einmalig oder monatlich</string>
 <!-- Under "PayPal": donate any amount -->
@@ -713,4 +714,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Diesen Song löschen?</string>
     <string name="song_delete_text">„%1$s“ wird von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">A-B-Wiederholung</string>
+    <string name="loop_state_off">Aus. Tippen, um den Anfang zu setzen</string>
+    <string name="loop_state_start">Anfang bei %1$s gesetzt. Tippen, um das Ende zu setzen</string>
+    <string name="loop_state_on">Wiederholt %1$s bis %2$s. Tippen zum Beenden</string>
+    <string name="sections_title">Abschnitte</string>
+    <string name="sections_empty">Noch keine gespeicherten Abschnitte. Markiere im Player einen Teil mit A-B oder füge hier einen hinzu.</string>
+    <string name="sections_current_loop">Aktuelle Schleife</string>
+    <string name="sections_stop">Wiederholung beenden</string>
+    <string name="sections_repeating">Wird wiederholt · %1$s</string>
+    <string name="sections_new">Neuer Abschnitt</string>
+    <string name="sections_edit">Abschnitt bearbeiten</string>
+    <string name="sections_default_name">Abschnitt %1$d</string>
+    <string name="sections_start">Anfang</string>
+    <string name="sections_end">Ende</string>
+    <string name="sections_now">Jetzt</string>
+    <string name="sections_earlier">%1$s 0,1 Sekunden früher</string>
+    <string name="sections_later">%1$s 0,1 Sekunden später</string>
+    <string name="sections_too_short">Ein Abschnitt muss mindestens eine halbe Sekunde lang sein</string>
+    <string name="sections_delete_title">Abschnitt löschen?</string>
+    <string name="sections_delete_text">„%1$s“ wird gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

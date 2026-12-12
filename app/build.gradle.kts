@@ -177,8 +177,6 @@ dependencies {
     // Blur of the page behind the mini player (Android 12+; a solid colour before).
     implementation(libs.haze)
     implementation(libs.haze.blur)
-    // About → Open source licenses: the list of libraries and their licences.
-    implementation(libs.aboutlibraries.compose.m3)
     // Home-screen widget, written in Compose style (Glance turns it into RemoteViews).
     implementation(libs.androidx.glance.appwidget)
     // The widget in the app's own colours where Android has none of its own (before 12).

@@ -169,6 +169,8 @@
     <string name="licenses_website">Trang web</string>
     <string name="licenses_sponsor">Tài trợ</string>
     <string name="licenses_view_license">Xem giấy phép</string>
+    <string name="licenses_show_links">Hiện liên kết</string>
+    <string name="licenses_hide_links">Ẩn liên kết</string>
     <string name="about_developer">Về nhà phát triển</string>
     <string name="about_link_coming_soon">Liên kết sắp có</string>
 
@@ -176,7 +178,6 @@
     <string name="support_title">Ủng hộ chúng tôi</string>
     <string name="support_intro">%1$s miễn phí, không quảng cáo và không theo dõi. Nếu bạn thích ứng dụng, bạn có thể giúp duy trì nó.</string>
     <string name="support_donate">Quyên góp</string>
-    <string name="support_one_time_by_card">Một lần, bằng thẻ</string>
     <string name="support_one_time_or_monthly">Một lần hoặc hằng tháng</string>
     <string name="support_any_amount">Số tiền bất kỳ</string>
     <string name="support_monthly">Hằng tháng</string>
@@ -559,4 +560,27 @@
     <!-- Deleting a song (Android 10 and earlier) -->
     <string name="song_delete_title">Xóa bài hát này?</string>
     <string name="song_delete_text">“%1$s” sẽ bị xóa khỏi thiết bị. Không thể hoàn tác thao tác này.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Lặp A-B</string>
+    <string name="loop_state_off">Tắt. Nhấn để đánh dấu điểm bắt đầu</string>
+    <string name="loop_state_start">Đã đánh dấu điểm bắt đầu tại %1$s. Nhấn để đánh dấu điểm kết thúc</string>
+    <string name="loop_state_on">Đang lặp từ %1$s đến %2$s. Nhấn để dừng</string>
+    <string name="sections_title">Đoạn</string>
+    <string name="sections_empty">Chưa có đoạn nào được lưu. Đánh dấu một phần bằng A-B trong trình phát, hoặc thêm đoạn tại đây.</string>
+    <string name="sections_current_loop">Vòng lặp hiện tại</string>
+    <string name="sections_stop">Dừng lặp</string>
+    <string name="sections_repeating">Đang lặp · %1$s</string>
+    <string name="sections_new">Đoạn mới</string>
+    <string name="sections_edit">Sửa đoạn</string>
+    <string name="sections_default_name">Đoạn %1$d</string>
+    <string name="sections_start">Bắt đầu</string>
+    <string name="sections_end">Kết thúc</string>
+    <string name="sections_now">Bây giờ</string>
+    <string name="sections_earlier">%1$s sớm hơn 0,1 giây</string>
+    <string name="sections_later">%1$s muộn hơn 0,1 giây</string>
+    <string name="sections_too_short">Một đoạn phải dài ít nhất nửa giây</string>
+    <string name="sections_delete_title">Xóa đoạn?</string>
+    <string name="sections_delete_text">“%1$s” sẽ bị xóa. Không thể hoàn tác thao tác này.</string>
+    <string name="sections_range">%1$s – %2$s</string>
 </resources>

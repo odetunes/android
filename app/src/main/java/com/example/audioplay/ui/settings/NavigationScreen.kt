@@ -24,7 +24,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
+import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.ChoiceDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.ScrollingContent
@@ -56,9 +56,9 @@ import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SectionHeadingDefaults
 import com.example.audioplay.ui.navigation.NavLayout
 import com.example.audioplay.ui.navigation.Tab
+import com.example.audioplay.ui.navigation.label
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import com.example.audioplay.ui.navigation.label
 
 /**
  * Settings → Navigation. The bottom bar is edited as itself, a row: hold an
@@ -69,14 +69,14 @@ import com.example.audioplay.ui.navigation.label
 @Composable
 fun NavigationScreen(layout: NavLayout, onChange: (NavLayout) -> Unit, onBack: () -> Unit) {
     var headerOpen by rememberSaveable { mutableStateOf(false) }
-    Scaffold(
-        topBar = {
-            DetailTopBar(stringResource(R.string.settings_navigation_title), null, onBack) {
+    BarScaffold(
+        topBar = { look ->
+            DetailTopBar(stringResource(R.string.settings_navigation_title), null, onBack, look = look) {
                 TextButton(onClick = { onChange(NavLayout.DEFAULT) }, enabled = layout != NavLayout.DEFAULT) { Text(stringResource(R.string.navigation_reset)) }
             }
         },
-    ) { padding ->
-        ScrollingContent(padding, Modifier.padding(bottom = 24.dp)) {
+    ) {
+        ScrollingContent(Modifier.padding(bottom = 24.dp)) {
             SectionHeading(stringResource(R.string.navigation_bottom_bar), Modifier.padding(SectionHeadingDefaults.PagePadding))
             Hint(
                 if (layout.canRemove) stringResource(R.string.navigation_bar_hint)

@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -65,14 +64,15 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.runComposition
 import androidx.lifecycle.lifecycleScope
 import com.example.audioplay.R
+import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.ValueSlider
 import com.example.audioplay.ui.settings.SwitchRow
 import com.example.audioplay.ui.theme.AudioPlayTheme
 import com.example.audioplay.ui.theme.ThemePreference
-import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * One widget's settings ([WidgetLook]): Android opens it when the widget is
@@ -244,7 +244,7 @@ private fun BackgroundRow(opacity: Int, onChange: (Int) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
     // The same kind of row as the switch below (SwitchRow).
-    ListItem(
+    CenteredListItem(
         leadingContent = { Icon(painterResource(R.drawable.ic_opacity), contentDescription = null) },
         supportingContent = {
             Column {
@@ -268,7 +268,7 @@ private fun BackgroundRow(opacity: Int, onChange: (Int) -> Unit) {
 
 @Composable
 private fun ShapeRow(round: Boolean, onChange: (Boolean) -> Unit) {
-    ListItem(
+    CenteredListItem(
         leadingContent = { Icon(painterResource(R.drawable.ic_shape), contentDescription = null) },
         supportingContent = {
             Column {

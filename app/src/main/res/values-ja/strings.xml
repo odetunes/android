@@ -183,6 +183,8 @@
     <string name="licenses_website">ウェブサイト</string>
     <string name="licenses_sponsor">支援する</string>
     <string name="licenses_view_license">ライセンスを表示</string>
+    <string name="licenses_show_links">リンクを表示</string>
+    <string name="licenses_hide_links">リンクを非表示</string>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">開発者について</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
@@ -196,7 +198,6 @@
     <!-- Section heading over the donation services -->
     <string name="support_donate">寄付</string>
     <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
-    <string name="support_one_time_by_card">1 回のみ、カード払い</string>
     <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
     <string name="support_one_time_or_monthly">1 回のみまたは毎月</string>
     <!-- Under "PayPal": donate any amount -->
@@ -682,4 +683,27 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">この曲を削除しますか？</string>
     <string name="song_delete_text">「%1$s」がデバイスから削除されます。この操作は元に戻せません。</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">A-Bリピート</string>
+    <string name="loop_state_off">オフ。タップして開始位置を設定</string>
+    <string name="loop_state_start">開始位置：%1$s。タップして終了位置を設定</string>
+    <string name="loop_state_on">%1$s〜%2$sをリピート中。タップして停止</string>
+    <string name="sections_title">区間</string>
+    <string name="sections_empty">保存した区間はまだありません。プレーヤーのA-Bで区間を指定するか、ここで追加してください。</string>
+    <string name="sections_current_loop">現在のループ</string>
+    <string name="sections_stop">リピートを停止</string>
+    <string name="sections_repeating">リピート中 · %1$s</string>
+    <string name="sections_new">新しい区間</string>
+    <string name="sections_edit">区間を編集</string>
+    <string name="sections_default_name">区間 %1$d</string>
+    <string name="sections_start">開始</string>
+    <string name="sections_end">終了</string>
+    <string name="sections_now">現在位置</string>
+    <string name="sections_earlier">%1$sを0.1秒前へ</string>
+    <string name="sections_later">%1$sを0.1秒後へ</string>
+    <string name="sections_too_short">区間は0.5秒以上にしてください</string>
+    <string name="sections_delete_title">区間を削除しますか？</string>
+    <string name="sections_delete_text">「%1$s」を削除します。この操作は元に戻せません。</string>
+    <string name="sections_range">%1$s〜%2$s</string>
 </resources>
