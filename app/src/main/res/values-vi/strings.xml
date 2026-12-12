@@ -166,7 +166,6 @@
     <string name="about_licenses">Giấy phép nguồn mở</string>
     <string name="about_licenses_summary">Các thư viện được dùng để xây dựng ứng dụng này</string>
 <string name="about_acknowledgements">Lời cảm ơn</string>
-<string name="about_acknowledgements_text">Được xây dựng với sự trợ giúp của Claude, trợ lý AI của Anthropic, như một cộng sự lập trình. Mọi tính năng đều do nhà phát triển thiết kế, xem xét và thử nghiệm trên thiết bị thật.</string>
     <string name="licenses_source">Mã nguồn</string>
     <string name="licenses_website">Trang web</string>
     <string name="licenses_sponsor">Tài trợ</string>

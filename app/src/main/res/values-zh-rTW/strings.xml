@@ -181,7 +181,6 @@
     <string name="about_licenses">開放原始碼授權</string>
     <string name="about_licenses_summary">這個應用程式使用的程式庫</string>
 <string name="about_acknowledgements">致謝</string>
-<string name="about_acknowledgements_text">在 Anthropic 的 AI 助理 Claude 協助下開發，Claude 擔任程式設計夥伴。每項功能都由開發者設計、審查，並在實體裝置上測試。</string>
     <string name="licenses_source">原始碼</string>
     <string name="licenses_website">網站</string>
     <string name="licenses_sponsor">贊助</string>

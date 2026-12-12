@@ -181,7 +181,6 @@
     <string name="about_licenses">开源许可</string>
     <string name="about_licenses_summary">本应用使用的库</string>
 <string name="about_acknowledgements">致谢</string>
-<string name="about_acknowledgements_text">在 Anthropic 的 AI 助手 Claude 的协助下开发，Claude 担任编程伙伴。每项功能都由开发者设计、审查，并在真实设备上测试。</string>
     <string name="licenses_source">源代码</string>
     <string name="licenses_website">网站</string>
     <string name="licenses_sponsor">赞助</string>

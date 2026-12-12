@@ -201,7 +201,6 @@
 <string name="about_licenses">Open source licenses</string>
 <string name="about_licenses_summary">The libraries this app is built with</string>
 <string name="about_acknowledgements">Acknowledgements</string>
-<string name="about_acknowledgements_text">Built with the help of Claude, Anthropic’s AI assistant, as a coding partner. Every feature was designed, reviewed and tested on real devices by the developer.</string>
 <!-- Open source licenses: buttons on a library, to its source code, website, a way to fund it, and its license text -->
 <string name="licenses_source">Source</string>
 <string name="licenses_website">Website</string>

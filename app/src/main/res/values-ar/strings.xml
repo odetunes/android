@@ -215,7 +215,6 @@
     <string name="about_licenses">تراخيص البرامج مفتوحة المصدر</string>
     <string name="about_licenses_summary">المكتبات التي بُني بها هذا التطبيق</string>
 <string name="about_acknowledgements">شكر وتقدير</string>
-<string name="about_acknowledgements_text">بُني بمساعدة Claude، المساعد الذكي من Anthropic، كشريك في البرمجة. صمّم المطوّر كل ميزة وراجعها واختبرها على أجهزة حقيقية.</string>
     <string name="licenses_source">المصدر</string>
     <string name="licenses_website">الموقع الإلكتروني</string>
     <string name="licenses_sponsor">الرعاية</string>

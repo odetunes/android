@@ -180,7 +180,6 @@
     <string name="about_licenses">オープンソース ライセンス</string>
     <string name="about_licenses_summary">このアプリで使われているライブラリ</string>
 <string name="about_acknowledgements">謝辞</string>
-<string name="about_acknowledgements_text">Anthropic の AI アシスタント Claude をコーディングのパートナーとして開発しました。すべての機能は開発者が設計・確認し、実機でテストしています。</string>
     <string name="licenses_source">ソースコード</string>
     <string name="licenses_website">ウェブサイト</string>
     <string name="licenses_sponsor">支援する</string>

@@ -200,7 +200,6 @@
 <string name="about_licenses">Açık kaynak lisansları</string>
 <string name="about_licenses_summary">Bu uygulamanın kullandığı kütüphaneler</string>
 <string name="about_acknowledgements">Teşekkürler</string>
-<string name="about_acknowledgements_text">Anthropic’in yapay zekâ asistanı Claude’un kodlama ortağı olarak yardımıyla geliştirildi. Her özellik geliştirici tarafından tasarlandı, gözden geçirildi ve gerçek cihazlarda test edildi.</string>
 <string name="licenses_source">Kaynak kodu</string>
 <string name="licenses_website">Web sitesi</string>
 <string name="licenses_sponsor">Destek ol</string>

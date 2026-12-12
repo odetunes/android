@@ -73,12 +73,7 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 supportingContent = { Text(stringResource(R.string.about_licenses_summary)) },
                 trailingContent = { OpensPageIcon() },
             ) { Text(stringResource(R.string.about_licenses)) }
-            LinkRow(
-                stringResource(R.string.about_acknowledgements),
-                R.drawable.ic_favorite_border,
-                ProjectLinks.CLAUDE,
-                description = stringResource(R.string.about_acknowledgements_text),
-            )
+            LinkRow(stringResource(R.string.about_acknowledgements), R.drawable.ic_favorite_border, ProjectLinks.CLAUDE)
 
             SectionHeading(stringResource(R.string.about_developer), Modifier.padding(SectionHeadingDefaults.PagePadding))
             Row(
