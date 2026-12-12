@@ -191,8 +191,13 @@
     <string name="licenses_website">Site web</string>
     <string name="licenses_sponsor">Soutenir</string>
     <string name="licenses_view_license">Voir la licence</string>
-    <string name="licenses_show_links">Afficher les liens</string>
-    <string name="licenses_hide_links">Masquer les liens</string>
+    <string name="licenses_show_details">Afficher les détails</string>
+    <string name="licenses_hide_details">Masquer les détails</string>
+    <plurals name="licenses_library_count">
+        <item quantity="one">%1$s bibliothèque</item>
+        <item quantity="many">%1$s bibliothèques</item>
+        <item quantity="other">%1$s bibliothèques</item>
+    </plurals>
     <string name="about_developer">À propos du développeur</string>
     <string name="about_link_coming_soon">Lien bientôt disponible</string>
 

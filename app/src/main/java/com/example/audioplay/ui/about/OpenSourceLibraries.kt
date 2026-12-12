@@ -24,6 +24,62 @@ data class OpenSourceLibrary(
     val licenses: List<OpenSourceLicense>,
 )
 
+/**
+ * Libraries from one maker under the same licences, shown as one row: a
+ * toolkit's many packages (AndroidX alone ships over a hundred) read as one
+ * thing, while each package and its version stays listed under it. Links
+ * shared by every package in it are the group's; null when they differ.
+ */
+@Immutable
+data class OpenSourceGroup(
+    /** Its first library's id: stable from one build to the next. */
+    val id: String,
+    val name: String,
+    val maker: String?,
+    val libraries: List<OpenSourceLibrary>,
+    val licenses: List<OpenSourceLicense>,
+    val website: String?,
+    val source: String?,
+    val sponsor: String?,
+)
+
+/**
+ * [libraries] grouped by maker and licences, by name. A group of several is
+ * named by the words its packages' names all start with ("Haze", from Haze,
+ * Haze Blur and Haze Utils), else by its maker. A library with no known
+ * maker stands alone: strangers aren't put together.
+ */
+fun groupLibraries(libraries: List<OpenSourceLibrary>): List<OpenSourceGroup> =
+    libraries
+        .groupBy { library -> (library.author ?: library.id) to library.licenses.map { it.name }.sorted() }
+        .values
+        .map { members ->
+            val sorted = members.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+            val first = sorted.first()
+            OpenSourceGroup(
+                id = first.id,
+                name = if (sorted.size == 1) first.name else sharedLeadingWords(sorted.map { it.name }) ?: first.author ?: first.name,
+                maker = first.author,
+                libraries = sorted,
+                licenses = first.licenses,
+                website = sorted.map { it.website }.distinct().singleOrNull(),
+                source = sorted.map { it.source }.distinct().singleOrNull(),
+                sponsor = sorted.map { it.sponsor }.distinct().singleOrNull(),
+            )
+        }
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+
+/** The words every name starts with ("Kotlin Stdlib"), capitalised; null when they share none. */
+private fun sharedLeadingWords(names: List<String>): String? {
+    val words = names.map { name -> name.split(WORD_BREAK).filter(String::isNotEmpty) }
+    val shared = words.first().withIndex()
+        .takeWhile { (i, word) -> words.all { it.getOrNull(i).equals(word, ignoreCase = true) } }
+        .map { it.value }
+    return shared.joinToString(" ").takeIf(String::isNotEmpty)?.replaceFirstChar(Char::uppercaseChar)
+}
+
+private val WORD_BREAK = Regex("[\\s:-]+")
+
 /** A licence, with its full text when the app has it (so it shows offline). */
 @Immutable
 data class OpenSourceLicense(val name: String, val url: String?, val text: String?)

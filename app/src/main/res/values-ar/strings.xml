@@ -219,8 +219,16 @@
     <string name="licenses_website">الموقع الإلكتروني</string>
     <string name="licenses_sponsor">الرعاية</string>
     <string name="licenses_view_license">عرض الترخيص</string>
-    <string name="licenses_show_links">إظهار الروابط</string>
-    <string name="licenses_hide_links">إخفاء الروابط</string>
+    <string name="licenses_show_details">إظهار التفاصيل</string>
+    <string name="licenses_hide_details">إخفاء التفاصيل</string>
+    <plurals name="licenses_library_count">
+        <item quantity="zero">%1$s مكتبة</item>
+        <item quantity="one">مكتبة واحدة</item>
+        <item quantity="two">مكتبتان</item>
+        <item quantity="few">%1$s مكتبات</item>
+        <item quantity="many">%1$s مكتبة</item>
+        <item quantity="other">%1$s مكتبة</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">عن المطوّر</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

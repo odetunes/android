@@ -21,6 +21,15 @@ aboutLibraries {
     collect {
         configPath = file("aboutlibraries")
     }
+    // Packages with no code in the app aren't listed: a BOM only pins other
+    // packages' versions, and Guava's listenablefuture is an empty stand-in
+    // (its classes ship inside Guava itself).
+    library {
+        exclusionPatterns.addAll(
+            ".*:.*-bom".toPattern(),
+            "com\\.google\\.guava:listenablefuture".toPattern(),
+        )
+    }
 }
 
 // The processor types that get their own APK (see splits below). Their

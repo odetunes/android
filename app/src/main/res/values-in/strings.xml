@@ -185,8 +185,11 @@
     <string name="licenses_website">Situs web</string>
     <string name="licenses_sponsor">Dukung</string>
     <string name="licenses_view_license">Lihat lisensi</string>
-    <string name="licenses_show_links">Tampilkan tautan</string>
-    <string name="licenses_hide_links">Sembunyikan tautan</string>
+    <string name="licenses_show_details">Tampilkan detail</string>
+    <string name="licenses_hide_details">Sembunyikan detail</string>
+    <plurals name="licenses_library_count">
+        <item quantity="other">%1$s pustaka</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Tentang developer</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

@@ -206,8 +206,14 @@
     <string name="licenses_website">Сайт</string>
     <string name="licenses_sponsor">Поддержать</string>
     <string name="licenses_view_license">Открыть лицензию</string>
-    <string name="licenses_show_links">Показать ссылки</string>
-    <string name="licenses_hide_links">Скрыть ссылки</string>
+    <string name="licenses_show_details">Показать подробности</string>
+    <string name="licenses_hide_details">Скрыть подробности</string>
+    <plurals name="licenses_library_count">
+        <item quantity="one">%1$s библиотека</item>
+        <item quantity="few">%1$s библиотеки</item>
+        <item quantity="many">%1$s библиотек</item>
+        <item quantity="other">%1$s библиотеки</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">О разработчике</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

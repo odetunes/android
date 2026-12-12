@@ -206,8 +206,12 @@
 <string name="licenses_website">Website</string>
 <string name="licenses_sponsor">Sponsor</string>
 <string name="licenses_view_license">View license</string>
-<string name="licenses_show_links">Show links</string>
-<string name="licenses_hide_links">Hide links</string>
+<string name="licenses_show_details">Show details</string>
+<string name="licenses_hide_details">Hide details</string>
+<plurals name="licenses_library_count">
+    <item quantity="one">%1$s library</item>
+    <item quantity="other">%1$s libraries</item>
+</plurals>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">About Developer</string>
 <!-- The developer's name: a name, so never translated -->

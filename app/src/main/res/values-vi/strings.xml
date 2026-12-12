@@ -170,8 +170,11 @@
     <string name="licenses_website">Trang web</string>
     <string name="licenses_sponsor">Tài trợ</string>
     <string name="licenses_view_license">Xem giấy phép</string>
-    <string name="licenses_show_links">Hiện liên kết</string>
-    <string name="licenses_hide_links">Ẩn liên kết</string>
+    <string name="licenses_show_details">Hiện chi tiết</string>
+    <string name="licenses_hide_details">Ẩn chi tiết</string>
+    <plurals name="licenses_library_count">
+        <item quantity="other">%1$s thư viện</item>
+    </plurals>
     <string name="about_developer">Về nhà phát triển</string>
     <string name="about_link_coming_soon">Liên kết sắp có</string>
 

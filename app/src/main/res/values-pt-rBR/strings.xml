@@ -198,8 +198,13 @@
     <string name="licenses_website">Site</string>
     <string name="licenses_sponsor">Patrocinar</string>
     <string name="licenses_view_license">Ver licença</string>
-    <string name="licenses_show_links">Mostrar links</string>
-    <string name="licenses_hide_links">Ocultar links</string>
+    <string name="licenses_show_details">Mostrar detalhes</string>
+    <string name="licenses_hide_details">Ocultar detalhes</string>
+    <plurals name="licenses_library_count">
+        <item quantity="one">%1$s biblioteca</item>
+        <item quantity="many">%1$s bibliotecas</item>
+        <item quantity="other">%1$s bibliotecas</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">Sobre o desenvolvedor</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

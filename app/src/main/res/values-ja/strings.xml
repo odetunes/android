@@ -184,8 +184,11 @@
     <string name="licenses_website">ウェブサイト</string>
     <string name="licenses_sponsor">支援する</string>
     <string name="licenses_view_license">ライセンスを表示</string>
-    <string name="licenses_show_links">リンクを表示</string>
-    <string name="licenses_hide_links">リンクを非表示</string>
+    <string name="licenses_show_details">詳細を表示</string>
+    <string name="licenses_hide_details">詳細を非表示</string>
+    <plurals name="licenses_library_count">
+        <item quantity="other">%1$s 個のライブラリ</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">開発者について</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

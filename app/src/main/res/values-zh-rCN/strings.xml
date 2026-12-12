@@ -185,8 +185,11 @@
     <string name="licenses_website">网站</string>
     <string name="licenses_sponsor">赞助</string>
     <string name="licenses_view_license">查看许可</string>
-    <string name="licenses_show_links">显示链接</string>
-    <string name="licenses_hide_links">隐藏链接</string>
+    <string name="licenses_show_details">显示详情</string>
+    <string name="licenses_hide_details">隐藏详情</string>
+    <plurals name="licenses_library_count">
+        <item quantity="other">%1$s 个库</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">关于开发者</string>
     <!-- Placeholder shown until the developer's real name is filled in -->

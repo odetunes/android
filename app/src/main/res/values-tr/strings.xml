@@ -204,8 +204,12 @@
 <string name="licenses_website">Web sitesi</string>
 <string name="licenses_sponsor">Destek ol</string>
 <string name="licenses_view_license">Lisansı görüntüle</string>
-<string name="licenses_show_links">Bağlantıları göster</string>
-<string name="licenses_hide_links">Bağlantıları gizle</string>
+<string name="licenses_show_details">Ayrıntıları göster</string>
+<string name="licenses_hide_details">Ayrıntıları gizle</string>
+<plurals name="licenses_library_count">
+    <item quantity="one">%1$s kütüphane</item>
+    <item quantity="other">%1$s kütüphane</item>
+</plurals>
 <!-- Section heading over the developer's name and links -->
 <string name="about_developer">Geliştirici hakkında</string>
 <!-- Placeholder shown until the developer's real name is filled in -->

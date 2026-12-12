@@ -185,8 +185,11 @@
     <string name="licenses_website">網站</string>
     <string name="licenses_sponsor">贊助</string>
     <string name="licenses_view_license">查看授權</string>
-    <string name="licenses_show_links">顯示連結</string>
-    <string name="licenses_hide_links">隱藏連結</string>
+    <string name="licenses_show_details">顯示詳細資料</string>
+    <string name="licenses_hide_details">隱藏詳細資料</string>
+    <plurals name="licenses_library_count">
+        <item quantity="other">%1$s 個函式庫</item>
+    </plurals>
     <!-- Section heading over the developer's name and links -->
     <string name="about_developer">關於開發人員</string>
     <!-- Placeholder shown until the developer's real name is filled in -->
