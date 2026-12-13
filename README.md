@@ -35,6 +35,10 @@ Play the music on your phone. No internet, no ads, no tracking.
 
 Download the APK from the [Releases](https://github.com/odetunes/android/releases) page. F-Droid will follow.
 
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.odetunes.android%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fodetunes%2Fandroid%22%2C%22author%22%3A%22odetunes%22%2C%22name%22%3A%22Ode%20Tunes%22%7D"><img src="docs/badges/get-it-on-obtainium.png" width="200" alt="Get it on Obtainium"></a>
+
+Obtainium installs it from GitHub and keeps it updated.
+
 ## Privacy
 
 The app has no internet permission, so nothing can leave your phone. Read the [privacy policy](https://odetunes.github.io/privacy/).
