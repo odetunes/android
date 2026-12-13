@@ -2,7 +2,12 @@ package com.example.audioplay.ui
 
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
@@ -472,7 +478,8 @@ fun AppShell() {
     val barSeeThrough = seeThroughBars && barShown
     // The selection's bar sits on the bottom bar, solid: the page ends above it too.
     var selectionBarHeight by remember { mutableIntStateOf(0) }
-    val barCover = if (barSeeThrough) with(density) { (bottomBarHeight + if (selection.active) selectionBarHeight else 0).toDp() } else 0.dp
+    // The selection's bar counts as it slides in and out (0 when gone), so the page's end moves with it.
+    val barCover = if (barSeeThrough) with(density) { (bottomBarHeight + selectionBarHeight).toDp() } else 0.dp
     // With Whole app, every screen in colours from the playing song's cover,
     // switched at once (the player fades on its own, below).
     ArtworkTheme(art = shownSong?.art?.takeIf { artworkColors == ArtworkColors.APP }, fade = false) {
@@ -545,13 +552,22 @@ fun AppShell() {
                                 ),
                             bottomBar = {
                                 Column {
-                                    if (selection.active) {
+                                    // Rises from behind the bottom bar as selecting starts, and sinks back when it ends.
+                                    val motion = MaterialTheme.motionScheme
+                                    AnimatedVisibility(
+                                        visible = selection.active,
+                                        enter = expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Bottom) +
+                                            fadeIn(motion.defaultEffectsSpec()),
+                                        exit = shrinkVertically(motion.fastSpatialSpec(), shrinkTowards = Alignment.Bottom) +
+                                            fadeOut(motion.fastEffectsSpec()),
+                                        modifier = Modifier.onSizeChanged { selectionBarHeight = it.height },
+                                        label = "selectionBar",
+                                    ) {
                                         // At the screen's bottom (no bottom bar: a rail), it keeps clear of the system's bars.
                                         selectionActions.Bar(
                                             bottomInsets = !barShown,
                                             // Blurred like the bottom bar, where it is.
                                             haze = barsHaze.takeIf { barSeeThrough },
-                                            modifier = Modifier.onSizeChanged { selectionBarHeight = it.height },
                                         )
                                     }
                                     if (barShown) AppNavigationBar(

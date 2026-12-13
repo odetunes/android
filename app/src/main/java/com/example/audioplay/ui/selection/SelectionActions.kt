@@ -276,7 +276,10 @@ class SelectionActions internal constructor(
      */
     @Composable
     fun Bar(bottomInsets: Boolean, haze: HazeState?, modifier: Modifier = Modifier) {
-        val picks = selection.picks
+        // While it slides away after the selection ends, it keeps the last
+        // selection's actions (pressing one then does nothing: see run).
+        var picks by remember { mutableStateOf(selection.picks) }
+        if (selection.picks.isNotEmpty()) picks = selection.picks
         if (picks.isEmpty()) return
         val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
         val queue = picks.all { it is Pick.Queued }

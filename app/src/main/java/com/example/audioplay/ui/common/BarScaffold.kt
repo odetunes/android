@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.ui.selection.LocalSelection
-import com.example.audioplay.ui.selection.SelectionTopBar
+import com.example.audioplay.ui.selection.SelectionOrTopBar
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
@@ -59,7 +59,7 @@ fun BarScaffold(
     val look = if (seeThrough) TopBarLook(seeThrough = true, modifier = Modifier.hazeBlur(HazeInput.Sources(haze), blur)) else TopBarLook.Solid
     val selection = LocalSelection.current
     // While a list on the page is selecting, its count and ✕ replace the bar.
-    Scaffold(modifier = modifier, topBar = { if (selection.active) SelectionTopBar(selection, look) else topBar(look) }) { padding ->
+    Scaffold(modifier = modifier, topBar = { SelectionOrTopBar(selection, look) { topBar(look) } }) { padding ->
         // Under a see-through bar, its height moves from the frame into the page cover.
         val underBar = if (seeThrough) padding.calculateTopPadding() else 0.dp
         val direction = LocalLayoutDirection.current

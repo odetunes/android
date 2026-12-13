@@ -62,7 +62,7 @@ import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.selection.LocalSelection
 import com.example.audioplay.ui.selection.Pick
-import com.example.audioplay.ui.selection.SelectionTopBar
+import com.example.audioplay.ui.selection.SelectionOrTopBar
 import com.example.audioplay.ui.selection.rememberSelectable
 import com.example.audioplay.ui.songs.SelectIn
 import com.example.audioplay.ui.songs.SongOptionsRequest
@@ -95,38 +95,40 @@ fun SearchScreen(
     val selection = LocalSelection.current
     Scaffold(
         topBar = {
-            if (selection.active) SelectionTopBar(selection) else TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
-                    }
-                },
-                title = {
-                    TextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        colors = TextFieldDefaults.colors(
-                            focusedContainerColor = Color.Transparent,
-                            unfocusedContainerColor = Color.Transparent,
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusRequester(focus),
-                    )
-                },
-                actions = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
+            SelectionOrTopBar(selection) {
+                TopAppBar(
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
                         }
-                    }
-                },
-            )
+                    },
+                    title = {
+                        TextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focus),
+                        )
+                    },
+                    actions = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.search_clear))
+                            }
+                        }
+                    },
+                )
+            }
         },
     ) { padding -> SearchResultsList(index, query, onOpen, onPlay, onOptions, onPlayGroup, owner = "search", padding) }
 }

@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.selection
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -234,11 +236,24 @@ fun TickedPicture(ticked: Boolean, size: Dp?, corner: Dp, modifier: Modifier = M
 /** Enough tint that the tick reads on any artwork, little enough that the artwork shows. */
 private const val TICK_TINT_ALPHA = 0.7f
 
+/**
+ * The page's top bar ([topBar]), or while a list on it is selecting, the
+ * selection's ([SelectionTopBar]): one fades into the other.
+ */
+@Composable
+fun SelectionOrTopBar(selection: Selection, look: TopBarLook = TopBarLook.Solid, topBar: @Composable () -> Unit) {
+    Crossfade(selection.active, animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(), label = "selectionTopBar") { selecting ->
+        if (selecting) SelectionTopBar(selection, look) else topBar()
+    }
+}
+
 /** The top bar while selecting: ✕ (ends it), the count, and Select all until all are ticked. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SelectionTopBar(selection: Selection, look: TopBarLook = TopBarLook.Solid) {
-    val count = selection.keys.size
+private fun SelectionTopBar(selection: Selection, look: TopBarLook) {
+    // While it fades out after the selection ends, it keeps showing the last count.
+    var count by remember { mutableIntStateOf(selection.keys.size) }
+    if (selection.active) count = selection.keys.size
     TopAppBar(
         modifier = look.modifier,
         colors = if (look.seeThrough) {
@@ -259,7 +274,7 @@ fun SelectionTopBar(selection: Selection, look: TopBarLook = TopBarLook.Solid) {
             )
         },
         actions = {
-            if (!selection.allTicked && selection.list != null) {
+            if (selection.active && !selection.allTicked && selection.list != null) {
                 TextButton(onClick = selection::selectAll) { Text(stringResource(R.string.selection_select_all)) }
             }
         },
