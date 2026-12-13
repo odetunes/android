@@ -102,10 +102,12 @@ android {
     ndkVersion = libs.versions.ndk.get()
     // Download sites (GitHub and others) get one APK per processor type,
     // each carrying only that type's FFmpeg, plus a universal APK that runs
-    // on any phone. App bundles ignore this: Google Play splits them itself.
+    // on any phone. App bundles don't need it (Google Play splits them itself)
+    // and fail to build with it on (issuetracker.google.com/402800800), so
+    // it is off when building a bundle.
     splits {
         abi {
-            isEnable = true
+            isEnable = gradle.startParameter.taskNames.none { it.contains("bundle", ignoreCase = true) }
             reset()
             // Lint only reads ABIs written out here, so it can't see x86_64 in apkAbis.
             //noinspection ChromeOsAbiSupport
