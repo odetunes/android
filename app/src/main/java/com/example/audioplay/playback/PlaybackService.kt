@@ -247,10 +247,14 @@ class PlaybackService : MediaLibraryService() {
     private var savedAnchor: Int? = null
     private var savedSource: String? = null
 
-    // setShuffleOrder is @UnstableApi.
+    // setShuffleOrder and setShowNotificationForIdlePlayer are @UnstableApi.
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
+        // A stopped player (the system's ✕, see stop) has no notification:
+        // Media3 would keep one, with Play, after a stop. Unplayable songs
+        // are skipped (see onPlayerError), so none is wanted after an error either.
+        setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
         app = application as AudioPlayApp
         store = app.playbackStore
         playCounter = PlayCounter(
@@ -1269,7 +1273,7 @@ class PlaybackService : MediaLibraryService() {
         resumeGuard = null
     }
 
-    /** ✕ (mini player or system controls): stop, empty the player, drop the queue. */
+    /** The app's ✕ (mini player): stop, empty the player, drop the queue. */
     private fun close() {
         source = null
         loop = null
@@ -1280,6 +1284,21 @@ class PlaybackService : MediaLibraryService() {
         endTail()
         exo.stop()
         exo.clearMediaItems()
+    }
+
+    /**
+     * ✕ in the system's media controls (notification, lock screen, car):
+     * stops the music and lets the notification go, keeping the song, the
+     * queue and the exact position. The app then shows the song paused in its
+     * mini player, and Play goes on from there (Media3 prepares a stopped
+     * player again on Play). Only the app's own ✕ empties the player
+     * ([close]): it asks first when a queue would be lost, which these
+     * controls can't.
+     */
+    private fun stop() {
+        saveState()
+        endTail()
+        exo.stop()
     }
 
     /**
@@ -1668,7 +1687,8 @@ class PlaybackService : MediaLibraryService() {
                 MediaButtons.SHUFFLE_OFF.customAction -> return afterRestore { session.player.shuffleModeEnabled = false }
                 MediaButtons.REPEAT.customAction ->
                     return afterRestore { session.player.repeatMode = nextRepeatMode(session.player.repeatMode) }
-                MediaButtons.CLOSE.customAction -> close()
+                MediaButtons.CLOSE.customAction -> stop()
+                QueueProtocol.CLOSE_PLAYER.customAction -> close()
                 WidgetProtocol.PREVIOUS.customAction -> return afterRestore { session.player.seekToPrevious() }
                 WidgetProtocol.NEXT.customAction -> return afterRestore { session.player.seekToNext() }
                 QueueProtocol.CLEAR.customAction -> clearQueue()

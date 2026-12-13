@@ -128,7 +128,7 @@ class PlaybackConnection internal constructor(
 
     /** Stops playback and empties the player (the queue too). */
     fun close() {
-        controller.sendCustomCommand(MediaButtons.CLOSE, Bundle.EMPTY)
+        controller.sendCustomCommand(QueueProtocol.CLOSE_PLAYER, Bundle.EMPTY)
     }
 
     fun sleepAfter(minutes: Int) {

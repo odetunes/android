@@ -6,7 +6,8 @@ import androidx.media3.session.SessionCommand
 
 /**
  * The queue's own commands, from our UI to the service (which owns the
- * queue, see QueueScope): Clear, and Undo of a Play next or Add to queue.
+ * queue, see QueueScope): Clear, Close (the player, queue and all), and
+ * Undo of a Play next or Add to queue.
  * Play next and Add to queue are Media3's standard "add songs" (see
  * ScopedPlayer), their songs marked with the add's id ([inAdd]) so Undo
  * finds exactly them; whether a queue is active comes back in the
@@ -15,10 +16,16 @@ import androidx.media3.session.SessionCommand
 internal object QueueProtocol {
     val CLEAR = SessionCommand("com.example.audioplay.QUEUE_CLEAR", Bundle.EMPTY)
 
+    /**
+     * The app's ✕ (mini player, or swiping it down): stops and empties the
+     * player, queue and all. The system's ✕ only stops (MediaButtons.CLOSE).
+     */
+    val CLOSE_PLAYER = SessionCommand("com.example.audioplay.CLOSE_PLAYER", Bundle.EMPTY)
+
     /** Takes back the add whose id is in the arguments (see [undoArgs]). */
     val UNDO_ADD = SessionCommand("com.example.audioplay.QUEUE_UNDO_ADD", Bundle.EMPTY)
 
-    val commands = listOf(CLEAR, UNDO_ADD)
+    val commands = listOf(CLEAR, CLOSE_PLAYER, UNDO_ADD)
 
     private const val EXTRA_ACTIVE = "queue.active"
     private const val ARG_ADD = "add"
