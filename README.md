@@ -33,7 +33,7 @@ Play the music on your phone. No internet, no ads, no tracking.
 
 ## Download
 
-Coming soon on the [Releases](https://github.com/odetunes/android/releases) page, then on IzzyOnDroid and F-Droid.
+Download the APK from the [Releases](https://github.com/odetunes/android/releases) page. F-Droid will follow.
 
 ## Privacy
 
