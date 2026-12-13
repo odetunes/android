@@ -20,7 +20,9 @@ Play the music on your phone. No internet, no ads, no tracking.
 ## Features
 
 - Songs, albums, artists, folders and playlists, with sort and search
+- Select several at once to play, queue, add to a playlist, favourite or delete them together
 - Hide songs, and protect hidden songs with your screen lock
+- Keep what you're playing private: the lock screen and notification can show just "Ode Tunes" while the phone is locked, or always
 - 10-band equalizer, remembered for each speaker or headphones
 - Crossfade, no gaps between songs, skip silence and volume levelling (ReplayGain)
 - Speed and pitch
