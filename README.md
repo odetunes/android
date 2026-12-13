@@ -59,7 +59,7 @@ The first build compiles FFmpeg's audio decoders from source, which takes severa
 
 ## Acknowledgements
 
-Ode Tunes was built with the help of [Claude](https://claude.com), Anthropic's AI assistant, as a coding partner. Every feature was designed, reviewed and tested on real devices by the developer.
+Ode Tunes is made by one developer, [Krishna](https://github.com/jkrishna31), a web engineer by trade. Android and Kotlin were new ground, so the app was built with the help of [Claude](https://claude.com), Anthropic's AI assistant, as a coding partner for that side. Every feature was designed, reviewed and tested on real devices by Krishna.
 
 ## License
 
