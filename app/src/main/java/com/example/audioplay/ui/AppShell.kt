@@ -26,20 +26,15 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +82,7 @@ import com.example.audioplay.ui.about.ProjectLinks
 import com.example.audioplay.ui.about.SupportScreen
 import com.example.audioplay.ui.common.AlbumHeader
 import com.example.audioplay.ui.common.AppDialog
+import com.example.audioplay.ui.common.AppSnackbarHost
 import com.example.audioplay.ui.common.ArtistHeader
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.LocalHidingLock
@@ -570,29 +566,9 @@ fun AppShell() {
                                     )
                                 }
                             },
-                            // A message can be swiped away sideways (Material's
-                            // snackbar doesn't do it by itself). Keyed per message, so
-                            // each new one starts back in place.
                             snackbarHost = {
                                 // Above the mini player, not under it.
-                                SnackbarHost(snackbar, Modifier.padding(bottom = miniSpace)) { data ->
-                                    key(data) {
-                                        SwipeToDismissBox(
-                                            state = rememberSwipeToDismissBoxState(),
-                                            backgroundContent = {},
-                                            onDismiss = { data.dismiss() },
-                                        ) {
-                                            // The theme's soft accent fill, not Material's inverted box.
-                                            Snackbar(
-                                                data,
-                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                actionColor = MaterialTheme.colorScheme.primary,
-                                                dismissActionContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            )
-                                        }
-                                    }
-                                }
+                                AppSnackbarHost(snackbar, Modifier.padding(bottom = miniSpace))
                             },
                         ) { padding ->
                             // consumeWindowInsets: this frame already made room for the system
@@ -930,6 +906,7 @@ fun AppShell() {
                                     val song = shownSong ?: return@PlayerSheet
                                     val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
                                     val pitchFollowsSpeed by library.pitchFollowsSpeed.collectAsStateWithLifecycle()
+                                    val loopTipSeen by library.loopTipSeen.collectAsStateWithLifecycle()
                                     PlayerScreen(
                                         nowPlaying = song,
                                         player = player,
@@ -948,6 +925,8 @@ fun AppShell() {
                                         onPitchFollowsSpeedChange = library::setPitchFollowsSpeed,
                                         loop = connection?.loop?.takeIf { it.songKey == song.key },
                                         onLoopButton = { connection?.pressLoopButton() },
+                                        loopTipSeen = loopTipSeen,
+                                        onLoopTipShown = library::setLoopTipSeen,
                                         onSections = { sectionsFor = SectionsRequest(song.key, song.title) },
                                     )
                                 },

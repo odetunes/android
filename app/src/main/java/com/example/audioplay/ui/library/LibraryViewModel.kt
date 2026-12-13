@@ -165,6 +165,14 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setShowBitrate(on) }
     }
 
+    // True until read: a tip must not show before we know it was seen.
+    val loopTipSeen: StateFlow<Boolean> =
+        settings.loopTipSeen.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setLoopTipSeen() {
+        viewModelScope.launch { settings.setLoopTipSeen() }
+    }
+
     val songPrivacy: StateFlow<SongPrivacy> =
         settings.songPrivacy.stateIn(viewModelScope, SharingStarted.Eagerly, SongPrivacy.SHOW)
 

@@ -756,6 +756,7 @@
     <string name="loop_state_off">Выкл. Нажмите, чтобы отметить начало</string>
     <string name="loop_state_start">Начало отмечено на %1$s. Нажмите, чтобы отметить конец</string>
     <string name="loop_state_on">Повтор с %1$s до %2$s. Нажмите, чтобы остановить</string>
+    <string name="loop_tip">Начало отмечено. Воспроизведите или перетащите до конца фрагмента, затем снова нажмите A-B.</string>
     <string name="sections_title">Фрагменты</string>
     <string name="sections_empty">Сохранённых фрагментов пока нет. Отметьте часть кнопкой A-B в плеере или добавьте фрагмент здесь.</string>
     <string name="sections_current_loop">Текущий повтор</string>

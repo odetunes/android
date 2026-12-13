@@ -576,6 +576,7 @@
     <string name="loop_state_off">Tắt. Nhấn để đánh dấu điểm bắt đầu</string>
     <string name="loop_state_start">Đã đánh dấu điểm bắt đầu tại %1$s. Nhấn để đánh dấu điểm kết thúc</string>
     <string name="loop_state_on">Đang lặp từ %1$s đến %2$s. Nhấn để dừng</string>
+    <string name="loop_tip">Đã đánh dấu điểm đầu. Phát hoặc kéo tới chỗ đoạn kết thúc, rồi nhấn A-B lần nữa.</string>
     <string name="sections_title">Đoạn</string>
     <string name="sections_empty">Chưa có đoạn nào được lưu. Đánh dấu một phần bằng A-B trong trình phát, hoặc thêm đoạn tại đây.</string>
     <string name="sections_current_loop">Vòng lặp hiện tại</string>

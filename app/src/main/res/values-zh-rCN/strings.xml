@@ -703,6 +703,7 @@
     <string name="loop_state_off">关闭。点按以标记起点</string>
     <string name="loop_state_start">已在 %1$s 标记起点。点按以标记终点</string>
     <string name="loop_state_on">正在重复 %1$s 至 %2$s。点按以停止</string>
+    <string name="loop_tip">已标记起点。播放或拖动到片段结束处，然后再点按一次 A-B。</string>
     <string name="sections_title">片段</string>
     <string name="sections_empty">还没有保存的片段。在播放器中用 A-B 标记一段，或在此添加。</string>
     <string name="sections_current_loop">当前循环</string>

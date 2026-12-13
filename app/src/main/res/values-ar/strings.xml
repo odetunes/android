@@ -792,6 +792,7 @@
     <string name="loop_state_off">متوقف. انقر لتحديد البداية</string>
     <string name="loop_state_start">تم تحديد البداية عند %1$s. انقر لتحديد النهاية</string>
     <string name="loop_state_on">يتكرر من %1$s إلى %2$s. انقر للإيقاف</string>
+    <string name="loop_tip">تم تحديد البداية. شغّل أو اسحب إلى حيث ينتهي الجزء، ثم اضغط على A-B مرة أخرى.</string>
     <string name="sections_title">المقاطع</string>
     <string name="sections_empty">لا توجد مقاطع محفوظة بعد. حدّد جزءًا باستخدام A-B في المشغل، أو أضف مقطعًا هنا.</string>
     <string name="sections_current_loop">الحلقة الحالية</string>

@@ -700,6 +700,7 @@
     <string name="loop_state_off">Mati. Ketuk untuk menandai awal</string>
     <string name="loop_state_start">Awal ditandai di %1$s. Ketuk untuk menandai akhir</string>
     <string name="loop_state_on">Mengulang %1$s sampai %2$s. Ketuk untuk berhenti</string>
+    <string name="loop_tip">Awal ditandai. Putar atau geser ke akhir bagian, lalu ketuk A-B lagi.</string>
     <string name="sections_title">Bagian</string>
     <string name="sections_empty">Belum ada bagian tersimpan. Tandai bagian dengan A-B di pemutar, atau tambahkan di sini.</string>
     <string name="sections_current_loop">Loop saat ini</string>

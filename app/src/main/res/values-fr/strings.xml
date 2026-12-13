@@ -656,6 +656,7 @@
     <string name="loop_state_off">Désactivée. Touchez pour marquer le début</string>
     <string name="loop_state_start">Début marqué à %1$s. Touchez pour marquer la fin</string>
     <string name="loop_state_on">Répète de %1$s à %2$s. Touchez pour arrêter</string>
+    <string name="loop_tip">Début marqué. Lisez ou faites glisser jusqu\'à la fin du passage, puis touchez de nouveau A-B.</string>
     <string name="sections_title">Sections</string>
     <string name="sections_empty">Aucune section enregistrée. Marquez un passage avec A-B dans le lecteur, ou ajoutez-en une ici.</string>
     <string name="sections_current_loop">Boucle en cours</string>

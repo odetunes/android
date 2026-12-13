@@ -731,6 +731,7 @@
     <string name="loop_state_off">Kapalı. Başlangıcı işaretlemek için dokunun</string>
     <string name="loop_state_start">Başlangıç %1$s olarak işaretlendi. Bitişi işaretlemek için dokunun</string>
     <string name="loop_state_on">%1$s ile %2$s arası tekrarlanıyor. Durdurmak için dokunun</string>
+    <string name="loop_tip">Başlangıç işaretlendi. Bölümün bittiği yere kadar çalın veya sürükleyin, ardından A-B\'ye yeniden dokunun.</string>
     <string name="sections_title">Bölümler</string>
     <string name="sections_empty">Henüz kayıtlı bölüm yok. Oynatıcıda A-B ile bir kısmı işaretleyin veya buradan ekleyin.</string>
     <string name="sections_current_loop">Geçerli döngü</string>

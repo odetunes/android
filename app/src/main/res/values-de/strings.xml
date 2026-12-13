@@ -731,6 +731,7 @@
     <string name="loop_state_off">Aus. Tippen, um den Anfang zu setzen</string>
     <string name="loop_state_start">Anfang bei %1$s gesetzt. Tippen, um das Ende zu setzen</string>
     <string name="loop_state_on">Wiederholt %1$s bis %2$s. Tippen zum Beenden</string>
+    <string name="loop_tip">Anfang markiert. Abspielen oder ziehen bis zum Ende des Teils, dann erneut auf A-B tippen.</string>
     <string name="sections_title">Abschnitte</string>
     <string name="sections_empty">Noch keine gespeicherten Abschnitte. Markiere im Player einen Teil mit A-B oder füge hier einen hinzu.</string>
     <string name="sections_current_loop">Aktuelle Schleife</string>

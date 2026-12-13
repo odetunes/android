@@ -738,6 +738,7 @@
     <string name="loop_state_off">Desativado. Toque para marcar o início</string>
     <string name="loop_state_start">Início marcado em %1$s. Toque para marcar o fim</string>
     <string name="loop_state_on">Repetindo de %1$s a %2$s. Toque para parar</string>
+    <string name="loop_tip">Início marcado. Toque ou arraste até onde a parte termina e toque em A-B de novo.</string>
     <string name="sections_title">Trechos</string>
     <string name="sections_empty">Nenhum trecho salvo ainda. Marque uma parte com A-B no player ou adicione um aqui.</string>
     <string name="sections_current_loop">Loop atual</string>

@@ -736,6 +736,7 @@
     <string name="loop_state_off">Desactivado. Toca para marcar el inicio</string>
     <string name="loop_state_start">Inicio marcado en %1$s. Toca para marcar el final</string>
     <string name="loop_state_on">Repitiendo de %1$s a %2$s. Toca para detener</string>
+    <string name="loop_tip">Inicio marcado. Reproduce o arrastra hasta donde termina la parte y vuelve a tocar A-B.</string>
     <string name="sections_title">Secciones</string>
     <string name="sections_empty">Aún no hay secciones guardadas. Marca una parte con A-B en el reproductor o añade una aquí.</string>
     <string name="sections_current_loop">Bucle actual</string>

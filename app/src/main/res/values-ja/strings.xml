@@ -699,6 +699,7 @@
     <string name="loop_state_off">オフ。タップして開始位置を設定</string>
     <string name="loop_state_start">開始位置：%1$s。タップして終了位置を設定</string>
     <string name="loop_state_on">%1$s〜%2$sをリピート中。タップして停止</string>
+    <string name="loop_tip">開始位置を設定しました。区間の終わりまで再生するかドラッグして、もう一度 A-B をタップしてください。</string>
     <string name="sections_title">区間</string>
     <string name="sections_empty">保存した区間はまだありません。プレーヤーのA-Bで区間を指定するか、ここで追加してください。</string>
     <string name="sections_current_loop">現在のループ</string>

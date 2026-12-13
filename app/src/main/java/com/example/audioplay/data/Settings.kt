@@ -151,6 +151,13 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.SONG_PRIVACY] = privacy.name }
     }
 
+    /** Whether the A-B repeat's tip (how to mark the end) was shown: it's shown once, the first time A is marked. */
+    val loopTipSeen: Flow<Boolean> = data.map { it[SettingKeys.LOOP_TIP_SEEN] ?: false }.distinctUntilChanged()
+
+    suspend fun setLoopTipSeen() {
+        store.edit { it[SettingKeys.LOOP_TIP_SEEN] = true }
+    }
+
     /** Whether silent stretches in songs are skipped. Off by default: songs play as they are. */
     val skipSilence: Flow<Boolean> = data.map { it[SettingKeys.SKIP_SILENCE] ?: false }.distinctUntilChanged()
 
@@ -280,6 +287,7 @@ internal object SettingKeys {
     val SEEK_STEP = text("player.seekStep")
     val LOCK_SCREEN_BUTTONS = text("lockScreen.buttons")
     val SONG_PRIVACY = text("systemControls.song")
+    val LOOP_TIP_SEEN = switch("tips.abRepeat")
     val SORT = textFamily("sort")
     val VIEW = textFamily("view")
     val EQUALIZER = textFamily("equalizer")
