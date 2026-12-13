@@ -96,9 +96,12 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     suspend fun file(songKey: String): SongFile? =
         dao.file(songKey)?.let { SongFile(path = it.path, location = paths.location(it.path), sizeBytes = it.sizeBytes) }
 
-    suspend fun hide(songKey: String) = hidden.hide(HiddenSongEntity(songKey, System.currentTimeMillis()))
+    suspend fun hide(songKeys: List<String>) {
+        val now = System.currentTimeMillis()
+        hidden.hide(songKeys.map { HiddenSongEntity(it, now) })
+    }
 
-    suspend fun unhide(songKey: String) = hidden.unhide(songKey)
+    suspend fun unhide(songKeys: List<String>) = hidden.unhide(songKeys)
 
     // Deleting the file itself. Since Android 10 an app may only change files
     // it created; for anyone else's, the user must agree in a system dialog.

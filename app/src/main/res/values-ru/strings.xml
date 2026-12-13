@@ -24,6 +24,7 @@
     <string name="action_previous">Предыдущий</string>
     <string name="action_shuffle">Перемешать</string>
     <string name="action_play_all">Слушать все</string>
+    <string name="action_select">Выбрать</string>
     <!-- A setting that's turned off -->
     <string name="off">Выкл.</string>
 
@@ -767,4 +768,24 @@
     <string name="sections_delete_title">Удалить фрагмент?</string>
     <string name="sections_delete_text">«%1$s» будет удалён. Это действие нельзя отменить.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="one">Выбрано: %1$s</item>
+        <item quantity="few">Выбрано: %1$s</item>
+        <item quantity="many">Выбрано: %1$s</item>
+        <item quantity="other">Выбрано: %1$s</item>
+    </plurals>
+    <string name="selection_select_all">Выбрать все</string>
+    <string name="selection_cancel">Отменить выбор</string>
+    <string name="selection_show_only_folders">Показывать только эти папки</string>
+    <string name="selection_exclude_folders">Исключить эти папки</string>
+    <string name="selection_showing_only">Показываются только %1$s.</string>
+    <string name="selection_folders_excluded">Исключено: %1$s.</string>
+    <string name="selection_delete_playlists">Удалить плейлисты</string>
+    <string name="selection_delete_playlists_title">Удалить %1$s?</string>
+    <string name="selection_delete_playlists_text">Плейлисты будут удалены. Треки останутся на устройстве и в медиатеке.</string>
+    <string name="selection_delete_songs_title">Удалить %1$s?</string>
+    <string name="selection_delete_songs_text">Они будут удалены с устройства. Это действие нельзя отменить.</string>
+    <string name="selection_delete_failed">Не удалось удалить: %1$s.</string>
 </resources>

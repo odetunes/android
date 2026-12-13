@@ -23,6 +23,7 @@
     <string name="action_previous">前へ</string>
     <string name="action_shuffle">シャッフル</string>
     <string name="action_play_all">すべて再生</string>
+    <string name="action_select">選択</string>
     <!-- A setting that's turned off -->
     <string name="off">オフ</string>
 
@@ -710,4 +711,21 @@
     <string name="sections_delete_title">区間を削除しますか？</string>
     <string name="sections_delete_text">「%1$s」を削除します。この操作は元に戻せません。</string>
     <string name="sections_range">%1$s〜%2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="other">%1$s 件選択</item>
+    </plurals>
+    <string name="selection_select_all">すべて選択</string>
+    <string name="selection_cancel">選択をキャンセル</string>
+    <string name="selection_show_only_folders">これらのフォルダのみ表示</string>
+    <string name="selection_exclude_folders">これらのフォルダを除外</string>
+    <string name="selection_showing_only">%1$sのみ表示しています。</string>
+    <string name="selection_folders_excluded">%1$sを除外しました。</string>
+    <string name="selection_delete_playlists">プレイリストを削除</string>
+    <string name="selection_delete_playlists_title">%1$sを削除しますか？</string>
+    <string name="selection_delete_playlists_text">プレイリストが削除されます。曲はデバイスとライブラリに残ります。</string>
+    <string name="selection_delete_songs_title">%1$sを削除しますか？</string>
+    <string name="selection_delete_songs_text">デバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="selection_delete_failed">%1$sを削除できませんでした。</string>
 </resources>

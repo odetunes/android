@@ -38,9 +38,17 @@ class LibraryFilters(db: AppDatabase) {
 
     suspend fun removeRule(folder: String) = dao.delete(folder)
 
-    /** Shows only [folder]: it becomes the one include rule; skipped folders stay skipped. */
-    suspend fun includeOnly(folder: String) =
-        dao.includeOnly(FolderRuleEntity(folder, include = true, addedAtMs = System.currentTimeMillis()))
+    /** Shows only [folders]: they become the only include rules; skipped folders stay skipped. */
+    suspend fun includeOnly(folders: List<String>) {
+        val now = System.currentTimeMillis()
+        dao.includeOnly(folders.map { FolderRuleEntity(it, include = true, addedAtMs = now) })
+    }
+
+    /** Skips [folders]. */
+    suspend fun exclude(folders: List<String>) {
+        val now = System.currentTimeMillis()
+        dao.upsertAll(folders.map { FolderRuleEntity(it, include = false, addedAtMs = now) })
+    }
 
     /** The rules as they are now, to put back with [restore] (Undo). */
     suspend fun snapshot(): List<FolderRuleEntity> = dao.rules()

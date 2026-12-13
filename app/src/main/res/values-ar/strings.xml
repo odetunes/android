@@ -23,6 +23,7 @@
     <string name="action_previous">السابق</string>
     <string name="action_shuffle">ترتيب عشوائي</string>
     <string name="action_play_all">تشغيل الكل</string>
+    <string name="action_select">تحديد</string>
     <!-- A setting that's turned off -->
     <string name="off">متوقف</string>
 
@@ -803,4 +804,26 @@
     <string name="sections_delete_title">حذف المقطع؟</string>
     <string name="sections_delete_text">سيتم حذف «%1$s». لا يمكن التراجع عن ذلك.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="zero">تم تحديد %1$s</item>
+        <item quantity="one">تم تحديد %1$s</item>
+        <item quantity="two">تم تحديد %1$s</item>
+        <item quantity="few">تم تحديد %1$s</item>
+        <item quantity="many">تم تحديد %1$s</item>
+        <item quantity="other">تم تحديد %1$s</item>
+    </plurals>
+    <string name="selection_select_all">تحديد الكل</string>
+    <string name="selection_cancel">إلغاء التحديد</string>
+    <string name="selection_show_only_folders">عرض هذه المجلدات فقط</string>
+    <string name="selection_exclude_folders">استبعاد هذه المجلدات</string>
+    <string name="selection_showing_only">يتم عرض %1$s فقط.</string>
+    <string name="selection_folders_excluded">تم استبعاد %1$s.</string>
+    <string name="selection_delete_playlists">حذف قوائم التشغيل</string>
+    <string name="selection_delete_playlists_title">حذف %1$s؟</string>
+    <string name="selection_delete_playlists_text">سيتم حذف قوائم التشغيل. تبقى الأغاني على جهازك وفي مكتبتك.</string>
+    <string name="selection_delete_songs_title">حذف %1$s؟</string>
+    <string name="selection_delete_songs_text">سيتم حذفها من جهازك. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="selection_delete_failed">تعذّر حذف %1$s.</string>
 </resources>

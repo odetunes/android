@@ -1,32 +1,20 @@
 package com.example.audioplay.ui.playlists
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.audioplay.R
@@ -34,14 +22,13 @@ import com.example.audioplay.data.PlaylistItem
 import com.example.audioplay.data.Song
 import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.CenteredMessage
-import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.DetailTopBar
 import com.example.audioplay.ui.common.LibraryRefresh
-import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.PlayAllActions
 import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
 import com.example.audioplay.ui.common.ReorderHandle
+import com.example.audioplay.ui.common.RowMenu
 import com.example.audioplay.ui.common.SongRow
 import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.rememberButtonsScrolledAway
@@ -50,9 +37,11 @@ import com.example.audioplay.ui.common.reorderActions
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.common.songFlash
 import com.example.audioplay.ui.navigation.PlaySource
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.rememberSelectable
+import com.example.audioplay.ui.songs.SelectIn
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
-import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -83,14 +72,7 @@ fun PlaylistScreen(
     // The name from the database, so a rename shows straight away.
     val playlist = all?.firstOrNull { it.playlist.id == playlistId }?.playlist
     val name = playlist?.name ?: initialName
-    val scope = rememberCoroutineScope()
-    val coverFailed = stringResource(R.string.playlist_cover_failed)
-    val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { picture ->
-        if (picture == null) return@rememberLauncherForActivityResult // cancelled
-        scope.launch {
-            if (!viewModel.setCover(playlistId, picture)) onMessage(coverFailed)
-        }
-    }
+    val edits = rememberPlaylistEdits(viewModel, onMessage)
 
     // A local copy that follows the finger during a drag; the database is
     // written once, on drop. A new list from the database replaces it.
@@ -120,52 +102,18 @@ fun PlaylistScreen(
     // Tints the top bar while the list is scrolled under it.
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val playAll = { shuffle: Boolean -> onPlayAll(items.map { it.song }, shuffle) }
-
-    var menuOpen by rememberSaveable { mutableStateOf(false) }
-    var renaming by rememberSaveable { mutableStateOf(false) }
-    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val owner = "playlist:$playlistId"
+    val picks = remember(saved, name) { saved?.map { Pick.Entry(playlistId, name, it.entryId, it.song) } }
+    val selectable = rememberSelectable(owner, picks)
 
     BarScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = { look ->
             DetailTopBar(name, LocalResources.current.songCount(items.size), onBack, scrollBehavior, look) {
                 PlayAllActions(visible = buttonsAway && items.isNotEmpty(), onPlayAll = playAll)
-                Box {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.playlist_options))
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.action_rename)) },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
-                            onClick = { menuOpen = false; renaming = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.playlist_change_cover)) },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_image), contentDescription = null) },
-                            onClick = {
-                                menuOpen = false
-                                pickCover.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                            },
-                        )
-                        // Only while a chosen picture replaces the automatic cover.
-                        if (playlist?.cover != null) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.playlist_remove_cover)) },
-                                leadingIcon = { Icon(painterResource(R.drawable.ic_image_remove), contentDescription = null) },
-                                onClick = { menuOpen = false; viewModel.removeCover(playlistId) },
-                            )
-                        }
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.playlist_export)) },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
-                            onClick = { menuOpen = false; onExport(name) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.playlist_delete)) },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
-                            onClick = { menuOpen = false; confirmDelete = true },
-                        )
+                if (playlist != null) {
+                    RowMenu(stringResource(R.string.playlist_options)) { close ->
+                        edits.MenuItems(playlist, close, onExport = { onExport(name) })
                     }
                 }
             }
@@ -187,12 +135,16 @@ fun PlaylistScreen(
                     item(key = "header") { PlayAllButtons(playAll) }
                     itemsIndexed(items, key = { _, item -> item.entryId }) { index, item ->
                         ReorderableItem(reorderState, key = item.entryId) {
+                            val pick = Pick.Entry(playlistId, name, item.entryId, item.song)
                             SongRow(
                                 song = item.song,
                                 onClick = { onPlay(items.map { it.song }, index) },
                                 onOptions = {
-                                    onOptions(SongOptionsRequest(item.song, SongPlace.Playlist(playlistId, name, item.entryId)))
+                                    onOptions(
+                                        SongOptionsRequest(item.song, SongPlace.Playlist(playlistId, name, item.entryId), SelectIn(owner, pick.key)),
+                                    )
                                 },
+                                select = selectable.row(pick),
                                 modifier = Modifier
                                     .songFlash(flash, item.song.key)
                                     .reorderActions(index, items.size) { from, to ->
@@ -213,31 +165,7 @@ fun PlaylistScreen(
         }
     }
 
-    if (renaming) {
-        NameDialog(
-            title = stringResource(R.string.playlist_rename_title),
-            confirmLabel = stringResource(R.string.action_rename),
-            initial = name,
-            onConfirm = { newName ->
-                renaming = false
-                viewModel.rename(playlistId, newName)
-            },
-            onDismiss = { renaming = false },
-        )
-    }
-    if (confirmDelete) {
-        ConfirmDialog(
-            title = stringResource(R.string.playlist_delete_title, name),
-            text = stringResource(R.string.playlist_delete_text),
-            confirmLabel = stringResource(R.string.action_delete),
-            onConfirm = {
-                confirmDelete = false
-                viewModel.delete(playlistId)
-                onBack()
-            },
-            onDismiss = { confirmDelete = false },
-        )
-    }
+    edits.Dialogs(listOfNotNull(playlist), onDeleted = { onBack() })
 }
 
 /**

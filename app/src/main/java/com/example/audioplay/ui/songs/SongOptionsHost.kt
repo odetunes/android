@@ -20,6 +20,7 @@ import com.example.audioplay.playback.playNow
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
+import com.example.audioplay.ui.selection.Selection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -41,6 +42,7 @@ fun SongOptionsHost(
     library: LibraryViewModel,
     playlists: PlaylistsViewModel,
     snackbar: SnackbarHostState,
+    selection: Selection,
     onSections: (Song) -> Unit,
 ) {
     // The app frame's scope: changes and their messages outlive the sheet.
@@ -64,6 +66,10 @@ fun SongOptionsHost(
             onDismiss = onDismiss,
             onAction = { action ->
                 when (action) {
+                    SongAction.SELECT -> {
+                        request.selectIn?.let { selection.start(it.owner, it.key) }
+                        onDismiss()
+                    }
                     SongAction.PLAY -> {
                         connection?.controller?.playNow(listOf(song))
                         onDismiss()
@@ -96,15 +102,15 @@ fun SongOptionsHost(
                     }
                     SongAction.HIDE -> {
                         scope.launch {
-                            library.hide(song)
-                            tell(res.getString(R.string.song_excluded)) { library.unhide(song) }
+                            library.hide(listOf(song))
+                            tell(res.getString(R.string.song_excluded)) { library.unhide(listOf(song)) }
                         }
                         onDismiss()
                     }
                     SongAction.UNHIDE -> {
                         scope.launch {
-                            library.unhide(song)
-                            tell(res.getString(R.string.song_unexcluded)) { library.hide(song) }
+                            library.unhide(listOf(song))
+                            tell(res.getString(R.string.song_unexcluded)) { library.hide(listOf(song)) }
                         }
                         onDismiss()
                     }
@@ -149,7 +155,7 @@ fun SongOptionsHost(
 
         Stage.DETAILS -> SongDetailsDialog(song, library, onDismiss = onDismiss, onCopied = { tell(res.getString(R.string.song_location_copied)) })
 
-        Stage.DELETE -> DeleteSongFlow(song, library) { result ->
+        Stage.DELETE -> DeleteSongFlow(listOf(song), library) { result, _ ->
             when (result) {
                 DeleteResult.TRASHED -> tell(res.getString(R.string.song_trashed))
                 DeleteResult.DELETED -> tell(res.getString(R.string.song_deleted))

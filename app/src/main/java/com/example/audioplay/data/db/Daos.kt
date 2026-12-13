@@ -283,6 +283,13 @@ abstract class FavoriteDao {
         insert(FavoriteEntity(songKey, nowMs))
         return true
     }
+
+    /** IGNORE: a song already a favourite keeps its original time. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun add(favorites: List<FavoriteEntity>)
+
+    @Query("DELETE FROM favorites WHERE songKey IN (:songKeys)")
+    abstract suspend fun remove(songKeys: List<String>)
 }
 
 @Dao
@@ -445,10 +452,10 @@ abstract class HiddenDao {
 
     /** IGNORE: hiding an already hidden song keeps its original time. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    abstract suspend fun hide(song: HiddenSongEntity)
+    abstract suspend fun hide(songs: List<HiddenSongEntity>)
 
-    @Query("DELETE FROM hidden_songs WHERE songKey = :songKey")
-    abstract suspend fun unhide(songKey: String)
+    @Query("DELETE FROM hidden_songs WHERE songKey IN (:songKeys)")
+    abstract suspend fun unhide(songKeys: List<String>)
 }
 
 @Dao
@@ -523,12 +530,15 @@ abstract class LibraryFilterDao {
         insertAll(rules)
     }
 
-    /** Includes only [rule]'s folder: the other include rules go, exclude rules stay. */
+    /** Includes only [rules]' folders: the other include rules go, exclude rules stay. */
     @Transaction
-    open suspend fun includeOnly(rule: FolderRuleEntity) {
+    open suspend fun includeOnly(rules: List<FolderRuleEntity>) {
         deleteIncludes()
-        upsert(rule)
+        upsertAll(rules)
     }
+
+    @Upsert
+    abstract suspend fun upsertAll(rules: List<FolderRuleEntity>)
 
     @Query("DELETE FROM folder_rules WHERE include = 1")
     protected abstract suspend fun deleteIncludes()

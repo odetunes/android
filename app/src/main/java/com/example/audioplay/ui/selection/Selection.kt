@@ -1,0 +1,267 @@
+package com.example.audioplay.ui.selection
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.example.audioplay.R
+import com.example.audioplay.data.Song
+import com.example.audioplay.playback.QueueItem
+import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.common.TopBarLook
+import com.example.audioplay.ui.common.formatCount
+
+/*
+ * Ticking several rows of a list to act on them together, as Gmail and
+ * Google Files do: a long press on a row, or Select in its ⋮ menu, starts it
+ * with that row ticked; taps then tick and untick rows; the top bar shows the
+ * count, ✕ and Select all; the actions take the mini player's place (see
+ * SelectionBar). Back, ✕, unticking the last row, an action, or leaving the
+ * page ends it.
+ *
+ * One selection for the app (see AppShell), in one list at a time: its
+ * owner. Each list says what it shows through [rememberSelectable]; the
+ * actions work from that (SelectionActions).
+ */
+
+/** Something a row of a list stands for, that a selection can tick. */
+sealed interface Pick {
+    /** Unique in its list; what the selection keeps (and saves). */
+    val key: String
+
+    data class OneSong(val song: Song) : Pick {
+        override val key = "song:${song.key}"
+    }
+
+    /** One entry of a playlist (a song can be in it twice). */
+    data class Entry(val playlistId: Long, val playlistName: String, val entryId: Long, val song: Song) : Pick {
+        override val key = "entry:$entryId"
+    }
+
+    data class Album(val albumId: Long, val title: String?) : Pick {
+        override val key = "album:$albumId"
+    }
+
+    /** null: the songs with no artist tag. */
+    data class Artist(val name: String?) : Pick {
+        override val key = if (name == null) "artist" else "artist:$name"
+    }
+
+    data class Folder(val path: String, val name: String) : Pick {
+        override val key = "folder:$path"
+    }
+
+    data class Playlist(val id: Long, val name: String) : Pick {
+        override val key = "playlist:$id"
+    }
+
+    /** A song in the queue (it can be there twice; [QueueItem.key] tells the copies apart). */
+    data class Queued(val item: QueueItem) : Pick {
+        override val key = "queue:${item.key}"
+    }
+}
+
+/**
+ * What [owner]'s list shows, in its order. [hiddenSongs]: the excluded songs
+ * (Settings → Include & exclude), which offer Include again, not Exclude.
+ */
+class SelectionList(val owner: String, val picks: List<Pick>, val hiddenSongs: Boolean)
+
+/** The app's selection: which list ([owner], null: none) and which of its rows ([keys]). */
+@Stable
+class Selection(owner: String? = null, keys: Set<String> = emptySet()) {
+    var owner by mutableStateOf(owner)
+        private set
+    var keys by mutableStateOf(keys)
+        private set
+
+    /** What the owner's list shows; null until it has said (just after a rotation). */
+    var list by mutableStateOf<SelectionList?>(null)
+        private set
+
+    val active: Boolean get() = owner != null
+
+    /** The ticked rows, in the list's order. */
+    val picks: List<Pick> get() = list?.picks?.filter { it.key in keys }.orEmpty()
+
+    val allTicked: Boolean get() = list?.picks?.all { it.key in keys } == true
+
+    fun start(owner: String, key: String) {
+        list = list?.takeIf { it.owner == owner }
+        this.owner = owner
+        keys = setOf(key)
+    }
+
+    /** Ticks or unticks; unticking the last row ends the selection. */
+    fun toggle(key: String) {
+        val next = if (key in keys) keys - key else keys + key
+        if (next.isEmpty()) clear() else keys = next
+    }
+
+    fun selectAll() {
+        list?.let { keys = it.picks.mapTo(LinkedHashSet()) { pick -> pick.key } }
+    }
+
+    fun clear() {
+        owner = null
+        keys = emptySet()
+        list = null
+    }
+
+    /**
+     * The owner's list as it is now. Rows that left it (deleted, excluded,
+     * removed elsewhere) are unticked; with none left, the selection ends.
+     */
+    fun shows(list: SelectionList) {
+        if (list.owner != owner) return
+        this.list = list
+        val present = list.picks.mapTo(HashSet()) { it.key }
+        val kept = keys.filterTo(LinkedHashSet()) { it in present }
+        if (kept.size == keys.size) return
+        if (kept.isEmpty()) clear() else keys = kept
+    }
+
+    companion object {
+        /** Kept through a rotation and the app being killed in the background: the owner, then the keys. */
+        val Saver = listSaver<Selection, String>(
+            save = { s -> s.owner?.let { listOf(it) + s.keys }.orEmpty() },
+            restore = { Selection(it.firstOrNull(), it.drop(1).toSet()) },
+        )
+    }
+}
+
+/** The app's selection (see AppShell). Read outside it, it fails: a stand-in would tick nothing that shows. */
+val LocalSelection = staticCompositionLocalOf<Selection> { error("LocalSelection read outside AppShell") }
+
+/** One row's part in a selection: [ticked] is null while its list isn't selecting. */
+@Immutable
+class RowSelect(val ticked: Boolean?, val toggle: () -> Unit, val start: () -> Unit)
+
+/** The selection as one list's rows take part in it. */
+@Stable
+class Selectable(private val selection: Selection, private val owner: String) {
+    val selecting: Boolean get() = selection.owner == owner
+
+    fun row(pick: Pick) = RowSelect(
+        ticked = if (selecting) pick.key in selection.keys else null,
+        toggle = { selection.toggle(pick.key) },
+        start = { selection.start(owner, pick.key) },
+    )
+
+    fun start(pick: Pick) = selection.start(owner, pick.key)
+}
+
+/**
+ * Takes a list into the selection: [owner] names it (unique among the lists
+ * that can be on screen together: the tabs side by side), [picks] is what it
+ * shows, in order (null: not read yet).
+ */
+@Composable
+fun rememberSelectable(owner: String, picks: List<Pick>?, hiddenSongs: Boolean = false): Selectable {
+    val selection = LocalSelection.current
+    val selectable = remember(selection, owner) { Selectable(selection, owner) }
+    val selecting = selection.owner == owner
+    LaunchedEffect(selection, selecting, picks, hiddenSongs) {
+        if (selecting && picks != null) selection.shows(SelectionList(owner, picks, hiddenSongs))
+    }
+    return selectable
+}
+
+/**
+ * A row's [picture], under a see-through tint with a tick while [ticked]:
+ * the artwork still shows through. The picture keeps its place either way,
+ * so ticking doesn't load it again.
+ */
+@Composable
+fun TickedPicture(ticked: Boolean, size: Dp?, corner: Dp, modifier: Modifier = Modifier, picture: @Composable () -> Unit) {
+    BoxWithConstraints(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.then(if (size != null) Modifier.size(size) else Modifier),
+    ) {
+        val tickSize = maxOf(24.dp, minOf(maxWidth, maxHeight) * 0.3f)
+        picture()
+        if (ticked) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(corner))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = TICK_TINT_ALPHA)),
+            ) {
+                // Grows with the picture: a row's 24dp tick would be lost on a big grid cover.
+                Icon(
+                    painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(tickSize),
+                )
+            }
+        }
+    }
+}
+
+/** Enough tint that the tick reads on any artwork, little enough that the artwork shows. */
+private const val TICK_TINT_ALPHA = 0.7f
+
+/** The top bar while selecting: ✕ (ends it), the count, and Select all until all are ticked. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SelectionTopBar(selection: Selection, look: TopBarLook = TopBarLook.Solid) {
+    val count = selection.keys.size
+    TopAppBar(
+        modifier = look.modifier,
+        colors = if (look.seeThrough) {
+            TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent)
+        } else {
+            TopAppBarDefaults.topAppBarColors()
+        },
+        navigationIcon = {
+            IconButton(onClick = selection::clear) {
+                Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.selection_cancel))
+            }
+        },
+        title = {
+            // Read out as it changes, so TalkBack users hear each tick.
+            OneLine(
+                pluralStringResource(R.plurals.selection_selected, count, formatCount(count)),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        },
+        actions = {
+            if (!selection.allTicked && selection.list != null) {
+                TextButton(onClick = selection::selectAll) { Text(stringResource(R.string.selection_select_all)) }
+            }
+        },
+    )
+}

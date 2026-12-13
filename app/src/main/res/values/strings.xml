@@ -36,6 +36,8 @@
     <string name="action_previous">Previous</string>
     <string name="action_shuffle">Shuffle</string>
     <string name="action_play_all">Play all</string>
+    <!-- Starts ticking rows of a list, to act on several at once -->
+    <string name="action_select">Select</string>
     <!-- A setting that's turned off -->
     <string name="off">Off</string>
 
@@ -706,6 +708,33 @@
     <string name="song_trashed">Moved to trash</string>
     <string name="song_deleted">Deleted</string>
     <string name="song_delete_failed">Couldn\'t delete this song.</string>
+
+    <!-- Selection: several rows of a list ticked, to act on them together -->
+    <!-- The top bar's title while selecting. %1$s: how many rows are ticked -->
+    <plurals name="selection_selected">
+        <item quantity="one">%1$s selected</item>
+        <item quantity="other">%1$s selected</item>
+    </plurals>
+    <string name="selection_select_all">Select all</string>
+    <!-- The top bar's ✕, read by TalkBack -->
+    <string name="selection_cancel">Cancel selection</string>
+    <!-- Several folders ticked (one ticked uses the folder menu's own words) -->
+    <string name="selection_show_only_folders">Show only these folders</string>
+    <string name="selection_exclude_folders">Exclude these folders</string>
+    <!-- %1$s: e.g. "3 folders" -->
+    <string name="selection_showing_only">Showing only %1$s.</string>
+    <!-- %1$s: e.g. "3 folders" -->
+    <string name="selection_folders_excluded">%1$s excluded.</string>
+    <!-- Several playlists ticked -->
+    <string name="selection_delete_playlists">Delete playlists</string>
+    <!-- %1$s: e.g. "3 playlists" -->
+    <string name="selection_delete_playlists_title">Delete %1$s?</string>
+    <string name="selection_delete_playlists_text">The playlists are deleted. The songs stay on your device and in your library.</string>
+    <!-- Several songs to delete, on Android 10 and earlier. %1$s: e.g. "12 songs" -->
+    <string name="selection_delete_songs_title">Delete %1$s?</string>
+    <string name="selection_delete_songs_text">They will be deleted from your device. This can\'t be undone.</string>
+    <!-- %1$s: e.g. "3 songs" -->
+    <string name="selection_delete_failed">Couldn\'t delete %1$s.</string>
 
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Title</string>

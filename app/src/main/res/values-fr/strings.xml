@@ -24,6 +24,7 @@
     <string name="action_previous">Précédent</string>
     <string name="action_shuffle">Lecture aléatoire</string>
     <string name="action_play_all">Tout lire</string>
+    <string name="action_select">Sélectionner</string>
     <!-- A setting that's turned off -->
     <string name="off">Désactivé</string>
 
@@ -667,4 +668,23 @@
     <string name="sections_delete_title">Supprimer la section ?</string>
     <string name="sections_delete_text">« %1$s » sera supprimée. Cette action est irréversible.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="one">%1$s sélectionné</item>
+        <item quantity="many">%1$s sélectionnés</item>
+        <item quantity="other">%1$s sélectionnés</item>
+    </plurals>
+    <string name="selection_select_all">Tout sélectionner</string>
+    <string name="selection_cancel">Annuler la sélection</string>
+    <string name="selection_show_only_folders">Afficher uniquement ces dossiers</string>
+    <string name="selection_exclude_folders">Exclure ces dossiers</string>
+    <string name="selection_showing_only">Affichage de %1$s uniquement.</string>
+    <string name="selection_folders_excluded">%1$s exclus.</string>
+    <string name="selection_delete_playlists">Supprimer les playlists</string>
+    <string name="selection_delete_playlists_title">Supprimer %1$s ?</string>
+    <string name="selection_delete_playlists_text">Les playlists seront supprimées. Les titres restent sur votre appareil et dans votre bibliothèque.</string>
+    <string name="selection_delete_songs_title">Supprimer %1$s ?</string>
+    <string name="selection_delete_songs_text">Ils seront supprimés de votre appareil. Cette action est irréversible.</string>
+    <string name="selection_delete_failed">Échec de la suppression : %1$s.</string>
 </resources>

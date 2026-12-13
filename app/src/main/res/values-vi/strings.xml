@@ -24,6 +24,7 @@
     <string name="action_previous">Trước đó</string>
     <string name="action_shuffle">Trộn bài</string>
     <string name="action_play_all">Phát tất cả</string>
+    <string name="action_select">Chọn</string>
     <!-- A setting that's turned off -->
     <string name="off">Tắt</string>
 
@@ -587,4 +588,21 @@
     <string name="sections_delete_title">Xóa đoạn?</string>
     <string name="sections_delete_text">“%1$s” sẽ bị xóa. Không thể hoàn tác thao tác này.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="other">Đã chọn %1$s</item>
+    </plurals>
+    <string name="selection_select_all">Chọn tất cả</string>
+    <string name="selection_cancel">Hủy chọn</string>
+    <string name="selection_show_only_folders">Chỉ hiện các thư mục này</string>
+    <string name="selection_exclude_folders">Loại trừ các thư mục này</string>
+    <string name="selection_showing_only">Chỉ đang hiện %1$s.</string>
+    <string name="selection_folders_excluded">Đã loại trừ %1$s.</string>
+    <string name="selection_delete_playlists">Xóa các danh sách phát</string>
+    <string name="selection_delete_playlists_title">Xóa %1$s?</string>
+    <string name="selection_delete_playlists_text">Các danh sách phát sẽ bị xóa. Các bài hát vẫn còn trên thiết bị và trong thư viện của bạn.</string>
+    <string name="selection_delete_songs_title">Xóa %1$s?</string>
+    <string name="selection_delete_songs_text">Chúng sẽ bị xóa khỏi thiết bị. Không thể hoàn tác thao tác này.</string>
+    <string name="selection_delete_failed">Không thể xóa %1$s.</string>
 </resources>

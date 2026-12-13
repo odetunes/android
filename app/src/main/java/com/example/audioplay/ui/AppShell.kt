@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
@@ -162,6 +163,10 @@ import com.example.audioplay.ui.settings.NavigationScreen
 import com.example.audioplay.ui.settings.SettingsScreen
 import com.example.audioplay.ui.settings.lengthLimitLabel
 import com.example.audioplay.ui.settings.rememberBackupFiles
+import com.example.audioplay.ui.selection.LocalSelection
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.Selection
+import com.example.audioplay.ui.selection.rememberSelectionActions
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.tell
@@ -236,14 +241,22 @@ fun AppShell() {
     val openOptions: (SongOptionsRequest) -> Unit = { songOptions = it }
     // A song's saved sections: from its options, or the player's ⋯ menu.
     var sectionsFor by rememberSaveable(stateSaver = SectionsRequest.Saver) { mutableStateOf(null) }
+    // Rows ticked in a list, to act on together (see Selection); their
+    // actions take the mini player's place.
+    val selection = rememberSaveable(saver = Selection.Saver) { Selection() }
+    val selectionActions = rememberSelectionActions(selection, snackbar, library, playlists, connection)
 
+    // Leaving the page ends a selection, before the next page shows (see selectionPage below too).
     fun open(route: Route) {
+        selection.clear()
         backStack.add(route)
     }
     fun back() {
+        selection.clear()
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
     fun selectTab(tab: Tab) {
+        selection.clear()
         val page = navLayout.bar.indexOf(tab)
         if (page < 0) return
         val covered = backStack.size > 1
@@ -275,6 +288,19 @@ fun AppShell() {
         // As from the sidebar: Settings isn't part of any tab.
         HeaderButton.Settings -> openFromDrawer(SettingsRoute)
     }
+    // Leaving the page (another page opened, Back, another tab) ends a
+    // selection. Compared with the page it was on, saved: a rotation is no change.
+    val page = "${backStack.size}:${backStack.lastOrNull()}:${tabPager.settledPage}"
+    var selectionPage by rememberSaveable { mutableStateOf(page) }
+    LaunchedEffect(page) {
+        if (page != selectionPage) {
+            selection.clear()
+            selectionPage = page
+        }
+    }
+    // Selecting puts the keyboard away (a search's field): the bar takes the screen's bottom.
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(selection.active) { if (selection.active) focusManager.clearFocus() }
 
     // The player: one sheet over the app, collapsed to the mini player above
     // the tabs, expanded to the full player (see PlayerSheet).
@@ -282,6 +308,9 @@ fun AppShell() {
     val nowPlaying = player?.let { rememberNowPlaying(it) }
     val isPlaying = player?.let { rememberIsPlaying(it) } == true
     val playerSheet = rememberPlayerSheetState()
+    // Selecting, the mini player slides away for the selection's actions;
+    // after, it slides back up by itself (see PlayerSheet's shown).
+    LaunchedEffect(selection.active) { if (selection.active) playerSheet.dismiss() }
     // The full player's ⋯ menu opens Queue or Equalizer over it. While that
     // screen (or one opened from it) is up, the sheet and the tabs step aside;
     // Back down to where it was brings the full player back.
@@ -364,6 +393,17 @@ fun AppShell() {
     fun playAllFrom(source: PlaySource?): (List<Song>, Boolean) -> Unit = { songs, shuffle ->
         connection?.controller?.playAll(songs, shuffle, source?.let(PlaySource::encode))
     }
+    // An album's, artist's, folder's or playlist's Play all / Shuffle, from its row's ⋮ menu.
+    fun playGroup(pick: Pick, shuffle: Boolean) {
+        val source = when (pick) {
+            is Pick.Album -> PlaySource.Album(pick.albumId, pick.title)
+            is Pick.Artist -> PlaySource.Artist(pick.name)
+            is Pick.Folder -> PlaySource.Folder(pick.path)
+            is Pick.Playlist -> PlaySource.Playlist(pick.id, pick.name)
+            else -> null
+        }
+        scope.launch { playAllFrom(source)(selectionActions.songs(listOf(pick)), shuffle) }
+    }
 
     // Where the list playing is from, as the player's header says it (null:
     // unknown, or the list is gone: plain "Now playing"), and going there.
@@ -426,7 +466,7 @@ fun AppShell() {
     // The card in a top corner floats over the page, leaving its bottom free.
     val miniAtBottom = miniStyle == MiniPlayerStyle.BAR || !cardCorner.top
     val miniCovers = with(density) { playerSheet.collapsedSize.height.toDp() }
-    val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom) miniCovers else 0.dp, label = "miniSpace")
+    val miniSpace by animateDpAsState(if (showPlayer && miniAtBottom && !selection.active) miniCovers else 0.dp, label = "miniSpace")
     // Blur behind bars: the bottom bar and the main top bar are see-through,
     // over a blur of the page, which runs on under them (the mini player
     // blurs whenever this is on too). The bottom bar's height joins the cover.
@@ -434,7 +474,9 @@ fun AppShell() {
     val barShown = !railMode && !playerCovered
     val barsHaze = rememberHazeState()
     val barSeeThrough = seeThroughBars && barShown
-    val barCover = if (barSeeThrough) with(density) { bottomBarHeight.toDp() } else 0.dp
+    // The selection's bar sits on the bottom bar, solid: the page ends above it too.
+    var selectionBarHeight by remember { mutableIntStateOf(0) }
+    val barCover = if (barSeeThrough) with(density) { (bottomBarHeight + if (selection.active) selectionBarHeight else 0).toDp() } else 0.dp
     // With Whole app, every screen in colours from the playing song's cover,
     // switched at once (the player fades on its own, below).
     ArtworkTheme(art = shownSong?.art?.takeIf { artworkColors == ArtworkColors.APP }, fade = false) {
@@ -449,6 +491,7 @@ fun AppShell() {
             LocalReveal provides reveal,
             LocalHidingLock provides hidingLock,
             LocalSeeThroughBars provides seeThroughBars,
+            LocalSelection provides selection,
         ) {
             ModalNavigationDrawer(
                 drawerState = drawerState,
@@ -505,8 +548,17 @@ fun AppShell() {
                                     else Modifier,
                                 ),
                             bottomBar = {
-                                if (barShown) Column {
-                                    AppNavigationBar(
+                                Column {
+                                    if (selection.active) {
+                                        // At the screen's bottom (no bottom bar: a rail), it keeps clear of the system's bars.
+                                        selectionActions.Bar(
+                                            bottomInsets = !barShown,
+                                            // Blurred like the bottom bar, where it is.
+                                            haze = barsHaze.takeIf { barSeeThrough },
+                                            modifier = Modifier.onSizeChanged { selectionBarHeight = it.height },
+                                        )
+                                    }
+                                    if (barShown) AppNavigationBar(
                                         tabs = bar,
                                         selected = openTab.takeIf { inTab },
                                         onSelect = { selectTab(it) },
@@ -583,7 +635,7 @@ fun AppShell() {
                             // The bar's pages; a page not in it opens on its own (PageRoute), with Back.
                             // Built once per connection: a new one each time this redraws (play,
                             // pause, each frame of the mini player sliding) redrew every page.
-                            val pages = remember(library, playlists, connection, playlistFiles, onQueueRemoved, res) {
+                            val pages = remember(library, playlists, connection, playlistFiles, onQueueRemoved, res, selectionActions) {
                                 PageContext(
                                     library = library,
                                     playlists = playlists,
@@ -593,23 +645,13 @@ fun AppShell() {
                                     playAllFrom = { playAllFrom(it) },
                                     onOptions = openOptions,
                                     onFolderAction = { folder, action ->
-                                        scope.launch {
-                                            val before = when (action) {
-                                                FolderAction.SHOW_ONLY -> library.showOnlyFolder(folder.path)
-                                                FolderAction.EXCLUDE -> library.excludeFolder(folder.path)
-                                            }
-                                            scope.tell(
-                                                snackbar,
-                                                when (action) {
-                                                    FolderAction.SHOW_ONLY -> res.getString(R.string.folder_showing_only, folder.name)
-                                                    FolderAction.EXCLUDE -> res.getString(R.string.folder_excluded, folder.name)
-                                                },
-                                                res.getString(R.string.action_undo),
-                                            ) { library.restoreFolderRules(before) }
-                                        }
+                                        selectionActions.changeFolders(listOf(folder.path to folder.name), showOnly = action == FolderAction.SHOW_ONLY)
                                     },
                                     onImportPlaylist = playlistFiles.import,
                                     onQueueRemoved = onQueueRemoved,
+                                    onPlayGroup = { pick, shuffle -> playGroup(pick, shuffle) },
+                                    onExportPlaylist = { id, name -> playlistFiles.export(id, name) },
+                                    onMessage = { scope.tell(snackbar, it) },
                                 )
                             }
                             NavDisplay(
@@ -659,6 +701,7 @@ fun AppShell() {
                                             source = PlaySource.Artist(route.name),
                                             onOptions = openOptions,
                                             refresh = refresh,
+                                            owner = route.toString(),
                                             header = { ArtistHeader(route.name ?: stringResource(R.string.unknown_artist), it) },
                                         )
                                     }
@@ -672,6 +715,7 @@ fun AppShell() {
                                             source = PlaySource.Album(route.albumId, route.title),
                                             onOptions = openOptions,
                                             refresh = refresh,
+                                            owner = route.toString(),
                                             header = { songs ->
                                                 AlbumHeader(route.title ?: stringResource(R.string.unknown_album), songs, onArtist = { open(ArtistRoute(it)) })
                                             },
@@ -687,6 +731,7 @@ fun AppShell() {
                                             source = PlaySource.Folder(route.path),
                                             onOptions = openOptions,
                                             refresh = refresh,
+                                            owner = route.toString(),
                                             detail = route.path,
                                         )
                                     }
@@ -700,6 +745,7 @@ fun AppShell() {
                                             source = PlaySource.Favorites,
                                             onOptions = openOptions,
                                             refresh = refresh,
+                                            owner = "favorites",
                                             empty = stringResource(R.string.library_favorites_empty),
                                         )
                                     }
@@ -713,6 +759,7 @@ fun AppShell() {
                                             source = PlaySource.Recent,
                                             onOptions = openOptions,
                                             refresh = refresh,
+                                            owner = "recent",
                                             empty = stringResource(R.string.library_recent_empty),
                                         )
                                     }
@@ -726,6 +773,7 @@ fun AppShell() {
                                             source = PlaySource.Top,
                                             onOptions = openOptions,
                                             refresh = refresh,
+                                            owner = "top",
                                             empty = stringResource(R.string.library_top_empty),
                                         )
                                     }
@@ -754,6 +802,7 @@ fun AppShell() {
                                             onOpen = { open(it) },
                                             onPlay = { songs, i, source -> playFrom(source)(songs, i) },
                                             onOptions = openOptions,
+                                            onPlayGroup = { pick, shuffle -> playGroup(pick, shuffle) },
                                             initialQuery = route.query,
                                         )
                                     }
@@ -854,7 +903,8 @@ fun AppShell() {
                                 startInset = if (railShown) railWidth else 0,
                                 endInset = pageEndInset,
                                 bottomInset = if (railMode) WindowInsets.systemBars.getBottom(density) else bottomBarHeight,
-                                shown = miniShown,
+                                // While selecting, its actions are in the mini player's place.
+                                shown = miniShown && !selection.active,
                                 onClose = { requestClosePlayer() },
                                 mini = {
                                     val song = shownSong ?: return@PlayerSheet
@@ -912,8 +962,11 @@ fun AppShell() {
             library = library,
             playlists = playlists,
             snackbar = snackbar,
+            selection = selection,
             onSections = { song -> sectionsFor = SectionsRequest(song.key, song.title, song) },
         )
+
+        selectionActions.Steps()
 
         SectionsHost(
             request = sectionsFor,
@@ -955,6 +1008,8 @@ fun AppShell() {
     BackHandler(enabled = backStack.size == 1 && openTab != homeTab) { selectTab(homeTab) }
     // Back shrinks the full player back to the mini player.
     BackHandler(enabled = showPlayer && playerSheet.isExpanded) { scope.launch { playerSheet.collapse() } }
+    // Back ends a selection.
+    BackHandler(enabled = selection.active) { selection.clear() }
     // Back closes the sidebar first.
     BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
 }

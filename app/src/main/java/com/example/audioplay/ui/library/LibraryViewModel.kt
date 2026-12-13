@@ -274,12 +274,12 @@ class LibraryViewModel(
     /** Merges a backup file's text into the app's data. */
     suspend fun restore(text: String): RestoreResult = backups.restore(text)
 
-    suspend fun hide(song: Song) = repository.hide(song.key)
+    suspend fun hide(songs: List<Song>) = repository.hide(songs.map { it.key })
 
-    suspend fun unhide(song: Song) = repository.unhide(song.key)
+    suspend fun unhide(songs: List<Song>) = repository.unhide(songs.map { it.key })
 
     @RequiresApi(Build.VERSION_CODES.R)
-    fun trashRequest(song: Song): PendingIntent = repository.trashRequest(listOf(song))
+    fun trashRequest(songs: List<Song>): PendingIntent = repository.trashRequest(songs)
 
     suspend fun deleteFile(song: Song): Boolean = repository.deleteFile(song)
 
@@ -305,13 +305,13 @@ class LibraryViewModel(
         viewModelScope.launch { filters.setLengthLimit(limit) }
     }
 
-    /** Skips [folder]. @return the rules before, for [restoreFolderRules] (Undo). */
-    suspend fun excludeFolder(folder: String): List<FolderRuleEntity> =
-        filters.snapshot().also { filters.setRule(folder, include = false) }
+    /** Skips [folders]. @return the rules before, for [restoreFolderRules] (Undo). */
+    suspend fun excludeFolders(folders: List<String>): List<FolderRuleEntity> =
+        filters.snapshot().also { filters.exclude(folders) }
 
-    /** Shows only [folder]. @return the rules before, for [restoreFolderRules] (Undo). */
-    suspend fun showOnlyFolder(folder: String): List<FolderRuleEntity> =
-        filters.snapshot().also { filters.includeOnly(folder) }
+    /** Shows only [folders]. @return the rules before, for [restoreFolderRules] (Undo). */
+    suspend fun showOnlyFolders(folders: List<String>): List<FolderRuleEntity> =
+        filters.snapshot().also { filters.includeOnly(folders) }
 
     suspend fun restoreFolderRules(snapshot: List<FolderRuleEntity>) = filters.restore(snapshot)
 

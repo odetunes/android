@@ -64,8 +64,14 @@ import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.resolve
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.rememberSelectable
+import com.example.audioplay.ui.songs.SelectIn
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.SongPlace
+
+/** Names the excluded songs' list in a selection. */
+private const val OWNER = "excluded"
 
 /** The limits offered for the shortest and longest song listed; 0 = any. */
 private val SHORTEST_CHOICES_MS = listOf(0L, 15_000L, 30_000L, 60_000L)
@@ -126,7 +132,11 @@ fun IncludeExcludeScreen(
     }
     val rules by library.folderRules.collectAsStateWithLifecycle()
     val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
-    val hidden by remember { library.hiddenSongs() }.collectAsStateWithLifecycle(emptyList())
+    // null until first read, for the selection (see rememberSelectable).
+    val hiddenRead by remember { library.hiddenSongs() }.collectAsStateWithLifecycle(null)
+    val hidden = hiddenRead.orEmpty()
+    val picks = remember(hiddenRead) { hiddenRead?.map { Pick.OneSong(it) } }
+    val selectable = rememberSelectable(OWNER, picks, hiddenSongs = true)
     // Which list "Add folder" adds to: true = include, false = exclude, null = picker closed.
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var durationOpen by rememberSaveable { mutableStateOf(false) }
@@ -163,10 +173,12 @@ fun IncludeExcludeScreen(
             // Single songs, excluded from a song's ⋯ menu (stored as hidden
             // songs). ⋯ here offers Include again.
             items(hidden, key = { "song:${it.key}" }) { song ->
+                val pick = Pick.OneSong(song)
                 SongRow(
                     song,
                     onClick = { onPlay(hidden, hidden.indexOf(song)) },
-                    onOptions = { onOptions(SongOptionsRequest(song, SongPlace.Hidden)) },
+                    onOptions = { onOptions(SongOptionsRequest(song, SongPlace.Hidden, SelectIn(OWNER, pick.key))) },
+                    select = selectable.row(pick),
                 )
             }
 

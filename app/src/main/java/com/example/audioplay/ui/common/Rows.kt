@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +35,10 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -54,6 +61,11 @@ import com.example.audioplay.data.Art
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.ui.navigation.PlaySource
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.RowSelect
+import com.example.audioplay.ui.selection.TickedPicture
+import com.example.audioplay.ui.selection.rememberSelectable
+import com.example.audioplay.ui.songs.SelectIn
 import java.text.NumberFormat
 
 /**
@@ -69,7 +81,10 @@ import java.text.NumberFormat
 fun SongList(
     songs: List<Song>?,
     onPlay: (songs: List<Song>, index: Int) -> Unit,
-    onOptions: (Song) -> Unit,
+    /** With where Select in the options starts a selection (see SongOptionsRequest). */
+    onOptions: (Song, SelectIn) -> Unit,
+    /** Names this list in a selection (see rememberSelectable). */
+    owner: String,
     modifier: Modifier = Modifier,
     empty: String = stringResource(R.string.common_no_songs),
     state: LazyListState = rememberLazyListState(),
@@ -80,6 +95,8 @@ fun SongList(
     // Where the player leads back to this list (see Reveal): the song shown and flashed.
     val keys = remember(songs) { songs?.map { it.key } }
     val flash = rememberSongReveal(source, state, keys, firstSongIndex = if (header != null) 1 else 0)
+    val picks = remember(songs) { songs?.map { Pick.OneSong(it) } }
+    val selectable = rememberSelectable(owner, picks)
     if (songs.isNullOrEmpty()) {
         // In a list, not on its own: so a pull-to-refresh around it still
         // gets the pull (nothing to pull in a plain message).
@@ -94,11 +111,13 @@ fun SongList(
             // key: keeps each row attached to its song when the list changes
             // (like React keys), so rows aren't rebuilt or mixed up on re-sort.
             itemsIndexed(songs, key = { _, song -> song.key }) { index, song ->
+                val pick = picks?.getOrNull(index) ?: Pick.OneSong(song)
                 SongRow(
                     song,
                     onClick = { onPlay(songs, index) },
-                    onOptions = { onOptions(song) },
+                    onOptions = { onOptions(song, SelectIn(owner, pick.key)) },
                     modifier = Modifier.songFlash(flash, song.key),
+                    select = selectable.row(pick),
                 )
             }
         }
@@ -139,15 +158,18 @@ fun SongRow(
     onOptions: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: @Composable (() -> Unit)? = null,
+    /** Its part in its list's selection; null: the list has none (a long press opens the options). */
+    select: RowSelect? = null,
 ) {
     val playing = LocalPlayingSongKey.current == song.key
     val nowPlaying = stringResource(R.string.common_now_playing)
     ListRow(
         onClick = onClick,
-        // A shortcut for the ⋯ button. The label names it for TalkBack
-        // ("double-tap and hold to Song options").
+        // Without a selection, a shortcut for the ⋯ button. The label names
+        // it for TalkBack ("double-tap and hold to Song options").
         onLongClick = onOptions,
         onLongClickLabel = stringResource(R.string.common_song_options),
+        select = select,
         modifier = modifier.semantics { if (playing) stateDescription = nowPlaying },
         supporting = {
             OneLine(listOfNotNull(song.artist, song.album).joinToString(" · ").ifEmpty { stringResource(R.string.unknown_artist) })
@@ -157,9 +179,14 @@ fun SongRow(
         leading = { Artwork(SongArt(song), playing = playing, moving = playing && LocalIsPlaying.current) },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                trailing?.invoke()
-                IconButton(onClick = onOptions) {
-                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.common_options_for, song.title))
+                // While selecting, no single song's options, and no dragging.
+                if (select?.ticked != null) {
+                    Spacer(Modifier.size(48.dp))
+                } else {
+                    trailing?.invoke()
+                    IconButton(onClick = onOptions) {
+                        Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.common_options_for, song.title))
+                    }
                 }
             }
         },
@@ -189,12 +216,16 @@ fun GroupRow(
     icon: Int? = null,
     onLongClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
+    /** Its part in its list's selection (see SongRow). */
+    select: RowSelect? = null,
 ) {
     ListRow(
         onClick = onClick,
         onLongClick = onLongClick,
         onLongClickLabel = if (onLongClick != null) stringResource(R.string.common_options) else null,
-        trailing = trailing,
+        select = select,
+        // While selecting, no single row's menu.
+        trailing = trailing?.let { menu -> { if (select?.ticked != null) Spacer(Modifier.size(48.dp)) else menu() } },
         supporting = subtitle?.let { { OneLine(it) } },
         leading = {
             when {
@@ -240,19 +271,37 @@ private fun ListRow(
     modifier: Modifier = Modifier,
     headlineEnd: (@Composable () -> Unit)? = null,
     supportingEnd: (@Composable () -> Unit)? = null,
+    select: RowSelect? = null,
     headline: @Composable () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
+    // In a list that can select: a long press starts it; while selecting,
+    // a tap or a long press ticks or unticks.
+    val ticked = select?.ticked
+    val selectLabel = stringResource(R.string.action_select)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .background(colors.surface)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel)
+            .background(if (ticked == true) colors.secondaryContainer else colors.surface)
+            .combinedClickable(
+                onClick = if (select != null && ticked != null) select.toggle else onClick,
+                onLongClick = when {
+                    select == null -> onLongClick
+                    ticked != null -> select.toggle
+                    else -> select.start
+                },
+                onLongClickLabel = when {
+                    select == null -> onLongClickLabel
+                    ticked != null -> null
+                    else -> selectLabel
+                },
+            )
+            .semantics { if (ticked != null) selected = ticked }
             .padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
     ) {
-        leading()
+        TickedPicture(ticked == true, size = 48.dp, corner = 6.dp) { leading() }
         Column(Modifier.weight(1f).padding(start = TEXT_GAP, end = if (trailing != null) TRAILING_GAP else 0.dp)) {
             TextLine(headlineEnd) {
                 CompositionLocalProvider(LocalContentColor provides colors.onSurface) {
@@ -460,3 +509,42 @@ fun formatDuration(ms: Long): String {
  */
 internal const val NOTE_ALPHA = 0.5f
 internal const val NOTE_SIZE = 0.45f
+
+/**
+ * A row's ⋮ button and the menu it opens ([items], each handed close).
+ * [contentDescription]: "Options for <the row>".
+ */
+@Composable
+fun RowMenu(contentDescription: String, items: @Composable (close: () -> Unit) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = contentDescription)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) { items { open = false } }
+    }
+}
+
+/** One item of a [RowMenu]: closes the menu, then does [onClick]. */
+@Composable
+fun RowMenuItem(label: String, icon: Int, close: () -> Unit, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+        onClick = {
+            close()
+            onClick()
+        },
+    )
+}
+
+/**
+ * The ⋮ menu's start for a group of songs (an album, artist, folder,
+ * playlist): Select, then Play all and Shuffle.
+ */
+@Composable
+fun GroupMenuItems(close: () -> Unit, onSelect: () -> Unit, onPlayAll: (shuffle: Boolean) -> Unit) {
+    RowMenuItem(stringResource(R.string.action_select), R.drawable.ic_check, close, onSelect)
+    RowMenuItem(stringResource(R.string.action_play_all), R.drawable.ic_play, close) { onPlayAll(false) }
+    RowMenuItem(stringResource(R.string.action_shuffle), R.drawable.ic_shuffle, close) { onPlayAll(true) }
+}

@@ -24,6 +24,7 @@
     <string name="action_previous">Sebelumnya</string>
     <string name="action_shuffle">Acak</string>
     <string name="action_play_all">Putar semua</string>
+    <string name="action_select">Pilih</string>
     <!-- A setting that's turned off -->
     <string name="off">Nonaktif</string>
 
@@ -711,4 +712,21 @@
     <string name="sections_delete_title">Hapus bagian?</string>
     <string name="sections_delete_text">“%1$s” akan dihapus. Tindakan ini tidak dapat diurungkan.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="other">%1$s dipilih</item>
+    </plurals>
+    <string name="selection_select_all">Pilih semua</string>
+    <string name="selection_cancel">Batalkan pilihan</string>
+    <string name="selection_show_only_folders">Tampilkan hanya folder-folder ini</string>
+    <string name="selection_exclude_folders">Kecualikan folder-folder ini</string>
+    <string name="selection_showing_only">Hanya menampilkan %1$s.</string>
+    <string name="selection_folders_excluded">%1$s dikecualikan.</string>
+    <string name="selection_delete_playlists">Hapus playlist yang dipilih</string>
+    <string name="selection_delete_playlists_title">Hapus %1$s?</string>
+    <string name="selection_delete_playlists_text">Playlist akan dihapus. Lagu-lagunya tetap ada di perangkat dan koleksi Anda.</string>
+    <string name="selection_delete_songs_title">Hapus %1$s?</string>
+    <string name="selection_delete_songs_text">Lagu-lagu ini akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="selection_delete_failed">Tidak dapat menghapus %1$s.</string>
 </resources>

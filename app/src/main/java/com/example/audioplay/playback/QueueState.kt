@@ -13,6 +13,8 @@ import com.example.audioplay.data.SongArt
 data class QueueItem(
     /** Stable across moves, for list keys: the song key plus which copy of it this is. */
     val key: String,
+    /** The song's own key (see Song.key). */
+    val songKey: String,
     /** Position in the player's queue (what move/remove/seek take). */
     val index: Int,
     val title: String,
@@ -80,6 +82,7 @@ private fun Player.queueSnapshot(): QueueSnapshot {
             val uri = item.requestMetadata.mediaUri
             QueueItem(
                 key = keys[i],
+                songKey = item.mediaId,
                 index = i,
                 title = item.mediaMetadata.title?.toString().orEmpty(),
                 artist = item.mediaMetadata.artist?.toString(),

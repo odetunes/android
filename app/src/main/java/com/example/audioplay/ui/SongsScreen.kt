@@ -44,6 +44,8 @@ fun SongsScreen(
     onPlayAll: (List<Song>, shuffle: Boolean) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
     refresh: LibraryRefresh,
+    /** Names the list in a selection (see rememberSelectable). */
+    owner: String,
     place: SongPlace = SongPlace.Library,
     detail: String? = null,
     empty: String = stringResource(R.string.common_no_songs),
@@ -77,7 +79,8 @@ fun SongsScreen(
             SongList(
                 loaded,
                 onPlay,
-                onOptions = { onOptions(SongOptionsRequest(it, place)) },
+                onOptions = { song, selectIn -> onOptions(SongOptionsRequest(song, place, selectIn)) },
+                owner = owner,
                 empty = empty,
                 state = listState,
                 source = source,

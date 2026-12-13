@@ -45,8 +45,12 @@ sealed interface SongPlace {
     data class Playlist(val playlistId: Long, val name: String, val entryId: Long) : SongPlace
 }
 
+/**
+ * [selectIn]: the list the song's row is in and the row's key there (see
+ * Pick), for Select; null where its row can't be ticked.
+ */
 @Serializable
-data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.Library) {
+data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.Library, val selectIn: SelectIn? = null) {
     companion object {
         /** Keeps an open song's options open through a rotation (null: none open). */
         val Saver = Saver<SongOptionsRequest?, String>(
@@ -56,8 +60,12 @@ data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.L
     }
 }
 
+/** A row to start a selection with: its list ([owner]) and its key there. */
+@Serializable
+data class SelectIn(val owner: String, val key: String)
+
 enum class SongAction {
-    PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, SECTIONS, HIDE, UNHIDE, DETAILS, DELETE,
+    SELECT, PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, SECTIONS, HIDE, UNHIDE, DETAILS, DELETE,
 }
 
 /** The options for one song, as a bottom sheet. Only shows them: [onAction] does the work. */
@@ -92,6 +100,10 @@ fun SongOptionsSheet(
             ) { OneLine(song.title) }
             HorizontalDivider()
 
+            // First: it changes what the whole list does, not something done to this song.
+            if (request.selectIn != null) {
+                Option(stringResource(R.string.action_select), R.drawable.ic_check) { onAction(SongAction.SELECT) }
+            }
             Option(stringResource(R.string.action_play), R.drawable.ic_play) { onAction(SongAction.PLAY) }
             Option(stringResource(R.string.song_play_next), R.drawable.ic_queue_play_next) { onAction(SongAction.PLAY_NEXT) }
             Option(stringResource(R.string.song_add_to_queue), R.drawable.ic_add_to_queue) { onAction(SongAction.ADD_TO_QUEUE) }

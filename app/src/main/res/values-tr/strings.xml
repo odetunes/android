@@ -36,6 +36,7 @@
     <string name="action_previous">Önceki</string>
     <string name="action_shuffle">Karıştır</string>
     <string name="action_play_all">Tümünü oynat</string>
+    <string name="action_select">Seç</string>
     <!-- A setting that's turned off -->
     <string name="off">Kapalı</string>
 
@@ -742,4 +743,22 @@
     <string name="sections_delete_title">Bölüm silinsin mi?</string>
     <string name="sections_delete_text">“%1$s” silinecek. Bu işlem geri alınamaz.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="one">%1$s seçildi</item>
+        <item quantity="other">%1$s seçildi</item>
+    </plurals>
+    <string name="selection_select_all">Tümünü seç</string>
+    <string name="selection_cancel">Seçimi iptal et</string>
+    <string name="selection_show_only_folders">Yalnızca bu klasörleri göster</string>
+    <string name="selection_exclude_folders">Bu klasörleri hariç tut</string>
+    <string name="selection_showing_only">Yalnızca %1$s gösteriliyor.</string>
+    <string name="selection_folders_excluded">%1$s hariç tutuldu.</string>
+    <string name="selection_delete_playlists">Çalma listelerini sil</string>
+    <string name="selection_delete_playlists_title">%1$s silinsin mi?</string>
+    <string name="selection_delete_playlists_text">Çalma listeleri silinir. Şarkılar cihazınızda ve kitaplığınızda kalır.</string>
+    <string name="selection_delete_songs_title">%1$s silinsin mi?</string>
+    <string name="selection_delete_songs_text">Cihazınızdan silinecekler. Bu işlem geri alınamaz.</string>
+    <string name="selection_delete_failed">%1$s silinemedi.</string>
 </resources>

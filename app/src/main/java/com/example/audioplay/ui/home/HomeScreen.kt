@@ -1,6 +1,7 @@
 package com.example.audioplay.ui.home
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,25 +9,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -48,6 +52,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,6 +74,7 @@ import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.BelowTopCover
 import com.example.audioplay.ui.common.CenteredMessage
 import com.example.audioplay.ui.common.FastScroller
+import com.example.audioplay.ui.common.GroupMenuItems
 import com.example.audioplay.ui.common.GroupRow
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.MainTopBar
@@ -76,6 +83,8 @@ import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.PlayAllActions
 import com.example.audioplay.ui.common.PlayAllButtons
 import com.example.audioplay.ui.common.RefreshBox
+import com.example.audioplay.ui.common.RowMenu
+import com.example.audioplay.ui.common.RowMenuItem
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongList
 import com.example.audioplay.ui.common.SortSheet
@@ -100,8 +109,13 @@ import com.example.audioplay.ui.navigation.Tab
 import com.example.audioplay.ui.navigation.TopRoute
 import com.example.audioplay.ui.navigation.label
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
+import com.example.audioplay.ui.playlists.rememberPlaylistEdits
 import com.example.audioplay.ui.queue.QueuePage
 import com.example.audioplay.ui.search.SearchPage
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.RowSelect
+import com.example.audioplay.ui.selection.TickedPicture
+import com.example.audioplay.ui.selection.rememberSelectable
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.launch
 
@@ -124,6 +138,12 @@ class PageContext(
     val onOptions: (SongOptionsRequest) -> Unit,
     val onFolderAction: (FolderGroup, FolderAction) -> Unit,
     val onImportPlaylist: () -> Unit,
+    /** A group's Play all / Shuffle (an album's, artist's, folder's or playlist's ⋮ menu). */
+    val onPlayGroup: (Pick, shuffle: Boolean) -> Unit,
+    /** Saves a playlist as a file. */
+    val onExportPlaylist: (playlistId: Long, name: String) -> Unit,
+    /** Shows a short message. */
+    val onMessage: (String) -> Unit,
     /** A song removed from the queue: shows it, with Undo (see QueueList). */
     val onQueueRemoved: (undo: suspend () -> Unit) -> Unit,
 )
@@ -257,7 +277,8 @@ private fun Page(
         Tab.LIBRARY -> SongList(
             librarySongs,
             pages.playFrom(PlaySource.Library),
-            onOptions = { pages.onOptions(SongOptionsRequest(it)) },
+            onOptions = { song, selectIn -> pages.onOptions(SongOptionsRequest(song, selectIn = selectIn)) },
+            owner = tab.owner,
             empty = stringResource(R.string.library_empty),
             state = libraryList,
             source = PlaySource.Library,
@@ -269,7 +290,7 @@ private fun Page(
         Tab.PLAYLISTS -> {
             // This page's own sort: during a swipe it isn't the shown tab.
             val playlistSort by library.sorts.getValue(Tab.PLAYLISTS).collectAsStateWithLifecycle()
-            PlaylistsTab(pages.playlists, playlistSort, onOpen, pages.onImportPlaylist)
+            PlaylistsTab(pages, playlistSort, tab.owner)
         }
         Tab.ARTISTS -> {
             val artists = library.artists.collectAsStateWithLifecycle().value.orEmpty()
@@ -278,6 +299,9 @@ private fun Page(
             CoverCollection(
                 artists,
                 artistView,
+                owner = tab.owner,
+                pick = { Pick.Artist(it.name) },
+                onPlayGroup = pages.onPlayGroup,
                 key = { "artist:${it.name}" },
                 label = artistSort.sectionLabel(SortKeysFor.artists),
                 title = { it.name ?: stringResource(R.string.unknown_artist) },
@@ -294,6 +318,9 @@ private fun Page(
             CoverCollection(
                 albums,
                 albumView,
+                owner = tab.owner,
+                pick = { Pick.Album(it.albumId, it.title) },
+                onPlayGroup = pages.onPlayGroup,
                 key = { it.albumId },
                 label = albumSort.sectionLabel(SortKeysFor.albums),
                 title = { it.title ?: stringResource(R.string.unknown_album) },
@@ -307,12 +334,17 @@ private fun Page(
             val folderSort by library.sorts.getValue(Tab.FOLDERS).collectAsStateWithLifecycle()
             val label = folderSort.sectionLabel(SortKeysFor.folders)
             val list = rememberLazyListState()
+            val picks = remember(folders) { folders.map { Pick.Folder(it.path, it.name) } }
+            val selectable = rememberSelectable(tab.owner, picks)
             Box(Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pageCoverPadding()) {
-                    items(folders, key = { it.path }) { folder ->
+                    itemsIndexed(folders, key = { _, folder -> folder.path }) { i, folder ->
+                        val pick = picks.getOrElse(i) { Pick.Folder(folder.path, folder.name) }
                         FolderRow(
                             folder,
+                            select = selectable.row(pick),
                             onOpen = { onOpen(FolderRoute(folder.path)) },
+                            onPlayAll = { pages.onPlayGroup(pick, it) },
                             onAction = { pages.onFolderAction(folder, it) },
                         )
                     }
@@ -326,7 +358,8 @@ private fun Page(
             SongList(
                 favorites,
                 pages.playFrom(PlaySource.Favorites),
-                onOptions = { pages.onOptions(SongOptionsRequest(it)) },
+                onOptions = { song, selectIn -> pages.onOptions(SongOptionsRequest(song, selectIn = selectIn)) },
+                owner = tab.owner,
                 empty = stringResource(R.string.library_favorites_empty),
                 source = PlaySource.Favorites,
                 header = { PlayAllButtons(onPlayAll = { shuffle -> playAll(favorites.orEmpty(), shuffle) }) },
@@ -341,6 +374,7 @@ private fun Page(
                 onOpen = onOpen,
                 onPlay = { songs, i, source -> pages.playFrom(source)(songs, i) },
                 onOptions = pages.onOptions,
+                onPlayGroup = pages.onPlayGroup,
             )
         }
     }
@@ -394,6 +428,10 @@ private val DRAWER_SWIPE = 24.dp
 private fun <T> CoverCollection(
     items: List<T>,
     view: ViewMode,
+    /** Names the tab in a selection; [pick]: what a row stands for there. */
+    owner: String,
+    pick: (T) -> Pick,
+    onPlayGroup: (Pick, shuffle: Boolean) -> Unit,
     key: (T) -> Any,
     label: ((T) -> String)?,
     title: @Composable (T) -> String,
@@ -403,13 +441,30 @@ private fun <T> CoverCollection(
     round: Boolean = false,
 ) {
     val labelAt = { i: Int -> items.getOrNull(i)?.let { label?.invoke(it) } }
+    val picks = remember(items) { items.map(pick) }
+    val selectable = rememberSelectable(owner, picks)
+    // The ⋮ menu: Select, Play all, Shuffle.
+    val menu: @Composable (Pick, String) -> Unit = { p, name ->
+        RowMenu(stringResource(R.string.common_options_for, name)) { close ->
+            GroupMenuItems(close, onSelect = { selectable.start(p) }) { onPlayGroup(p, it) }
+        }
+    }
     Box(Modifier.fillMaxSize()) {
         when (view) {
             ViewMode.LIST -> {
                 val list = rememberLazyListState()
                 LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = pageCoverPadding()) {
-                    items(items, key = key) { item ->
-                        GroupRow(title(item), subtitle(item), art = art(item), onClick = { onClick(item) })
+                    itemsIndexed(items, key = { _, item -> key(item) }) { i, item ->
+                        val p = picks.getOrElse(i) { pick(item) }
+                        val name = title(item)
+                        GroupRow(
+                            name,
+                            subtitle(item),
+                            art = art(item),
+                            onClick = { onClick(item) },
+                            select = selectable.row(p),
+                            trailing = { menu(p, name) },
+                        )
                     }
                 }
                 FastScroller(rememberFastScrollTarget(list), label = labelAt)
@@ -422,8 +477,12 @@ private fun <T> CoverCollection(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(8.dp).plusPageCover(),
                 ) {
-                    items(items, key = key) { item ->
-                        CoverCard(art(item), title(item), subtitle(item), round, onClick = { onClick(item) })
+                    itemsIndexed(items, key = { _, item -> key(item) }) { i, item ->
+                        val p = picks.getOrElse(i) { pick(item) }
+                        val name = title(item)
+                        CoverCard(art(item), name, subtitle(item), round, onClick = { onClick(item) }, select = selectable.row(p)) {
+                            menu(p, name)
+                        }
                     }
                 }
                 FastScroller(rememberFastScrollTarget(grid), label = labelAt)
@@ -432,34 +491,63 @@ private fun <T> CoverCollection(
     }
 }
 
+/**
+ * One cover in a grid: the picture, then its title and [subtitle] beside its
+ * ⋮ [menu]. In a selection as a row is (see ListRow): a long press starts
+ * it, a tap then ticks, and a tick takes the picture's place.
+ */
 @Composable
-private fun CoverCard(art: SongArt, title: String, subtitle: String, round: Boolean, onClick: () -> Unit) {
+private fun CoverCard(
+    art: SongArt,
+    title: String,
+    subtitle: String,
+    round: Boolean,
+    onClick: () -> Unit,
+    select: RowSelect,
+    menu: @Composable () -> Unit,
+) {
+    val ticked = select.ticked
     Column(
-        horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .background(if (ticked == true) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(12.dp))
+            .combinedClickable(
+                onClick = if (ticked != null) select.toggle else onClick,
+                onLongClick = if (ticked != null) select.toggle else select.start,
+                onLongClickLabel = if (ticked != null) null else stringResource(R.string.action_select),
+            )
+            .semantics { if (ticked != null) selected = ticked }
             .padding(8.dp),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
-            Artwork(art, size = null, corner = if (round) maxWidth / 2 else 6.dp, modifier = Modifier.fillMaxSize())
+            val corner = if (round) maxWidth / 2 else 6.dp
+            TickedPicture(ticked == true, size = null, corner = corner, modifier = Modifier.fillMaxSize()) {
+                Artwork(art, size = null, corner = corner, modifier = Modifier.fillMaxSize())
+            }
         }
-        OneLine(title, Modifier.padding(top = 6.dp))
-        Text(
-            subtitle,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
+                modifier = Modifier.weight(1f).padding(top = 6.dp),
+            ) {
+                OneLine(title)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+            // Its room kept while selecting, so the text doesn't move.
+            if (ticked != null) Spacer(Modifier.size(48.dp)) else menu()
+        }
     }
 }
 
 @Composable
-private fun PlaylistsTab(
-    viewModel: PlaylistsViewModel,
-    sort: SortOrder,
-    onOpen: (Route) -> Unit,
-    onImport: () -> Unit,
-) {
+private fun PlaylistsTab(pages: PageContext, sort: SortOrder, owner: String) {
+    val viewModel = pages.playlists
+    val onOpen = pages.onOpen
+    val onImport = pages.onImportPlaylist
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val covers by viewModel.covers.collectAsStateWithLifecycle()
     val favoriteCount by viewModel.favoriteCount.collectAsStateWithLifecycle()
@@ -469,6 +557,10 @@ private fun PlaylistsTab(
     val sorted = remember(playlists, sort) {
         playlists?.sortedBy(sort, SortKeys(title = { it.playlist.name }, dateAddedSec = { it.playlist.createdAtMs / 1000 }))
     }
+    // Only the user's own: Favorite, Recent and Top above them aren't ticked.
+    val picks = remember(sorted) { sorted?.map { Pick.Playlist(it.playlist.id, it.playlist.name) } }
+    val selectable = rememberSelectable(owner, picks)
+    val edits = rememberPlaylistEdits(viewModel, pages.onMessage)
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
         item(key = "favorite") {
@@ -518,15 +610,25 @@ private fun PlaylistsTab(
             }
         }
         items(sorted.orEmpty(), key = { "playlist:${it.playlist.id}" }) { summary ->
+            val playlist = summary.playlist
+            val pick = Pick.Playlist(playlist.id, playlist.name)
             GroupRow(
-                summary.playlist.name,
+                playlist.name,
                 LocalResources.current.songCount(summary.songCount),
-                art = covers[summary.playlist.id],
+                art = covers[playlist.id],
                 icon = R.drawable.ic_queue_music,
-                onClick = { onOpen(PlaylistRoute(summary.playlist.id, summary.playlist.name)) },
+                onClick = { onOpen(PlaylistRoute(playlist.id, playlist.name)) },
+                select = selectable.row(pick),
+                trailing = {
+                    RowMenu(stringResource(R.string.common_options_for, playlist.name)) { close ->
+                        GroupMenuItems(close, onSelect = { selectable.start(pick) }) { pages.onPlayGroup(pick, it) }
+                        edits.MenuItems(playlist, close, onExport = { pages.onExportPlaylist(playlist.id, playlist.name) })
+                    }
+                },
             )
         }
     }
+    edits.Dialogs(sorted.orEmpty().map { it.playlist })
 
     if (creating) {
         NameDialog(
@@ -547,34 +649,33 @@ private fun PlaylistsTab(
 /** What the Folder tab's ⋯ menu does to a folder. */
 enum class FolderAction { SHOW_ONLY, EXCLUDE }
 
-/** A folder in the Folder tab: tap to open; ⋯ or long-press for Show only / Exclude. */
+/**
+ * A folder in the Folder tab: tap to open; long-press to select; ⋯ for
+ * Select, Play all, Shuffle, Show only and Exclude.
+ */
 @Composable
-private fun FolderRow(folder: FolderGroup, onOpen: () -> Unit, onAction: (FolderAction) -> Unit) {
-    var menuOpen by remember { mutableStateOf(false) }
+private fun FolderRow(
+    folder: FolderGroup,
+    select: RowSelect,
+    onOpen: () -> Unit,
+    onPlayAll: (shuffle: Boolean) -> Unit,
+    onAction: (FolderAction) -> Unit,
+) {
     GroupRow(
         title = folder.name,
         subtitle = "${LocalResources.current.songCount(folder.songCount)} · ${folder.path}",
         icon = R.drawable.ic_folder,
         onClick = onOpen,
-        onLongClick = { menuOpen = true },
+        select = select,
         trailing = {
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.common_options_for, folder.name))
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.folder_show_only)) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_visibility), contentDescription = null) },
-                        onClick = { menuOpen = false; onAction(FolderAction.SHOW_ONLY) },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.folder_exclude)) },
-                        leadingIcon = { Icon(painterResource(R.drawable.ic_visibility_off), contentDescription = null) },
-                        onClick = { menuOpen = false; onAction(FolderAction.EXCLUDE) },
-                    )
-                }
+            RowMenu(stringResource(R.string.common_options_for, folder.name)) { close ->
+                GroupMenuItems(close, onSelect = select.start, onPlayAll = onPlayAll)
+                RowMenuItem(stringResource(R.string.folder_show_only), R.drawable.ic_visibility, close) { onAction(FolderAction.SHOW_ONLY) }
+                RowMenuItem(stringResource(R.string.folder_exclude), R.drawable.ic_visibility_off, close) { onAction(FolderAction.EXCLUDE) }
             }
         },
     )
 }
+
+/** Names a tab's list in a selection (see rememberSelectable). */
+private val Tab.owner: String get() = "tab:$name"

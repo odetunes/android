@@ -2,6 +2,7 @@ package com.example.audioplay.ui.queue
 
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
@@ -51,6 +53,10 @@ import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.pageCoverPadding
 import com.example.audioplay.ui.common.reorderActionList
 import com.example.audioplay.ui.common.songCount
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.RowSelect
+import com.example.audioplay.ui.selection.TickedPicture
+import com.example.audioplay.ui.selection.rememberSelectable
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -75,7 +81,7 @@ fun QueueScreen(connection: PlaybackConnection?, onBack: () -> Unit, onRemoved: 
         },
     ) {
         // Fixed at the top (the shuffle note), so below a see-through bar, as on the Queue page.
-        BelowTopCover { QueueList(connection, queue, onRemoved) }
+        BelowTopCover { QueueList(connection, queue, onRemoved, owner = "queue") }
     }
 }
 
@@ -98,7 +104,7 @@ fun QueuePage(connection: PlaybackConnection?, onRemoved: (undo: suspend () -> U
                     TextButton(onClick = connection::clearQueue) { Text(stringResource(R.string.action_clear)) }
                 }
             }
-            QueueList(connection, queue, onRemoved)
+            QueueList(connection, queue, onRemoved, owner = "tab:QUEUE")
         }
     }
 }
@@ -124,8 +130,12 @@ private fun QueueList(
     connection: PlaybackConnection?,
     queue: QueueSnapshot?,
     onRemoved: (undo: suspend () -> Unit) -> Unit,
+    /** Names the list in a selection (see rememberSelectable). */
+    owner: String,
     modifier: Modifier = Modifier,
 ) {
+    val picks = remember(queue) { queue?.items?.map { Pick.Queued(it) } }
+    val selectable = rememberSelectable(owner, picks)
     if (connection == null) {
         CenteredMessage(stringResource(R.string.queue_connecting), modifier)
         return
@@ -166,7 +176,9 @@ private fun QueueList(
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = pageCoverPadding()) {
             itemsIndexed(items, key = { _, item -> item.key }) { position, item ->
                 ReorderableItem(reorderState, key = item.key) {
-                    val reorderable = !queue.shuffled
+                    val select = selectable.row(Pick.Queued(item))
+                    // While selecting, no dragging (nor swiping, see QueueRow).
+                    val reorderable = !queue.shuffled && select.ticked == null
                     // Unshuffled, list position == queue position.
                     val moves = if (reorderable) {
                         reorderActionList(position, items.size) { from, to -> player.moveMediaItem(from, to) }
@@ -196,6 +208,7 @@ private fun QueueList(
                             }
                         },
                         moves = moves,
+                        select = select,
                         handle = if (reorderable) {
                             {
                                 ReorderHandle(
@@ -225,6 +238,7 @@ private fun QueueRow(
     onClick: () -> Unit,
     onRemove: () -> Unit,
     moves: List<CustomAccessibilityAction>,
+    select: RowSelect,
     handle: (@Composable () -> Unit)? = null,
 ) {
     // The latest callback, not the one from when this row first appeared:
@@ -238,10 +252,13 @@ private fun QueueRow(
     val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, positionalThreshold = { distance -> distance / 2 }) }
     // TalkBack (and switch access) can't swipe: Remove is one of the row's actions, with its moves.
     val removeLabel = stringResource(R.string.action_remove)
-    val actions = moves + CustomAccessibilityAction(removeLabel) { remove(); true }
+    val ticked = select.ticked
+    val actions = if (ticked != null) emptyList() else moves + CustomAccessibilityAction(removeLabel) { remove(); true }
     SwipeToDismissBox(
         state = swipe,
         enableDismissFromStartToEnd = false,
+        // While selecting, a sideways swipe removes nothing.
+        enableDismissFromEndToStart = ticked == null,
         // Runs once the row has slid fully off; the player then drops the
         // item and this row leaves the list.
         onDismiss = { remove() },
@@ -259,15 +276,23 @@ private fun QueueRow(
         },
     ) {
         CenteredListItem(
-            onClick = onClick,
-            modifier = Modifier.semantics { customActions = actions },
-            colors = if (isCurrent) {
-                ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-            } else {
-                ListItemDefaults.colors()
+            modifier = Modifier
+                .combinedClickable(
+                    onClick = if (ticked != null) select.toggle else onClick,
+                    onLongClick = if (ticked != null) select.toggle else select.start,
+                    onLongClickLabel = if (ticked != null) null else stringResource(R.string.action_select),
+                )
+                .semantics {
+                    customActions = actions
+                    if (ticked != null) selected = ticked
+                },
+            colors = when {
+                ticked == true || (ticked == null && isCurrent) ->
+                    ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                else -> ListItemDefaults.colors()
             },
             supportingContent = { OneLine(item.artist ?: stringResource(R.string.unknown_artist)) },
-            leadingContent = { Artwork(item.art) },
+            leadingContent = { TickedPicture(ticked == true, size = 48.dp, corner = 6.dp) { Artwork(item.art) } },
             trailingContent = handle,
         ) { OneLine(item.title) }
     }

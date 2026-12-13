@@ -2,6 +2,7 @@ package com.example.audioplay.data
 
 import android.net.Uri
 import com.example.audioplay.data.db.AppDatabase
+import com.example.audioplay.data.db.FavoriteEntity
 import com.example.audioplay.data.db.PlaylistEntity
 import com.example.audioplay.data.db.PlaylistEntryEntity
 import com.example.audioplay.data.db.PlaylistSummary
@@ -136,6 +137,11 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
 
     /** @return true if the song is now a favourite. */
     suspend fun toggleFavorite(songKey: String): Boolean = favorites.toggle(songKey, System.currentTimeMillis())
+
+    /** Makes [songKeys] favourites ([on]) or not; ones already so are left as they are. */
+    suspend fun setFavorite(songKeys: List<String>, on: Boolean) {
+        if (on) favorites.add(songKeys.map { FavoriteEntity(it, System.currentTimeMillis()) }) else favorites.remove(songKeys)
+    }
 
     // From play history
 

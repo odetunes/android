@@ -24,6 +24,7 @@
     <string name="action_previous">Anterior</string>
     <string name="action_shuffle">Aleatorio</string>
     <string name="action_play_all">Reproducir todo</string>
+    <string name="action_select">Seleccionar</string>
     <!-- A setting that's turned off -->
     <string name="off">Desactivado</string>
 
@@ -747,4 +748,23 @@
     <string name="sections_delete_title">¿Eliminar sección?</string>
     <string name="sections_delete_text">Se eliminará «%1$s». Esta acción no se puede deshacer.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="one">%1$s seleccionado</item>
+        <item quantity="many">%1$s seleccionados</item>
+        <item quantity="other">%1$s seleccionados</item>
+    </plurals>
+    <string name="selection_select_all">Seleccionar todo</string>
+    <string name="selection_cancel">Cancelar selección</string>
+    <string name="selection_show_only_folders">Mostrar solo estas carpetas</string>
+    <string name="selection_exclude_folders">Excluir estas carpetas</string>
+    <string name="selection_showing_only">Se muestran solo %1$s.</string>
+    <string name="selection_folders_excluded">Se excluyeron %1$s.</string>
+    <string name="selection_delete_playlists">Borrar playlists</string>
+    <string name="selection_delete_playlists_title">¿Borrar %1$s?</string>
+    <string name="selection_delete_playlists_text">Se borrarán las playlists. Las canciones se quedan en tu dispositivo y en tu biblioteca.</string>
+    <string name="selection_delete_songs_title">¿Borrar %1$s?</string>
+    <string name="selection_delete_songs_text">Se borrarán de tu dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="selection_delete_failed">No se pudo borrar: %1$s.</string>
 </resources>

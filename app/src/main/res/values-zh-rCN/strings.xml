@@ -24,6 +24,7 @@
     <string name="action_previous">上一首</string>
     <string name="action_shuffle">随机播放</string>
     <string name="action_play_all">全部播放</string>
+    <string name="action_select">选择</string>
     <!-- A setting that's turned off -->
     <string name="off">关闭</string>
 
@@ -714,4 +715,21 @@
     <string name="sections_delete_title">删除片段？</string>
     <string name="sections_delete_text">将删除“%1$s”。此操作无法撤消。</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="other">已选择 %1$s 项</item>
+    </plurals>
+    <string name="selection_select_all">全选</string>
+    <string name="selection_cancel">取消选择</string>
+    <string name="selection_show_only_folders">仅显示这些文件夹</string>
+    <string name="selection_exclude_folders">排除这些文件夹</string>
+    <string name="selection_showing_only">仅显示%1$s。</string>
+    <string name="selection_folders_excluded">已排除%1$s。</string>
+    <string name="selection_delete_playlists">删除播放列表</string>
+    <string name="selection_delete_playlists_title">删除%1$s？</string>
+    <string name="selection_delete_playlists_text">这些播放列表将被删除。歌曲仍会保留在你的设备和音乐库中。</string>
+    <string name="selection_delete_songs_title">删除%1$s？</string>
+    <string name="selection_delete_songs_text">这些歌曲将从你的设备中删除。此操作无法撤消。</string>
+    <string name="selection_delete_failed">无法删除%1$s。</string>
 </resources>

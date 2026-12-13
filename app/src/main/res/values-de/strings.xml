@@ -36,6 +36,7 @@
     <string name="action_previous">Zurück</string>
     <string name="action_shuffle">Zufallsmix</string>
     <string name="action_play_all">Alle abspielen</string>
+    <string name="action_select">Auswählen</string>
     <!-- A setting that's turned off -->
     <string name="off">Aus</string>
 
@@ -742,4 +743,22 @@
     <string name="sections_delete_title">Abschnitt löschen?</string>
     <string name="sections_delete_text">„%1$s“ wird gelöscht. Das kann nicht rückgängig gemacht werden.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="one">%1$s ausgewählt</item>
+        <item quantity="other">%1$s ausgewählt</item>
+    </plurals>
+    <string name="selection_select_all">Alle auswählen</string>
+    <string name="selection_cancel">Auswahl abbrechen</string>
+    <string name="selection_show_only_folders">Nur diese Ordner anzeigen</string>
+    <string name="selection_exclude_folders">Diese Ordner ausschließen</string>
+    <string name="selection_showing_only">Nur %1$s werden angezeigt.</string>
+    <string name="selection_folders_excluded">%1$s ausgeschlossen.</string>
+    <string name="selection_delete_playlists">Playlists löschen</string>
+    <string name="selection_delete_playlists_title">%1$s löschen?</string>
+    <string name="selection_delete_playlists_text">Die Playlists werden gelöscht. Die Songs bleiben auf deinem Gerät und in deiner Mediathek.</string>
+    <string name="selection_delete_songs_title">%1$s löschen?</string>
+    <string name="selection_delete_songs_text">Sie werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="selection_delete_failed">Löschen fehlgeschlagen: %1$s.</string>
 </resources>

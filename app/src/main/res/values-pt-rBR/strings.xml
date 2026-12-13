@@ -23,6 +23,7 @@
     <string name="action_previous">Anterior</string>
     <string name="action_shuffle">Aleatório</string>
     <string name="action_play_all">Tocar tudo</string>
+    <string name="action_select">Selecionar</string>
     <!-- A setting that's turned off -->
     <string name="off">Desativado</string>
 
@@ -749,4 +750,23 @@
     <string name="sections_delete_title">Excluir trecho?</string>
     <string name="sections_delete_text">“%1$s” será excluído. Não é possível desfazer.</string>
     <string name="sections_range">%1$s – %2$s</string>
+
+    <!-- Selection -->
+    <plurals name="selection_selected">
+        <item quantity="one">Selecionados: %1$s</item>
+        <item quantity="many">Selecionados: %1$s</item>
+        <item quantity="other">Selecionados: %1$s</item>
+    </plurals>
+    <string name="selection_select_all">Selecionar tudo</string>
+    <string name="selection_cancel">Cancelar seleção</string>
+    <string name="selection_show_only_folders">Mostrar somente estas pastas</string>
+    <string name="selection_exclude_folders">Ocultar estas pastas</string>
+    <string name="selection_showing_only">Mostrando somente %1$s.</string>
+    <string name="selection_folders_excluded">%1$s ocultas.</string>
+    <string name="selection_delete_playlists">Excluir playlists</string>
+    <string name="selection_delete_playlists_title">Excluir %1$s?</string>
+    <string name="selection_delete_playlists_text">As playlists serão excluídas. As músicas continuam no seu dispositivo e na sua biblioteca.</string>
+    <string name="selection_delete_songs_title">Excluir %1$s?</string>
+    <string name="selection_delete_songs_text">Elas serão excluídas do seu dispositivo. Não é possível desfazer.</string>
+    <string name="selection_delete_failed">Não foi possível excluir %1$s.</string>
 </resources>

@@ -47,7 +47,9 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.data.SongArt
 import com.example.audioplay.ui.common.BelowTopCover
 import com.example.audioplay.ui.common.CenteredMessage
+import com.example.audioplay.ui.common.GroupMenuItems
 import com.example.audioplay.ui.common.GroupRow
+import com.example.audioplay.ui.common.RowMenu
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SongRow
 import com.example.audioplay.ui.common.plusPageCover
@@ -58,6 +60,11 @@ import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.navigation.Route
+import com.example.audioplay.ui.selection.LocalSelection
+import com.example.audioplay.ui.selection.Pick
+import com.example.audioplay.ui.selection.SelectionTopBar
+import com.example.audioplay.ui.selection.rememberSelectable
+import com.example.audioplay.ui.songs.SelectIn
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -76,6 +83,8 @@ fun SearchScreen(
     /** [source]: this search, as it is when the song is tapped. */
     onPlay: (songs: List<Song>, index: Int, source: PlaySource) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    /** An artist's or album's Play all / Shuffle (from its ⋮ menu). */
+    onPlayGroup: (Pick, shuffle: Boolean) -> Unit,
     initialQuery: String = "",
 ) {
     var query by rememberSaveable { mutableStateOf(initialQuery) }
@@ -83,9 +92,10 @@ fun SearchScreen(
     // Open the keyboard straight away: the user came here to type.
     LaunchedEffect(Unit) { if (initialQuery.isEmpty()) focus.requestFocus() }
 
+    val selection = LocalSelection.current
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (selection.active) SelectionTopBar(selection) else TopAppBar(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
@@ -118,7 +128,7 @@ fun SearchScreen(
                 },
             )
         },
-    ) { padding -> SearchResultsList(index, query, onOpen, onPlay, onOptions, padding) }
+    ) { padding -> SearchResultsList(index, query, onOpen, onPlay, onOptions, onPlayGroup, owner = "search", padding) }
 }
 
 /**
@@ -133,6 +143,7 @@ fun SearchPage(
     onOpen: (Route) -> Unit,
     onPlay: (songs: List<Song>, index: Int, source: PlaySource) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    onPlayGroup: (Pick, shuffle: Boolean) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
@@ -165,7 +176,7 @@ fun SearchPage(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
-            SearchResultsList(index, query, onOpen, onPlay, onOptions, PaddingValues())
+            SearchResultsList(index, query, onOpen, onPlay, onOptions, onPlayGroup, owner = "tab:SEARCH", PaddingValues())
         }
     }
 }
@@ -178,6 +189,8 @@ private fun SearchResultsList(
     onOpen: (Route) -> Unit,
     onPlay: (songs: List<Song>, index: Int, source: PlaySource) -> Unit,
     onOptions: (SongOptionsRequest) -> Unit,
+    onPlayGroup: (Pick, shuffle: Boolean) -> Unit,
+    owner: String,
     padding: PaddingValues,
 ) {
     // Matching runs off the main thread; typing stays smooth on large libraries.
@@ -196,35 +209,60 @@ private fun SearchResultsList(
         keys = remember(found, query) { found?.takeIf { it.first == query }?.second?.songs?.map { it.key } },
         firstSongIndex = sectionSize(results.artists.size) + sectionSize(results.albums.size) + 1,
     )
+    // Ticked together: artists, albums and songs alike (each stands for its songs).
+    val picks = remember(found, query) {
+        found?.takeIf { it.first == query }?.second?.let { r ->
+            r.artists.map { Pick.Artist(it.name) } + r.albums.map { Pick.Album(it.albumId, it.title) } + r.songs.map { Pick.OneSong(it) }
+        }
+    }
+    val selectable = rememberSelectable(owner, picks)
     when {
         query.isBlank() -> Unit
         results.isEmpty -> CenteredMessage(stringResource(R.string.search_no_results, query), Modifier.padding(padding))
         else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = padding.plusPageCover()) {
             section("artists", R.string.search_artists, results.artists.isNotEmpty())
             items(results.artists, key = { "artist:${it.name}" }) { artist ->
+                val name = artist.name ?: stringResource(R.string.unknown_artist)
+                val pick = Pick.Artist(artist.name)
                 GroupRow(
-                    artist.name ?: stringResource(R.string.unknown_artist),
+                    name,
                     LocalResources.current.songCount(artist.songCount),
                     art = SongArt(artist.cover),
                     onClick = { onOpen(ArtistRoute(artist.name)) },
+                    select = selectable.row(pick),
+                    trailing = {
+                        RowMenu(stringResource(R.string.common_options_for, name)) { close ->
+                            GroupMenuItems(close, onSelect = { selectable.start(pick) }) { onPlayGroup(pick, it) }
+                        }
+                    },
                 )
             }
             section("albums", R.string.search_albums, results.albums.isNotEmpty())
             items(results.albums, key = { "album:${it.albumId}" }) { album ->
+                val title = album.title ?: stringResource(R.string.unknown_album)
+                val pick = Pick.Album(album.albumId, album.title)
                 GroupRow(
-                    album.title ?: stringResource(R.string.unknown_album),
+                    title,
                     album.artist ?: stringResource(R.string.various_artists),
                     art = SongArt(album.cover),
                     onClick = { onOpen(AlbumRoute(album.albumId, album.title)) },
+                    select = selectable.row(pick),
+                    trailing = {
+                        RowMenu(stringResource(R.string.common_options_for, title)) { close ->
+                            GroupMenuItems(close, onSelect = { selectable.start(pick) }) { onPlayGroup(pick, it) }
+                        }
+                    },
                 )
             }
             section("songs", R.string.search_songs, results.songs.isNotEmpty())
             itemsIndexed(results.songs, key = { _, song -> "song:${song.key}" }) { i, song ->
+                val pick = Pick.OneSong(song)
                 SongRow(
                     song,
                     onClick = { onPlay(results.songs, i, PlaySource.Search(query)) },
-                    onOptions = { onOptions(SongOptionsRequest(song)) },
+                    onOptions = { onOptions(SongOptionsRequest(song, selectIn = SelectIn(owner, pick.key))) },
                     modifier = Modifier.songFlash(flash, song.key),
+                    select = selectable.row(pick),
                 )
             }
         }

@@ -82,6 +82,9 @@ internal val ISLAND_HEIGHT = 64.dp
 internal val ISLAND_CORNER = ISLAND_HEIGHT / 2
 internal val ISLAND_MARGIN = 8.dp
 
+/** The space above and below the mini player bar's island. */
+internal val ISLAND_GAP = 4.dp
+
 /** The mini player card: artwork over the controls, in a corner; this wide. */
 internal val CARD_WIDTH = 152.dp
 internal val CARD_CORNER = 16.dp
@@ -95,7 +98,7 @@ private class Island(val corner: Dp, val margin: Dp, val gap: Dp)
 
 private val MiniPlayerStyle.island
     get() = when (this) {
-        MiniPlayerStyle.BAR -> Island(corner = ISLAND_CORNER, margin = ISLAND_MARGIN, gap = 4.dp)
+        MiniPlayerStyle.BAR -> Island(corner = ISLAND_CORNER, margin = ISLAND_MARGIN, gap = ISLAND_GAP)
         MiniPlayerStyle.CARD -> Island(corner = CARD_CORNER, margin = 8.dp, gap = 8.dp)
     }
 

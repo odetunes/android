@@ -64,8 +64,14 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
     /** By song key, for places that have the key but not the Song (the player). */
     suspend fun toggleFavorite(songKey: String): Boolean = repository.toggleFavorite(songKey)
 
+    /** Makes the songs [songKeys] favourites ([on]) or not. */
+    suspend fun setFavorite(songKeys: List<String>, on: Boolean) = repository.setFavorite(songKeys, on)
+
     /** A new playlist holding [songs] (none: empty). @return its id. */
-    suspend fun create(name: String, songs: List<Song> = emptyList()): Long = repository.create(name, songs.map { it.key })
+    suspend fun create(name: String, songs: List<Song> = emptyList()): Long = createWithKeys(name, songs.map { it.key })
+
+    /** As [create], with the songs' keys (the queue has those, not Songs). */
+    suspend fun createWithKeys(name: String, songKeys: List<String>): Long = repository.create(name, songKeys)
 
     suspend fun exportM3u(playlistId: Long): String = repository.exportM3u(playlistId)
 
@@ -86,7 +92,10 @@ class PlaylistsViewModel(private val repository: PlaylistRepository) : ViewModel
         viewModelScope.launch { repository.delete(playlistId) }
     }
 
-    suspend fun add(playlistId: Long, songs: List<Song>) = repository.add(playlistId, songs.map { it.key })
+    suspend fun add(playlistId: Long, songs: List<Song>) = addKeys(playlistId, songs.map { it.key })
+
+    /** As [add], with the songs' keys (the queue has those, not Songs). */
+    suspend fun addKeys(playlistId: Long, songKeys: List<String>) = repository.add(playlistId, songKeys)
 
     suspend fun remove(entryId: Long): PlaylistEntryEntity? = repository.remove(entryId)
 
