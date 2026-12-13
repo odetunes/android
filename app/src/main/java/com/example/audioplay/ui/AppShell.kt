@@ -98,6 +98,7 @@ import com.example.audioplay.ui.common.LocalPlayingSongKey
 import com.example.audioplay.ui.common.LocalReveal
 import com.example.audioplay.ui.common.LocalSeeThroughBars
 import com.example.audioplay.ui.common.LocalShowBitrate
+import com.example.audioplay.ui.common.OverlayBackHandler
 import com.example.audioplay.ui.common.PageCover
 import com.example.audioplay.ui.common.Reveal
 import com.example.audioplay.ui.common.RevealRequest
@@ -1004,12 +1005,13 @@ fun AppShell() {
     }
 
     BackHandler(enabled = backStack.size == 1 && openTab != homeTab) { selectTab(homeTab) }
+    // What's over the page takes Back before the page does (see OverlayBackHandler).
     // Back shrinks the full player back to the mini player.
-    BackHandler(enabled = showPlayer && playerSheet.isExpanded) { scope.launch { playerSheet.collapse() } }
+    OverlayBackHandler(enabled = showPlayer && playerSheet.isExpanded) { scope.launch { playerSheet.collapse() } }
     // Back ends a selection.
-    BackHandler(enabled = selection.active) { selection.clear() }
+    OverlayBackHandler(enabled = selection.active) { selection.clear() }
     // Back closes the sidebar first.
-    BackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
+    OverlayBackHandler(enabled = drawerState.isOpen) { scope.launch { drawerState.close() } }
 }
 
 /** "All folders", "2 folders only · 1 folder excluded · shorter than 30 s skipped". */
