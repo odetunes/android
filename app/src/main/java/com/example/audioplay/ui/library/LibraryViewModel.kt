@@ -16,7 +16,6 @@ import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.BackupUi
 import com.example.audioplay.data.CardCorner
 import com.example.audioplay.data.Crossfade
-import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
@@ -26,8 +25,10 @@ import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.RestoreResult
 import com.example.audioplay.data.SearchIndex
+import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.Settings
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.SongPrivacy
 import com.example.audioplay.data.SongRepository
 import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
@@ -162,6 +163,13 @@ class LibraryViewModel(
 
     fun setShowBitrate(on: Boolean) {
         viewModelScope.launch { settings.setShowBitrate(on) }
+    }
+
+    val songPrivacy: StateFlow<SongPrivacy> =
+        settings.songPrivacy.stateIn(viewModelScope, SharingStarted.Eagerly, SongPrivacy.SHOW)
+
+    fun setSongPrivacy(privacy: SongPrivacy) {
+        viewModelScope.launch { settings.setSongPrivacy(privacy) }
     }
 
     val skipSilence: StateFlow<Boolean> =

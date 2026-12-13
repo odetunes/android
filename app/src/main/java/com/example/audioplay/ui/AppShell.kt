@@ -822,6 +822,7 @@ fun AppShell() {
                                         val rules by library.folderRules.collectAsStateWithLifecycle()
                                         val lengthLimit by library.lengthLimit.collectAsStateWithLifecycle()
                                         val lockButtons by library.lockScreenButtons.collectAsStateWithLifecycle()
+                                        val songPrivacy by library.songPrivacy.collectAsStateWithLifecycle()
                                         val skipSilence by library.skipSilence.collectAsStateWithLifecycle()
                                         val hiResOutput by library.hiResOutput.collectAsStateWithLifecycle()
                                         val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
@@ -833,6 +834,8 @@ fun AppShell() {
                                             miniPlayerStyle = miniStyle,
                                             lockScreenButtons = lockButtons,
                                             onLockScreenButtons = library::setLockScreenButtons,
+                                            songPrivacy = songPrivacy,
+                                            onSongPrivacy = library::setSongPrivacy,
                                             barsBlur = barsBlur,
                                             artworkColors = artworkColors,
                                             showBitrate = showBitrate,

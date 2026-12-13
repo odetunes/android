@@ -238,6 +238,11 @@
     <string name="settings_bitrate_title">Bitrate di daftar lagu</string>
     <string name="settings_bitrate_summary">kbps setiap lagu di bawah durasinya</string>
     <string name="settings_lock_screen_buttons_title">Tombol layar kunci</string>
+    <string name="settings_song_privacy_title">Detail lagu di layar kunci dan notifikasi</string>
+    <string name="settings_song_privacy_note">Saat disembunyikan, layar kunci, notifikasi, dan pemutar yang ditarik ke bawah menampilkan Ode Tunes, bukan lagu dan artwork-nya. Begitu juga mobil, jam tangan, dan layar Bluetooth. Aplikasinya sendiri selalu menampilkan lagu.</string>
+    <string name="song_privacy_show">Ditampilkan</string>
+    <string name="song_privacy_while_locked">Disembunyikan saat terkunci</string>
+    <string name="song_privacy_always">Selalu disembunyikan</string>
     <string name="settings_hi_res_title">Output resolusi tinggi</string>
     <string name="settings_hi_res_summary">Putar lagu resolusi tinggi dengan kualitas penuh. Mematikan equalizer, penyeimbangan volume, dan lewati keheningan.</string>
     <string name="settings_off_for_hi_res">Mati selama output resolusi tinggi aktif</string>

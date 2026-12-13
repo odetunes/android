@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import com.google.common.util.concurrent.Futures
@@ -31,6 +32,12 @@ import com.google.common.util.concurrent.ListenableFuture
  *   ExoPlayer's own (fixed when it's built): every controller reads the
  *   step from here, and every seek back or forward comes through here.
  *
+ * - While [hidesDetails] (Settings: song in system controls), what's
+ *   playing shows as [plainTitle] alone: no artist, no artwork. Only the
+ *   now-playing details change, which the system's controls, the
+ *   notification, cars and watches show; each song's own details (which our
+ *   UI reads) stay.
+ *
  * Media3's ForwardingSimpleBasePlayer: it forwards everything else and
  * re-reads [getState] whenever the wrapped player changes; call [refresh]
  * when the queue or the seek step changes without the player changing.
@@ -42,6 +49,8 @@ class ScopedPlayer(
     private val leaveQueue: () -> Unit,
     private val addItems: (index: Int, items: List<MediaItem>) -> Unit,
     private val seekStepMs: () -> Long,
+    private val hidesDetails: () -> Boolean,
+    private val plainTitle: CharSequence,
 ) : ForwardingSimpleBasePlayer(player) {
 
     override fun handleAddMediaItems(index: Int, mediaItems: List<MediaItem>): ListenableFuture<*> {
@@ -61,6 +70,13 @@ class ScopedPlayer(
                 .apply { if (wraps) add(Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) }
                 .build()
             built.setAvailableCommands(commands)
+        }
+        if (hidesDetails()) {
+            val plain = MediaMetadata.Builder()
+                .setTitle(plainTitle)
+                .setDurationMs(state.currentMetadata.durationMs)
+                .build()
+            built.setPlaylist(state.timeline, state.currentTracks, plain)
         }
         return built.build()
     }
@@ -110,6 +126,6 @@ class ScopedPlayer(
     private fun wrapsAround(repeatMode: Int, songCount: Int) =
         repeatMode == Player.REPEAT_MODE_ONE && songCount > 0
 
-    /** The queue or the seek step changed: re-read whether Next can leave it, and the step. */
+    /** The queue, the seek step or [hidesDetails] changed: re-read them. */
     fun refresh() = invalidateState()
 }

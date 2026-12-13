@@ -263,6 +263,11 @@
     <string name="settings_bitrate_title">Bitrate in song lists</string>
     <string name="settings_bitrate_summary">Each song\'s kbps under its length</string>
     <string name="settings_lock_screen_buttons_title">Lock screen buttons</string>
+    <string name="settings_song_privacy_title">Song details on lock screen and notification</string>
+    <string name="settings_song_privacy_note">When hidden, the lock screen, notification and pulled-down player show Ode Tunes instead of the song and its artwork. So do cars, watches and Bluetooth screens. The app itself always shows the song.</string>
+    <string name="song_privacy_show">Shown</string>
+    <string name="song_privacy_while_locked">Hidden while locked</string>
+    <string name="song_privacy_always">Always hidden</string>
     <string name="settings_hi_res_title">Hi-res output</string>
     <string name="settings_hi_res_summary">Play high-resolution songs at full quality. Turns off the equalizer, volume levelling and skip silence.</string>
     <string name="settings_off_for_hi_res">Off while hi-res output is on</string>

@@ -210,6 +210,11 @@
     <string name="settings_bitrate_title">Tốc độ bit trong danh sách bài hát</string>
     <string name="settings_bitrate_summary">kbps của mỗi bài hát, dưới thời lượng</string>
     <string name="settings_lock_screen_buttons_title">Nút trên màn hình khóa</string>
+    <string name="settings_song_privacy_title">Chi tiết bài hát trên màn hình khóa và thông báo</string>
+    <string name="settings_song_privacy_note">Khi ẩn, màn hình khóa, thông báo và trình phát kéo xuống chỉ hiện Ode Tunes thay cho bài hát và ảnh bìa. Ô tô, đồng hồ và màn hình Bluetooth cũng vậy. Trong ứng dụng vẫn luôn hiện bài hát.</string>
+    <string name="song_privacy_show">Hiện</string>
+    <string name="song_privacy_while_locked">Ẩn khi khóa</string>
+    <string name="song_privacy_always">Luôn ẩn</string>
     <string name="settings_hi_res_title">Đầu ra độ phân giải cao</string>
     <string name="settings_hi_res_summary">Phát bài hát độ phân giải cao với chất lượng đầy đủ. Tắt bộ chỉnh âm, cân bằng âm lượng và bỏ qua khoảng lặng.</string>
     <string name="settings_off_for_hi_res">Tắt khi đầu ra độ phân giải cao đang bật</string>

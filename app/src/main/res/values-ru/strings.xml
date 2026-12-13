@@ -262,6 +262,11 @@
     <string name="settings_bitrate_title">Битрейт в списках треков</string>
     <string name="settings_bitrate_summary">Битрейт (кбит/с) под длительностью каждого трека</string>
     <string name="settings_lock_screen_buttons_title">Кнопки на заблокированном экране</string>
+    <string name="settings_song_privacy_title">Сведения о треке на заблокированном экране и в уведомлении</string>
+    <string name="settings_song_privacy_note">Когда скрыто, заблокированный экран, уведомление и выдвижной плеер показывают Ode Tunes вместо трека и обложки. Автомобили, часы и Bluetooth-экраны тоже. Само приложение всегда показывает трек.</string>
+    <string name="song_privacy_show">Показываются</string>
+    <string name="song_privacy_while_locked">Скрыты при блокировке</string>
+    <string name="song_privacy_always">Всегда скрыты</string>
     <string name="settings_hi_res_title">Вывод Hi-Res</string>
     <string name="settings_hi_res_summary">Воспроизводить песни высокого разрешения в полном качестве. Отключает эквалайзер, выравнивание громкости и пропуск тишины.</string>
     <string name="settings_off_for_hi_res">Отключено, пока включён вывод Hi-Res</string>

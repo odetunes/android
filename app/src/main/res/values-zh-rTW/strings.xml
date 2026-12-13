@@ -238,6 +238,11 @@
     <string name="settings_bitrate_title">在歌曲清單中顯示位元率</string>
     <string name="settings_bitrate_summary">在每首歌曲的長度下方顯示 kbps</string>
     <string name="settings_lock_screen_buttons_title">螢幕鎖定畫面按鈕</string>
+    <string name="settings_song_privacy_title">螢幕鎖定畫面和通知中的歌曲詳細資料</string>
+    <string name="settings_song_privacy_note">隱藏時，螢幕鎖定畫面、通知和下拉的播放器只顯示 Ode Tunes，不顯示歌曲和封面。車用裝置、手錶和藍牙螢幕也一樣。應用程式內一律顯示歌曲。</string>
+    <string name="song_privacy_show">顯示</string>
+    <string name="song_privacy_while_locked">鎖定時隱藏</string>
+    <string name="song_privacy_always">一律隱藏</string>
     <string name="settings_hi_res_title">高解析度輸出</string>
     <string name="settings_hi_res_summary">以完整音質播放高解析度歌曲。會關閉等化器、音量平衡和略過靜音。</string>
     <string name="settings_off_for_hi_res">高解析度輸出開啟時無法使用</string>

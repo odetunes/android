@@ -21,6 +21,7 @@ import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.SeekStep
+import com.example.audioplay.data.SongPrivacy
 import com.example.audioplay.data.VolumeLevelling
 import com.example.audioplay.ui.common.BarScaffold
 import com.example.audioplay.ui.common.CenteredListItem
@@ -47,6 +48,8 @@ fun SettingsScreen(
     onMiniPlayerStyle: (MiniPlayerStyle) -> Unit,
     lockScreenButtons: LockScreenButtons,
     onLockScreenButtons: (LockScreenButtons) -> Unit,
+    songPrivacy: SongPrivacy,
+    onSongPrivacy: (SongPrivacy) -> Unit,
     barsBlur: Boolean,
     artworkColors: ArtworkColors,
     blurAvailable: Boolean,
@@ -81,6 +84,7 @@ fun SettingsScreen(
     var artworkColorsOpen by rememberSaveable { mutableStateOf(false) }
     var startOpen by rememberSaveable { mutableStateOf(false) }
     var lockOpen by rememberSaveable { mutableStateOf(false) }
+    var privacyOpen by rememberSaveable { mutableStateOf(false) }
     var levellingOpen by rememberSaveable { mutableStateOf(false) }
     var crossfadeOpen by rememberSaveable { mutableStateOf(false) }
     var seekStepOpen by rememberSaveable { mutableStateOf(false) }
@@ -150,6 +154,14 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
                 supportingContent = { Text(lockScreenButtons.label) },
             ) { Text(stringResource(R.string.settings_lock_screen_buttons_title)) }
+            CenteredListItem(
+                onClick = { privacyOpen = true },
+                leadingContent = {
+                    val icon = if (songPrivacy == SongPrivacy.SHOW) R.drawable.ic_visibility else R.drawable.ic_visibility_off
+                    Icon(painterResource(icon), contentDescription = null)
+                },
+                supportingContent = { Text(songPrivacy.label) },
+            ) { Text(stringResource(R.string.settings_song_privacy_title)) }
             SwitchRow(
                 title = stringResource(R.string.settings_hi_res_title),
                 summary = stringResource(R.string.settings_hi_res_summary),
@@ -260,6 +272,17 @@ fun SettingsScreen(
             label = { it.label },
             onSelect = onLockScreenButtons,
             onDismiss = { lockOpen = false },
+        )
+    }
+    if (privacyOpen) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_song_privacy_title),
+            options = SongPrivacy.entries,
+            selected = songPrivacy,
+            label = { it.label },
+            onSelect = onSongPrivacy,
+            onDismiss = { privacyOpen = false },
+            note = stringResource(R.string.settings_song_privacy_note),
         )
     }
     if (levellingOpen) {

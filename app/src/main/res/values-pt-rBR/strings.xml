@@ -253,6 +253,11 @@
     <string name="settings_bitrate_title">Taxa de bits nas listas</string>
     <string name="settings_bitrate_summary">Os kbps de cada música abaixo da duração</string>
     <string name="settings_lock_screen_buttons_title">Botões da tela de bloqueio</string>
+    <string name="settings_song_privacy_title">Detalhes da música na tela de bloqueio e na notificação</string>
+    <string name="settings_song_privacy_note">Quando oculta, a tela de bloqueio, a notificação e o player puxado para baixo mostram Ode Tunes em vez da música e da capa. Carros, relógios e telas Bluetooth também. O app sempre mostra a música.</string>
+    <string name="song_privacy_show">Visíveis</string>
+    <string name="song_privacy_while_locked">Ocultos quando bloqueado</string>
+    <string name="song_privacy_always">Sempre ocultos</string>
     <string name="settings_hi_res_title">Saída de alta resolução</string>
     <string name="settings_hi_res_summary">Toca músicas de alta resolução com qualidade total. Desativa o equalizador, o nivelamento de volume e o pular silêncio.</string>
     <string name="settings_off_for_hi_res">Desativado enquanto a saída de alta resolução está ativada</string>

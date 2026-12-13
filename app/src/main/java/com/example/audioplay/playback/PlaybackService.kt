@@ -1,13 +1,18 @@
 package com.example.audioplay.playback
 
+import android.app.KeyguardManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
+import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -44,6 +49,7 @@ import com.example.audioplay.data.PlaybackStore
 import com.example.audioplay.data.SavedPlayback
 import com.example.audioplay.data.SeekStep
 import com.example.audioplay.data.Song
+import com.example.audioplay.data.SongPrivacy
 import com.example.audioplay.data.SortKeysFor
 import com.example.audioplay.data.SortOrder
 import com.example.audioplay.data.db.PlaybackStateEntity
@@ -183,6 +189,26 @@ class PlaybackService : MediaLibraryService() {
 
     /** The song [restartStuck] last played again; null once another song comes on. */
     private var restartedStuck: String? = null
+
+    /** Whether the system's controls show the song or hide it (Settings; see [ScopedPlayer]). */
+    private var songPrivacy = SongPrivacy.SHOW
+
+    /**
+     * Whether the phone is locked, or its screen is off (it locks then, or
+     * soon will, and the screen may still show our controls). Asked of the
+     * system each time, not kept from [lockWatch]: its broadcasts can come
+     * late, and a late one must not leave a stale answer behind.
+     */
+    private fun isLocked() =
+        !getSystemService(PowerManager::class.java).isInteractive ||
+            getSystemService(KeyguardManager::class.java).isKeyguardLocked
+
+    /** The screen turning off or on, or the phone unlocking: the controls re-read [isLocked]. */
+    private val lockWatch = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (songPrivacy == SongPrivacy.HIDE_WHILE_LOCKED) voices.forEach { it.scoped.refresh() }
+        }
+    }
 
     /** Which buttons the system controls show beside previous and next (Settings). */
     private var lockScreenButtons = LockScreenButtons.SHUFFLE_CLOSE
@@ -325,6 +351,26 @@ class PlaybackService : MediaLibraryService() {
                 voices.forEach { it.scoped.refresh() }
             }
         }
+        // Song in system controls (Settings): hidden while locked follows the phone locking and unlocking.
+        ContextCompat.registerReceiver(
+            this,
+            lockWatch,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            },
+            // Exported: unlocking is announced by the system UI, an app of its
+            // own, which a not-exported receiver never hears. Safe: all three
+            // are protected broadcasts, which only the system may send.
+            ContextCompat.RECEIVER_EXPORTED,
+        )
+        serviceScope.launch {
+            app.settings.songPrivacy.collect {
+                songPrivacy = it
+                voices.forEach { it.scoped.refresh() }
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -407,6 +453,14 @@ class PlaybackService : MediaLibraryService() {
             leaveQueue = { finishQueue(play = exo.playWhenReady) },
             addItems = ::enqueue,
             seekStepMs = { seekStep.ms },
+            hidesDetails = {
+                when (songPrivacy) {
+                    SongPrivacy.SHOW -> false
+                    SongPrivacy.HIDE_WHILE_LOCKED -> isLocked()
+                    SongPrivacy.ALWAYS_HIDE -> true
+                }
+            },
+            plainTitle = getString(R.string.app_name),
         )
 
         init {
@@ -876,6 +930,7 @@ class PlaybackService : MediaLibraryService() {
             release()
         }
         session = null
+        unregisterReceiver(lockWatch)
         serviceScope.cancel()
         super.onDestroy()
     }

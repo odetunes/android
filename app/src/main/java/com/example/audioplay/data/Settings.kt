@@ -141,6 +141,16 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.PITCH_FOLLOWS_SPEED] = on }
     }
 
+    /** Whether the system's media controls show the song playing, or hide it (see [SongPrivacy]). */
+    val songPrivacy: Flow<SongPrivacy> =
+        data
+            .map { prefs -> SongPrivacy.entries.firstOrNull { it.name == prefs[SettingKeys.SONG_PRIVACY] } ?: SongPrivacy.SHOW }
+            .distinctUntilChanged()
+
+    suspend fun setSongPrivacy(privacy: SongPrivacy) {
+        store.edit { it[SettingKeys.SONG_PRIVACY] = privacy.name }
+    }
+
     /** Whether silent stretches in songs are skipped. Off by default: songs play as they are. */
     val skipSilence: Flow<Boolean> = data.map { it[SettingKeys.SKIP_SILENCE] ?: false }.distinctUntilChanged()
 
@@ -269,6 +279,7 @@ internal object SettingKeys {
     val CROSSFADE = text("player.crossfade")
     val SEEK_STEP = text("player.seekStep")
     val LOCK_SCREEN_BUTTONS = text("lockScreen.buttons")
+    val SONG_PRIVACY = text("systemControls.song")
     val SORT = textFamily("sort")
     val VIEW = textFamily("view")
     val EQUALIZER = textFamily("equalizer")
@@ -290,6 +301,17 @@ enum class LockScreenButtons(@StringRes val labelRes: Int, val first: LockScreen
 }
 
 enum class LockScreenButton { SHUFFLE, REPEAT, CLOSE }
+
+/**
+ * What the system's media controls (lock screen, notification, cars,
+ * watches) show of the song playing: the song, or, hidden, the app's name
+ * alone with no artist or artwork. Our own UI always shows the song.
+ */
+enum class SongPrivacy(@StringRes val labelRes: Int) {
+    SHOW(R.string.song_privacy_show),
+    HIDE_WHILE_LOCKED(R.string.song_privacy_while_locked),
+    ALWAYS_HIDE(R.string.song_privacy_always),
+}
 
 /** Crossfade: how many seconds one song fades into the next as it ends (0 = off). */
 enum class Crossfade(val seconds: Int) {

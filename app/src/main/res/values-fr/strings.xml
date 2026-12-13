@@ -234,6 +234,11 @@
     <string name="settings_bitrate_title">Débit dans les listes de titres</string>
     <string name="settings_bitrate_summary">Le débit (kbit/s) de chaque titre sous sa durée</string>
     <string name="settings_lock_screen_buttons_title">Boutons de l\'écran de verrouillage</string>
+    <string name="settings_song_privacy_title">Détails du titre sur l\'écran de verrouillage et la notification</string>
+    <string name="settings_song_privacy_note">Masqué, l\'écran de verrouillage, la notification et le lecteur déroulé affichent Ode Tunes au lieu du titre et de la pochette. Les voitures, montres et écrans Bluetooth aussi. L\'appli affiche toujours le titre.</string>
+    <string name="song_privacy_show">Affichés</string>
+    <string name="song_privacy_while_locked">Masqués si verrouillé</string>
+    <string name="song_privacy_always">Toujours masqués</string>
     <string name="settings_hi_res_title">Sortie haute résolution</string>
     <string name="settings_hi_res_summary">Lit les morceaux haute résolution en pleine qualité. Désactive l\'égaliseur, la normalisation du volume et le saut des silences.</string>
     <string name="settings_off_for_hi_res">Désactivé tant que la sortie haute résolution est activée</string>

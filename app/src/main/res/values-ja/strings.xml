@@ -237,6 +237,11 @@
     <string name="settings_bitrate_title">曲リストにビットレートを表示</string>
     <string name="settings_bitrate_summary">各曲の再生時間の下に kbps を表示します</string>
     <string name="settings_lock_screen_buttons_title">ロック画面のボタン</string>
+    <string name="settings_song_privacy_title">ロック画面と通知の曲の詳細</string>
+    <string name="settings_song_privacy_note">隠すと、ロック画面・通知・引き下ろしたプレーヤーには曲名やアートワークではなく「Ode Tunes」と表示されます。車、腕時計、Bluetooth 画面も同様です。アプリ内では常に曲が表示されます。</string>
+    <string name="song_privacy_show">表示</string>
+    <string name="song_privacy_while_locked">ロック中は非表示</string>
+    <string name="song_privacy_always">常に非表示</string>
     <string name="settings_hi_res_title">ハイレゾ出力</string>
     <string name="settings_hi_res_summary">ハイレゾの曲を最高の音質で再生します。イコライザー、音量の均一化、無音部分のスキップはオフになります。</string>
     <string name="settings_off_for_hi_res">ハイレゾ出力がオンの間はオフです</string>

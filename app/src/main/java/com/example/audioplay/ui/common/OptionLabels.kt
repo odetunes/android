@@ -9,6 +9,7 @@ import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.SeekStep
+import com.example.audioplay.data.SongPrivacy
 import com.example.audioplay.data.SortField
 import com.example.audioplay.data.VolumeLevelling
 
@@ -21,6 +22,7 @@ val MiniPlayerStyle.label: String @Composable get() = stringResource(labelRes)
 val ArtworkColors.label: String @Composable get() = stringResource(labelRes)
 val LockScreenButtons.label: String @Composable get() = stringResource(labelRes)
 val VolumeLevelling.label: String @Composable get() = stringResource(labelRes)
+val SongPrivacy.label: String @Composable get() = stringResource(labelRes)
 
 val Crossfade.label: String
     @Composable get() = if (this == Crossfade.OFF) stringResource(R.string.off) else LocalResources.current.secondCount(seconds)
