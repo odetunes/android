@@ -335,6 +335,9 @@ fun AppShell() {
     // Not waiting for the player: shown as it was while it connects (coming
     // back to the app), its controls waiting for it.
     val showPlayer = shownSong != null && !playerCovered
+    // Under the open full player the page is out of sight: its playing
+    // row's bars rest (see LocalIsPlaying) instead of moving unseen.
+    val pageHidden = showPlayer && playerSheet.isCovering
     // Closing the player (✕, or swiping the mini player down): stops
     // playback and empties the player. With a queue active it asks first:
     // the queue would be lost.
@@ -490,7 +493,7 @@ fun AppShell() {
         val barBlur = rememberBarBlurStyle(barColor)
         CompositionLocalProvider(
             LocalPlayingSongKey provides nowPlaying?.key,
-            LocalIsPlaying provides isPlaying,
+            LocalIsPlaying provides (isPlaying && !pageHidden),
             LocalShowBitrate provides showBitrate,
             LocalPageCover provides PageCover(bottom = miniSpace + barCover),
             LocalReveal provides reveal,
@@ -916,8 +919,8 @@ fun AppShell() {
                                         Unit
                                     }
                                     when (miniStyle) {
-                                        MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
-                                        MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer)
+                                        MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer, hidden = playerSheet.isCovering)
+                                        MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer, hidden = playerSheet.isCovering)
                                     }
                                 },
                                 full = {

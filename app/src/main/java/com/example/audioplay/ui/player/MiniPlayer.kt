@@ -106,10 +106,14 @@ fun MiniPlayer(
     player: Player?,
     nowPlaying: NowPlaying,
     queueActive: Boolean,
+    // Out of sight (under the open full player): its time and line stay as
+    // they are, instead of following the song unseen.
+    hidden: Boolean,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val clock = player.takeUnless { hidden }
     val measurer = rememberTextMeasurer()
     val subtitleStyle = MaterialTheme.typography.bodySmall
     // The least room the song's lines take in one row: the shortest time.
@@ -134,10 +138,10 @@ fun MiniPlayer(
         Layout(
             content = {
                 ArtCap(nowPlaying, Modifier.layoutId(BarPart.Art))
-                SongLines(player, nowPlaying, queueActive, Modifier.layoutId(BarPart.Lines))
+                SongLines(clock, nowPlaying, queueActive, Modifier.layoutId(BarPart.Lines))
                 PlaybackButtons(player, Modifier.layoutId(BarPart.Buttons))
                 CloseCap(onClose, Modifier.layoutId(BarPart.Close))
-                ProgressLine(player, nowPlaying.key, Modifier.layoutId(BarPart.Progress))
+                ProgressLine(clock, nowPlaying.key, Modifier.layoutId(BarPart.Progress))
             },
         ) { measurables, constraints ->
             fun part(id: BarPart) = measurables.first { it.layoutId == id }
@@ -263,10 +267,14 @@ fun MiniPlayerCard(
     player: Player?,
     nowPlaying: NowPlaying,
     queueActive: Boolean,
+    // Out of sight (under the open full player): its time and line stay as
+    // they are, instead of following the song unseen.
+    hidden: Boolean,
     onOpen: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val clock = player.takeUnless { hidden }
     // The card's colour (PlayerSheet draws it), for the shade under the name.
     val scrim = MaterialTheme.colorScheme.secondaryContainer
     // The name's height, measured: the shade covers it (see softBottomEdge).
@@ -319,11 +327,11 @@ fun MiniPlayerCard(
                         .padding(start = CARD_PADDING, end = CARD_PADDING, top = 20.dp, bottom = 8.dp),
                 ) {
                     ScrollOnceText(nowPlaying.title, MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), passKey = nowPlaying.key)
-                    Subtitle(player, nowPlaying, queueActive)
+                    Subtitle(clock, nowPlaying, queueActive)
                 }
             }
             PlaybackButtons(player)
-            ProgressLine(player, nowPlaying.key, Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 6.dp))
+            ProgressLine(clock, nowPlaying.key, Modifier.padding(start = CARD_PADDING, end = CARD_PADDING, top = 6.dp))
         }
     }
 }

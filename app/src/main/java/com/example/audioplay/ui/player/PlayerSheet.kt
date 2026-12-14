@@ -116,6 +116,12 @@ class PlayerSheetState(internal val drag: AnchoredDraggableState<PlayerSheetValu
     val isExpanded: Boolean get() = drag.targetValue == PlayerSheetValue.Expanded
 
     /**
+     * Fully open: the full player hides everything under it (the page and
+     * the mini player), so nothing there needs to move or redraw meanwhile.
+     */
+    val isCovering by derivedStateOf { fraction >= 1f }
+
+    /**
      * 0 = collapsed (mini player), 1 = expanded (full player). Before the
      * first layout there are no anchors yet; it reads as where it will open.
      */
