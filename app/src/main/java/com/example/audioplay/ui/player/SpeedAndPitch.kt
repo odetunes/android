@@ -19,7 +19,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.example.audioplay.ui.common.AppBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.Text
@@ -159,7 +159,7 @@ private fun SpeedPitchSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    AppBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         // Scrolls when taller than the room (landscape, large text).
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             SheetTitle(stringResource(R.string.player_speed_pitch_title), Modifier.padding(SheetTitleDefaults.Padding))

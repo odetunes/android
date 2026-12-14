@@ -21,7 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.example.audioplay.ui.common.AppBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -235,7 +235,7 @@ private fun PresetsSheet(state: EqualizerState, viewModel: EqualizerViewModel, o
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         SheetTitle(stringResource(R.string.eq_presets_title), Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "save") {
