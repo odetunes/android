@@ -127,6 +127,13 @@ android {
     // English, the default folder's language, is set in res/resources.properties.
     androidResources {
         generateLocaleConfig = true
+        // Only the app's own languages: its libraries bring their texts in
+        // some 80 more (about 0.45 MB), where the app itself shows English.
+        // Read from res/ (English, plus each values-xx/ with a strings.xml),
+        // so a language added there is never left out here.
+        localeFilters += listOf("en") + file("src/main/res").listFiles().orEmpty()
+            .filter { it.name.startsWith("values-") && it.resolve("strings.xml").isFile }
+            .map { it.name.removePrefix("values-") }
     }
 }
 
