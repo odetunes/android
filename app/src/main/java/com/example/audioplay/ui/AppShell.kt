@@ -4,9 +4,8 @@ import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -557,24 +557,9 @@ fun AppShell() {
                                 ),
                             bottomBar = {
                                 Column {
-                                    // Rises from behind the bottom bar as selecting starts, and sinks back when it ends.
-                                    val motion = MaterialTheme.motionScheme
-                                    AnimatedVisibility(
-                                        visible = selection.active,
-                                        enter = expandVertically(motion.defaultSpatialSpec(), expandFrom = Alignment.Bottom) +
-                                            fadeIn(motion.defaultEffectsSpec()),
-                                        exit = shrinkVertically(motion.fastSpatialSpec(), shrinkTowards = Alignment.Bottom) +
-                                            fadeOut(motion.fastEffectsSpec()),
-                                        modifier = Modifier.onSizeChanged { selectionBarHeight = it.height },
-                                        label = "selectionBar",
-                                    ) {
-                                        // At the screen's bottom (no bottom bar: a rail), it keeps clear of the system's bars.
-                                        selectionActions.Bar(
-                                            bottomInsets = !barShown,
-                                            // Blurred like the bottom bar, where it is.
-                                            haze = barsHaze.takeIf { barSeeThrough },
-                                        )
-                                    }
+                                    // Room for the selection's bar (drawn with the player sheet,
+                                    // below): the page ends above it, as it rises and sinks.
+                                    Spacer(Modifier.height(with(density) { selectionBarHeight.toDp() }))
                                     if (barShown) AppNavigationBar(
                                         tabs = bar,
                                         selected = openTab.takeIf { inTab },
@@ -953,6 +938,37 @@ fun AppShell() {
                                 },
                             )
                         }
+                    }
+
+                    // The selection's bar, in the mini player's place above the bottom bar.
+                    // The two trade places at once: the bar slides up from behind the bottom
+                    // bar as the mini player slides down behind it, and back. Same motion as
+                    // the mini player's (the sheet's default, tween(): 300 ms), solid, and
+                    // drawn after the player sheet, so it's in front of the mini player, not
+                    // hidden behind it. Growing from its top edge, the bar's top shows first:
+                    // it moves up as one piece, like the mini player. It starts once the
+                    // list has said what it shows (a frame after the long press): before,
+                    // the bar has no actions, and starting empty it would also grow sideways.
+                    AnimatedVisibility(
+                        visible = selection.active && selection.list != null,
+                        enter = expandVertically(tween(), expandFrom = Alignment.Top),
+                        exit = shrinkVertically(tween(), shrinkTowards = Alignment.Top),
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            // Over the page only: beside the rail, on the bottom bar.
+                            .padding(
+                                start = with(density) { (if (railShown) railWidth else 0).toDp() },
+                                bottom = with(density) { (if (barShown) bottomBarHeight else 0).toDp() },
+                            )
+                            .onSizeChanged { selectionBarHeight = it.height },
+                        label = "selectionBar",
+                    ) {
+                        // At the screen's bottom (no bottom bar: a rail), it keeps clear of the system's bars.
+                        selectionActions.Bar(
+                            bottomInsets = !barShown,
+                            // Blurred like the bottom bar, where it is.
+                            haze = barsHaze.takeIf { barSeeThrough },
+                        )
                     }
                 }
             }
