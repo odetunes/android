@@ -118,7 +118,9 @@ class FileDetails(context: Context, db: AppDatabase) {
             Log.w(TAG, "Couldn't read ${file.path}", e)
             null
         }
-        return if (us == null || us == C.TIME_UNSET || us <= 0) 0 else us / 1000
+        // Rounded, not cut: Media3 gives a 3 s MP3 a few µs short; cut, that
+        // is 2,999 ms, shown as 0:02.
+        return if (us == null || us == C.TIME_UNSET || us <= 0) 0 else (us + 500) / 1000
     }
 
     private val ScannedFile.key get() = path.substringAfterLast('/') to sizeBytes
