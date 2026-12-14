@@ -323,7 +323,8 @@
     <string name="lock_prompt_subtitle">Dùng phương thức khóa màn hình của điện thoại</string>
 
     <!-- Library: asking for access to the music -->
-    <string name="permission_message">%1$s cần quyền truy cập nhạc trên thiết bị này để hiển thị và phát.</string>
+    <string name="permission_message">%1$s cần quyền truy cập nhạc và âm thanh trên thiết bị này để hiển thị và phát.</string>
+    <string name="permission_privacy">Nhạc của bạn luôn ở trên điện thoại của bạn. %1$s không có quyền truy cập Internet nên không có gì được gửi đi đâu cả.</string>
     <string name="permission_blocked">Quyền truy cập đã bị tắt. Hãy cho phép trong Quyền → Nhạc và âm thanh.</string>
     <string name="permission_open_settings">Mở cài đặt</string>
     <string name="permission_allow">Cho phép truy cập</string>

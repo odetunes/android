@@ -410,7 +410,8 @@
     <string name="lock_prompt_subtitle">Displaysperre deines Smartphones verwenden</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s braucht Zugriff auf die Musik auf diesem Gerät, um sie anzuzeigen und abzuspielen.</string>
+    <string name="permission_message">%1$s braucht Zugriff auf Musik und Audio auf diesem Gerät, um sie anzuzeigen und abzuspielen.</string>
+    <string name="permission_privacy">Deine Musik bleibt auf deinem Handy. %1$s hat keinen Internetzugriff, deshalb wird nie etwas irgendwohin gesendet.</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">Der Zugriff wurde deaktiviert. Erlaube ihn unter Berechtigungen → Musik und Audio.</string>
     <string name="permission_open_settings">Einstellungen öffnen</string>

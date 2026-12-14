@@ -363,7 +363,8 @@
     <string name="lock_prompt_subtitle">Utilisez le verrouillage de l\'écran de votre téléphone</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s a besoin d\'accéder à la musique de cet appareil pour l\'afficher et la lire.</string>
+    <string name="permission_message">%1$s a besoin d\'accéder à la musique et à l\'audio de cet appareil pour les afficher et les lire.</string>
+    <string name="permission_privacy">Votre musique reste sur votre téléphone. %1$s n\'a pas accès à Internet, donc rien n\'est jamais envoyé nulle part.</string>
     <!-- "Autorisations → Musique et audio": the names Android's app settings use -->
     <string name="permission_blocked">L\'accès a été désactivé. Autorisez-le dans Autorisations → Musique et audio.</string>
     <string name="permission_open_settings">Ouvrir les paramètres</string>

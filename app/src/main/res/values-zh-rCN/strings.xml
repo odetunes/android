@@ -388,7 +388,8 @@
     <string name="lock_prompt_subtitle">使用手机的屏幕锁定</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s 需要访问此设备上的音乐，才能显示和播放音乐。</string>
+    <string name="permission_message">%1$s 需要访问此设备上的音乐和音频，才能显示和播放。</string>
+    <string name="permission_privacy">你的音乐只会保留在手机上。%1$s 没有网络访问权限，因此绝不会把任何数据发送到任何地方。</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">访问权限已关闭。请在“权限 → 音乐和音频”中允许访问。</string>
     <string name="permission_open_settings">打开设置</string>

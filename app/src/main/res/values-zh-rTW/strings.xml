@@ -388,7 +388,8 @@
     <string name="lock_prompt_subtitle">使用手機的螢幕鎖定</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s 需要存取這部裝置上的音樂，才能顯示及播放音樂。</string>
+    <string name="permission_message">%1$s 需要存取這部裝置上的音樂和音訊，才能顯示及播放。</string>
+    <string name="permission_privacy">你的音樂只會留在手機上。%1$s 沒有網路存取權，因此絕不會將任何資料傳送到任何地方。</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">存取權已關閉。請前往「權限」→「音樂和音訊」允許存取。</string>
     <string name="permission_open_settings">開啟設定</string>

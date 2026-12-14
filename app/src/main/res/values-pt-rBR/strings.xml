@@ -407,7 +407,8 @@
     <string name="lock_prompt_subtitle">Use o bloqueio de tela do smartphone</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">O %1$s precisa de acesso às músicas deste dispositivo para mostrá-las e tocá-las.</string>
+    <string name="permission_message">O %1$s precisa de acesso às músicas e aos áudios deste dispositivo para mostrá-los e tocá-los.</string>
+    <string name="permission_privacy">Suas músicas ficam no seu celular. O %1$s não tem acesso à internet, então nada é enviado para lugar nenhum.</string>
     <!-- "Permissões → Música e áudio": the names Android's app settings use -->
     <string name="permission_blocked">O acesso foi desativado. Permita em Permissões → Música e áudio.</string>
     <string name="permission_open_settings">Abrir configurações</string>

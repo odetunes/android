@@ -385,7 +385,8 @@
     <string name="lock_prompt_subtitle">Gunakan kunci layar ponsel Anda</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s memerlukan akses ke musik di perangkat ini untuk menampilkan dan memutarnya.</string>
+    <string name="permission_message">%1$s memerlukan akses ke musik dan audio di perangkat ini untuk menampilkan dan memutarnya.</string>
+    <string name="permission_privacy">Musik Anda tetap ada di ponsel Anda. %1$s tidak memiliki akses internet, jadi tidak ada apa pun yang dikirim ke mana pun.</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">Akses dinonaktifkan. Izinkan di Izin → Musik dan audio.</string>
     <string name="permission_open_settings">Buka setelan</string>

@@ -418,7 +418,8 @@
     <string name="lock_prompt_subtitle">Используйте блокировку экрана телефона</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">Приложению %1$s нужен доступ к музыке на этом устройстве, чтобы показывать и воспроизводить её.</string>
+    <string name="permission_message">Приложению %1$s нужен доступ к музыке и аудио на этом устройстве, чтобы показывать и воспроизводить их.</string>
+    <string name="permission_privacy">Ваша музыка остаётся на вашем телефоне. У приложения %1$s нет доступа к интернету, поэтому ничего никуда не отправляется.</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">Доступ отключён. Разрешите его в разделе «Разрешения → Музыка и аудио».</string>
     <string name="permission_open_settings">Открыть настройки</string>

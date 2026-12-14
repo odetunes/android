@@ -415,7 +415,8 @@
     <string name="lock_prompt_subtitle">Use your phone\'s screen lock</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s needs access to the music on this device to show and play it.</string>
+    <string name="permission_message">%1$s needs access to music and audio on this device to show and play it.</string>
+    <string name="permission_privacy">Your music stays on your phone. %1$s has no internet access, so nothing is ever sent anywhere.</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">Access was turned off. Allow it under Permissions → Music and audio.</string>
     <string name="permission_open_settings">Open settings</string>

@@ -384,7 +384,8 @@
     <string name="lock_prompt_subtitle">スマートフォンの画面ロックを使用します</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">%1$s でこのデバイスの音楽を表示・再生するには、アクセスを許可する必要があります。</string>
+    <string name="permission_message">%1$s でこのデバイスの音楽とオーディオを表示・再生するには、アクセスを許可する必要があります。</string>
+    <string name="permission_privacy">音楽はスマートフォンの中だけに保存されます。%1$s にはインターネットへのアクセス権がないため、データがどこかに送信されることはありません。</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">アクセスがオフになっています。[権限] → [音楽とオーディオ] で許可してください。</string>
     <string name="permission_open_settings">設定を開く</string>

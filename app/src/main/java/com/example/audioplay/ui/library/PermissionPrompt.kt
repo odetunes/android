@@ -78,6 +78,15 @@ fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.permission_message, stringResource(R.string.app_name)), textAlign = TextAlign.Center)
+            // A fact the user can check (the app has no internet permission),
+            // not a bare promise. Keep it true: if the app ever goes online,
+            // this text must change in the same release.
+            Text(
+                stringResource(R.string.permission_privacy, stringResource(R.string.app_name)),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (blocked) {
                 Text(
                     stringResource(R.string.permission_blocked),

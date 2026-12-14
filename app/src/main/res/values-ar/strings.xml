@@ -437,7 +437,8 @@
     <string name="lock_prompt_subtitle">استخدم قفل شاشة هاتفك</string>
 
     <!-- Library: asking for access to the music. %1$s: the app's name -->
-    <string name="permission_message">يحتاج %1$s إلى الوصول إلى الموسيقى على هذا الجهاز لعرضها وتشغيلها.</string>
+    <string name="permission_message">يحتاج %1$s إلى الوصول إلى الموسيقى والصوت على هذا الجهاز لعرضها وتشغيلها.</string>
+    <string name="permission_privacy">تبقى موسيقاك على هاتفك. لا يملك %1$s أي وصول إلى الإنترنت، لذلك لا يُرسَل أي شيء إلى أي مكان أبدًا.</string>
     <!-- "Permissions → Music and audio": the names Android's app settings use -->
     <string name="permission_blocked">تم إيقاف الوصول. اسمح به من الأذونات ← الموسيقى والصوت.</string>
     <string name="permission_open_settings">فتح الإعدادات</string>
