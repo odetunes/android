@@ -79,6 +79,24 @@ internal fun readEndTagCover(file: FileChannel): ByteArray? {
     return cover
 }
 
+/**
+ * The cue sheet kept in the file's APE tag (its "Cuesheet" item, as
+ * foobar2000 and CUETools write it), or null. See CueSheet.
+ */
+internal fun readApeCueSheet(file: FileChannel): String? {
+    val ape = findApeTag(file) ?: return null
+    var sheet: String? = null
+    ape.items(file) { key, type, size, at ->
+        if (type == APE_TEXT && key.equals(CUE_SHEET_KEY, ignoreCase = true) && size <= MAX_CUE_SHEET) {
+            sheet = String(file.read(at, size.toInt()), Charsets.UTF_8)
+            false
+        } else {
+            true
+        }
+    }
+    return sheet
+}
+
 /** Where an APE tag's items are, from its footer. */
 private class ApeTag(val itemsStart: Long, val itemsEnd: Long, val count: Int) {
 
@@ -143,7 +161,7 @@ private fun readId3v1(file: FileChannel): EndTags? {
 private fun number(value: String?): Int? = value?.trim()?.takeWhile { it.isDigit() }?.take(9)?.toIntOrNull()
 
 /** Runs [read] on the file, null if it can't be opened or read. */
-private fun <T> withFile(resolver: ContentResolver, uri: Uri, read: (FileChannel) -> T?): T? = try {
+internal fun <T> withFile(resolver: ContentResolver, uri: Uri, read: (FileChannel) -> T?): T? = try {
     resolver.openFileDescriptor(uri, "r")?.let { descriptor ->
         ParcelFileDescriptor.AutoCloseInputStream(descriptor).channel.use(read)
     }
@@ -159,7 +177,7 @@ private fun <T> withFile(resolver: ContentResolver, uri: Uri, read: (FileChannel
 }
 
 /** [length] bytes from [position]; fewer if the file ends first. */
-private fun FileChannel.read(position: Long, length: Int): ByteArray {
+internal fun FileChannel.read(position: Long, length: Int): ByteArray {
     val buffer = ByteBuffer.allocate(length)
     while (buffer.hasRemaining()) {
         if (read(buffer, position + buffer.position()) < 0) break
@@ -177,9 +195,13 @@ private const val MAX_KEY = 255
 private const val APE_TEXT = 0
 private const val APE_BINARY = 1
 private const val COVER_KEY = "Cover Art (Front)"
+private const val CUE_SHEET_KEY = "Cuesheet"
 private val TEXT_KEYS = setOf("title", "artist", "album", "year", "date", "track", "disc", "discnumber")
 
 /** Larger values are taken as damage, not tags. */
 private const val MAX_TEXT = 64 * 1024L
 private const val MAX_COVER = 32 * 1024 * 1024L
+
+/** A cue sheet longer than this is taken as damage: 99 tracks with long titles fit many times over. */
+internal const val MAX_CUE_SHEET = 256 * 1024L
 private const val MAX_ITEMS = 1000

@@ -112,7 +112,7 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
     suspend fun importM3u(name: String, text: String): M3uImport? = withContext(Dispatchers.Default) {
         val lines = M3u.read(text)
         if (lines.isEmpty()) return@withContext null
-        val keys = M3u.match(lines, songs.presentPaths().map { it.key to paths.absolute(it.path) })
+        val keys = M3u.match(lines, songs.presentPaths().map { M3u.Known(it.key, paths.absolute(it.path), it.cueTrack, it.title, it.artist) })
         val id = if (keys.isEmpty()) null else create(name, keys)
         M3uImport(id, name.trim(), found = keys.size, listed = lines.size)
     }

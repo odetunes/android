@@ -24,6 +24,18 @@ sealed interface Lyrics {
             }
             return found
         }
+
+        /**
+         * The lines from [startMs] to [endMs] (null = to the end), timed from
+         * [startMs]: one track's, of lyrics timed for a whole album's file.
+         * null if no words are sung then.
+         */
+        fun part(startMs: Long, endMs: Long?): Synced? {
+            val lines = lines
+                .filter { it.timeMs >= startMs && (endMs == null || it.timeMs < endMs) }
+                .map { it.copy(timeMs = it.timeMs - startMs) }
+            return if (lines.any { it.text.isNotBlank() }) Synced(lines) else null
+        }
     }
 
     data class Plain(val text: String) : Lyrics

@@ -309,6 +309,9 @@ class LibraryViewModel(
 
     suspend fun deleteFile(song: Song): Boolean = repository.deleteFile(song)
 
+    /** See SongRepository.deleteCueFile. */
+    suspend fun deleteCueFile(song: Song) = repository.deleteCueFile(song)
+
     // Which folders and lengths make up the library (Settings → Folders, the
     // Folder tab's ⋯ menu). Every list follows a change by itself.
 

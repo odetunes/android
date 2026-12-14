@@ -356,7 +356,7 @@
     <string name="navigation_header_button_description">Tombol header: %1$s. Ubah</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Aplikasi membaca folder ini, dan folder di dalamnya, untuk hal yang tidak diberikan Android: lirik dalam file .lrc bernama sama dengan lagu, dan file musik yang tidak ditampilkan Android.</string>
+    <string name="folders_message">Aplikasi membaca folder ini, dan folder di dalamnya, untuk hal yang tidak diberikan Android: lirik dalam file .lrc bernama sama dengan lagu, file musik yang tidak ditampilkan Android, dan file cue (.cue) yang membagi file album menjadi lagu-lagunya.</string>
     <string name="folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
     <string name="folders_empty">Belum ada folder.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -695,6 +695,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Hapus lagu ini?</string>
     <string name="song_delete_text">“%1$s” akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="song_delete_album_title">Hapus seluruh album?</string>
+    <string name="song_delete_album_text">“%1$s” adalah lagu dari “%2$s”, album yang disimpan dalam satu file. Menghapusnya akan menghapus seluruh file, beserta semua lagu di dalamnya, dan file cue-nya.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Ulangi A-B</string>
@@ -735,5 +737,6 @@
     <string name="selection_delete_playlists_text">Playlist akan dihapus. Lagu-lagunya tetap ada di perangkat dan koleksi Anda.</string>
     <string name="selection_delete_songs_title">Hapus %1$s?</string>
     <string name="selection_delete_songs_text">Lagu-lagu ini akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="selection_delete_albums_text">Beberapa di antaranya adalah lagu dari album yang disimpan dalam satu file. Menghapus salah satunya akan menghapus seluruh file, beserta semua lagu di dalamnya, dan file cue-nya.</string>
     <string name="selection_delete_failed">Tidak dapat menghapus %1$s.</string>
 </resources>

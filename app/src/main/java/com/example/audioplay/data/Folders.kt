@@ -17,8 +17,10 @@ import kotlinx.coroutines.flow.asStateFlow
  * Android's folder picker; each covers the folders inside it. They're for
  * files the music permission doesn't cover:
  * - .lrc lyrics files beside the songs (from Android 10; see LyricsRepository),
- * - music Android doesn't list ([musicFiles]): MediaStore calls these file
- *   types "unknown", and hides them from an app that may read only music.
+ * - music Android doesn't list ([files]): MediaStore calls these file
+ *   types "unknown", and hides them from an app that may read only music;
+ * - cue sheets (.cue), the track lists of albums kept as one file (see
+ *   CueTracks), which Android hides the same way.
  *
  * The list is Android's own: the folder access the app keeps.
  */
@@ -70,21 +72,28 @@ class Folders(context: Context, private val paths: StoragePaths) {
      * title and the folder's name as the album, as Android does for a file
      * without tags; its tags and length are read later, once (see
      * FileDetails). Its path is stored in MediaStore's form, so it's shown,
-     * filtered and matched like any song's.
+     * filtered and matched like any song's. And the cue sheets (.cue) in the
+     * folders, with their paths in the same form (see CueSheets).
      *
      * A folder that can't be read (an SD card taken out) gives nothing, as
      * MediaStore does for that card's files. A file in two picked folders
      * (one inside the other) is found once. Slow (one query per folder):
      * off the main thread.
      */
-    fun musicFiles(): List<ScannedFile> {
+    fun files(): FolderFiles {
         val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         val found = LinkedHashMap<String, ScannedFile>()
+        val cues = LinkedHashMap<String, FolderFiles.Cue>()
         for (tree in _list.value) {
             try {
                 walk(tree) { id, name, size, modifiedMs ->
                     val path = paths.fromDocumentId(id, modern)
-                    if (path in found) return@walk
+                    if (path in found || path in cues) return@walk
+                    val document = DocumentsContract.buildDocumentUriUsingTree(tree, id).toString()
+                    if (name.extension() == CUE_TYPE) {
+                        cues[path] = FolderFiles.Cue(path, document, size, modifiedMs / 1000)
+                        return@walk
+                    }
                     val relative = id.substringAfter(':', "")
                     val folder = relative.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
                     val album = folder.trimEnd('/').substringAfterLast('/').takeIf { it.isNotEmpty() }
@@ -102,7 +111,8 @@ class Folders(context: Context, private val paths: StoragePaths) {
                         year = null,
                         track = null,
                         bitrate = null,
-                        documentUri = DocumentsContract.buildDocumentUriUsingTree(tree, id).toString(),
+                        documentUri = document,
+                        modifiedSec = modifiedMs / 1000,
                     )
                 }
             } catch (e: Exception) {
@@ -111,10 +121,10 @@ class Folders(context: Context, private val paths: StoragePaths) {
                 Log.w(TAG, "Couldn't read the folder $tree", e)
             }
         }
-        return found.values.toList()
+        return FolderFiles(found.values.toList(), cues.values.toList())
     }
 
-    /** Calls [onFile] for each music file in [tree], folders inside it included. */
+    /** Calls [onFile] for each music file and cue sheet in [tree], folders inside it included. */
     private fun walk(tree: Uri, onFile: (id: String, name: String, size: Long, modifiedMs: Long) -> Unit) {
         val folders = ArrayDeque(listOf(DocumentsContract.getTreeDocumentId(tree)))
         while (folders.isNotEmpty()) {
@@ -125,7 +135,7 @@ class Folders(context: Context, private val paths: StoragePaths) {
                     val name = c.getString(1) ?: continue
                     when {
                         c.getString(2) == Document.MIME_TYPE_DIR -> folders.addLast(id)
-                        name.substringAfterLast('.', "").lowercase() in MUSIC_TYPES ->
+                        name.extension().let { it in MUSIC_TYPES || it == CUE_TYPE } ->
                             onFile(id, name, c.longOr0(3), c.longOr0(4))
                     }
                 }
@@ -134,6 +144,8 @@ class Folders(context: Context, private val paths: StoragePaths) {
     }
 
     private fun Cursor.longOr0(column: Int) = if (isNull(column)) 0L else getLong(column)
+
+    private fun String.extension() = substringAfterLast('.', "").lowercase()
 
     companion object {
         private const val TAG = "Folders"
@@ -147,6 +159,8 @@ class Folders(context: Context, private val paths: StoragePaths) {
          * [ApeExtractor] and [WavPackExtractor]). FFmpeg decodes all three.
          */
         val MUSIC_TYPES = setOf("eac3", "ec3", "ape", "wv")
+
+        private const val CUE_TYPE = "cue"
 
         private val COLUMNS = arrayOf(
             Document.COLUMN_DOCUMENT_ID,
@@ -163,4 +177,10 @@ class Folders(context: Context, private val paths: StoragePaths) {
          */
         internal fun folderAlbumId(folderPath: String): Long = -1L - (folderPath.hashCode().toLong() and 0x7fffffffL)
     }
+}
+
+/** What [Folders.files] found: the music Android doesn't list, and the cue sheets. */
+data class FolderFiles(val music: List<ScannedFile>, val cues: List<Cue>) {
+    /** A .cue file: its path in the songs' form (see SongEntity.path), address, size and last change. */
+    data class Cue(val path: String, val documentUri: String, val sizeBytes: Long, val modifiedSec: Long)
 }

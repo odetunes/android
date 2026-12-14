@@ -359,7 +359,7 @@
     <string name="navigation_header_button_description">標頭按鈕：%1$s。變更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">應用程式會讀取這些資料夾及其中的子資料夾，以取得 Android 不提供的內容：與歌曲同名的 .lrc 檔案中的歌詞，以及 Android 未列出的音樂檔案。</string>
+    <string name="folders_message">應用程式會讀取這些資料夾及其中的子資料夾，以取得 Android 不提供的內容：與歌曲同名的 .lrc 檔案中的歌詞、Android 未列出的音樂檔案，以及將專輯檔案分割成單曲的 CUE 檔案（.cue）。</string>
     <string name="folders_refused">Android 不允許持續存取該資料夾，請改選其他資料夾。</string>
     <string name="folders_empty">尚未新增資料夾。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -698,6 +698,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">要刪除這首歌曲嗎？</string>
     <string name="song_delete_text">「%1$s」將從你的裝置中刪除，這項操作無法復原。</string>
+    <string name="song_delete_album_title">要刪除整張專輯嗎？</string>
+    <string name="song_delete_album_text">「%1$s」是專輯「%2$s」中的一首歌曲，這張專輯儲存在單一檔案中。刪除它會刪除整個檔案（包括其中的所有歌曲）及其 CUE 檔案。</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-B 重複</string>
@@ -738,5 +740,6 @@
     <string name="selection_delete_playlists_text">系統會刪除這些播放清單，但歌曲仍會保留在你的裝置和媒體庫中。</string>
     <string name="selection_delete_songs_title">要刪除%1$s嗎？</string>
     <string name="selection_delete_songs_text">這些歌曲將從你的裝置中刪除，這項操作無法復原。</string>
+    <string name="selection_delete_albums_text">其中一些是儲存在單一檔案中的專輯裡的歌曲。刪除其中一首會刪除整個檔案（包括其中的所有歌曲）及其 CUE 檔案。</string>
     <string name="selection_delete_failed">無法刪除%1$s。</string>
 </resources>

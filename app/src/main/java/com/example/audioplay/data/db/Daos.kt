@@ -67,11 +67,11 @@ private const val PLAYLIST_SONGS = """
 abstract class SongDao {
 
     /** Every song on the device, by its file, to match a playlist file's lines against. */
-    @Query("SELECT key, path FROM songs WHERE removedAtMs IS NULL")
+    @Query("SELECT key, path, cueTrack, title, artist FROM songs WHERE removedAtMs IS NULL")
     abstract suspend fun presentPaths(): List<SongPathColumns>
 
     /** Where a song's file is and how big, for its Details. */
-    @Query("SELECT path, sizeBytes FROM songs WHERE key = :key")
+    @Query("SELECT path, sizeBytes, cueTrack, startMs, endMs FROM songs WHERE key = :key")
     abstract suspend fun file(key: String): SongFileColumns?
 
     /** Where the song's file is read from; null for an unknown key. Blocking: for ArtProvider's own thread. */
@@ -113,7 +113,7 @@ abstract class SongDao {
     @Transaction
     open suspend fun applyScan(scanned: List<ScannedFile>, nowMs: Long, allowRemovals: Boolean, newKey: () -> String): Int? {
         val changes = LibraryMatcher.match(all(), scanned, nowMs, newKey)
-        if (!allowRemovals && LibraryMatcher.removesSongs(changes)) return null
+        if (!allowRemovals && LibraryMatcher.removesSongs(changes, scanned)) return null
         if (changes.isNotEmpty()) upsert(changes)
         return changes.size
     }
@@ -499,10 +499,10 @@ abstract class SectionDao {
 }
 
 /** A song and its [SongEntity.path]. */
-data class SongPathColumns(val key: String, val path: String)
+data class SongPathColumns(val key: String, val path: String, val cueTrack: Int?, val title: String, val artist: String?)
 
 /** A song's file: [SongEntity.path] and size. */
-data class SongFileColumns(val path: String, val sizeBytes: Long)
+data class SongFileColumns(val path: String, val sizeBytes: Long, val cueTrack: Int?, val startMs: Long, val endMs: Long?)
 
 /** A song's folder columns, to build the folder tree (see FolderTree). */
 data class SongFolderColumns(val folder: String?, val path: String)
@@ -659,4 +659,17 @@ abstract class FileTagsDao {
 
     @Delete
     abstract suspend fun delete(rows: List<FileTagsEntity>)
+}
+
+@Dao
+abstract class FileCueDao {
+
+    @Query("SELECT * FROM file_cues")
+    abstract suspend fun all(): List<FileCueEntity>
+
+    @Upsert
+    abstract suspend fun upsert(row: FileCueEntity)
+
+    @Delete
+    abstract suspend fun delete(rows: List<FileCueEntity>)
 }

@@ -385,7 +385,7 @@
     <string name="navigation_header_button_description">Header button: %1$s. Change</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">The app reads these folders, and the folders inside them, for what Android doesn\'t give it: lyrics in a .lrc file named like the song, and music files Android doesn\'t list.</string>
+    <string name="folders_message">The app reads these folders, and the folders inside them, for what Android doesn\'t give it: lyrics in a .lrc file named like the song, music files Android doesn\'t list, and cue sheets (.cue) that split an album file into its tracks.</string>
     <string name="folders_refused">Android didn\'t allow lasting access to that folder. Try another one.</string>
     <string name="folders_empty">No folders yet.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -739,6 +739,7 @@
     <!-- Several songs to delete, on Android 10 and earlier. %1$s: e.g. "12 songs" -->
     <string name="selection_delete_songs_title">Delete %1$s?</string>
     <string name="selection_delete_songs_text">They will be deleted from your device. This can\'t be undone.</string>
+    <string name="selection_delete_albums_text">Some of them are tracks of an album kept in a single file. Deleting one deletes the whole file, with every track in it, and its cue sheet.</string>
     <!-- %1$s: e.g. "3 songs" -->
     <string name="selection_delete_failed">Couldn\'t delete %1$s.</string>
 
@@ -768,6 +769,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Delete this song?</string>
     <string name="song_delete_text">“%1$s” will be deleted from your device. This can\'t be undone.</string>
+    <string name="song_delete_album_title">Delete the whole album?</string>
+    <string name="song_delete_album_text">“%1$s” is one track of “%2$s”, an album kept in a single file. Deleting it deletes the whole file, with every track in it, and its cue sheet.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-B repeat</string>

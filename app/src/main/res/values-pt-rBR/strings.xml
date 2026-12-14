@@ -376,7 +376,7 @@
     <string name="navigation_header_button_description">Botão do cabeçalho: %1$s. Alterar</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">O app lê estas pastas, e as pastas dentro delas, para o que o Android não oferece: letras em um arquivo .lrc com o nome da música e arquivos de música que o Android não lista.</string>
+    <string name="folders_message">O app lê estas pastas, e as pastas dentro delas, para o que o Android não oferece: letras em um arquivo .lrc com o nome da música, arquivos de música que o Android não lista e folhas cue (.cue) que dividem o arquivo de um álbum em suas músicas.</string>
     <string name="folders_refused">O Android não permitiu acesso permanente a essa pasta. Tente outra.</string>
     <string name="folders_empty">Nenhuma pasta ainda.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -733,6 +733,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Excluir esta música?</string>
     <string name="song_delete_text">“%1$s” será excluída do seu dispositivo. Não é possível desfazer.</string>
+    <string name="song_delete_album_title">Excluir o álbum inteiro?</string>
+    <string name="song_delete_album_text">“%1$s” é uma música de “%2$s”, um álbum salvo em um único arquivo. Excluí-la exclui o arquivo inteiro, com todas as músicas nele, e a folha cue dele.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Repetir A-B</string>
@@ -775,5 +777,6 @@
     <string name="selection_delete_playlists_text">As playlists serão excluídas. As músicas continuam no seu dispositivo e na sua biblioteca.</string>
     <string name="selection_delete_songs_title">Excluir %1$s?</string>
     <string name="selection_delete_songs_text">Elas serão excluídas do seu dispositivo. Não é possível desfazer.</string>
+    <string name="selection_delete_albums_text">Algumas são músicas de um álbum salvo em um único arquivo. Excluir uma delas exclui o arquivo inteiro, com todas as músicas nele, e a folha cue dele.</string>
     <string name="selection_delete_failed">Não foi possível excluir %1$s.</string>
 </resources>

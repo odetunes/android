@@ -71,6 +71,13 @@ class EndTagsTest {
         assertNull(withFile(audio + apeTag(text("Title", "T"))) { readEndTagCover(it) })
     }
 
+    @Test
+    fun `an APE tag's Cuesheet item is the file's cue sheet`() {
+        val sheet = "FILE \"a.ape\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n"
+        assertEquals(sheet, withFile(audio + apeTag(text("Title", "T"), text("CUESHEET", sheet))) { readApeCueSheet(it) })
+        assertNull(withFile(audio + apeTag(text("Title", "T"))) { readApeCueSheet(it) })
+    }
+
     private fun read(bytes: ByteArray) = withFile(bytes) { readEndTags(it) }
 
     private fun <T> withFile(bytes: ByteArray, read: (java.nio.channels.FileChannel) -> T): T {

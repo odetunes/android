@@ -386,7 +386,7 @@
     <string name="navigation_header_button_description">Кнопка в заголовке: %1$s. Изменить</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Приложение читает эти папки и вложенные в них папки, чтобы найти то, что Android ему не даёт: тексты в файле .lrc с названием трека и музыкальные файлы, которые Android не показывает.</string>
+    <string name="folders_message">Приложение читает эти папки и вложенные в них папки, чтобы найти то, что Android ему не даёт: тексты в файле .lrc с названием трека, музыкальные файлы, которые Android не показывает, и cue-файлы (.cue), которые делят файл альбома на треки.</string>
     <string name="folders_refused">Android не разрешил постоянный доступ к этой папке. Выберите другую.</string>
     <string name="folders_empty">Папок пока нет.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -751,6 +751,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Удалить этот трек?</string>
     <string name="song_delete_text">Трек «%1$s» будет удалён с устройства. Это действие нельзя отменить.</string>
+    <string name="song_delete_album_title">Удалить весь альбом?</string>
+    <string name="song_delete_album_text">«%1$s» — трек из альбома «%2$s», который хранится в одном файле. Будет удалён весь файл со всеми треками и его cue-файл.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Повтор A-B</string>
@@ -794,5 +796,6 @@
     <string name="selection_delete_playlists_text">Плейлисты будут удалены. Треки останутся на устройстве и в медиатеке.</string>
     <string name="selection_delete_songs_title">Удалить %1$s?</string>
     <string name="selection_delete_songs_text">Они будут удалены с устройства. Это действие нельзя отменить.</string>
+    <string name="selection_delete_albums_text">Некоторые из них — треки альбома, который хранится в одном файле. При удалении такого трека будет удалён весь файл со всеми треками и его cue-файл.</string>
     <string name="selection_delete_failed">Не удалось удалить: %1$s.</string>
 </resources>

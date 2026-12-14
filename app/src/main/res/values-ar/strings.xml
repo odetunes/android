@@ -403,7 +403,7 @@
     <string name="navigation_header_button_description">زر الرأس: %1$s. تغيير</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">يقرأ التطبيق هذه المجلدات والمجلدات التي بداخلها لما لا يقدّمه له Android: الكلمات في ملف ‎.lrc يحمل اسم الأغنية، وملفات الموسيقى التي لا يعرضها Android.</string>
+    <string name="folders_message">يقرأ التطبيق هذه المجلدات والمجلدات التي بداخلها لما لا يقدّمه له Android: الكلمات في ملف ‎.lrc يحمل اسم الأغنية، وملفات الموسيقى التي لا يعرضها Android، وملفات ‎.cue التي تقسّم ملف الألبوم إلى أغانيه.</string>
     <string name="folders_refused">لم يسمح Android بالوصول الدائم إلى هذا المجلد. جرّب مجلدًا آخر.</string>
     <string name="folders_empty">لا توجد مجلدات بعد.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -787,6 +787,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">هل تريد حذف هذه الأغنية؟</string>
     <string name="song_delete_text">سيتم حذف «%1$s» من جهازك. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="song_delete_album_title">هل تريد حذف الألبوم بالكامل؟</string>
+    <string name="song_delete_album_text">«%1$s» أغنية من «%2$s»، وهو ألبوم محفوظ في ملف واحد. سيؤدي حذفها إلى حذف الملف بالكامل مع كل الأغاني التي فيه، وملف ‎.cue الخاص به.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">تكرار A-B</string>
@@ -832,5 +834,6 @@
     <string name="selection_delete_playlists_text">سيتم حذف قوائم التشغيل. تبقى الأغاني على جهازك وفي مكتبتك.</string>
     <string name="selection_delete_songs_title">حذف %1$s؟</string>
     <string name="selection_delete_songs_text">سيتم حذفها من جهازك. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="selection_delete_albums_text">بعضها أغانٍ من ألبوم محفوظ في ملف واحد. سيؤدي حذف أيٍّ منها إلى حذف الملف بالكامل مع كل الأغاني التي فيه، وملف ‎.cue الخاص به.</string>
     <string name="selection_delete_failed">تعذّر حذف %1$s.</string>
 </resources>

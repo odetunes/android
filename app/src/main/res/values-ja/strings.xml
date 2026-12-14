@@ -355,7 +355,7 @@
     <string name="navigation_header_button_description">ヘッダーのボタン: %1$s。変更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">アプリはこれらのフォルダ（とその中のフォルダ）から、Android が渡さないものを読み込みます：曲と同じ名前の .lrc ファイルの歌詞と、Android が一覧に表示しない音楽ファイルです。</string>
+    <string name="folders_message">アプリはこれらのフォルダ（とその中のフォルダ）から、Android が渡さないものを読み込みます：曲と同じ名前の .lrc ファイルの歌詞、Android が一覧に表示しない音楽ファイル、そしてアルバムのファイルを曲ごとに分ける CUE シート（.cue）です。</string>
     <string name="folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
     <string name="folders_empty">フォルダはまだありません。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -694,6 +694,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">この曲を削除しますか？</string>
     <string name="song_delete_text">「%1$s」がデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="song_delete_album_title">アルバム全体を削除しますか？</string>
+    <string name="song_delete_album_text">「%1$s」は、1 つのファイルにまとめられたアルバム「%2$s」の曲です。削除すると、ファイル全体（中のすべての曲）とその CUE シートが削除されます。</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-Bリピート</string>
@@ -734,5 +736,6 @@
     <string name="selection_delete_playlists_text">プレイリストが削除されます。曲はデバイスとライブラリに残ります。</string>
     <string name="selection_delete_songs_title">%1$sを削除しますか？</string>
     <string name="selection_delete_songs_text">デバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="selection_delete_albums_text">一部は、1 つのファイルにまとめられたアルバムの曲です。その曲を削除すると、ファイル全体（中のすべての曲）とその CUE シートが削除されます。</string>
     <string name="selection_delete_failed">%1$sを削除できませんでした。</string>
 </resources>

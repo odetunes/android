@@ -45,6 +45,14 @@ data class Song(
     val bitrate: Int?,
     /** The file's address through its picked folder, for one Android doesn't list (see Folders). */
     val documentUri: String? = null,
+    /** For one track of an album kept as one file (see CueTracks): its number in the cue sheet. */
+    val cueTrack: Int? = null,
+    /** Where the track starts in the file; 0 for a whole file. */
+    val startMs: Long = 0,
+    /** Where the track ends in the file; null = at the file's end. */
+    val endMs: Long? = null,
+    /** The .cue file listing the track, deleted with the album; null when the audio file holds its cue sheet. */
+    val cueUri: String? = null,
 ) {
     /**
      * content:// address used to play the file and load its artwork. Worked
@@ -55,6 +63,9 @@ data class Song(
 
     /** Whether the file was found in a picked folder rather than through MediaStore. */
     val fromFolder: Boolean get() = documentUri != null
+
+    /** Whether this is one track of an album kept as one file: deleting it deletes the album. */
+    val isCueTrack: Boolean get() = cueTrack != null
 }
 
 /** The content:// address of the song MediaStore knows as [mediaStoreId]. */
@@ -81,6 +92,10 @@ fun SongEntity.toSong() = Song(
     track = track,
     bitrate = bitrate,
     documentUri = documentUri,
+    cueTrack = cueTrack,
+    startMs = startMs,
+    endMs = endMs,
+    cueUri = cueUri,
 )
 
 /**

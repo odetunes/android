@@ -54,6 +54,9 @@ enum class DeleteResult { TRASHED, DELETED, CANCELLED, FAILED }
  *   on any version: our confirmation, then the delete, through the folder's
  *   access. Android's trash only takes files it lists; with others, the
  *   trash request comes after our confirmation, then these deletes.
+ * - **A track of an album kept as one file** (see Song.isCueTrack): the
+ *   whole album file goes, with its .cue file. Our confirmation says so
+ *   first, on every version; then the steps above, once per file.
  *
  * Either way the library rescans, and the playback service drops the songs
  * from the queue.
@@ -69,11 +72,12 @@ fun DeleteSongFlow(
     val flowKey = songs.joinToString { it.key }
     val canTrash = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
     // Android's trash takes what it lists; the rest are ours to delete, one
-    // file at a time.
+    // file at a time (an album file's tracks together).
     val toTrash = remember(flowKey) { if (canTrash) songs.filterNot { it.fromFolder } else emptyList() }
-    val files = remember(flowKey) { songs.filterNot { it in toTrash }.map { listOf(it) } }
-    // The system's trash dialog can't warn of deletes it can't undo: ours does first.
-    val needsConfirm = toTrash.isEmpty() || files.isNotEmpty()
+    val files = remember(flowKey) { songs.filterNot { it in toTrash }.groupBy { it.uri }.values.toList() }
+    // The system's trash dialog names only files: an album file's other
+    // tracks, and deletes it can't undo, are ours to warn of first.
+    val needsConfirm = toTrash.isEmpty() || files.isNotEmpty() || songs.any { it.isCueTrack }
 
     // Saveable: survive rotation while a system dialog is open.
     var confirmed by rememberSaveable(flowKey) { mutableStateOf(false) }
@@ -104,7 +108,8 @@ fun DeleteSongFlow(
         val agreed = result.resultCode == Activity.RESULT_OK
         when {
             !agreed -> finish(cancelled = true)
-            canTrash -> { // the system trashed them; now ours
+            canTrash -> scope.launch { // the system trashed them; their .cue files are ours
+                toTrash.filter { it.cueUri != null }.distinctBy { it.cueUri }.forEach { library.deleteCueFile(it) }
                 trashed = true
                 deleteRest()
             }
@@ -142,7 +147,7 @@ fun DeleteSongFlow(
         LaunchedEffect(flowKey) {
             if (launched) return@LaunchedEffect
             launched = true
-            val request = library.trashRequest(toTrash)
+            val request = library.trashRequest(toTrash.distinctBy { it.uri })
             systemDialog.launch(IntentSenderRequest.Builder(request.intentSender).build())
         }
         return
@@ -154,10 +159,13 @@ fun DeleteSongFlow(
         ConfirmDialog(
             title = when {
                 one == null -> stringResource(R.string.selection_delete_songs_title, count)
+                one.isCueTrack -> stringResource(R.string.song_delete_album_title)
                 else -> stringResource(R.string.song_delete_title)
             },
             text = when {
+                one == null && songs.any { it.isCueTrack } -> stringResource(R.string.selection_delete_albums_text)
                 one == null -> stringResource(R.string.selection_delete_songs_text)
+                one.isCueTrack -> stringResource(R.string.song_delete_album_text, one.title, one.album ?: stringResource(R.string.unknown_album))
                 else -> stringResource(R.string.song_delete_text, one.title)
             },
             confirmLabel = stringResource(R.string.action_delete),

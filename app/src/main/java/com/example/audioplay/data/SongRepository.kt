@@ -10,6 +10,7 @@ import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.core.net.toUri
 import com.example.audioplay.data.db.AppDatabase
 import com.example.audioplay.data.db.HiddenSongEntity
 import java.io.FileNotFoundException
@@ -31,8 +32,20 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** A song's file: its [path] as stored, where people know it to be ([location]), and its size. */
-data class SongFile(val path: String, val location: String, val sizeBytes: Long)
+/**
+ * A song's file: its [path] as stored, where people know it to be ([location]),
+ * and its size. For one track of an album kept as one file (see CueTracks),
+ * the album's file, and where in it the track is ([startMs] to [endMs], null
+ * = to its end); a whole file is [startMs] 0 to its end.
+ */
+data class SongFile(
+    val path: String,
+    val location: String,
+    val sizeBytes: Long,
+    val cueTrack: Int? = null,
+    val startMs: Long = 0,
+    val endMs: Long? = null,
+)
 
 /**
  * The music library. The UI reads it from our database (instant on launch);
@@ -47,6 +60,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     private val dao = db.songs()
     private val hidden = db.hidden()
     private val details = FileDetails(context, db)
+    private val cues = CueSheets(context, db)
 
     /**
      * The songs on the device, kept current. While collected, it also rescans
@@ -100,7 +114,9 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
 
     /** The song's file, for its Details; null if it isn't known. */
     suspend fun file(songKey: String): SongFile? =
-        dao.file(songKey)?.let { SongFile(path = it.path, location = paths.location(it.path), sizeBytes = it.sizeBytes) }
+        dao.file(songKey)?.let {
+            SongFile(it.path, paths.location(it.path), it.sizeBytes, it.cueTrack, it.startMs, it.endMs)
+        }
 
     suspend fun hide(songKeys: List<String>) {
         val now = System.currentTimeMillis()
@@ -133,7 +149,11 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
      * @return true if the file was deleted.
      */
     suspend fun deleteFile(song: Song): Boolean = withContext(Dispatchers.IO) {
-        if (!song.fromFolder) return@withContext resolver.delete(song.uri, null, null) > 0
+        if (!song.fromFolder) {
+            val deleted = resolver.delete(song.uri, null, null) > 0
+            if (deleted) deleteCueFile(song)
+            return@withContext deleted
+        }
         // A file from a picked folder: deleted through the folder's access
         // (no trash for those). MediaStore doesn't report it, so the
         // library is read again here.
@@ -150,8 +170,30 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             Log.w(TAG, "No access to delete ${song.uri}", e)
             false
         }
-        if (deleted) sync()
+        if (deleted) {
+            deleteCueFile(song)
+            sync()
+        }
         deleted
+    }
+
+    /**
+     * After the album file of a track (see Song.isCueTrack) is deleted or
+     * trashed: deletes the .cue file that listed its tracks, which would
+     * otherwise be left describing nothing. Android's trash takes only the
+     * files it lists, so the .cue file is deleted outright.
+     */
+    suspend fun deleteCueFile(song: Song) = withContext(Dispatchers.IO) {
+        val cue = song.cueUri?.toUri() ?: return@withContext
+        try {
+            DocumentsContract.deleteDocument(resolver, cue)
+        } catch (e: FileNotFoundException) {
+            Log.w(TAG, "Already gone: $cue", e)
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "Already gone: $cue", e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No access to delete $cue", e)
+        }
     }
 
     /**
@@ -168,21 +210,27 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     private suspend fun sync(): Int? = withContext(Dispatchers.Default) {
         val newKey = { UUID.randomUUID().toString() }
         val first = scanOrNull() ?: return@withContext null
-        var scanned = first
+        var scanned = first.files
+        val cueFiles = first.cues
+        // What was read of the files filled in, and albums kept as one file split into their tracks.
+        suspend fun songs() = cues.split(details.fill(scanned), cueFiles)
         // Usually nothing is gone and this is the only match and write.
-        var changed = dao.applyScan(details.fill(first), System.currentTimeMillis(), allowRemovals = false, newKey)
+        var changed = dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = false, newKey)
             ?: run {
                 delay(CONFIRM_MS)
-                scanned = LibraryMatcher.confirmed(first, scanOrNull() ?: return@withContext null)
-                dao.applyScan(details.fill(scanned), System.currentTimeMillis(), allowRemovals = true, newKey)
+                scanned = LibraryMatcher.confirmed(first.files, scanOrNull()?.files ?: return@withContext null)
+                dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = true, newKey)
             } ?: return@withContext null
-        // Files MediaStore gives no length, read by us the first time they are
-        // seen; their songs show already, and get their length when it's read.
-        // No removals here: a newer sync may have run in the meantime.
-        if (details.readNew(scanned)) {
-            changed += dao.applyScan(details.fill(scanned), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
+        // Files MediaStore gives no length, and cue sheets inside files, read
+        // by us the first time they are seen; their songs show already, and
+        // get their length or tracks when read. No removals here: a newer
+        // sync may have run in the meantime.
+        val lengthsOrTags = details.readNew(scanned)
+        val cueSheets = cues.readNew(scanned)
+        if (lengthsOrTags || cueSheets) {
+            changed += dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
         }
-        Log.d(TAG, "Scanned ${first.size} files, $changed rows changed")
+        Log.d(TAG, "Scanned ${first.files.size} files, $changed rows changed")
         changed
     }
 
@@ -191,13 +239,15 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
      * (the audio permission revoked, or MediaStore not answering). A failed
      * scan changes nothing: read as "no files", it would empty the library.
      */
-    private suspend fun scanOrNull(): List<ScannedFile>? = try {
+    private suspend fun scanOrNull(): Scan? = try {
         withContext(Dispatchers.IO) {
             val listed = scan() ?: return@withContext null
-            // Music Android doesn't list, from the picked folders. If a phone
-            // lists such a file after all, MediaStore's row is the one kept.
+            // Music Android doesn't list, from the picked folders, and the
+            // cue sheets there. If a phone lists such a file after all,
+            // MediaStore's row is the one kept.
             val paths = listed.mapTo(HashSet(listed.size * 2)) { it.path }
-            listed + folders.musicFiles().filter { it.path !in paths }
+            val inFolders = folders.files()
+            Scan(listed + inFolders.music.filter { it.path !in paths }, inFolders.cues)
         }
     } catch (e: SecurityException) {
         Log.w(TAG, "Library scan refused: audio permission was revoked", e)
@@ -216,6 +266,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             add(MediaStore.Audio.Media.DURATION)
             add(MediaStore.Audio.Media.SIZE)
             add(MediaStore.Audio.Media.DATE_ADDED)
+            add(MediaStore.Audio.Media.DATE_MODIFIED)
             add(MediaStore.Audio.Media.YEAR)
             add(MediaStore.Audio.Media.TRACK)
             if (r) add(MediaStore.Audio.Media.BITRATE)
@@ -243,6 +294,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             val duration = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val size = c.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
             val dateAdded = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val dateModified = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
             val year = c.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val track = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val bitrate = if (r) c.getColumnIndex(MediaStore.Audio.Media.BITRATE) else -1
@@ -278,11 +330,15 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
                     year = c.getInt(year).takeIf { it > 0 },
                     track = c.getInt(track).takeIf { it > 0 },
                     bitrate = if (bitrate >= 0) c.getInt(bitrate).takeIf { it > 0 } else null,
+                    modifiedSec = c.getLong(dateModified),
                 )
             }
         }
         return files
     }
+
+    /** A scan's audio files, and the .cue files in the picked folders. */
+    private class Scan(val files: List<ScannedFile>, val cues: List<FolderFiles.Cue>)
 
     private companion object {
         const val TAG = "SongRepository"

@@ -50,6 +50,18 @@ data class SongEntity(
      * in schema version 16.
      */
     val documentUri: String? = null,
+    /**
+     * For one track of an album kept as one file (see CueTracks): its number
+     * in the cue sheet; null for a whole file. Added in schema version 18,
+     * as are the three below.
+     */
+    val cueTrack: Int? = null,
+    /** Where the track starts in the file, in ms; 0 for a whole file. */
+    @ColumnInfo(defaultValue = "0") val startMs: Long = 0,
+    /** Where the track ends in the file, in ms; null = at the file's end. */
+    val endMs: Long? = null,
+    /** The .cue file's address (to delete it with the album); null when the audio file holds the cue sheet. */
+    val cueUri: String? = null,
 )
 
 @Entity(tableName = "playlists")
@@ -319,4 +331,18 @@ data class FileTagsEntity(
     val year: Int?,
     /** As Android stores it: disc number × 1000 + track number. */
     val track: Int?,
+)
+
+/**
+ * The cue sheet a FLAC, Monkey's Audio or WavPack file holds in its own tags
+ * (see EmbeddedCues), read once per file. Kept like [FileTagsEntity]: by file
+ * name, size and last change. [sheet] is the cue sheet's text; null marks a
+ * file read and found to have none. Not backed up. Added in version 18.
+ */
+@Entity(tableName = "file_cues", primaryKeys = ["fileName", "sizeBytes", "modifiedSec"])
+data class FileCueEntity(
+    val fileName: String,
+    val sizeBytes: Long,
+    val modifiedSec: Long,
+    val sheet: String?,
 )

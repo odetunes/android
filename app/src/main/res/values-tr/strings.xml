@@ -380,7 +380,7 @@
     <string name="navigation_header_button_description">Başlık düğmesi: %1$s. Değiştir</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Uygulama, Android\'in vermediklerini bulmak için bu klasörleri ve içlerindeki klasörleri okur: şarkıyla aynı adı taşıyan .lrc dosyasındaki sözler ve Android\'in listelemediği müzik dosyaları.</string>
+    <string name="folders_message">Uygulama, Android\'in vermediklerini bulmak için bu klasörleri ve içlerindeki klasörleri okur: şarkıyla aynı adı taşıyan .lrc dosyasındaki sözler, Android\'in listelemediği müzik dosyaları ve bir albüm dosyasını şarkılarına ayıran cue dosyaları (.cue).</string>
     <string name="folders_refused">Android bu klasöre kalıcı erişime izin vermedi. Başka bir klasör deneyin.</string>
     <string name="folders_empty">Henüz klasör yok.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -726,6 +726,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Bu şarkı silinsin mi?</string>
     <string name="song_delete_text">“%1$s” cihazınızdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="song_delete_album_title">Albümün tamamı silinsin mi?</string>
+    <string name="song_delete_album_text">“%1$s”, tek bir dosyada tutulan “%2$s” albümünün bir şarkısı. Silindiğinde dosyanın tamamı, içindeki tüm şarkılar ve cue dosyası silinir.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-B tekrarı</string>
@@ -767,5 +769,6 @@
     <string name="selection_delete_playlists_text">Çalma listeleri silinir. Şarkılar cihazınızda ve kitaplığınızda kalır.</string>
     <string name="selection_delete_songs_title">%1$s silinsin mi?</string>
     <string name="selection_delete_songs_text">Cihazınızdan silinecekler. Bu işlem geri alınamaz.</string>
+    <string name="selection_delete_albums_text">Bazıları tek bir dosyada tutulan bir albümün şarkıları. Bunlardan biri silindiğinde dosyanın tamamı, içindeki tüm şarkılar ve cue dosyası silinir.</string>
     <string name="selection_delete_failed">%1$s silinemedi.</string>
 </resources>

@@ -34,12 +34,21 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
     /** Whether .lrc files need folders picked (Android 10+; see Folders). */
     private val needsFolders: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
-    /** The song's lyrics, or null if it has none. */
+    /**
+     * The song's lyrics, or null if it has none. For one track of an album
+     * kept as one file (see CueTracks), the album file's lyrics are the whole
+     * album's: its synced lines during the track, timed from the track's
+     * start; plain words can't be told apart by track, so none.
+     */
     suspend fun lyrics(songKey: String, uri: Uri): Lyrics? = withContext(Dispatchers.IO) {
-        val sidecar = songs.file(songKey)?.path?.let(::sidecar)?.let(Lyrics::parse)
-        if (sidecar is Lyrics.Synced) return@withContext sidecar
-        val embedded = embedded(uri)?.let(Lyrics::parse)
-        if (embedded is Lyrics.Synced) embedded else sidecar ?: embedded
+        val file = songs.file(songKey)
+        val found = run {
+            val sidecar = file?.path?.let(::sidecar)?.let(Lyrics::parse)
+            if (sidecar is Lyrics.Synced) return@run sidecar
+            val embedded = embedded(uri)?.let(Lyrics::parse)
+            if (embedded is Lyrics.Synced) embedded else sidecar ?: embedded
+        }
+        if (file?.cueTrack == null) found else (found as? Lyrics.Synced)?.part(file.startMs, file.endMs)
     }
 
     private fun readLyricsFile(input: InputStream) = TextFiles.read(input, Lyrics.MAX_FILE_BYTES)

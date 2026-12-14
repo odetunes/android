@@ -1,5 +1,6 @@
 package com.example.audioplay.playback
 
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import com.example.audioplay.data.Song
@@ -19,6 +20,18 @@ fun Song.toMediaItem(): MediaItem =
         .setRequestMetadata(
             MediaItem.RequestMetadata.Builder().setMediaUri(uri).build(),
         )
+        .apply {
+            // One track of an album kept as one file: only its part plays,
+            // and the player's position and length are the track's own.
+            // Media3 cuts to the sample, so the album's next track, its next
+            // part of the same file, follows without a gap.
+            if (isCueTrack) setClippingConfiguration(
+                MediaItem.ClippingConfiguration.Builder()
+                    .setStartPositionMs(startMs)
+                    .setEndPositionMs(endMs ?: C.TIME_END_OF_SOURCE)
+                    .build(),
+            )
+        }
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)

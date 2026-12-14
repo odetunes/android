@@ -299,7 +299,7 @@
     <string name="navigation_header_button_description">Nút đầu trang: %1$s. Thay đổi</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Ứng dụng đọc các thư mục này, và các thư mục bên trong, để tìm những gì Android không cung cấp: lời bài hát trong tệp .lrc cùng tên với bài hát, và các tệp nhạc Android không liệt kê.</string>
+    <string name="folders_message">Ứng dụng đọc các thư mục này, và các thư mục bên trong, để tìm những gì Android không cung cấp: lời bài hát trong tệp .lrc cùng tên với bài hát, các tệp nhạc Android không liệt kê, và tệp cue (.cue) chia tệp album thành từng bài.</string>
     <string name="folders_refused">Android không cho phép truy cập lâu dài vào thư mục đó. Hãy thử thư mục khác.</string>
     <string name="folders_empty">Chưa có thư mục nào.</string>
     <string name="folders_remove">Gỡ bỏ %1$s</string>
@@ -571,6 +571,8 @@
     <!-- Deleting a song (Android 10 and earlier) -->
     <string name="song_delete_title">Xóa bài hát này?</string>
     <string name="song_delete_text">“%1$s” sẽ bị xóa khỏi thiết bị. Không thể hoàn tác thao tác này.</string>
+    <string name="song_delete_album_title">Xóa toàn bộ album?</string>
+    <string name="song_delete_album_text">“%1$s” là một bài trong “%2$s”, một album được lưu trong một tệp duy nhất. Xóa bài này sẽ xóa toàn bộ tệp, cùng mọi bài hát trong đó, và tệp cue của nó.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Lặp A-B</string>
@@ -611,5 +613,6 @@
     <string name="selection_delete_playlists_text">Các danh sách phát sẽ bị xóa. Các bài hát vẫn còn trên thiết bị và trong thư viện của bạn.</string>
     <string name="selection_delete_songs_title">Xóa %1$s?</string>
     <string name="selection_delete_songs_text">Chúng sẽ bị xóa khỏi thiết bị. Không thể hoàn tác thao tác này.</string>
+    <string name="selection_delete_albums_text">Một số bài là bài trong một album được lưu trong một tệp duy nhất. Xóa một bài như vậy sẽ xóa toàn bộ tệp, cùng mọi bài hát trong đó, và tệp cue của nó.</string>
     <string name="selection_delete_failed">Không thể xóa %1$s.</string>
 </resources>

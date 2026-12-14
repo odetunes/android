@@ -31,8 +31,9 @@ import androidx.room.RoomDatabase
         SongSectionEntity::class,
         FileDetailsEntity::class,
         FileTagsEntity::class,
+        FileCueEntity::class,
     ],
-    version = 17,
+    version = 18,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -69,6 +70,7 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 14, to = 15),
         AutoMigration(from = 15, to = 16),
         AutoMigration(from = 16, to = 17),
+        AutoMigration(from = 17, to = 18),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -84,6 +86,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sections(): SectionDao
     abstract fun fileDetails(): FileDetailsDao
     abstract fun fileTags(): FileTagsDao
+    abstract fun fileCues(): FileCueDao
 
     companion object {
         fun build(context: Context): AppDatabase =

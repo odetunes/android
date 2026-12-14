@@ -94,7 +94,13 @@ sealed interface BackupText {
 
 /** A song a backup refers to: its [id] on the phone that made the backup, and where its file was. */
 @Serializable
-data class BackupSong(val id: String, val path: String, val title: String = "")
+data class BackupSong(
+    val id: String,
+    val path: String,
+    val title: String = "",
+    /** For one track of an album kept as one file (see CueTracks): its number in the file's cue sheet. */
+    val track: Int? = null,
+)
 
 /**
  * A playlist: its songs' ids in order (a song may appear twice), and the
@@ -160,17 +166,17 @@ sealed interface RestoreResult {
  * neither way are left out.
  *
  * @param known every song id this phone has.
- * @param present every song on the phone now: (id, stored path).
+ * @param present every song on the phone now, with its stored path.
  */
 fun resolveSongs(
     songs: List<BackupSong>,
     known: Set<String>,
-    present: List<Pair<String, String>>,
+    present: List<M3u.Known>,
     paths: StoragePaths,
 ): Map<String, String> {
-    val find = M3u.matcher(present.map { (id, path) -> id to paths.absolute(path) })
+    val find = M3u.matcher(present.map { it.copy(path = paths.absolute(it.path)) })
     return songs.mapNotNull { song ->
-        val key = if (song.id in known) song.id else find(paths.absolute(song.path))
+        val key = if (song.id in known) song.id else find(M3u.Wanted(paths.absolute(song.path), song.track, song.title))
         key?.let { song.id to it }
     }.toMap()
 }

@@ -380,7 +380,7 @@
     <string name="navigation_header_button_description">Kopfzeilen-Schaltfläche: %1$s. Ändern</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Die App liest diese Ordner und ihre Unterordner für das, was Android ihr nicht gibt: Songtexte in einer .lrc-Datei mit dem Namen des Songs und Musikdateien, die Android nicht auflistet.</string>
+    <string name="folders_message">Die App liest diese Ordner und ihre Unterordner für das, was Android ihr nicht gibt: Songtexte in einer .lrc-Datei mit dem Namen des Songs, Musikdateien, die Android nicht auflistet, und Cue-Sheets (.cue), die eine Albumdatei in ihre Songs aufteilen.</string>
     <string name="folders_refused">Android hat keinen dauerhaften Zugriff auf diesen Ordner erlaubt. Versuch einen anderen.</string>
     <string name="folders_empty">Noch keine Ordner.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -726,6 +726,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Diesen Song löschen?</string>
     <string name="song_delete_text">„%1$s“ wird von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="song_delete_album_title">Das ganze Album löschen?</string>
+    <string name="song_delete_album_text">„%1$s“ ist ein Song aus „%2$s“, einem Album in einer einzigen Datei. Beim Löschen werden die ganze Datei mit allen Songs darin und ihr Cue-Sheet gelöscht.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-B-Wiederholung</string>
@@ -767,5 +769,6 @@
     <string name="selection_delete_playlists_text">Die Playlists werden gelöscht. Die Songs bleiben auf deinem Gerät und in deiner Mediathek.</string>
     <string name="selection_delete_songs_title">%1$s löschen?</string>
     <string name="selection_delete_songs_text">Sie werden von deinem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="selection_delete_albums_text">Einige davon sind Songs aus einem Album in einer einzigen Datei. Beim Löschen eines solchen Songs werden die ganze Datei mit allen Songs darin und ihr Cue-Sheet gelöscht.</string>
     <string name="selection_delete_failed">Löschen fehlgeschlagen: %1$s.</string>
 </resources>

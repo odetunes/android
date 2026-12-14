@@ -97,13 +97,16 @@ class LibraryMatcherTest {
 
     @Test fun `a match's changes say whether a present song would be marked gone`() {
         fun removes(table: List<SongEntity>, files: List<ScannedFile>) =
-            LibraryMatcher.removesSongs(LibraryMatcher.match(table, files, nowMs = 1) { "new" })
+            LibraryMatcher.removesSongs(LibraryMatcher.match(table, files, nowMs = 1) { "new" }, files)
         val table = scan(emptyList(), listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3")))
         assertTrue(removes(table, listOf(file(1, "v/a.mp3"))))
         assertFalse(removes(table, listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3"))))
         // Already gone: nothing new to remove.
         val gone = scan(table, listOf(file(1, "v/a.mp3")))
         assertFalse(removes(gone, listOf(file(1, "v/a.mp3"))))
+        // Split into tracks by a cue sheet: the file is still there.
+        val split = listOf(file(1, "v/a.mp3"), file(2, "v/b.mp3").copy(cueTrack = 1), file(2, "v/b.mp3").copy(cueTrack = 2, startMs = 9))
+        assertFalse(removes(table, split))
     }
 
     @Test fun `a file missing from one of two scans is not removed`() {
@@ -132,5 +135,27 @@ class LibraryMatcherTest {
             second = listOf(file(1, "v/a.mp3", title = "New")),
         )
         assertEquals(listOf("New"), merged.map { it.title })
+    }
+
+    @Test fun `tracks of one album file keep their keys, told apart by number`() {
+        val image = file(1, "v/Album.flac")
+        val tracks = (1..3).map { n -> image.copy(title = "T$n", cueTrack = n, startMs = n * 1000L, durationMs = 1000) }
+        val table = scan(emptyList(), tracks)
+        val keys = tracks.map { t -> table.single { it.cueTrack == t.cueTrack }.key }
+        assertEquals(3, keys.toSet().size)
+        // A rescan writes nothing; a retitled track keeps its key.
+        assertTrue(LibraryMatcher.match(table, tracks, now) { error("no new keys expected") }.isEmpty())
+        val retitled = scan(table, tracks.map { if (it.cueTrack == 2) it.copy(title = "New") else it })
+        assertEquals(keys[1], retitled.single { it.title == "New" }.key)
+    }
+
+    @Test fun `a file split by a new cue sheet leaves its whole-file song removed, and gets it back when unsplit`() {
+        val image = file(1, "v/Album.flac")
+        val whole = scan(emptyList(), listOf(image))
+        val wholeKey = whole.keyOf("v/Album.flac")
+        val split = scan(whole, (1..2).map { n -> image.copy(cueTrack = n, startMs = n * 1000L, durationMs = 1000) })
+        assertTrue(split.single { it.key == wholeKey }.removedAtMs != null)
+        val back = scan(split, listOf(image))
+        assertEquals(wholeKey, back.single { it.removedAtMs == null }.key)
     }
 }

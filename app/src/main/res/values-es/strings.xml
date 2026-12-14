@@ -374,7 +374,7 @@
     <string name="navigation_header_button_description">Botón del encabezado: %1$s. Cambiar</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">La app lee estas carpetas, y las carpetas que contienen, para lo que Android no le da: letras en un archivo .lrc con el nombre de la canción y archivos de música que Android no muestra.</string>
+    <string name="folders_message">La app lee estas carpetas, y las carpetas que contienen, para lo que Android no le da: letras en un archivo .lrc con el nombre de la canción, archivos de música que Android no muestra y hojas cue (.cue) que dividen el archivo de un álbum en sus canciones.</string>
     <string name="folders_refused">Android no permitió el acceso permanente a esa carpeta. Prueba con otra.</string>
     <string name="folders_empty">Todavía no hay carpetas.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -731,6 +731,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">¿Borrar esta canción?</string>
     <string name="song_delete_text">Se borrará “%1$s” de tu dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="song_delete_album_title">¿Borrar todo el álbum?</string>
+    <string name="song_delete_album_text">“%1$s” es una canción de “%2$s”, un álbum guardado en un solo archivo. Al borrarla se borra el archivo entero, con todas sus canciones, y su hoja cue.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Repetir A-B</string>
@@ -773,5 +775,6 @@
     <string name="selection_delete_playlists_text">Se borrarán las playlists. Las canciones se quedan en tu dispositivo y en tu biblioteca.</string>
     <string name="selection_delete_songs_title">¿Borrar %1$s?</string>
     <string name="selection_delete_songs_text">Se borrarán de tu dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="selection_delete_albums_text">Algunas son canciones de un álbum guardado en un solo archivo. Al borrar una se borra el archivo entero, con todas sus canciones, y su hoja cue.</string>
     <string name="selection_delete_failed">No se pudo borrar: %1$s.</string>
 </resources>

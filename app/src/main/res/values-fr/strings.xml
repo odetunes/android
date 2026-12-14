@@ -333,7 +333,7 @@
     <string name="navigation_header_button_description">Bouton d\'en-tête : %1$s. Modifier</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">L\'application lit ces dossiers, et les dossiers qu\'ils contiennent, pour ce qu\'Android ne lui donne pas : les paroles dans un fichier .lrc portant le nom du titre, et les fichiers musicaux qu\'Android ne liste pas.</string>
+    <string name="folders_message">L\'application lit ces dossiers, et les dossiers qu\'ils contiennent, pour ce qu\'Android ne lui donne pas : les paroles dans un fichier .lrc portant le nom du titre, les fichiers musicaux qu\'Android ne liste pas, et les feuilles cue (.cue) qui découpent le fichier d\'un album en titres.</string>
     <string name="folders_refused">Android n\'a pas autorisé un accès durable à ce dossier. Essayez-en un autre.</string>
     <string name="folders_empty">Aucun dossier pour l\'instant.</string>
     <!-- %1$s: the folder -->
@@ -651,6 +651,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Supprimer ce titre ?</string>
     <string name="song_delete_text">« %1$s » sera supprimé de votre appareil. Cette action est irréversible.</string>
+    <string name="song_delete_album_title">Supprimer tout l\'album ?</string>
+    <string name="song_delete_album_text">« %1$s » est un titre de « %2$s », un album enregistré dans un seul fichier. Le supprimer supprime le fichier entier, avec tous ses titres, ainsi que sa feuille cue.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Répétition A-B</string>
@@ -693,5 +695,6 @@
     <string name="selection_delete_playlists_text">Les playlists seront supprimées. Les titres restent sur votre appareil et dans votre bibliothèque.</string>
     <string name="selection_delete_songs_title">Supprimer %1$s ?</string>
     <string name="selection_delete_songs_text">Ils seront supprimés de votre appareil. Cette action est irréversible.</string>
+    <string name="selection_delete_albums_text">Certains sont des titres d\'un album enregistré dans un seul fichier. En supprimer un supprime le fichier entier, avec tous ses titres, ainsi que sa feuille cue.</string>
     <string name="selection_delete_failed">Échec de la suppression : %1$s.</string>
 </resources>
