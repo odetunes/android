@@ -216,6 +216,7 @@
     <!-- About Us row and screen title: the libraries the app uses and their licenses -->
     <string name="about_licenses">Ліцензії відкритого ПЗ</string>
     <string name="about_licenses_summary">Бібліотеки, на яких створено цей застосунок</string>
+    <string name="about_privacy_policy">Політика конфіденційності</string>
     <string name="about_acknowledgements">Подяки</string>
     <!-- Open source licenses: buttons on a library, to its source code, website, a way to fund it, and its license text -->
     <string name="licenses_source">Вихідний код</string>

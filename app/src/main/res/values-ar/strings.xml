@@ -215,6 +215,7 @@
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_licenses">تراخيص البرامج مفتوحة المصدر</string>
     <string name="about_licenses_summary">المكتبات التي بُني بها هذا التطبيق</string>
+    <string name="about_privacy_policy">سياسة الخصوصية</string>
 <string name="about_acknowledgements">شكر وتقدير</string>
     <string name="licenses_source">المصدر</string>
     <string name="licenses_website">الموقع الإلكتروني</string>

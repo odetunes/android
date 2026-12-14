@@ -200,6 +200,7 @@
 <string name="about_version">Sürüm %1$s</string>
 <string name="about_licenses">Açık kaynak lisansları</string>
 <string name="about_licenses_summary">Bu uygulamanın kullandığı kütüphaneler</string>
+<string name="about_privacy_policy">Gizlilik politikası</string>
 <string name="about_acknowledgements">Teşekkürler</string>
 <string name="licenses_source">Kaynak kodu</string>
 <string name="licenses_website">Web sitesi</string>

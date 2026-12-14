@@ -181,6 +181,7 @@
     <string name="about_version">版本 %1$s</string>
     <string name="about_licenses">開放原始碼授權</string>
     <string name="about_licenses_summary">這個應用程式使用的程式庫</string>
+    <string name="about_privacy_policy">隱私權政策</string>
 <string name="about_acknowledgements">致謝</string>
     <string name="licenses_source">原始碼</string>
     <string name="licenses_website">網站</string>

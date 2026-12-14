@@ -200,6 +200,7 @@
 <string name="about_version">Version %1$s</string>
 <string name="about_licenses">Open-Source-Lizenzen</string>
 <string name="about_licenses_summary">Die Bibliotheken, mit denen diese App gebaut ist</string>
+<string name="about_privacy_policy">Datenschutzerklärung</string>
 <string name="about_acknowledgements">Danksagungen</string>
 <string name="licenses_source">Quellcode</string>
 <string name="licenses_website">Website</string>

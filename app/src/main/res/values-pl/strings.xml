@@ -204,6 +204,7 @@
     <!-- About Us row and screen title: the libraries the app uses and their licenses -->
     <string name="about_licenses">Licencje open source</string>
     <string name="about_licenses_summary">Biblioteki, z których zbudowana jest aplikacja</string>
+    <string name="about_privacy_policy">Polityka prywatności</string>
     <string name="about_acknowledgements">Podziękowania</string>
     <!-- Open source licenses: buttons on a library, to its source code, website, a way to fund it, and its license text -->
     <string name="licenses_source">Kod źródłowy</string>
