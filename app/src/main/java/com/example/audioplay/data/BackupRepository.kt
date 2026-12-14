@@ -41,7 +41,7 @@ class BackupRepository(
         Backup.encode(
             Backup(
                 createdAtMs = nowMs,
-                songs = dao.referencedSongs().map { BackupSong(it.key, it.path, it.title) },
+                songs = dao.referencedSongs().map { BackupSong(it.key, it.path, it.title, it.cueTrack) },
                 playlists = dao.playlists().map { p ->
                     BackupPlaylist(
                         p.name,
@@ -76,7 +76,7 @@ class BackupRepository(
         // (a picture saved by then is cleared as unused, see PlaylistCovers).
         val missing = covers.recording {
             db.withTransaction {
-                val keyOf = resolveSongs(backup.songs, dao.keys().toSet(), db.songs().presentPaths().map { it.key to it.path }, paths)
+                val keyOf = resolveSongs(backup.songs, dao.keys().toSet(), db.songs().presentPaths().map { M3u.Known(it.key, it.path, it.cueTrack, it.title, it.artist) }, paths)
 
                 val held = dao.entries().groupBy({ it.playlistId }, { it.songKey })
                 val byName = dao.playlists().associateBy { it.name.trim().lowercase() }.toMutableMap()

@@ -29,8 +29,11 @@ import androidx.room.RoomDatabase
         FolderRuleEntity::class,
         LibraryOptionsEntity::class,
         SongSectionEntity::class,
+        FileDetailsEntity::class,
+        FileTagsEntity::class,
+        FileCueEntity::class,
     ],
-    version = 14,
+    version = 18,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -47,6 +50,10 @@ import androidx.room.RoomDatabase
     // 12 → 13 a column with a default (playback_state.pitch, 1 = as recorded).
     // 13 → 14 a new table (song_sections) and two nullable columns
     // (playback_state.loopStartMs / loopEndMs; null = no A-B repeat).
+    // 14 → 15 a new table (file_details).
+    // 15 → 16 songs.mediaStoreId may be null and a nullable column
+    // (songs.documentUri): songs found in picked folders (Room rebuilds the table).
+    // 16 → 17 a new table (file_tags).
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -60,6 +67,10 @@ import androidx.room.RoomDatabase
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14),
+        AutoMigration(from = 14, to = 15),
+        AutoMigration(from = 15, to = 16),
+        AutoMigration(from = 16, to = 17),
+        AutoMigration(from = 17, to = 18),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -73,6 +84,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun libraryFilters(): LibraryFilterDao
     abstract fun backup(): BackupDao
     abstract fun sections(): SectionDao
+    abstract fun fileDetails(): FileDetailsDao
+    abstract fun fileTags(): FileTagsDao
+    abstract fun fileCues(): FileCueDao
 
     companion object {
         fun build(context: Context): AppDatabase =

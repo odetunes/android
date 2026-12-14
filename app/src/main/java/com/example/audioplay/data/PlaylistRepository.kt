@@ -61,7 +61,7 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
         val byPlaylist = HashMap<Long, MutableList<SongArt>>()
         for (row in rows) {
             val songs = byPlaylist.getOrPut(row.playlistId) { ArrayList(COVER_CANDIDATES) }
-            if (songs.size < COVER_CANDIDATES) songs += SongArt(row.songKey, songUri(row.mediaStoreId))
+            if (songs.size < COVER_CANDIDATES) songs += SongArt(row.songKey, row.uri)
         }
         byPlaylist
     }
@@ -112,7 +112,7 @@ class PlaylistRepository(db: AppDatabase, private val paths: StoragePaths, priva
     suspend fun importM3u(name: String, text: String): M3uImport? = withContext(Dispatchers.Default) {
         val lines = M3u.read(text)
         if (lines.isEmpty()) return@withContext null
-        val keys = M3u.match(lines, songs.presentPaths().map { it.key to paths.absolute(it.path) })
+        val keys = M3u.match(lines, songs.presentPaths().map { M3u.Known(it.key, paths.absolute(it.path), it.cueTrack, it.title, it.artist) })
         val id = if (keys.isEmpty()) null else create(name, keys)
         M3uImport(id, name.trim(), found = keys.size, listed = lines.size)
     }

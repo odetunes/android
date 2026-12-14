@@ -33,6 +33,21 @@ class StoragePaths(private val primaryRoot: String) {
      */
     fun location(stored: String): String = absolute(stored).removePrefix("$primaryRoot/").removePrefix("$STORAGE/")
 
+    /**
+     * The path to store for the file Android's file screens know as [documentId]
+     * ("primary:Music/a.ape"), in the form MediaStore's files get: from Android
+     * 10 ([modern]) MediaStore's volume name and the path within it
+     * ("external_primary/Music/a.ape"), before that the full path. The
+     * opposite of [documentId].
+     */
+    fun fromDocumentId(documentId: String, modern: Boolean): String {
+        val root = documentId.substringBefore(':')
+        val rest = documentId.substringAfter(':', "")
+        val volume = if (root == "primary") PRIMARY_VOLUME else root.lowercase()
+        val stored = "$volume/$rest"
+        return if (modern) stored else absolute(stored)
+    }
+
     companion object {
         /** MediaStore's volume name for internal storage. */
         const val PRIMARY_VOLUME = "external_primary"

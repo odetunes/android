@@ -64,8 +64,8 @@ class BackupTest {
             BackupSong("old3", "external_primary/Music/missing.mp3"),
         )
         val present = listOf(
-            "n1" to "external_primary/Music/Live/a.mp3",
-            "n2" to "1234-ABCD/Songs/Other/b.mp3",
+            M3u.Known("n1", "external_primary/Music/Live/a.mp3"),
+            M3u.Known("n2", "1234-ABCD/Songs/Other/b.mp3"),
         )
         assertEquals(
             mapOf("same" to "same", "old1" to "n1", "old2" to "n2"),

@@ -156,9 +156,10 @@ public final class FfmpegAudioRenderer extends DecoderAudioRenderer<FfmpegAudioD
     TraceUtil.beginSection("createFfmpegAudioDecoder");
     int initialInputBufferSize =
         format.maxInputSize != Format.NO_VALUE ? format.maxInputSize : DEFAULT_INPUT_BUFFER_SIZE;
+    int buffers = FfmpegFormats.getBufferCount(format.sampleMimeType, NUM_BUFFERS);
     FfmpegAudioDecoder decoder =
         new FfmpegAudioDecoder(
-            format, NUM_BUFFERS, NUM_BUFFERS, initialInputBufferSize, shouldOutputFloat(format));
+            format, buffers, buffers, initialInputBufferSize, shouldOutputFloat(format));
     TraceUtil.endSection();
     return decoder;
   }

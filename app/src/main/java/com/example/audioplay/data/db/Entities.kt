@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.audioplay.data.songUri
 
 /**
  * One audio file we have seen, keyed by OUR stable [key] (not MediaStore's id,
@@ -22,7 +23,8 @@ import androidx.room.PrimaryKey
 )
 data class SongEntity(
     @PrimaryKey val key: String,
-    val mediaStoreId: Long,
+    /** MediaStore's id for the file; null for a file only found in a picked folder (Android doesn't list it). */
+    val mediaStoreId: Long?,
     /** "<volume>/<relative path><file name>", e.g. "external_primary/Music/Live/a.mp3". */
     val path: String,
     val title: String,
@@ -42,6 +44,24 @@ data class SongEntity(
     val bitrate: Int?,
     /** null = the file is on the device now. */
     val removedAtMs: Long?,
+    /**
+     * The file's address through the folder it was found in (see Folders),
+     * for a file Android doesn't list; null for one MediaStore lists. Added
+     * in schema version 16.
+     */
+    val documentUri: String? = null,
+    /**
+     * For one track of an album kept as one file (see CueTracks): its number
+     * in the cue sheet; null for a whole file. Added in schema version 18,
+     * as are the three below.
+     */
+    val cueTrack: Int? = null,
+    /** Where the track starts in the file, in ms; 0 for a whole file. */
+    @ColumnInfo(defaultValue = "0") val startMs: Long = 0,
+    /** Where the track ends in the file, in ms; null = at the file's end. */
+    val endMs: Long? = null,
+    /** The .cue file's address (to delete it with the album); null when the audio file holds the cue sheet. */
+    val cueUri: String? = null,
 )
 
 @Entity(tableName = "playlists")
@@ -230,7 +250,19 @@ data class PlaylistSummary(
 )
 
 /** A listed song of a playlist, in playlist order, for its automatic cover. */
-data class PlaylistCoverSong(val playlistId: Long, val songKey: String, val mediaStoreId: Long)
+data class PlaylistCoverSong(val playlistId: Long, val songKey: String, val mediaStoreId: Long?, val documentUri: String?) {
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
+
+/** Where a song's file is read from (see songUri). */
+data class SongAddress(val mediaStoreId: Long?, val documentUri: String?) {
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
+
+/** A song's file and where the song starts in it (past 0 only for one track of an album file). */
+data class SongSource(val mediaStoreId: Long?, val documentUri: String?, val startMs: Long) {
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
 
 /** An entry's place in its playlist. */
 data class EntryPosition(val id: Long, val position: String)
@@ -267,4 +299,55 @@ data class LibraryOptionsEntity(
     val minDurationMs: Long,
     /** Songs longer than this are left out; 0 = off. */
     @ColumnInfo(defaultValue = "0") val maxDurationMs: Long = 0,
+)
+
+/**
+ * What we read ourselves from a file MediaStore gives no length (Matroska,
+ * raw AC-3), so each is read once. Kept by file name and size, not path: a
+ * moved file keeps its length, and with it its match to its song (see
+ * LibraryMatcher). Not backed up: read again when needed. Added in version 15.
+ */
+@Entity(tableName = "file_details", primaryKeys = ["fileName", "sizeBytes"])
+data class FileDetailsEntity(
+    val fileName: String,
+    val sizeBytes: Long,
+    /** 0 = the file couldn't be read; it isn't tried again until it changes. */
+    val durationMs: Long,
+    /** Bits per second, averaged over the file; null with no length. */
+    val bitrate: Int?,
+)
+
+/**
+ * The tags read from a file Android doesn't list (one found in a picked
+ * folder; see Folders and EndTags), so each is read once. Kept by file name,
+ * size and the time it was last changed: a file tagged anew is read again,
+ * even when its size stays the same, and a moved one keeps its tags. A row
+ * with no tags marks a file read and found to have none. Not backed up: read
+ * again when needed. Added in version 17.
+ */
+@Entity(tableName = "file_tags", primaryKeys = ["fileName", "sizeBytes", "modifiedSec"])
+data class FileTagsEntity(
+    val fileName: String,
+    val sizeBytes: Long,
+    val modifiedSec: Long,
+    val title: String?,
+    val artist: String?,
+    val album: String?,
+    val year: Int?,
+    /** As Android stores it: disc number × 1000 + track number. */
+    val track: Int?,
+)
+
+/**
+ * The cue sheet a FLAC, Monkey's Audio or WavPack file holds in its own tags
+ * (see EmbeddedCues), read once per file. Kept like [FileTagsEntity]: by file
+ * name, size and last change. [sheet] is the cue sheet's text; null marks a
+ * file read and found to have none. Not backed up. Added in version 18.
+ */
+@Entity(tableName = "file_cues", primaryKeys = ["fileName", "sizeBytes", "modifiedSec"])
+data class FileCueEntity(
+    val fileName: String,
+    val sizeBytes: Long,
+    val modifiedSec: Long,
+    val sheet: String?,
 )

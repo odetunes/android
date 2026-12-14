@@ -146,6 +146,10 @@ public final class FfmpegLibrary {
         return "flac";
       case MimeTypes.AUDIO_ALAC:
         return "alac";
+      case FfmpegFormats.AUDIO_APE:
+        return "ape";
+      case FfmpegFormats.AUDIO_WAVPACK:
+        return "wavpack";
       case MimeTypes.AUDIO_MLAW:
         return "pcm_mulaw";
       case MimeTypes.AUDIO_ALAW:

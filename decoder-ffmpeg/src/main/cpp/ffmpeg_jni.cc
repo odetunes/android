@@ -64,7 +64,8 @@ const AVCodec* getCodecByName(JNIEnv* env, jstring codecName);
  */
 AVCodecContext* createContext(JNIEnv* env, const AVCodec* codec,
                               jbyteArray extraData, jboolean outputFloat,
-                              jint rawSampleRate, jint rawChannelCount);
+                              jint rawSampleRate, jint rawChannelCount,
+                              jint rawBitsPerSample);
 
 struct GrowOutputBufferCallback {
   uint8_t* operator()(int requiredSize) const;
@@ -112,14 +113,15 @@ jboolean ffmpegHasDecoder(JNIEnv* env, jobject thiz, jstring codecName) {
 
 jlong ffmpegInitialize(JNIEnv* env, jobject thiz, jstring codecName,
                        jbyteArray extraData, jboolean outputFloat,
-                       jint rawSampleRate, jint rawChannelCount) {
+                       jint rawSampleRate, jint rawChannelCount,
+                       jint rawBitsPerSample) {
   const AVCodec* codec = getCodecByName(env, codecName);
   if (!codec) {
     LOGE("Codec not found.");
     return 0L;
   }
   return (jlong)createContext(env, codec, extraData, outputFloat, rawSampleRate,
-                              rawChannelCount);
+                              rawChannelCount, rawBitsPerSample);
 }
 
 jint ffmpegDecode(JNIEnv* env, jobject thiz, jlong context, jobject inputData,
@@ -165,7 +167,13 @@ uint8_t* GrowOutputBufferCallback::operator()(int requiredSize) const {
     env->ExceptionDescribe();
     return nullptr;
   }
-  return static_cast<uint8_t*>(env->GetDirectBufferAddress(newOutputData));
+  uint8_t* address =
+      static_cast<uint8_t*>(env->GetDirectBufferAddress(newOutputData));
+  // The output buffer keeps the new data; without this, every buffer outgrown
+  // while one packet decodes stays reachable until the decode returns, which
+  // runs out of memory on a long frame (an APE frame grows it dozens of times).
+  env->DeleteLocalRef(newOutputData);
+  return address;
 }
 
 jint ffmpegGetChannelCount(JNIEnv* env, jobject thiz, jlong context) {
@@ -206,7 +214,8 @@ jlong ffmpegReset(JNIEnv* env, jobject thiz, jlong jContext,
     }
     return (jlong)createContext(env, codec, extraData, outputFloat,
                                 /* rawSampleRate= */ -1,
-                                /* rawChannelCount= */ -1);
+                                /* rawChannelCount= */ -1,
+                                /* rawBitsPerSample= */ -1);
   }
 
   avcodec_flush_buffers(context);
@@ -231,7 +240,8 @@ const AVCodec* getCodecByName(JNIEnv* env, jstring codecName) {
 
 AVCodecContext* createContext(JNIEnv* env, const AVCodec* codec,
                               jbyteArray extraData, jboolean outputFloat,
-                              jint rawSampleRate, jint rawChannelCount) {
+                              jint rawSampleRate, jint rawChannelCount,
+                              jint rawBitsPerSample) {
   AVCodecContext* context = avcodec_alloc_context3(codec);
   if (!context) {
     LOGE("Failed to allocate context.");
@@ -255,6 +265,12 @@ AVCodecContext* createContext(JNIEnv* env, const AVCodec* codec,
       context->codec_id == AV_CODEC_ID_PCM_ALAW) {
     context->sample_rate = rawSampleRate;
     av_channel_layout_default(&context->ch_layout, rawChannelCount);
+  }
+  if (context->codec_id == AV_CODEC_ID_APE) {
+    // Set by FFmpeg's own APE reader, which the app's extractor stands in for.
+    context->sample_rate = rawSampleRate;
+    av_channel_layout_default(&context->ch_layout, rawChannelCount);
+    context->bits_per_coded_sample = rawBitsPerSample;
   }
   context->err_recognition = AV_EF_IGNORE_ERR;
   int result = avcodec_open2(context, codec, NULL);
@@ -409,7 +425,7 @@ jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     return -1;
   }
   static const JNINativeMethod kFfmpegAudioDecoderMethods[] = {
-      {"ffmpegInitialize", "(Ljava/lang/String;[BZII)J",
+      {"ffmpegInitialize", "(Ljava/lang/String;[BZIII)J",
        reinterpret_cast<void*>(ffmpegInitialize)},
       {"ffmpegDecode",
        "(JLjava/nio/ByteBuffer;ILandroidx/media3/decoder/"

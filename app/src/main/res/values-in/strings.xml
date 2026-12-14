@@ -181,6 +181,7 @@
     <string name="about_version">Versi %1$s</string>
     <string name="about_licenses">Lisensi open source</string>
     <string name="about_licenses_summary">Library yang digunakan untuk membuat aplikasi ini</string>
+    <string name="about_privacy_policy">Kebijakan privasi</string>
 <string name="about_acknowledgements">Ucapan terima kasih</string>
     <string name="licenses_source">Kode sumber</string>
     <string name="licenses_website">Situs web</string>
@@ -264,9 +265,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Perlu kunci layar di ponsel ini</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Folder lirik</string>
+    <string name="settings_folders_title">Folder</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Pilih folder tempat file .lrc Anda berada</string>
+    <string name="settings_folders_summary">Pilih folder berisi file lirik, atau musik yang tidak ditampilkan Android</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Cadangkan</string>
     <string name="settings_backup_summary">Simpan playlist, favorit, riwayat, dan setelan ke file</string>
@@ -356,15 +357,15 @@
     <string name="navigation_header_button_description">Tombol header: %1$s. Ubah</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Lirik dalam file .lrc yang namanya sama dengan lagu, di salah satu folder ini (atau folder di dalamnya), ditampilkan di pemutar.</string>
-    <string name="lyrics_folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
-    <string name="lyrics_folders_empty">Belum ada folder.</string>
+    <string name="folders_message">Aplikasi membaca folder ini, dan folder di dalamnya, untuk hal yang tidak diberikan Android: lirik dalam file .lrc bernama sama dengan lagu, file musik yang tidak ditampilkan Android, dan file cue (.cue) yang membagi file album menjadi lagu-lagunya.</string>
+    <string name="folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
+    <string name="folders_empty">Belum ada folder.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Buang %1$s</string>
+    <string name="folders_remove">Buang %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">Kartu SD (%1$s)</string>
+    <string name="folders_sd_card">Kartu SD (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Penyimpanan internal</string>
+    <string name="folders_internal_storage">Penyimpanan internal</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Cadangan disimpan.</string>
@@ -695,6 +696,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Hapus lagu ini?</string>
     <string name="song_delete_text">“%1$s” akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="song_delete_album_title">Hapus seluruh album?</string>
+    <string name="song_delete_album_text">“%1$s” adalah lagu dari “%2$s”, album yang disimpan dalam satu file. Menghapusnya akan menghapus seluruh file, beserta semua lagu di dalamnya, dan file cue-nya.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Ulangi A-B</string>
@@ -719,6 +722,11 @@
     <string name="sections_delete_title">Hapus bagian?</string>
     <string name="sections_delete_text">“%1$s” akan dihapus. Tindakan ini tidak dapat diurungkan.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Simpan sebagai file</string>
+    <string name="sections_saving">Menyimpan “%1$s”</string>
+    <string name="sections_saved">“%1$s” disimpan</string>
+    <string name="sections_save_unsupported">Format lagu ini tidak dapat disimpan sebagai file</string>
+    <string name="sections_save_failed">Tidak dapat menyimpan file</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -735,5 +743,6 @@
     <string name="selection_delete_playlists_text">Playlist akan dihapus. Lagu-lagunya tetap ada di perangkat dan koleksi Anda.</string>
     <string name="selection_delete_songs_title">Hapus %1$s?</string>
     <string name="selection_delete_songs_text">Lagu-lagu ini akan dihapus dari perangkat Anda. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="selection_delete_albums_text">Beberapa di antaranya adalah lagu dari album yang disimpan dalam satu file. Menghapus salah satunya akan menghapus seluruh file, beserta semua lagu di dalamnya, dan file cue-nya.</string>
     <string name="selection_delete_failed">Tidak dapat menghapus %1$s.</string>
 </resources>

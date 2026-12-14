@@ -12,8 +12,25 @@ object M3u {
     /** The largest file an import reads: far beyond a 100,000-song playlist. */
     const val MAX_FILE_BYTES = 32 shl 20
 
-    /** One song as written: its absolute path, length and label. */
+    /**
+     * One song as written: its absolute path, length and label. A track of
+     * an album kept as one file (see CueTracks) is written as that file:
+     * other players have no way to name a part of a file.
+     */
     data class Entry(val path: String, val durationSec: Long, val artist: String?, val title: String)
+
+    /** One song line as read: its path, and its #EXTINF label ("artist - title") when it has one. */
+    data class Line(val path: String, val label: String? = null)
+
+    /**
+     * A song on the device, to match against: its key and full path (see
+     * StoragePaths.absolute), and what tells apart the tracks of an album
+     * kept as one file, which share the path: [cueTrack], [title], [artist].
+     */
+    data class Known(val key: String, val path: String, val cueTrack: Int? = null, val title: String? = null, val artist: String? = null)
+
+    /** A song to find: its path, and when known its track in its file, or its label. */
+    data class Wanted(val path: String, val cueTrack: Int? = null, val label: String? = null)
 
     /** The playlist as an extended M3U (UTF-8, so .m3u8). */
     fun write(entries: List<Entry>): String = buildString {
@@ -27,16 +44,28 @@ object M3u {
 
     /**
      * The song lines of an M3U, as paths: comments and blank lines skipped,
-     * file:// addresses and Windows backslashes turned into plain paths.
-     * A line it can't make sense of is kept as written (and simply matches
-     * no song), never failing the rest.
+     * file:// addresses and Windows backslashes turned into plain paths,
+     * each with the label of the #EXTINF line before it. A line it can't
+     * make sense of is kept as written (and simply matches no song), never
+     * failing the rest.
      */
-    fun read(text: String): List<String> =
-        text.removePrefix("\uFEFF").lineSequence()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") }
-            .map(::plainPath)
-            .toList()
+    fun read(text: String): List<Line> {
+        val lines = mutableListOf<Line>()
+        var label: String? = null
+        for (raw in text.removePrefix("\uFEFF").lineSequence()) {
+            val line = raw.trim()
+            when {
+                line.startsWith(EXTINF, ignoreCase = true) ->
+                    label = line.substringAfter(',', "").trim().ifEmpty { null }
+                line.isEmpty() || line.startsWith("#") -> Unit
+                else -> {
+                    lines += Line(plainPath(line), label)
+                    label = null
+                }
+            }
+        }
+        return lines
+    }
 
     private fun plainPath(line: String): String {
         val path = if (line.startsWith("file://")) percentDecoded(line.removePrefix("file://")) else line
@@ -78,20 +107,46 @@ object M3u {
      *
      * @param library every song on the device: (key, full path; see StoragePaths.absolute).
      */
-    fun match(lines: List<String>, library: List<Pair<String, String>>): List<String> =
-        lines.mapNotNull(matcher(library))
+    fun match(lines: List<Line>, library: List<Known>): List<String> {
+        val find = matcher(library)
+        return lines.mapNotNull { find(Wanted(it.path, label = it.label)) }
+    }
 
-    /** [match] for one line at a time: the song key a line stands for, or null. */
-    fun matcher(library: List<Pair<String, String>>): (String) -> String? {
-        val byPath = library.associate { (key, path) -> path.lowercase() to key }
-        val byName = library.groupBy { (_, path) -> path.substringAfterLast('/').lowercase() }
-        return { line ->
-            byPath[line.lowercase()] ?: run {
-                val candidates = byName[line.substringAfterLast('/').lowercase()].orEmpty()
-                candidates.maxByOrNull { (_, path) -> sharedTail(line, path) }?.first
+    /**
+     * [match] for one song at a time: the key of the song [Wanted] stands
+     * for, or null. Where one file holds several songs (the tracks of an
+     * album kept as one file), the one with the same track number, else the
+     * same title, else the first.
+     */
+    fun matcher(library: List<Known>): (Wanted) -> String? {
+        val byPath = library.groupBy { it.path.lowercase() }
+        val byName = library.groupBy { it.path.substringAfterLast('/').lowercase() }
+        return { wanted ->
+            val songs = byPath[wanted.path.lowercase()] ?: run {
+                val candidates = byName[wanted.path.substringAfterLast('/').lowercase()].orEmpty()
+                val closest = candidates.maxOfOrNull { sharedTail(wanted.path, it.path) }
+                // The closest file's songs: one, or its tracks.
+                val path = candidates.firstOrNull { sharedTail(wanted.path, it.path) == closest }?.path
+                candidates.filter { it.path == path }
             }
+            pick(songs, wanted)
         }
     }
+
+    private fun pick(songs: List<Known>, wanted: Wanted): String? {
+        if (songs.size <= 1) return songs.firstOrNull()?.key
+        val label = wanted.label
+        return (
+            songs.firstOrNull { wanted.cueTrack != null && it.cueTrack == wanted.cueTrack }
+                ?: songs.firstOrNull { song ->
+                    val title = song.title ?: return@firstOrNull false
+                    label != null && (label.equals(title, ignoreCase = true) || label.equals("${song.artist} - $title", ignoreCase = true))
+                }
+                ?: songs.first()
+            ).key
+    }
+
+    private const val EXTINF = "#EXTINF:"
 
     /** How many path parts, from the file name up, two paths share. */
     private fun sharedTail(a: String, b: String): Int {

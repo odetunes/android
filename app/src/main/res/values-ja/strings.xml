@@ -180,6 +180,7 @@
     <string name="about_version">バージョン %1$s</string>
     <string name="about_licenses">オープンソース ライセンス</string>
     <string name="about_licenses_summary">このアプリで使われているライブラリ</string>
+    <string name="about_privacy_policy">プライバシー ポリシー</string>
 <string name="about_acknowledgements">謝辞</string>
     <string name="licenses_source">ソースコード</string>
     <string name="licenses_website">ウェブサイト</string>
@@ -263,9 +264,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">このスマートフォンで画面ロックを設定する必要があります</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">歌詞フォルダ</string>
+    <string name="settings_folders_title">フォルダ</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">.lrc ファイルがあるフォルダを選択します</string>
+    <string name="settings_folders_summary">歌詞ファイルや、Android が一覧に表示しない音楽があるフォルダを選択します</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">バックアップ</string>
     <string name="settings_backup_summary">プレイリスト、お気に入り、履歴、設定をファイルに保存します</string>
@@ -355,15 +356,15 @@
     <string name="navigation_header_button_description">ヘッダーのボタン: %1$s。変更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">これらのフォルダ（またはその中のフォルダ）に曲と同じ名前の .lrc ファイルがあると、その歌詞がプレーヤーに表示されます。</string>
-    <string name="lyrics_folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
-    <string name="lyrics_folders_empty">フォルダはまだありません。</string>
+    <string name="folders_message">アプリはこれらのフォルダ（とその中のフォルダ）から、Android が渡さないものを読み込みます：曲と同じ名前の .lrc ファイルの歌詞、Android が一覧に表示しない音楽ファイル、そしてアルバムのファイルを曲ごとに分ける CUE シート（.cue）です。</string>
+    <string name="folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
+    <string name="folders_empty">フォルダはまだありません。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">%1$s を削除</string>
+    <string name="folders_remove">%1$s を削除</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD カード（%1$s）</string>
+    <string name="folders_sd_card">SD カード（%1$s）</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">内部ストレージ</string>
+    <string name="folders_internal_storage">内部ストレージ</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">バックアップを保存しました。</string>
@@ -694,6 +695,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">この曲を削除しますか？</string>
     <string name="song_delete_text">「%1$s」がデバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="song_delete_album_title">アルバム全体を削除しますか？</string>
+    <string name="song_delete_album_text">「%1$s」は、1 つのファイルにまとめられたアルバム「%2$s」の曲です。削除すると、ファイル全体（中のすべての曲）とその CUE シートが削除されます。</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-Bリピート</string>
@@ -718,6 +721,11 @@
     <string name="sections_delete_title">区間を削除しますか？</string>
     <string name="sections_delete_text">「%1$s」を削除します。この操作は元に戻せません。</string>
     <string name="sections_range">%1$s〜%2$s</string>
+    <string name="sections_save_file">ファイルとして保存</string>
+    <string name="sections_saving">「%1$s」を保存中</string>
+    <string name="sections_saved">「%1$s」を保存しました</string>
+    <string name="sections_save_unsupported">この曲の形式はファイルとして保存できません</string>
+    <string name="sections_save_failed">ファイルを保存できませんでした</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -734,5 +742,6 @@
     <string name="selection_delete_playlists_text">プレイリストが削除されます。曲はデバイスとライブラリに残ります。</string>
     <string name="selection_delete_songs_title">%1$sを削除しますか？</string>
     <string name="selection_delete_songs_text">デバイスから削除されます。この操作は元に戻せません。</string>
+    <string name="selection_delete_albums_text">一部は、1 つのファイルにまとめられたアルバムの曲です。その曲を削除すると、ファイル全体（中のすべての曲）とその CUE シートが削除されます。</string>
     <string name="selection_delete_failed">%1$sを削除できませんでした。</string>
 </resources>

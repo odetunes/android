@@ -181,6 +181,7 @@
     <string name="about_version">版本 %1$s</string>
     <string name="about_licenses">開放原始碼授權</string>
     <string name="about_licenses_summary">這個應用程式使用的程式庫</string>
+    <string name="about_privacy_policy">隱私權政策</string>
 <string name="about_acknowledgements">致謝</string>
     <string name="licenses_source">原始碼</string>
     <string name="licenses_website">網站</string>
@@ -264,9 +265,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">這支手機必須設定螢幕鎖定</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">歌詞資料夾</string>
+    <string name="settings_folders_title">資料夾</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">選擇 .lrc 檔案所在的資料夾</string>
+    <string name="settings_folders_summary">選擇包含歌詞檔案或 Android 未列出的音樂的資料夾</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">備份</string>
     <string name="settings_backup_summary">將播放清單、我的最愛、播放記錄和設定儲存為檔案</string>
@@ -359,15 +360,15 @@
     <string name="navigation_header_button_description">標頭按鈕：%1$s。變更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">如果歌詞存放在與歌曲同名的 .lrc 檔案中，並位於這些資料夾（或其中的子資料夾）內，就會顯示在播放器中。</string>
-    <string name="lyrics_folders_refused">Android 不允許持續存取該資料夾，請改選其他資料夾。</string>
-    <string name="lyrics_folders_empty">尚未新增資料夾。</string>
+    <string name="folders_message">應用程式會讀取這些資料夾及其中的子資料夾，以取得 Android 不提供的內容：與歌曲同名的 .lrc 檔案中的歌詞、Android 未列出的音樂檔案，以及將專輯檔案分割成單曲的 CUE 檔案（.cue）。</string>
+    <string name="folders_refused">Android 不允許持續存取該資料夾，請改選其他資料夾。</string>
+    <string name="folders_empty">尚未新增資料夾。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">移除「%1$s」</string>
+    <string name="folders_remove">移除「%1$s」</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD 卡（%1$s）</string>
+    <string name="folders_sd_card">SD 卡（%1$s）</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">內部儲存空間</string>
+    <string name="folders_internal_storage">內部儲存空間</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">備份已儲存。</string>
@@ -698,6 +699,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">要刪除這首歌曲嗎？</string>
     <string name="song_delete_text">「%1$s」將從你的裝置中刪除，這項操作無法復原。</string>
+    <string name="song_delete_album_title">要刪除整張專輯嗎？</string>
+    <string name="song_delete_album_text">「%1$s」是專輯「%2$s」中的一首歌曲，這張專輯儲存在單一檔案中。刪除它會刪除整個檔案（包括其中的所有歌曲）及其 CUE 檔案。</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-B 重複</string>
@@ -722,6 +725,11 @@
     <string name="sections_delete_title">刪除片段？</string>
     <string name="sections_delete_text">將刪除「%1$s」。此動作無法復原。</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">另存為檔案</string>
+    <string name="sections_saving">正在儲存「%1$s」</string>
+    <string name="sections_saved">已儲存「%1$s」</string>
+    <string name="sections_save_unsupported">此歌曲的格式無法儲存為檔案</string>
+    <string name="sections_save_failed">無法儲存檔案</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -738,5 +746,6 @@
     <string name="selection_delete_playlists_text">系統會刪除這些播放清單，但歌曲仍會保留在你的裝置和媒體庫中。</string>
     <string name="selection_delete_songs_title">要刪除%1$s嗎？</string>
     <string name="selection_delete_songs_text">這些歌曲將從你的裝置中刪除，這項操作無法復原。</string>
+    <string name="selection_delete_albums_text">其中一些是儲存在單一檔案中的專輯裡的歌曲。刪除其中一首會刪除整個檔案（包括其中的所有歌曲）及其 CUE 檔案。</string>
     <string name="selection_delete_failed">無法刪除%1$s。</string>
 </resources>

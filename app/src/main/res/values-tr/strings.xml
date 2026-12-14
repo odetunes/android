@@ -200,6 +200,7 @@
 <string name="about_version">Sürüm %1$s</string>
 <string name="about_licenses">Açık kaynak lisansları</string>
 <string name="about_licenses_summary">Bu uygulamanın kullandığı kütüphaneler</string>
+<string name="about_privacy_policy">Gizlilik politikası</string>
 <string name="about_acknowledgements">Teşekkürler</string>
 <string name="licenses_source">Kaynak kodu</string>
 <string name="licenses_website">Web sitesi</string>
@@ -284,9 +285,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Bu telefonda ekran kilidi gerekir</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Şarkı sözü klasörleri</string>
+    <string name="settings_folders_title">Klasörler</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">.lrc dosyalarınızın bulunduğu klasörleri seçin</string>
+    <string name="settings_folders_summary">Şarkı sözü dosyaları veya Android\'in listelemediği müzikler olan klasörleri seçin</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Yedekle</string>
     <string name="settings_backup_summary">Çalma listelerini, favorileri, geçmişi ve ayarları bir dosyaya kaydeder</string>
@@ -380,15 +381,15 @@
     <string name="navigation_header_button_description">Başlık düğmesi: %1$s. Değiştir</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Şarkıyla aynı ada sahip bir .lrc dosyasındaki sözler, bu klasörlerden birinde (veya içlerindeki bir klasörde) bulunuyorsa oynatıcıda gösterilir.</string>
-    <string name="lyrics_folders_refused">Android bu klasöre kalıcı erişime izin vermedi. Başka bir klasör deneyin.</string>
-    <string name="lyrics_folders_empty">Henüz klasör yok.</string>
+    <string name="folders_message">Uygulama, Android\'in vermediklerini bulmak için bu klasörleri ve içlerindeki klasörleri okur: şarkıyla aynı adı taşıyan .lrc dosyasındaki sözler, Android\'in listelemediği müzik dosyaları ve bir albüm dosyasını şarkılarına ayıran cue dosyaları (.cue).</string>
+    <string name="folders_refused">Android bu klasöre kalıcı erişime izin vermedi. Başka bir klasör deneyin.</string>
+    <string name="folders_empty">Henüz klasör yok.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Kaldır: %1$s</string>
+    <string name="folders_remove">Kaldır: %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD kart (%1$s)</string>
+    <string name="folders_sd_card">SD kart (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Dahili depolama</string>
+    <string name="folders_internal_storage">Dahili depolama</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Yedek kaydedildi.</string>
@@ -726,6 +727,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Bu şarkı silinsin mi?</string>
     <string name="song_delete_text">“%1$s” cihazınızdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="song_delete_album_title">Albümün tamamı silinsin mi?</string>
+    <string name="song_delete_album_text">“%1$s”, tek bir dosyada tutulan “%2$s” albümünün bir şarkısı. Silindiğinde dosyanın tamamı, içindeki tüm şarkılar ve cue dosyası silinir.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">A-B tekrarı</string>
@@ -750,6 +753,11 @@
     <string name="sections_delete_title">Bölüm silinsin mi?</string>
     <string name="sections_delete_text">“%1$s” silinecek. Bu işlem geri alınamaz.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Dosya olarak kaydet</string>
+    <string name="sections_saving">“%1$s” kaydediliyor</string>
+    <string name="sections_saved">“%1$s” kaydedildi</string>
+    <string name="sections_save_unsupported">Bu şarkının biçimi dosya olarak kaydedilemez</string>
+    <string name="sections_save_failed">Dosya kaydedilemedi</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -767,5 +775,6 @@
     <string name="selection_delete_playlists_text">Çalma listeleri silinir. Şarkılar cihazınızda ve kitaplığınızda kalır.</string>
     <string name="selection_delete_songs_title">%1$s silinsin mi?</string>
     <string name="selection_delete_songs_text">Cihazınızdan silinecekler. Bu işlem geri alınamaz.</string>
+    <string name="selection_delete_albums_text">Bazıları tek bir dosyada tutulan bir albümün şarkıları. Bunlardan biri silindiğinde dosyanın tamamı, içindeki tüm şarkılar ve cue dosyası silinir.</string>
     <string name="selection_delete_failed">%1$s silinemedi.</string>
 </resources>

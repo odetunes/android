@@ -4,6 +4,7 @@ import android.content.ContentUris
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.core.net.toUri
 import com.example.audioplay.data.db.SongEntity
 import kotlinx.serialization.Serializable
 
@@ -23,8 +24,8 @@ val BITRATE_AVAILABLE: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CO
 data class Song(
     /** Our stable identity (see LibraryMatcher). Playlists etc. point at this. */
     val key: String,
-    /** MediaStore's current id for the file (changes; never stored by us). */
-    val mediaStoreId: Long,
+    /** MediaStore's current id for the file (changes); null for a file found in a picked folder. */
+    val mediaStoreId: Long?,
     val title: String,
     val artist: String?,
     val album: String?,
@@ -42,17 +43,40 @@ data class Song(
     val track: Int?,
     /** Bits per second; null if unknown (MediaStore has it from Android 11). */
     val bitrate: Int?,
+    /** The file's address through its picked folder, for one Android doesn't list (see Folders). */
+    val documentUri: String? = null,
+    /** For one track of an album kept as one file (see CueTracks): its number in the cue sheet. */
+    val cueTrack: Int? = null,
+    /** Where the track starts in the file; 0 for a whole file. */
+    val startMs: Long = 0,
+    /** Where the track ends in the file; null = at the file's end. */
+    val endMs: Long? = null,
+    /** The .cue file listing the track, deleted with the album; null when the audio file holds its cue sheet. */
+    val cueUri: String? = null,
 ) {
     /**
      * content:// address used to play the file and load its artwork. Worked
      * out on first use, so code that never plays (sorting, search) and unit
      * tests running without Android never touch it.
      */
-    val uri: Uri by lazy(LazyThreadSafetyMode.PUBLICATION) { songUri(mediaStoreId) }
+    val uri: Uri by lazy(LazyThreadSafetyMode.PUBLICATION) { songUri(mediaStoreId, documentUri) }
+
+    /** Whether the file was found in a picked folder rather than through MediaStore. */
+    val fromFolder: Boolean get() = documentUri != null
+
+    /** Whether this is one track of an album kept as one file: deleting it deletes the album. */
+    val isCueTrack: Boolean get() = cueTrack != null
 }
 
 /** The content:// address of the song MediaStore knows as [mediaStoreId]. */
 fun songUri(mediaStoreId: Long): Uri = ContentUris.withAppendedId(AUDIO_COLLECTION, mediaStoreId)
+
+/**
+ * A song's content:// address: through its picked folder ([documentUri]) for
+ * a file Android doesn't list, else MediaStore's. Each song has one of them.
+ */
+fun songUri(mediaStoreId: Long?, documentUri: String?): Uri =
+    documentUri?.toUri() ?: songUri(checkNotNull(mediaStoreId) { "A song needs MediaStore's id or a folder address" })
 
 fun SongEntity.toSong() = Song(
     key = key,
@@ -67,6 +91,11 @@ fun SongEntity.toSong() = Song(
     year = year,
     track = track,
     bitrate = bitrate,
+    documentUri = documentUri,
+    cueTrack = cueTrack,
+    startMs = startMs,
+    endMs = endMs,
+    cueUri = cueUri,
 )
 
 /**

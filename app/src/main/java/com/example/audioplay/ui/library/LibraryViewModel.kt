@@ -1,6 +1,7 @@
 package com.example.audioplay.ui.library
 
 import android.app.PendingIntent
+import android.net.Uri
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
@@ -38,6 +39,7 @@ import com.example.audioplay.data.albumOrder
 import com.example.audioplay.data.db.FolderRuleEntity
 import com.example.audioplay.data.groupAlbums
 import com.example.audioplay.data.groupArtists
+import com.example.audioplay.data.Folders
 import com.example.audioplay.data.groupFolders
 import com.example.audioplay.data.sortedBy
 import com.example.audioplay.ui.navigation.Tab
@@ -81,7 +83,15 @@ class LibraryViewModel(
     private val settings: Settings,
     private val filters: LibraryFilters,
     private val backups: BackupRepository,
+    private val folderAccess: Folders,
 ) : ViewModel() {
+
+    /** The folders the app may read (Settings > Folders; see Folders). */
+    val pickedFolders: StateFlow<List<Uri>> = folderAccess.list
+
+    fun addPickedFolder(tree: Uri): Boolean = folderAccess.add(tree)
+
+    fun removePickedFolder(tree: Uri) = folderAccess.remove(tree)
 
     /** null = not checked yet. The UI reports the real value on every resume. */
     private val permissionGranted = MutableStateFlow<Boolean?>(null)
@@ -299,6 +309,9 @@ class LibraryViewModel(
 
     suspend fun deleteFile(song: Song): Boolean = repository.deleteFile(song)
 
+    /** See SongRepository.deleteCueFile. */
+    suspend fun deleteCueFile(song: Song) = repository.deleteCueFile(song)
+
     // Which folders and lengths make up the library (Settings → Folders, the
     // Folder tab's ⋯ menu). Every list follows a change by itself.
 
@@ -341,7 +354,7 @@ class LibraryViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as AudioPlayApp
-                LibraryViewModel(app.songRepository, app.settings, app.libraryFilters, app.backupRepository)
+                LibraryViewModel(app.songRepository, app.settings, app.libraryFilters, app.backupRepository, app.folders)
             }
         }
     }

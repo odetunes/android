@@ -54,8 +54,8 @@ android {
         applicationId = "io.github.odetunes.android"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -127,6 +127,22 @@ android {
     // English, the default folder's language, is set in res/resources.properties.
     androidResources {
         generateLocaleConfig = true
+        // Only the app's own languages: its libraries bring their texts in
+        // some 80 more (about 0.45 MB), where the app itself shows English.
+        // Read from res/ (English, plus each values-xx/ with a strings.xml),
+        // so a language added there is never left out here.
+        localeFilters += listOf("en") + file("src/main/res").listFiles().orEmpty()
+            .filter { it.name.startsWith("values-") && it.resolve("strings.xml").isFile }
+            .map { it.name.removePrefix("values-") }
+    }
+    // Keep every language in the base APK Google Play installs. By default
+    // Play installs only the phone's own languages, so choosing another one
+    // in App languages would show English until Play fetched it. The app's
+    // own text in the other 15 languages is about 0.2 MB.
+    bundle {
+        language {
+            enableSplit = false
+        }
     }
 }
 
@@ -176,6 +192,8 @@ dependencies {
     implementation(libs.androidx.media3.datasource)
     implementation(libs.androidx.media3.ui.compose)
     implementation(libs.androidx.media3.inspector)
+    // Writes a saved part of a song to a new file (Sections > Save as file).
+    implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.navigation3.runtime)

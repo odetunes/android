@@ -194,6 +194,7 @@
     <string name="about_version">Versão %1$s</string>
     <string name="about_licenses">Licenças de código aberto</string>
     <string name="about_licenses_summary">As bibliotecas usadas para criar este app</string>
+    <string name="about_privacy_policy">Política de privacidade</string>
 <string name="about_acknowledgements">Agradecimentos</string>
     <string name="licenses_source">Código-fonte</string>
     <string name="licenses_website">Site</string>
@@ -279,9 +280,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Requer um bloqueio de tela neste smartphone</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Pastas de letras</string>
+    <string name="settings_folders_title">Pastas</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Escolha as pastas onde estão seus arquivos .lrc</string>
+    <string name="settings_folders_summary">Escolha pastas com arquivos de letras ou com músicas que o Android não lista</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Fazer backup</string>
     <string name="settings_backup_summary">Salva playlists, favoritos, histórico e configurações em um arquivo</string>
@@ -376,15 +377,15 @@
     <string name="navigation_header_button_description">Botão do cabeçalho: %1$s. Alterar</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Letras em um arquivo .lrc com o mesmo nome da música, em uma destas pastas (ou em uma pasta dentro delas), aparecem no player.</string>
-    <string name="lyrics_folders_refused">O Android não permitiu acesso permanente a essa pasta. Tente outra.</string>
-    <string name="lyrics_folders_empty">Nenhuma pasta ainda.</string>
+    <string name="folders_message">O app lê estas pastas, e as pastas dentro delas, para o que o Android não oferece: letras em um arquivo .lrc com o nome da música, arquivos de música que o Android não lista e folhas cue (.cue) que dividem o arquivo de um álbum em suas músicas.</string>
+    <string name="folders_refused">O Android não permitiu acesso permanente a essa pasta. Tente outra.</string>
+    <string name="folders_empty">Nenhuma pasta ainda.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Remover %1$s</string>
+    <string name="folders_remove">Remover %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">Cartão SD (%1$s)</string>
+    <string name="folders_sd_card">Cartão SD (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Armazenamento interno</string>
+    <string name="folders_internal_storage">Armazenamento interno</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Backup salvo.</string>
@@ -733,6 +734,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Excluir esta música?</string>
     <string name="song_delete_text">“%1$s” será excluída do seu dispositivo. Não é possível desfazer.</string>
+    <string name="song_delete_album_title">Excluir o álbum inteiro?</string>
+    <string name="song_delete_album_text">“%1$s” é uma música de “%2$s”, um álbum salvo em um único arquivo. Excluí-la exclui o arquivo inteiro, com todas as músicas nele, e a folha cue dele.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Repetir A-B</string>
@@ -757,6 +760,11 @@
     <string name="sections_delete_title">Excluir trecho?</string>
     <string name="sections_delete_text">“%1$s” será excluído. Não é possível desfazer.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Salvar como arquivo</string>
+    <string name="sections_saving">Salvando “%1$s”</string>
+    <string name="sections_saved">“%1$s” salvo</string>
+    <string name="sections_save_unsupported">O formato desta música não pode ser salvo como arquivo</string>
+    <string name="sections_save_failed">Não foi possível salvar o arquivo</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -775,5 +783,6 @@
     <string name="selection_delete_playlists_text">As playlists serão excluídas. As músicas continuam no seu dispositivo e na sua biblioteca.</string>
     <string name="selection_delete_songs_title">Excluir %1$s?</string>
     <string name="selection_delete_songs_text">Elas serão excluídas do seu dispositivo. Não é possível desfazer.</string>
+    <string name="selection_delete_albums_text">Algumas são músicas de um álbum salvo em um único arquivo. Excluir uma delas exclui o arquivo inteiro, com todas as músicas nele, e a folha cue dele.</string>
     <string name="selection_delete_failed">Não foi possível excluir %1$s.</string>
 </resources>

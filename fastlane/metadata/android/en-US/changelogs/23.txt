@@ -1,0 +1,8 @@
+- Music from folders you pick, for files Android doesn't list
+- Plays APE and WavPack
+- Albums kept as one file with a cue sheet show as separate tracks
+- Save a song's section as a new audio file
+- Length and bitrate for AC-3 and Matroska files
+- Back ends a selection and closes the full player and sidebar on every page
+- No network-state permission any more: the app can't even tell if you're online
+- Italian, Polish and Ukrainian

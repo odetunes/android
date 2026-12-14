@@ -4,7 +4,8 @@ import com.example.audioplay.data.db.SongEntity
 
 /** One audio file as a MediaStore scan reports it. */
 data class ScannedFile(
-    val mediaStoreId: Long,
+    /** null for a file found in a picked folder ([documentUri] then). */
+    val mediaStoreId: Long?,
     /** "<volume>/<relative path><file name>"; unique per file on the device. */
     val path: String,
     val title: String,
@@ -19,7 +20,22 @@ data class ScannedFile(
     val track: Int?,
     /** Bits per second; null if unknown (MediaStore has it from Android 11). */
     val bitrate: Int?,
-)
+    /** The file's address through the picked folder it was found in; null for one MediaStore lists. */
+    val documentUri: String? = null,
+    /** When the file last changed, in seconds since 1970; 0 if unknown. Not stored: it tells when to read the file's tags again. */
+    val modifiedSec: Long = 0,
+    /** For one track of an album kept as one file (see CueTracks): its number in the cue sheet. */
+    val cueTrack: Int? = null,
+    /** Where the track starts in the file; 0 for a whole file. */
+    val startMs: Long = 0,
+    /** Where the track ends in the file; null = at the file's end. */
+    val endMs: Long? = null,
+    /** The address of the .cue file listing the track; null when the audio file holds its own cue sheet. */
+    val cueUri: String? = null,
+) {
+    /** Where the file is read from (see songUri). */
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
 
 /**
  * Matches a fresh MediaStore scan to the songs we already know, so each file
@@ -53,9 +69,11 @@ object LibraryMatcher {
         val unclaimed = LinkedHashMap<String, SongEntity>(existing.size * 2)
         existing.forEach { unclaimed[it.key] = it }
 
-        val byIdAndPath = existing.groupBy { it.mediaStoreId to it.path }
-        val byPath = existing.groupBy { it.path }
-        val byFingerprint = existing.groupBy { fingerprint(it.sizeBytes, it.durationMs, it.title, it.artist, it.album) }
+        // A track of an album kept as one file (see CueTracks) shares the
+        // file's path with the album's other tracks: its number tells them apart.
+        val byIdAndPath = existing.groupBy { Triple(it.mediaStoreId, it.path, it.cueTrack) }
+        val byPath = existing.groupBy { it.path to it.cueTrack }
+        val byFingerprint = existing.groupBy { fingerprint(it.sizeBytes, it.durationMs, it.title, it.artist, it.album, it.cueTrack) }
 
         val matched = arrayOfNulls<SongEntity>(scanned.size)
 
@@ -67,9 +85,9 @@ object LibraryMatcher {
                 matched[i] = song
             }
         }
-        claim { byIdAndPath[it.mediaStoreId to it.path] }
-        claim { byPath[it.path] }
-        claim { byFingerprint[fingerprint(it.sizeBytes, it.durationMs, it.title, it.artist, it.album)] }
+        claim { byIdAndPath[Triple(it.mediaStoreId, it.path, it.cueTrack)] }
+        claim { byPath[it.path to it.cueTrack] }
+        claim { byFingerprint[fingerprint(it.sizeBytes, it.durationMs, it.title, it.artist, it.album, it.cueTrack)] }
 
         val changes = mutableListOf<SongEntity>()
         scanned.forEachIndexed { i, file ->
@@ -83,8 +101,19 @@ object LibraryMatcher {
         return changes
     }
 
-    /** Whether [changes] (from [match]) mark some song removed: a present song no file matched. */
-    fun removesSongs(changes: List<SongEntity>): Boolean = changes.any { it.removedAtMs != null }
+    /**
+     * Whether [changes] (from [match] of [scanned]) mark some song removed
+     * because its file is gone: a present song no file matched, whose path
+     * the scan doesn't have. A song whose file is still there was replaced,
+     * not lost: the whole file of an album now split into its tracks by a
+     * cue sheet (see CueTracks), or those tracks once the file is whole again.
+     */
+    fun removesSongs(changes: List<SongEntity>, scanned: List<ScannedFile>): Boolean {
+        val removed = changes.filter { it.removedAtMs != null }
+        if (removed.isEmpty()) return false
+        val paths = scanned.mapTo(HashSet(scanned.size * 2)) { it.path }
+        return removed.any { it.path !in paths }
+    }
 
     /**
      * Two scans a moment apart, read as one: everything in [second], plus the
@@ -98,8 +127,8 @@ object LibraryMatcher {
         return second + first.filter { it.path !in seen }
     }
 
-    internal fun fingerprint(size: Long, durationMs: Long, title: String, artist: String?, album: String?): String =
-        listOf(size, durationMs, title.norm(), artist?.norm(), album?.norm()).joinToString("\u0000")
+    internal fun fingerprint(size: Long, durationMs: Long, title: String, artist: String?, album: String?, cueTrack: Int? = null): String =
+        listOf(size, durationMs, title.norm(), artist?.norm(), album?.norm(), cueTrack).joinToString("\u0000")
 
     private fun String.norm() = trim().lowercase()
 
@@ -119,5 +148,10 @@ object LibraryMatcher {
         track = track,
         bitrate = bitrate,
         removedAtMs = null,
+        documentUri = documentUri,
+        cueTrack = cueTrack,
+        startMs = startMs,
+        endMs = endMs,
+        cueUri = cueUri,
     )
 }

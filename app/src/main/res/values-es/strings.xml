@@ -195,6 +195,7 @@
     <string name="about_version">Versión %1$s</string>
     <string name="about_licenses">Licencias de código abierto</string>
     <string name="about_licenses_summary">Las bibliotecas con las que está hecha esta app</string>
+    <string name="about_privacy_policy">Política de privacidad</string>
 <string name="about_acknowledgements">Agradecimientos</string>
     <string name="licenses_source">Código fuente</string>
     <string name="licenses_website">Sitio web</string>
@@ -280,9 +281,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Necesita un bloqueo de pantalla en este teléfono</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Carpetas de letras</string>
+    <string name="settings_folders_title">Carpetas</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Elige las carpetas donde están tus archivos .lrc</string>
+    <string name="settings_folders_summary">Elige carpetas con archivos de letras o con música que Android no muestra</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Crear copia de seguridad</string>
     <string name="settings_backup_summary">Guarda playlists, favoritos, historial y configuración en un archivo</string>
@@ -374,15 +375,15 @@
     <string name="navigation_header_button_description">Botón del encabezado: %1$s. Cambiar</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Las letras de un archivo .lrc con el mismo nombre que la canción, en una de estas carpetas (o en una carpeta dentro de ellas), se muestran en el reproductor.</string>
-    <string name="lyrics_folders_refused">Android no permitió el acceso permanente a esa carpeta. Prueba con otra.</string>
-    <string name="lyrics_folders_empty">Todavía no hay carpetas.</string>
+    <string name="folders_message">La app lee estas carpetas, y las carpetas que contienen, para lo que Android no le da: letras en un archivo .lrc con el nombre de la canción, archivos de música que Android no muestra y hojas cue (.cue) que dividen el archivo de un álbum en sus canciones.</string>
+    <string name="folders_refused">Android no permitió el acceso permanente a esa carpeta. Prueba con otra.</string>
+    <string name="folders_empty">Todavía no hay carpetas.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Quitar %1$s</string>
+    <string name="folders_remove">Quitar %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">Tarjeta SD (%1$s)</string>
+    <string name="folders_sd_card">Tarjeta SD (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Almacenamiento interno</string>
+    <string name="folders_internal_storage">Almacenamiento interno</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Copia de seguridad guardada.</string>
@@ -731,6 +732,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">¿Borrar esta canción?</string>
     <string name="song_delete_text">Se borrará “%1$s” de tu dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="song_delete_album_title">¿Borrar todo el álbum?</string>
+    <string name="song_delete_album_text">“%1$s” es una canción de “%2$s”, un álbum guardado en un solo archivo. Al borrarla se borra el archivo entero, con todas sus canciones, y su hoja cue.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Repetir A-B</string>
@@ -755,6 +758,11 @@
     <string name="sections_delete_title">¿Eliminar sección?</string>
     <string name="sections_delete_text">Se eliminará «%1$s». Esta acción no se puede deshacer.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Guardar como archivo</string>
+    <string name="sections_saving">Guardando «%1$s»</string>
+    <string name="sections_saved">«%1$s» guardada</string>
+    <string name="sections_save_unsupported">El formato de esta canción no se puede guardar como archivo</string>
+    <string name="sections_save_failed">No se pudo guardar el archivo</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -773,5 +781,6 @@
     <string name="selection_delete_playlists_text">Se borrarán las playlists. Las canciones se quedan en tu dispositivo y en tu biblioteca.</string>
     <string name="selection_delete_songs_title">¿Borrar %1$s?</string>
     <string name="selection_delete_songs_text">Se borrarán de tu dispositivo. Esta acción no se puede deshacer.</string>
+    <string name="selection_delete_albums_text">Algunas son canciones de un álbum guardado en un solo archivo. Al borrar una se borra el archivo entero, con todas sus canciones, y su hoja cue.</string>
     <string name="selection_delete_failed">No se pudo borrar: %1$s.</string>
 </resources>

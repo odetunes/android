@@ -202,6 +202,7 @@
     <string name="about_version">Версия %1$s</string>
     <string name="about_licenses">Лицензии открытого ПО</string>
     <string name="about_licenses_summary">Библиотеки, на которых построено приложение</string>
+    <string name="about_privacy_policy">Политика конфиденциальности</string>
 <string name="about_acknowledgements">Благодарности</string>
     <string name="licenses_source">Исходный код</string>
     <string name="licenses_website">Сайт</string>
@@ -288,9 +289,9 @@
     <!-- Instead of the summary, on a phone with no screen lock -->
     <string name="settings_lock_hidden_unavailable">Нужна блокировка экрана на этом телефоне</string>
     <!-- Also the title of the dialog it opens -->
-    <string name="settings_lyrics_folders_title">Папки с текстами песен</string>
+    <string name="settings_folders_title">Папки</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_lyrics_folders_summary">Выберите папки с файлами .lrc</string>
+    <string name="settings_folders_summary">Выберите папки с файлами текстов или с музыкой, которую Android не показывает</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Резервное копирование</string>
     <string name="settings_backup_summary">Сохранить плейлисты, избранное, историю и настройки в файл</string>
@@ -386,15 +387,15 @@
     <string name="navigation_header_button_description">Кнопка в заголовке: %1$s. Изменить</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="lyrics_folders_message">Тексты из файла .lrc с тем же именем, что и трек, в одной из этих папок (или во вложенной папке) показываются в плеере.</string>
-    <string name="lyrics_folders_refused">Android не разрешил постоянный доступ к этой папке. Выберите другую.</string>
-    <string name="lyrics_folders_empty">Папок пока нет.</string>
+    <string name="folders_message">Приложение читает эти папки и вложенные в них папки, чтобы найти то, что Android ему не даёт: тексты в файле .lrc с названием трека, музыкальные файлы, которые Android не показывает, и cue-файлы (.cue), которые делят файл альбома на треки.</string>
+    <string name="folders_refused">Android не разрешил постоянный доступ к этой папке. Выберите другую.</string>
+    <string name="folders_empty">Папок пока нет.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
-    <string name="lyrics_folders_remove">Убрать %1$s</string>
+    <string name="folders_remove">Убрать %1$s</string>
     <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
-    <string name="lyrics_folders_sd_card">SD-карта (%1$s)</string>
+    <string name="folders_sd_card">SD-карта (%1$s)</string>
     <!-- A folder that's the whole phone storage -->
-    <string name="lyrics_folders_internal_storage">Внутренняя память</string>
+    <string name="folders_internal_storage">Внутренняя память</string>
 
     <!-- Backup and restore messages. %1$s: the app's name -->
     <string name="backup_saved">Резервная копия сохранена.</string>
@@ -751,6 +752,8 @@
     <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
     <string name="song_delete_title">Удалить этот трек?</string>
     <string name="song_delete_text">Трек «%1$s» будет удалён с устройства. Это действие нельзя отменить.</string>
+    <string name="song_delete_album_title">Удалить весь альбом?</string>
+    <string name="song_delete_album_text">«%1$s» — трек из альбома «%2$s», который хранится в одном файле. Будет удалён весь файл со всеми треками и его cue-файл.</string>
 
     <!-- A-B repeat and saved sections of a song. -->
     <string name="loop_ab_repeat">Повтор A-B</string>
@@ -775,6 +778,11 @@
     <string name="sections_delete_title">Удалить фрагмент?</string>
     <string name="sections_delete_text">«%1$s» будет удалён. Это действие нельзя отменить.</string>
     <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Сохранить как файл</string>
+    <string name="sections_saving">Сохранение «%1$s»</string>
+    <string name="sections_saved">«%1$s» сохранён</string>
+    <string name="sections_save_unsupported">Формат этого трека нельзя сохранить как файл</string>
+    <string name="sections_save_failed">Не удалось сохранить файл</string>
 
     <!-- Selection -->
     <plurals name="selection_selected">
@@ -794,5 +802,6 @@
     <string name="selection_delete_playlists_text">Плейлисты будут удалены. Треки останутся на устройстве и в медиатеке.</string>
     <string name="selection_delete_songs_title">Удалить %1$s?</string>
     <string name="selection_delete_songs_text">Они будут удалены с устройства. Это действие нельзя отменить.</string>
+    <string name="selection_delete_albums_text">Некоторые из них — треки альбома, который хранится в одном файле. При удалении такого трека будет удалён весь файл со всеми треками и его cue-файл.</string>
     <string name="selection_delete_failed">Не удалось удалить: %1$s.</string>
 </resources>

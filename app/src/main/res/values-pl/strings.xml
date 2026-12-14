@@ -1,0 +1,828 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Polish translation of values/strings.xml. Names and placeholders kept. -->
+
+    <!-- The app's name, everywhere it's shown (launcher, sidebar, widget...) -->
+    <string name="widget_description">Odtwarzany utwór z przyciskami odtwarzania, pauzy, następnego i poprzedniego.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">Anuluj</string>
+    <string name="action_done">Gotowe</string>
+    <string name="action_save">Zapisz</string>
+    <string name="action_create">Utwórz</string>
+    <string name="action_rename">Zmień nazwę</string>
+    <string name="action_delete">Usuń</string>
+    <string name="action_remove">Usuń</string>
+    <string name="action_clear">Wyczyść</string>
+    <string name="action_undo">Cofnij</string>
+    <string name="action_close">Zamknij</string>
+    <string name="action_back">Wstecz</string>
+    <string name="action_more_options">Więcej opcji</string>
+    <string name="action_play">Odtwórz</string>
+    <string name="action_pause">Wstrzymaj</string>
+    <string name="action_next">Następny</string>
+    <string name="action_previous">Poprzedni</string>
+    <string name="action_shuffle">Losowo</string>
+    <string name="action_play_all">Odtwórz wszystko</string>
+    <!-- Starts ticking rows of a list, to act on several at once -->
+    <string name="action_select">Zaznacz</string>
+    <!-- A setting that's turned off -->
+    <string name="off">Wył.</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">Nieznany wykonawca</string>
+    <string name="unknown_album">Nieznany album</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">Różni wykonawcy</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="one">%1$s utwór</item>
+        <item quantity="few">%1$s utwory</item>
+        <item quantity="many">%1$s utworów</item>
+        <item quantity="other">%1$s utworu</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="one">%1$s playlista</item>
+        <item quantity="few">%1$s playlisty</item>
+        <item quantity="many">%1$s playlist</item>
+        <item quantity="other">%1$s playlisty</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="one">%1$s wykonawca</item>
+        <item quantity="few">%1$s wykonawcy</item>
+        <item quantity="many">%1$s wykonawców</item>
+        <item quantity="other">%1$s wykonawcy</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="one">%1$s album</item>
+        <item quantity="few">%1$s albumy</item>
+        <item quantity="many">%1$s albumów</item>
+        <item quantity="other">%1$s albumu</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%1$s folder</item>
+        <item quantity="few">%1$s foldery</item>
+        <item quantity="many">%1$s folderów</item>
+        <item quantity="other">%1$s folderu</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="one">%1$s sekunda</item>
+        <item quantity="few">%1$s sekundy</item>
+        <item quantity="many">%1$s sekund</item>
+        <item quantity="other">%1$s sekundy</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">Biblioteka</string>
+    <string name="tab_playlists">Playlisty</string>
+    <string name="tab_artists">Wykonawcy</string>
+    <string name="tab_albums">Albumy</string>
+    <string name="tab_folders">Foldery</string>
+    <string name="tab_favorites">Ulubione</string>
+    <string name="tab_queue">Kolejka</string>
+    <string name="tab_search">Szukaj</string>
+    <string name="settings_title">Ustawienia</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">Ostatnie</string>
+    <string name="list_top">Top %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">Odtwarzanie z</string>
+    <string name="playing_from_album">Odtwarzanie z albumu</string>
+    <string name="playing_from_artist">Odtwarzanie utworów wykonawcy</string>
+    <string name="playing_from_folder">Odtwarzanie z folderu</string>
+    <string name="playing_from_playlist">Odtwarzanie z playlisty</string>
+    <string name="playing_from_search">Odtwarzanie z wyszukiwania</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">„%1$s”</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">Playlisty</string>
+    <string name="auto_albums">Albumy</string>
+    <string name="auto_artists">Wykonawcy</string>
+    <string name="auto_songs">Utwory</string>
+    <string name="auto_favorites">Ulubione</string>
+    <string name="auto_recent">Ostatnio odtwarzane</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · losowo</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">Język</string>
+    <string name="settings_language_system">Ustawienie systemowe</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">Ostatnio używany</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">Data dodania</string>
+    <string name="sort_alphabetical">Alfabetycznie</string>
+    <string name="sort_duration">Czas trwania</string>
+    <string name="sort_release_date">Data wydania</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">Ustawienie systemowe</string>
+    <string name="theme_light">Jasny</string>
+    <string name="theme_dark">Ciemny</string>
+    <string name="mini_player_bar">Pasek</string>
+    <string name="mini_player_card">Karta</string>
+    <string name="artwork_colors_player">Tylko odtwarzacz</string>
+    <string name="artwork_colors_app">Cała aplikacja</string>
+    <string name="lock_screen_shuffle_close">Losowo i zamknij</string>
+    <string name="lock_screen_repeat_close">Powtarzanie i zamknij</string>
+    <string name="lock_screen_shuffle_repeat">Losowo i powtarzanie</string>
+    <string name="levelling_track">Według utworu</string>
+    <string name="levelling_album">Według albumu</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">Zgłoś problem</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">Otwórz menu</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">Widok siatki</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">Widok listy</string>
+    <string name="top_bar_refresh">Odśwież</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">Timer snu</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">Koniec utworu</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops ("min" = minutes, short) -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="one">Została %1$s min</item>
+        <item quantity="few">Zostały %1$s min</item>
+        <item quantity="many">Zostało %1$s min</item>
+        <item quantity="other">Zostało %1$s min</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">Sortuj</string>
+    <!-- Sort direction, short (a small segmented button): ascending -->
+    <string name="sort_ascending">Rosn.</string>
+    <!-- Sort direction, short (a small segmented button): descending -->
+    <string name="sort_descending">Mal.</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">Nazwa</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">Przenieś w górę</string>
+    <string name="reorder_move_down">Przenieś w dół</string>
+    <string name="reorder_move_to_top">Przenieś na górę</string>
+    <string name="reorder_move_to_bottom">Przenieś na dół</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">Brak utworów.</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">Opcje utworu</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">Opcje</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">Opcje: %1$s</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">Teraz odtwarzane</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">Otwórz wykonawcę</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">poniżej minuty</string>
+    <!-- Total length of songs. %1$d: minutes ("min" = minutes, short) -->
+    <string name="common_length_minutes">%1$d min</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes ("h" = hours, "min" = minutes, short) -->
+    <string name="common_length_hours_minutes">%1$d godz. %2$d min</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">O nas</string>
+    <string name="about_description">Prosty odtwarzacz muzyki offline do utworów na Twoim telefonie.</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">Wersja %1$s</string>
+    <!-- About Us row and screen title: the libraries the app uses and their licenses -->
+    <string name="about_licenses">Licencje open source</string>
+    <string name="about_licenses_summary">Biblioteki, z których zbudowana jest aplikacja</string>
+    <string name="about_privacy_policy">Polityka prywatności</string>
+    <string name="about_acknowledgements">Podziękowania</string>
+    <!-- Open source licenses: buttons on a library, to its source code, website, a way to fund it, and its license text -->
+    <string name="licenses_source">Kod źródłowy</string>
+    <string name="licenses_website">Strona WWW</string>
+    <string name="licenses_sponsor">Wesprzyj</string>
+    <string name="licenses_view_license">Pokaż licencję</string>
+    <string name="licenses_show_details">Pokaż szczegóły</string>
+    <string name="licenses_hide_details">Ukryj szczegóły</string>
+    <plurals name="licenses_library_count">
+        <item quantity="one">%1$s biblioteka</item>
+        <item quantity="few">%1$s biblioteki</item>
+        <item quantity="many">%1$s bibliotek</item>
+        <item quantity="other">%1$s biblioteki</item>
+    </plurals>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">O twórcy</string>
+    <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+    <string name="about_link_coming_soon">Link wkrótce</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">Wesprzyj nas</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">Aplikacja %1$s jest darmowa, bez reklam i śledzenia. Jeśli Ci się podoba, możesz pomóc w jej dalszym rozwoju.</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">Przekaż darowiznę</string>
+    <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+    <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+    <string name="support_one_time_or_monthly">Jednorazowo lub co miesiąc</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">Dowolna kwota</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">Co miesiąc</string>
+    <!-- Under "Liberapay": a repeating donation, at the giver's choice of period -->
+    <string name="support_weekly_to_yearly">Co tydzień, co miesiąc lub co rok</string>
+    <string name="support_free_ways">Darmowe sposoby, by pomóc</string>
+    <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+    <string name="support_star_on_github">Daj nam gwiazdkę na GitHubie</string>
+    <!-- Link: rate the app in the Google Play store (keep the name Google Play). Unused until the app is on Google Play; kept with its translations for then. -->
+    <string name="support_rate_on_google_play">Oceń w Google Play</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s kbps</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">Dodaj folder</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">Motyw</string>
+    <string name="settings_start_screen_title">Ekran startowy</string>
+    <string name="settings_navigation_title">Nawigacja</string>
+    <string name="settings_navigation_summary">Wybierz i uporządkuj dolny pasek oraz przycisk w nagłówku</string>
+    <string name="settings_mini_player_title">Styl miniodtwarzacza</string>
+    <string name="settings_blur_title">Rozmycie za paskami</string>
+    <string name="settings_blur_summary">Rozmywaj stronę za górnym paskiem, dolnym paskiem i miniodtwarzaczem</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">Teraz niedostępne (Android 12+, wyłączone w trybie oszczędzania baterii)</string>
+    <string name="settings_artwork_colors_title">Kolory z okładki</string>
+    <string name="settings_bitrate_title">Bitrate na listach utworów</string>
+    <string name="settings_bitrate_summary">Wartość kbps każdego utworu pod jego długością</string>
+    <string name="settings_lock_screen_buttons_title">Przyciski na ekranie blokady</string>
+    <string name="settings_song_privacy_title">Szczegóły utworu na ekranie blokady i w powiadomieniu</string>
+    <string name="settings_song_privacy_note">Gdy są ukryte, ekran blokady, powiadomienie i rozwinięty odtwarzacz pokazują Ode Tunes zamiast utworu i jego okładki. To samo dotyczy samochodów, zegarków i ekranów Bluetooth. Sama aplikacja zawsze pokazuje utwór.</string>
+    <string name="song_privacy_show">Widoczne</string>
+    <string name="song_privacy_while_locked">Ukryte po zablokowaniu</string>
+    <string name="song_privacy_always">Zawsze ukryte</string>
+    <string name="settings_hi_res_title">Wyjście hi-res</string>
+    <string name="settings_hi_res_summary">Odtwarzaj utwory w wysokiej rozdzielczości w pełnej jakości. Wyłącza korektor, wyrównywanie głośności i pomijanie ciszy.</string>
+    <string name="settings_off_for_hi_res">Wyłączone, gdy wyjście hi-res jest włączone</string>
+    <string name="settings_skip_silence_title">Pomijaj ciszę</string>
+    <string name="settings_skip_silence_summary">Pomijaj ciche fragmenty, np. długie przerwy między utworami</string>
+    <string name="settings_levelling_title">Wyrównywanie głośności</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · na podstawie tagów ReplayGain utworów</string>
+    <string name="settings_crossfade_title">Płynne przejście</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · każdy utwór pod koniec płynnie przechodzi w następny</string>
+    <string name="settings_seek_step_title">Krok przewijania</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · o ile przewijają przyciski wstecz i do przodu</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">Uwzględnij i wyklucz</string>
+    <string name="settings_lock_hidden_title">Blokuj ukryte utwory</string>
+    <string name="settings_lock_hidden_summary">Pytaj o blokadę ekranu, aby zobaczyć lub zmienić wykluczenia, utworzyć kopię zapasową lub ją przywrócić</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">Wymaga blokady ekranu na tym telefonie</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_folders_title">Foldery</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_folders_summary">Wybierz foldery z plikami tekstów lub z muzyką, której Android nie wyświetla</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">Utwórz kopię zapasową</string>
+    <string name="settings_backup_summary">Zapisz playlisty, ulubione, historię i ustawienia w pliku</string>
+    <string name="settings_restore_title">Przywróć</string>
+    <string name="settings_restore_summary">Dodaj playlisty, ulubione i historię z kopii zapasowej i użyj jej ustawień</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">Pasek (na dole ekranu)</string>
+    <string name="settings_mini_player_card_choice">Karta (w rogu, przeciągnij, aby przesunąć)</string>
+    <string name="settings_artwork_colors_off_choice">Wył. (kolory Twojego motywu)</string>
+    <string name="settings_artwork_colors_player_choice">Tylko odtwarzacz (mini i pełny)</string>
+    <string name="settings_artwork_colors_app_choice">Cała aplikacja (każdy ekran)</string>
+
+    <!-- Settings: the Include & exclude row's summary, parts joined with " · ".
+         For AppShell's includeExcludeSummary (not wired yet). %1$s: a number -->
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">Zablokowane</string>
+    <string name="include_locked_message">Odblokuj blokadą ekranu, aby zobaczyć lub zmienić wykluczenia.</string>
+    <string name="include_unlock">Odblokuj</string>
+    <string name="include_only_title">Tylko te foldery</string>
+    <string name="include_only_caption">Pokazuj tylko utwory z tych folderów i ich podfolderów.</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">Wszystkie foldery</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">Wyklucz</string>
+    <string name="include_exclude_caption">Pomijane na każdej liście. Podfoldery wykluczonego folderu też są pomijane.</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">Brak</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">Usuń %1$s</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">Pokaż tylko folder</string>
+    <string name="include_pick_exclude">Wyklucz folder</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">Folder wyżej</string>
+    <string name="include_no_folders">Brak folderów z dźwiękiem na tym urządzeniu.</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">Brak podfolderów</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">Wybierz „%1$s”</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">Długość utworu</string>
+    <string name="include_length_message">Pliki audio spoza tego zakresu nie są wyświetlane.</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">Najkrótszy</string>
+    <string name="include_longest">Najdłuższy</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">Dowolna</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d s</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="one">%1$s godzina</item>
+        <item quantity="few">%1$s godziny</item>
+        <item quantity="many">%1$s godzin</item>
+        <item quantity="other">%1$s godziny</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">Dowolna długość</string>
+    <string name="include_length_at_least">Co najmniej %1$s</string>
+    <string name="include_length_up_to">Do %1$s</string>
+    <string name="include_length_range">Od %1$s do %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">Resetuj</string>
+    <string name="navigation_bottom_bar">Dolny pasek</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">Przytrzymaj i przeciągnij w bok, aby zmienić kolejność. × usuwa.</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">Przytrzymaj i przeciągnij w bok, aby zmienić kolejność. Minimalna liczba pozycji: %1$d.</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">Więcej</string>
+    <string name="navigation_more_hint">Dotknij, aby dodać. Wszystko, czego nie ma na pasku, jest w panelu bocznym.</string>
+    <string name="navigation_more_hint_full">Pasek jest pełny: usuń jedną pozycję, aby dodać inną. Wszystko, czego nie ma na pasku, jest w panelu bocznym.</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">Przycisk w nagłówku</string>
+    <string name="navigation_header_hint">Dotknij przycisku, aby go zmienić.</string>
+    <string name="navigation_style">Styl</string>
+    <string name="navigation_compact_bar_title">Kompaktowy pasek</string>
+    <string name="navigation_compact_bar_summary">Tylko otwarta strona pokazuje nazwę obok ikony. Pasek zajmuje mniej miejsca w pionie. Przy dużym tekście jest używany zawsze.</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s, %2$d z %3$d na dolnym pasku</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">Przenieś w lewo</string>
+    <string name="navigation_move_right">Przenieś w prawo</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">Usuń %1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">Przycisk w nagłówku: %1$s. Zmień</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="folders_message">Aplikacja przeszukuje te foldery i ich podfoldery w poszukiwaniu tego, czego nie dostarcza jej Android: tekstów w plikach .lrc o tej samej nazwie co utwór, plików muzycznych, których Android nie wyświetla, oraz arkuszy cue (.cue), które dzielą plik albumu na utwory.</string>
+    <string name="folders_refused">Android nie zezwolił na stały dostęp do tego folderu. Wybierz inny.</string>
+    <string name="folders_empty">Nie ma jeszcze folderów.</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="folders_remove">Usuń %1$s</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="folders_sd_card">Karta SD (%1$s)</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="folders_internal_storage">Pamięć wewnętrzna</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">Zapisano kopię zapasową.</string>
+    <string name="backup_save_failed">Nie udało się zapisać kopii zapasowej.</string>
+    <string name="backup_read_failed">Nie udało się odczytać tego pliku.</string>
+    <string name="backup_restore_failed">Nie udało się przywrócić kopii zapasowej.</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">Ten plik nie jest kopią zapasową z aplikacji %1$s.</string>
+    <string name="backup_too_new">Ta kopia zapasowa pochodzi z nowszej wersji aplikacji %1$s. Zaktualizuj aplikację, aby ją przywrócić.</string>
+    <string name="backup_restored">Przywrócono kopię zapasową.</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="one">Przywrócono kopię zapasową. %1$s utwór z kopii nie jest dostępny na tym telefonie.</item>
+        <item quantity="few">Przywrócono kopię zapasową. %1$s utwory z kopii nie są dostępne na tym telefonie.</item>
+        <item quantity="many">Przywrócono kopię zapasową. %1$s utworów z kopii nie jest dostępnych na tym telefonie.</item>
+        <item quantity="other">Przywrócono kopię zapasową. %1$s utworu z kopii nie jest dostępne na tym telefonie.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">Odblokuj ukryte utwory</string>
+    <string name="lock_prompt_subtitle">Użyj blokady ekranu telefonu</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">Aplikacja %1$s potrzebuje dostępu do muzyki i dźwięku na tym urządzeniu, aby je wyświetlać i odtwarzać.</string>
+    <string name="permission_privacy">Twoja muzyka zostaje na Twoim telefonie. Aplikacja %1$s nie ma dostępu do internetu, więc nic nigdy nie jest nigdzie wysyłane.</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">Dostęp został wyłączony. Zezwól na niego w sekcji Uprawnienia → Muzyka i dźwięk.</string>
+    <string name="permission_open_settings">Otwórz ustawienia</string>
+    <string name="permission_allow">Zezwól na dostęp</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+    <string name="player_close">Zamknij odtwarzacz</string>
+    <!-- Accessibility: what tapping the "Playing from …" title (or, with no queue, the song's "3 / 12 · Artist" line) does -->
+    <string name="player_go_to_list">Przejdź do listy</string>
+    <!-- Accessibility: what tapping the "Queue · 3 / 12 · Artist" line does -->
+    <string name="player_go_to_queue">Przejdź do kolejki</string>
+    <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+    <string name="player_queue">Kolejka</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+    <string name="player_position_spoken">utwór %1$s z %2$s</string>
+    <string name="player_clear_queue">Wyczyść kolejkę</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">Powtarzanie</string>
+    <string name="player_repeat_one">Powtarzaj jeden</string>
+    <string name="player_repeat_all">Powtarzaj wszystko</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">Szybkość odtwarzania %1$s</string>
+    <!-- The Speed &amp; pitch sheet (the player's speed button) -->
+    <string name="player_speed_pitch_title">Szybkość i wysokość dźwięku</string>
+    <string name="player_speed_title">Szybkość</string>
+    <string name="player_pitch_title">Wysokość dźwięku</string>
+    <string name="player_pitch_lower">Obniż wysokość dźwięku</string>
+    <string name="player_pitch_raise">Podnieś wysokość dźwięku</string>
+    <string name="player_pitch_reset">Resetuj</string>
+    <string name="player_pitch_follows_speed">Wysokość zależna od szybkości</string>
+    <string name="player_pitch_follows_speed_summary">Wolniej brzmi niżej, a szybciej wyżej, jak na płycie winylowej</string>
+    <!-- Accessibility: the speed button while pitch isn't as recorded. %1$s: player_speed, e.g. "Playback speed 1.25×" -->
+    <string name="player_speed_pitch_changed">%1$s, zmieniona wysokość dźwięku</string>
+    <!-- Accessibility: the pitch, read with its shown value. %1$s: "+2", "0", "−3" -->
+    <plurals name="player_pitch_semitones">
+        <item quantity="one">%1$s półton</item>
+        <item quantity="few">%1$s półtony</item>
+        <item quantity="many">%1$s półtonów</item>
+        <item quantity="other">%1$s półtonu</item>
+    </plurals>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">Przewijanie</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+    <string name="player_seek_state">%1$s z %2$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="one">Wstecz o %1$s sekundę</item>
+        <item quantity="few">Wstecz o %1$s sekundy</item>
+        <item quantity="many">Wstecz o %1$s sekund</item>
+        <item quantity="other">Wstecz o %1$s sekundy</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="one">Do przodu o %1$s sekundę</item>
+        <item quantity="few">Do przodu o %1$s sekundy</item>
+        <item quantity="many">Do przodu o %1$s sekund</item>
+        <item quantity="other">Do przodu o %1$s sekundy</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">Otwórz odtwarzacz</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">Przenieś w lewy górny róg</string>
+    <string name="mini_player_move_top_right">Przenieś w prawy górny róg</string>
+    <string name="mini_player_move_bottom_left">Przenieś w lewy dolny róg</string>
+    <string name="mini_player_move_bottom_right">Przenieś w prawy dolny róg</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">Tekst</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+    <string name="playback_shuffle_turn_on">Włącz odtwarzanie losowe</string>
+    <string name="playback_shuffle_turn_off">Wyłącz odtwarzanie losowe</string>
+    <string name="playback_repeat_this_song">Powtarzaj ten utwór</string>
+    <string name="playback_repeat_turn_off">Wyłącz powtarzanie</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">Nie udało się odtworzyć tego utworu.</string>
+    <string name="playback_error_skipped">Nie udało się odtworzyć tego utworu. Został pominięty.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">Nie udało się odtworzyć „%1$s”.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">Nie udało się odtworzyć „%1$s”. Utwór został pominięty.</string>
+    <!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+    <string name="playback_not_in_library">Tego nie ma już w Twojej bibliotece</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">Nic w Twojej bibliotece nie pasuje do „%1$s”</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Korektor</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">Ustawienia dla: %1$s</string>
+    <string name="eq_own_settings">Każde wyjście ma własne ustawienia, które przełączają się automatycznie.</string>
+    <string name="eq_speaker_settings">Używane są ustawienia głośnika telefonu, dopóki czegoś tu nie zmienisz.</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">Preset: %1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">Własny</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">Resetuj</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">Przedwzmacniacz</string>
+    <string name="eq_turn_on_hint">Włącz korektor, aby zmienić brzmienie.</string>
+    <string name="eq_off_for_hi_res">Korektor jest wyłączony, gdy wyjście hi-res jest włączone.</string>
+    <string name="eq_turn_off_hi_res">Wyłącz hi-res</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d Hz</string>
+    <string name="eq_frequency_khz">%1$d kHz</string>
+    <!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+    <string name="eq_gain_db">%1$s dB</string>
+    <string name="eq_presets_title">Presety</string>
+    <string name="eq_save_current">Zapisz bieżące jako preset</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">Bieżący</string>
+    <string name="eq_save_preset_title">Zapisz preset</string>
+    <string name="eq_rename_preset_title">Zmień nazwę presetu</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">Usunąć „%1$s”?</string>
+    <string name="eq_delete_preset_text">Preset zostanie usunięty. Bieżące ustawienia korektora się nie zmienią.</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">Opcje presetu</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">Płaski</string>
+    <string name="eq_preset_bass_boost">Wzmocnienie basów</string>
+    <string name="eq_preset_treble_boost">Wzmocnienie sopranów</string>
+    <string name="eq_preset_vocal">Wokal</string>
+    <string name="eq_preset_rock">Rock</string>
+    <string name="eq_preset_pop">Pop</string>
+    <string name="eq_preset_jazz">Jazz</string>
+    <string name="eq_preset_classical">Klasyczna</string>
+    <string name="eq_preset_electronic">Elektroniczna</string>
+    <string name="eq_preset_acoustic">Akustyczna</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">Głośnik telefonu</string>
+    <string name="output_bluetooth_device">Urządzenie Bluetooth</string>
+    <string name="output_usb_audio">Audio USB</string>
+    <string name="output_wired_headphones">Słuchawki przewodowe</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">Timer snu</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">Teraz: %1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$s minuta</item>
+        <item quantity="few">%1$s minuty</item>
+        <item quantity="many">%1$s minut</item>
+        <item quantity="other">%1$s minuty</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">Koniec bieżącego utworu</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">Minuty</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">Uruchom</string>
+    <string name="sleep_turn_off">Wyłącz timer</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">Nic nie jest odtwarzane</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">Dotknij, aby otworzyć %1$s</string>
+    <!-- Home screen widget: its settings screen (per widget, opened when it's added and from its long-press menu) -->
+    <string name="widget_settings_title">Ustawienia widżetu</string>
+    <!-- The widget drawn as it will look, at the top of its settings screen -->
+    <string name="widget_settings_preview">Podgląd</string>
+    <!-- Slider: how solid the widget's background is, shown with a percentage -->
+    <string name="widget_settings_background">Tło</string>
+    <string name="widget_settings_background_summary">Jak bardzo nieprzezroczysta jest okładka lub kolor za przyciskami</string>
+    <!-- Choice between the two below -->
+    <string name="widget_settings_shape">Kształt</string>
+    <string name="widget_settings_shape_summary">Okrągły: pigułka, gdy widżet jest szeroki, w przeciwnym razie koło</string>
+    <string name="widget_shape_rounded">Zaokrąglony</string>
+    <!-- A pill when the widget is wide, else a circle -->
+    <string name="widget_shape_round">Okrągły</string>
+    <!-- Switch: the song's elapsed time and length, e.g. 01:23 / 03:45 -->
+    <string name="widget_settings_live_playback">Postęp na żywo</string>
+    <string name="widget_settings_live_playback_summary">Czas i postęp zmieniają się podczas odtwarzania utworu</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">Nie udało się odczytać biblioteki muzyki.</string>
+    <string name="shell_library_up_to_date">Biblioteka jest aktualna.</string>
+    <string name="shell_library_updated">Zaktualizowano bibliotekę.</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">Zamknąć odtwarzacz?</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">Odtwarzanie zostanie zatrzymane, a kolejka (%1$s) wyczyszczona.</string>
+
+    <string name="folder_show_only">Pokaż tylko ten folder</string>
+    <string name="folder_exclude">Wyklucz folder</string>
+    <string name="folder_showing_only">Wyświetlany jest tylko „%1$s”.</string>
+    <string name="folder_excluded">Wykluczono „%1$s”.</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">Wszystkie foldery</string>
+    <plurals name="folder_summary_only">
+        <item quantity="one">Tylko %1$s folder</item>
+        <item quantity="few">Tylko %1$s foldery</item>
+        <item quantity="many">Tylko %1$s folderów</item>
+        <item quantity="other">Tylko %1$s folderu</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="one">%1$s folder wykluczony</item>
+        <item quantity="few">%1$s foldery wykluczone</item>
+        <item quantity="many">%1$s folderów wykluczonych</item>
+        <item quantity="other">%1$s folderu wykluczone</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">Nie znaleziono muzyki na tym urządzeniu.</string>
+    <string name="library_favorites_empty">Tutaj pojawią się utwory oznaczone jako ulubione.</string>
+    <string name="library_recent_empty">Tutaj pojawią się odtwarzane utwory.</string>
+    <string name="library_top_empty">Tutaj pojawią się Twoje najczęściej odtwarzane utwory.</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">Ostatnio odtwarzane</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">Twoje najczęściej odtwarzane</string>
+    <string name="playlist_your_playlists">Twoje playlisty</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">Importuj</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">Nowa playlista</string>
+    <string name="playlist_list_empty">Utwórz tu playlistę albo dotknij ⋯ przy dowolnym utworze i wybierz Dodaj do playlisty.</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">Opcje playlisty</string>
+    <string name="playlist_change_cover">Zmień okładkę</string>
+    <string name="playlist_remove_cover">Usuń okładkę</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">Eksportuj</string>
+    <string name="playlist_delete">Usuń playlistę</string>
+    <string name="playlist_empty">Ta playlista jest pusta. Dotknij ⋯ przy dowolnym utworze i wybierz Dodaj do playlisty.</string>
+    <string name="playlist_cover_failed">Nie udało się użyć tego obrazu.</string>
+    <string name="playlist_rename_title">Zmień nazwę playlisty</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">Usunąć „%1$s”?</string>
+    <string name="playlist_delete_text">Playlista zostanie usunięta. Utwory pozostaną na urządzeniu i w bibliotece.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">Wyeksportowano playlistę.</string>
+    <string name="playlist_export_failed">Nie udało się zapisać playlisty.</string>
+    <string name="playlist_import_failed">Nie udało się zaimportować playlisty.</string>
+    <string name="playlist_file_not_playlist">Ten plik nie jest playlistą.</string>
+    <string name="playlist_import_none_found">Żadnego utworu z tej playlisty nie ma na tym telefonie.</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="one">Zaimportowano %1$s utwór.</item>
+        <item quantity="few">Zaimportowano wszystkie utwory (%1$s).</item>
+        <item quantity="many">Zaimportowano wszystkie utwory (%1$s).</item>
+        <item quantity="other">Zaimportowano wszystkie utwory (%1$s).</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows). With one song listed it's all or none, so English never shows "one" here. -->
+    <plurals name="playlist_imported_some">
+        <item quantity="one">Zaimportowano %1$s z %2$s utworu; pozostałych nie ma na tym telefonie.</item>
+        <item quantity="few">Zaimportowano %1$s z %2$s utworów; pozostałych nie ma na tym telefonie.</item>
+        <item quantity="many">Zaimportowano %1$s z %2$s utworów; pozostałych nie ma na tym telefonie.</item>
+        <item quantity="other">Zaimportowano %1$s z %2$s utworu; pozostałych nie ma na tym telefonie.</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">Zaimportowana playlista</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">Łączenie…</string>
+    <string name="queue_empty">Kolejka jest pusta. Użyj opcji Odtwórz jako następny lub Dodaj do kolejki przy dowolnym utworze.</string>
+    <string name="queue_shuffled_note">Wyświetlana jest kolejność losowa. Wyłącz odtwarzanie losowe, aby zmienić kolejność.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Utwory, albumy, wykonawcy</string>
+    <string name="search_clear">Wyczyść wyszukiwanie</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">Brak wyników dla „%1$s”.</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">Wykonawcy</string>
+    <string name="search_albums">Albumy</string>
+    <string name="search_songs">Utwory</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">Odtwórz jako następny</string>
+    <string name="song_add_to_queue">Dodaj do kolejki</string>
+    <string name="song_add_favorite">Dodaj do ulubionych</string>
+    <string name="song_remove_favorite">Usuń z ulubionych</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">Dodaj do playlisty</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">Usuń z „%1$s”</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">Przywróć do biblioteki</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">Wyklucz</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">Szczegóły</string>
+    <string name="song_delete_from_device">Usuń z urządzenia</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">Dodano jako następny</string>
+    <string name="song_added_to_queue">Dodano do kolejki</string>
+    <string name="song_added_favorite">Dodano do ulubionych</string>
+    <string name="song_removed_favorite">Usunięto z ulubionych</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">Dodano do „%1$s”</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">Usunięto z „%1$s”</string>
+    <string name="song_excluded">Wykluczono. Znajdziesz go w sekcji Ustawienia → Uwzględnij i wyklucz.</string>
+    <string name="song_unexcluded">Znów w Twojej bibliotece</string>
+    <string name="song_location_copied">Skopiowano lokalizację</string>
+    <string name="song_trashed">Przeniesiono do kosza</string>
+    <string name="song_deleted">Usunięto</string>
+    <string name="song_delete_failed">Nie udało się usunąć tego utworu.</string>
+
+    <!-- Selection: several rows of a list ticked, to act on them together -->
+    <!-- The top bar's title while selecting. %1$s: how many rows are ticked -->
+    <plurals name="selection_selected">
+        <item quantity="one">Zaznaczono: %1$s</item>
+        <item quantity="few">Zaznaczono: %1$s</item>
+        <item quantity="many">Zaznaczono: %1$s</item>
+        <item quantity="other">Zaznaczono: %1$s</item>
+    </plurals>
+    <string name="selection_select_all">Zaznacz wszystko</string>
+    <!-- The top bar's ✕, read by TalkBack -->
+    <string name="selection_cancel">Anuluj zaznaczanie</string>
+    <!-- Several folders ticked (one ticked uses the folder menu's own words) -->
+    <string name="selection_show_only_folders">Pokaż tylko te foldery</string>
+    <string name="selection_exclude_folders">Wyklucz te foldery</string>
+    <!-- %1$s: e.g. "3 folders" -->
+    <string name="selection_showing_only">Wyświetlane są tylko: %1$s.</string>
+    <!-- %1$s: e.g. "3 folders" -->
+    <string name="selection_folders_excluded">Wykluczono: %1$s.</string>
+    <!-- Several playlists ticked -->
+    <string name="selection_delete_playlists">Usuń playlisty</string>
+    <!-- %1$s: e.g. "3 playlists" -->
+    <string name="selection_delete_playlists_title">Usunąć: %1$s?</string>
+    <string name="selection_delete_playlists_text">Playlisty zostaną usunięte. Utwory pozostaną na urządzeniu i w bibliotece.</string>
+    <!-- Several songs to delete, on Android 10 and earlier. %1$s: e.g. "12 songs" -->
+    <string name="selection_delete_songs_title">Usunąć %1$s?</string>
+    <string name="selection_delete_songs_text">Zostaną usunięte z urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="selection_delete_albums_text">Niektóre z nich to utwory albumu zapisanego w jednym pliku. Usunięcie jednego z nich usuwa cały plik ze wszystkimi utworami oraz jego arkusz cue.</string>
+    <!-- %1$s: e.g. "3 songs" -->
+    <string name="selection_delete_failed">Nie udało się usunąć: %1$s.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">Tytuł</string>
+    <string name="song_detail_artist">Wykonawca</string>
+    <string name="song_detail_album">Album</string>
+    <string name="song_detail_year">Rok</string>
+    <string name="song_detail_track">Numer utworu</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">Długość</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">Rozmiar</string>
+    <string name="song_detail_format">Format</string>
+    <string name="song_detail_bitrate">Bitrate</string>
+    <string name="song_detail_sample_rate">Częstotliwość próbkowania</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">Dodano</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">Lokalizacja</string>
+    <string name="song_copy_location">Kopiuj lokalizację</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">Płyta %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s kHz</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">Usunąć ten utwór?</string>
+    <string name="song_delete_text">Utwór „%1$s” zostanie usunięty z urządzenia. Tej operacji nie można cofnąć.</string>
+    <string name="song_delete_album_title">Usunąć cały album?</string>
+    <string name="song_delete_album_text">„%1$s” to jeden utwór z albumu „%2$s” zapisanego w jednym pliku. Usunięcie go usuwa cały plik ze wszystkimi utworami oraz jego arkusz cue.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Powtarzanie A-B</string>
+    <string name="loop_state_off">Wył. Dotknij, aby zaznaczyć początek</string>
+    <string name="loop_state_start">Początek zaznaczony na %1$s. Dotknij, aby zaznaczyć koniec</string>
+    <string name="loop_state_on">Powtarzanie od %1$s do %2$s. Dotknij, aby zatrzymać</string>
+    <string name="loop_tip">Początek zaznaczony. Odtwórz lub przeciągnij do miejsca, gdzie kończy się fragment, i ponownie dotknij A-B.</string>
+    <string name="sections_title">Fragmenty</string>
+    <string name="sections_empty">Nie ma jeszcze zapisanych fragmentów. Zaznacz fragment przyciskiem A-B w odtwarzaczu lub dodaj go tutaj.</string>
+    <string name="sections_current_loop">Bieżąca pętla</string>
+    <string name="sections_stop">Zatrzymaj powtarzanie</string>
+    <string name="sections_repeating">Powtarzanie · %1$s</string>
+    <string name="sections_new">Nowy fragment</string>
+    <string name="sections_edit">Edytuj fragment</string>
+    <string name="sections_default_name">Fragment %1$d</string>
+    <string name="sections_start">Początek</string>
+    <string name="sections_end">Koniec</string>
+    <string name="sections_now">Teraz</string>
+    <string name="sections_earlier">%1$s o 0,1 sekundy wcześniej</string>
+    <string name="sections_later">%1$s o 0,1 sekundy później</string>
+    <string name="sections_too_short">Fragment musi trwać co najmniej pół sekundy</string>
+    <string name="sections_delete_title">Usunąć fragment?</string>
+    <string name="sections_delete_text">„%1$s” zostanie usunięty. Tej operacji nie można cofnąć.</string>
+    <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Zapisz jako plik</string>
+    <string name="sections_saving">Zapisywanie „%1$s”</string>
+    <string name="sections_saved">Zapisano „%1$s”</string>
+    <string name="sections_save_unsupported">Formatu tego utworu nie można zapisać jako pliku</string>
+    <string name="sections_save_failed">Nie udało się zapisać pliku</string>
+</resources>

@@ -11,20 +11,21 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 
 /**
- * The app's messages ([state]), as every surface shows them: in the theme's
- * soft accent fill (not Material's inverted box), and swiped away sideways
- * (Material's snackbar doesn't do it by itself).
+ * Where the app's messages show: in the app's frame, and in a sheet open
+ * over it (the sheet is drawn over the frame's). A message can be swiped
+ * away sideways (Material's snackbar doesn't do it by itself). Keyed per
+ * message, so each new one starts back in place.
  */
 @Composable
 fun AppSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
     SnackbarHost(state, modifier) { data ->
-        // Keyed per message, so each new one starts back in place.
         key(data) {
             SwipeToDismissBox(
                 state = rememberSwipeToDismissBoxState(),
                 backgroundContent = {},
                 onDismiss = { data.dismiss() },
             ) {
+                // The theme's soft accent fill, not Material's inverted box.
                 Snackbar(
                     data,
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,

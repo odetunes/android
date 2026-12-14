@@ -89,4 +89,15 @@ class LyricsTest {
         assertEquals("Café", Lyrics.usltText(latin))
         assertNull(Lyrics.usltText(byteArrayOf(3, 'e'.code.toByte())))
     }
+
+    @Test
+    fun `a track's part of an album's lyrics is timed from the track's start`() {
+        val album = Lyrics.Synced(
+            listOf(Lyrics.Line(10_000, "One"), Lyrics.Line(200_000, "Two"), Lyrics.Line(250_000, ""), Lyrics.Line(400_000, "Three")),
+        )
+        assertEquals(Lyrics.Synced(listOf(Lyrics.Line(0, "Two"), Lyrics.Line(50_000, ""))), album.part(200_000, 400_000))
+        assertEquals(Lyrics.Synced(listOf(Lyrics.Line(100_000, "Three"))), album.part(300_000, null))
+        // Music only: no words sung.
+        assertEquals(null, album.part(240_000, 390_000))
+    }
 }
