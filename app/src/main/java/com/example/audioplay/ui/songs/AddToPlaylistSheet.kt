@@ -7,7 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ModalBottomSheet
+import com.example.audioplay.ui.common.AppBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,7 +33,7 @@ fun AddToPlaylistSheet(
     onDismiss: () -> Unit,
 ) {
     val transparent = ListItemDefaults.colors(containerColor = Color.Transparent)
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         SheetTitle(stringResource(R.string.song_add_to_playlist), Modifier.padding(SheetTitleDefaults.Padding))
         LazyColumn(Modifier.navigationBarsPadding()) {
             item(key = "new") {

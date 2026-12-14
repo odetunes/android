@@ -20,7 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import com.example.audioplay.ui.common.AppBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SheetValue
@@ -189,7 +189,7 @@ fun SectionsHost(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
+    AppBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
