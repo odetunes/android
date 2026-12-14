@@ -4,12 +4,15 @@ import android.content.res.Resources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -113,8 +116,14 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(vertical = 12.dp),
             ) {
+                // The chevron says it opens a list, not that it acts at once.
                 OutlinedButton(onClick = { presetsOpen = true }, modifier = Modifier.weight(1f)) {
-                    OneLine(stringResource(R.string.eq_preset_button, state.active?.name?.resolve() ?: stringResource(R.string.eq_preset_custom)))
+                    OneLine(
+                        stringResource(R.string.eq_preset_button, state.active?.name?.resolve() ?: stringResource(R.string.eq_preset_custom)),
+                        Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 }
                 TextButton(
                     onClick = { EqPresets.BUILT_IN.first().let(viewModel::apply) },
