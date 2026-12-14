@@ -1,0 +1,839 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Every text the app shows, in English. A translation is a copy of this
+        file in values-<language>/ (values-hi/, values-es/, values-pt-rBR/...)
+        with the texts changed and the names kept. Android picks the phone's
+        (or, on Android 13+, the app's own) language, and falls back to these
+        for anything not translated yet.
+
+        Names: lowercase, starting with where the text is shown (settings_,
+        player_...), or action_ for a button word used in many places.
+        %1$s, %2$d...: filled in by the app (a name, a number); keep them,
+        in whatever order the language needs. Counts are <plurals>.
+    -->
+
+    <!-- The app's name, everywhere it's shown (launcher, sidebar, widget...).
+         Backup name, checked free of clashes on 2026-12-08: "Hum Deck". -->
+    <string name="widget_description">Пісня, що грає зараз, з кнопками відтворення, паузи, наступної та попередньої.</string>
+
+    <!-- Button and menu words used in many places -->
+    <string name="action_cancel">Скасувати</string>
+    <string name="action_done">Готово</string>
+    <string name="action_save">Зберегти</string>
+    <string name="action_create">Створити</string>
+    <string name="action_rename">Перейменувати</string>
+    <string name="action_delete">Видалити</string>
+    <string name="action_remove">Прибрати</string>
+    <string name="action_clear">Очистити</string>
+    <string name="action_undo">Відмінити</string>
+    <string name="action_close">Закрити</string>
+    <string name="action_back">Назад</string>
+    <string name="action_more_options">Інші параметри</string>
+    <string name="action_play">Відтворити</string>
+    <string name="action_pause">Пауза</string>
+    <string name="action_next">Наступна</string>
+    <string name="action_previous">Попередня</string>
+    <string name="action_shuffle">Перемішати</string>
+    <string name="action_play_all">Відтворити все</string>
+    <!-- Starts ticking rows of a list, to act on several at once -->
+    <string name="action_select">Вибрати</string>
+    <!-- A setting that's turned off -->
+    <string name="off">Вимк.</string>
+
+    <!-- Shown for a missing tag, the same everywhere -->
+    <string name="unknown_artist">Невідомий виконавець</string>
+    <string name="unknown_album">Невідомий альбом</string>
+    <!-- An album whose songs have different artists -->
+    <string name="various_artists">Різні виконавці</string>
+
+    <!-- Counts. %1$s is the number, written as the phone writes numbers (1,248) -->
+    <plurals name="count_songs">
+        <item quantity="one">%1$s пісня</item>
+        <item quantity="few">%1$s пісні</item>
+        <item quantity="many">%1$s пісень</item>
+        <item quantity="other">%1$s пісні</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="one">%1$s плейлист</item>
+        <item quantity="few">%1$s плейлисти</item>
+        <item quantity="many">%1$s плейлистів</item>
+        <item quantity="other">%1$s плейлиста</item>
+    </plurals>
+    <plurals name="count_artists">
+        <item quantity="one">%1$s виконавець</item>
+        <item quantity="few">%1$s виконавці</item>
+        <item quantity="many">%1$s виконавців</item>
+        <item quantity="other">%1$s виконавця</item>
+    </plurals>
+    <plurals name="count_albums">
+        <item quantity="one">%1$s альбом</item>
+        <item quantity="few">%1$s альбоми</item>
+        <item quantity="many">%1$s альбомів</item>
+        <item quantity="other">%1$s альбому</item>
+    </plurals>
+    <plurals name="count_folders">
+        <item quantity="one">%1$s папка</item>
+        <item quantity="few">%1$s папки</item>
+        <item quantity="many">%1$s папок</item>
+        <item quantity="other">%1$s папки</item>
+    </plurals>
+    <plurals name="count_seconds">
+        <item quantity="one">%1$s секунда</item>
+        <item quantity="few">%1$s секунди</item>
+        <item quantity="many">%1$s секунд</item>
+        <item quantity="other">%1$s секунди</item>
+    </plurals>
+
+    <!-- The pages (bottom bar, sidebar, top bar title) -->
+    <string name="tab_library">Медіатека</string>
+    <string name="tab_playlists">Плейлисти</string>
+    <string name="tab_artists">Виконавці</string>
+    <string name="tab_albums">Альбоми</string>
+    <string name="tab_folders">Папки</string>
+    <string name="tab_favorites">Вибране</string>
+    <string name="tab_queue">Черга</string>
+    <string name="tab_search">Пошук</string>
+    <string name="settings_title">Налаштування</string>
+
+    <!-- The built-in lists, beside the user's playlists. %1$d: how many songs Top holds -->
+    <string name="list_recent">Нещодавні</string>
+    <string name="list_top">Топ %1$d</string>
+
+    <!-- The player's header: what the playing list is, over its name -->
+    <string name="playing_from">Зараз грає</string>
+    <string name="playing_from_album">Грає альбом</string>
+    <string name="playing_from_artist">Грає виконавець</string>
+    <string name="playing_from_folder">Грає папка</string>
+    <string name="playing_from_playlist">Грає плейлист</string>
+    <string name="playing_from_search">Грає з пошуку</string>
+    <!-- What was searched for, in the language's quotation marks -->
+    <string name="quoted">«%1$s»</string>
+
+    <!-- The library in Android Auto and other media browsers -->
+    <string name="auto_playlists">Плейлисти</string>
+    <string name="auto_albums">Альбоми</string>
+    <string name="auto_artists">Виконавці</string>
+    <string name="auto_songs">Пісні</string>
+    <string name="auto_favorites">Вибране</string>
+    <string name="auto_recent">Нещодавно прослухані</string>
+
+    <!-- Queue: its song count, when shown in shuffled order. %1$s: "12 songs" -->
+    <string name="queue_summary_shuffled">%1$s · перемішано</string>
+
+    <!-- Settings: the app's language (Android 13+). "System default" = the phone's language -->
+    <string name="settings_language_title">Мова</string>
+    <string name="settings_language_system">Як у системі</string>
+
+    <!-- Settings: the start screen choice that opens the page used last -->
+    <string name="settings_start_last_used">Останній відкритий</string>
+
+    <!-- Sort sheet -->
+    <string name="sort_date_added">Дата додавання</string>
+    <string name="sort_alphabetical">За алфавітом</string>
+    <string name="sort_duration">Тривалість</string>
+    <string name="sort_release_date">Дата випуску</string>
+
+    <!-- Settings: the choices' names -->
+    <string name="theme_system">Як у системі</string>
+    <string name="theme_light">Світла</string>
+    <string name="theme_dark">Темна</string>
+    <string name="mini_player_bar">Панель</string>
+    <string name="mini_player_card">Картка</string>
+    <string name="artwork_colors_player">Лише плеєр</string>
+    <string name="artwork_colors_app">Увесь застосунок</string>
+    <string name="lock_screen_shuffle_close">Перемішування й закриття</string>
+    <string name="lock_screen_repeat_close">Повтор і закриття</string>
+    <string name="lock_screen_shuffle_repeat">Перемішування й повтор</string>
+    <string name="levelling_track">За піснями</string>
+    <string name="levelling_album">За альбомами</string>
+
+    <!-- ===== Common pieces: top bar, drawer, rows, dialogs, About, Support ===== -->
+    <!-- Sidebar (drawer) -->
+    <string name="drawer_report_issue">Повідомити про проблему</string>
+
+    <!-- Top bar of the pages, and its ⋯ menu -->
+    <string name="top_bar_open_menu">Відкрити меню</string>
+    <!-- Menu item: switches the page to show items as a grid -->
+    <string name="top_bar_grid_view">Сітка</string>
+    <!-- Menu item: switches the page to show items as a list -->
+    <string name="top_bar_list_view">Список</string>
+    <string name="top_bar_refresh">Оновити</string>
+    <!-- Menu item: opens the sleep timer -->
+    <string name="top_bar_sleep">Таймер сну</string>
+    <!-- Sleep timer state: playback stops when the current song ends -->
+    <string name="top_bar_sleep_end_of_song">До кінця пісні</string>
+    <!-- Sleep timer state. %1$s: minutes until playback stops ("min" = minutes, short) -->
+    <plurals name="top_bar_sleep_minutes_left">
+        <item quantity="one">Залишилася %1$s хв</item>
+        <item quantity="few">Залишилося %1$s хв</item>
+        <item quantity="many">Залишилося %1$s хв</item>
+        <item quantity="other">Залишилося %1$s хв</item>
+    </plurals>
+
+    <!-- Sort: the sheet's title and the menu item that opens it -->
+    <string name="sort_title">Сортування</string>
+    <!-- Sort direction, short (a small segmented button): ascending -->
+    <string name="sort_ascending">За зрост.</string>
+    <!-- Sort direction, short (a small segmented button): descending -->
+    <string name="sort_descending">За спад.</string>
+
+    <!-- Dialogs: the label of the field where a name is typed (a playlist's) -->
+    <string name="dialog_name">Назва</string>
+
+    <!-- Reordering a list's rows: TalkBack actions on a row -->
+    <string name="reorder_move_up">Перемістити вгору</string>
+    <string name="reorder_move_down">Перемістити вниз</string>
+    <string name="reorder_move_to_top">Перемістити на початок</string>
+    <string name="reorder_move_to_bottom">Перемістити в кінець</string>
+
+    <!-- Song lists and rows -->
+    <string name="common_no_songs">Тут немає пісень.</string>
+    <!-- TalkBack: what a long press on a song row does -->
+    <string name="common_song_options">Параметри пісні</string>
+    <!-- TalkBack: what a long press on an artist/album/folder/playlist row does -->
+    <string name="common_options">Параметри</string>
+    <!-- TalkBack: a song row's ⋯ button. %1$s: the song's title -->
+    <string name="common_options_for">Параметри: %1$s</string>
+    <!-- TalkBack: said of the row of the song loaded in the player -->
+    <string name="common_now_playing">Зараз грає</string>
+
+    <!-- An album's or artist's page header -->
+    <!-- TalkBack: what tapping the album's artist name does -->
+    <string name="common_open_artist">Відкрити виконавця</string>
+    <!-- Total length of a list of songs shorter than one minute -->
+    <string name="common_length_under_minute">менше хвилини</string>
+    <!-- Total length of songs. %1$d: minutes ("min" = minutes, short) -->
+    <string name="common_length_minutes">%1$d хв</string>
+    <!-- Total length of songs. %1$d: hours, %2$d: minutes ("h" = hours, "min" = minutes, short) -->
+    <string name="common_length_hours_minutes">%1$d год %2$d хв</string>
+
+    <!-- About Us (screen title and sidebar item) -->
+    <string name="about_title">Про нас</string>
+    <string name="about_description">Простий офлайн-плеєр для музики на вашому телефоні.</string>
+    <!-- %1$s: the app's version, e.g. 1.2.0 -->
+    <string name="about_version">Версія %1$s</string>
+    <!-- About Us row and screen title: the libraries the app uses and their licenses -->
+    <string name="about_licenses">Ліцензії відкритого ПЗ</string>
+    <string name="about_licenses_summary">Бібліотеки, на яких створено цей застосунок</string>
+    <string name="about_acknowledgements">Подяки</string>
+    <!-- Open source licenses: buttons on a library, to its source code, website, a way to fund it, and its license text -->
+    <string name="licenses_source">Вихідний код</string>
+    <string name="licenses_website">Вебсайт</string>
+    <string name="licenses_sponsor">Підтримати</string>
+    <string name="licenses_view_license">Переглянути ліцензію</string>
+    <string name="licenses_show_details">Показати подробиці</string>
+    <string name="licenses_hide_details">Сховати подробиці</string>
+    <plurals name="licenses_library_count">
+        <item quantity="one">%1$s бібліотека</item>
+        <item quantity="few">%1$s бібліотеки</item>
+        <item quantity="many">%1$s бібліотек</item>
+        <item quantity="other">%1$s бібліотеки</item>
+    </plurals>
+    <!-- Section heading over the developer's name and links -->
+    <string name="about_developer">Про розробника</string>
+    <!-- Under a link (About Us, Support Us) whose address isn't set up yet -->
+    <string name="about_link_coming_soon">Посилання незабаром з\'явиться</string>
+
+    <!-- Support Us (screen title and sidebar item) -->
+    <string name="support_title">Підтримати нас</string>
+    <!-- %1$s: the app's name -->
+    <string name="support_intro">%1$s безкоштовний, без реклами та стеження. Якщо він вам подобається, ви можете підтримати його розвиток.</string>
+    <!-- Section heading over the donation services -->
+    <string name="support_donate">Пожертвувати</string>
+    <!-- Under "Buy Me a Coffee" (a donation service): how one donates there -->
+    <!-- Under "Ko-fi" and "GitHub Sponsors" (donation services) -->
+    <string name="support_one_time_or_monthly">Разово або щомісяця</string>
+    <!-- Under "PayPal": donate any amount -->
+    <string name="support_any_amount">Будь-яка сума</string>
+    <!-- Under "Patreon": a monthly donation -->
+    <string name="support_monthly">Щомісяця</string>
+    <!-- Under "Liberapay": a repeating donation, at the giver's choice of period -->
+    <string name="support_weekly_to_yearly">Щотижня, щомісяця або щороку</string>
+    <string name="support_free_ways">Безкоштовні способи допомогти</string>
+    <!-- Link: give the project a star on GitHub (keep the name GitHub) -->
+    <string name="support_star_on_github">Поставте нам зірку на GitHub</string>
+    <!-- Link: rate the app in the Google Play store (keep the name Google Play). Unused until the app is on Google Play; kept with its translations for then. -->
+    <string name="support_rate_on_google_play">Оцініть у Google Play</string>
+
+    <!-- A song's bitrate. %1$s: kilobits per second (320) -->
+    <string name="common_bitrate">%1$s кбіт/с</string>
+
+    <!-- ===== Settings, Include &amp; exclude, Navigation, backups ===== -->
+    <!-- Button word used in several places: adds a folder to a list -->
+    <string name="action_add_folder">Додати папку</string>
+
+    <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_start_screen_title">Початковий екран</string>
+    <string name="settings_navigation_title">Навігація</string>
+    <string name="settings_navigation_summary">Вибрати розділи нижньої панелі, їхній порядок і кнопку в заголовку</string>
+    <string name="settings_mini_player_title">Стиль мініплеєра</string>
+    <string name="settings_blur_title">Розмиття за панелями</string>
+    <string name="settings_blur_summary">Розмивати сторінку за верхньою й нижньою панелями та мініплеєром</string>
+    <!-- Instead of the summary, where the phone can't blur now -->
+    <string name="settings_blur_unavailable">Зараз недоступно (Android 12+, вимкнено в режимі енергозбереження)</string>
+    <string name="settings_artwork_colors_title">Кольори з обкладинки</string>
+    <string name="settings_bitrate_title">Бітрейт у списках пісень</string>
+    <string name="settings_bitrate_summary">Бітрейт (кбіт/с) під тривалістю кожної пісні</string>
+    <string name="settings_lock_screen_buttons_title">Кнопки на заблокованому екрані</string>
+    <string name="settings_song_privacy_title">Відомості про пісню на заблокованому екрані й у сповіщенні</string>
+    <string name="settings_song_privacy_note">Коли їх сховано, заблокований екран, сповіщення та розгорнутий плеєр показують Ode Tunes замість пісні й обкладинки. Так само й автомобілі, годинники та екрани Bluetooth. Сам застосунок завжди показує пісню.</string>
+    <string name="song_privacy_show">Показуються</string>
+    <string name="song_privacy_while_locked">Сховані, коли заблоковано</string>
+    <string name="song_privacy_always">Завжди сховані</string>
+    <string name="settings_hi_res_title">Виведення Hi-Res</string>
+    <string name="settings_hi_res_summary">Відтворювати пісні високої роздільності в повній якості. Вимикає еквалайзер, вирівнювання гучності та пропуск тиші.</string>
+    <string name="settings_off_for_hi_res">Вимкнено, поки ввімкнено виведення Hi-Res</string>
+    <string name="settings_skip_silence_title">Пропускати тишу</string>
+    <string name="settings_skip_silence_summary">Пропускати тихі фрагменти, як-от довгі паузи між треками</string>
+    <string name="settings_levelling_title">Вирівнювання гучності</string>
+    <!-- %1$s: the choice made ("Off", "Per song", "Per album") -->
+    <string name="settings_levelling_summary">%1$s · за тегами ReplayGain</string>
+    <string name="settings_crossfade_title">Плавний перехід</string>
+    <!-- %1$s: the choice made ("Off", "3 seconds"...) -->
+    <string name="settings_crossfade_summary">%1$s · пісня плавно переходить у наступну</string>
+    <string name="settings_seek_step_title">Крок перемотування</string>
+    <!-- %1$s: the choice made ("10 seconds"...) -->
+    <string name="settings_seek_step_summary">%1$s · наскільки перемотують кнопки назад і вперед</string>
+    <!-- Also the title of the page it opens -->
+    <string name="settings_include_exclude_title">Включення й виключення</string>
+    <string name="settings_lock_hidden_title">Захистити сховані пісні</string>
+    <string name="settings_lock_hidden_summary">Запитувати блокування екрана, щоб переглянути чи змінити виключене, створити резервну копію або відновити її</string>
+    <!-- Instead of the summary, on a phone with no screen lock -->
+    <string name="settings_lock_hidden_unavailable">Потрібне блокування екрана на цьому телефоні</string>
+    <!-- Also the title of the dialog it opens -->
+    <string name="settings_folders_title">Папки</string>
+    <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
+    <string name="settings_folders_summary">Виберіть папки з файлами текстів пісень або з музикою, якої Android не показує</string>
+    <!-- "Back up": the action of saving a backup -->
+    <string name="settings_backup_title">Резервне копіювання</string>
+    <string name="settings_backup_summary">Зберегти плейлисти, вибране, історію та налаштування у файл</string>
+    <string name="settings_restore_title">Відновлення</string>
+    <string name="settings_restore_summary">Додати плейлисти, вибране й історію з резервної копії та застосувати її налаштування</string>
+
+    <!-- Settings: the choices in the Mini player style and Colours from artwork dialogs -->
+    <string name="settings_mini_player_bar_choice">Панель (унизу екрана)</string>
+    <string name="settings_mini_player_card_choice">Картка (у кутку, можна перетягувати)</string>
+    <string name="settings_artwork_colors_off_choice">Вимк. (кольори вашої теми)</string>
+    <string name="settings_artwork_colors_player_choice">Лише плеєр (міні- та повний плеєр)</string>
+    <string name="settings_artwork_colors_app_choice">Увесь застосунок (усі екрани)</string>
+
+    <!-- Settings: the Include & exclude row's summary, parts joined with " · ".
+         For AppShell's includeExcludeSummary (not wired yet). %1$s: a number -->
+
+    <!-- Include & exclude page -->
+    <!-- Shown instead of the page while the hiding lock is closed -->
+    <string name="include_locked">Заблоковано</string>
+    <string name="include_locked_message">Розблокуйте за допомогою блокування екрана, щоб переглянути чи змінити виключене.</string>
+    <string name="include_unlock">Розблокувати</string>
+    <string name="include_only_title">Лише ці папки</string>
+    <string name="include_only_caption">Показувати лише пісні з цих папок і їхніх підпапок.</string>
+    <!-- Under "Only these folders" when none is picked -->
+    <string name="include_all_folders">Усі папки</string>
+    <!-- Section title: what's left out -->
+    <string name="include_exclude_title">Виключити</string>
+    <string name="include_exclude_caption">Не показуються в жодному списку. Підпапки також виключаються.</string>
+    <!-- Under "Exclude" when nothing is excluded -->
+    <string name="include_none">Немає</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder's name -->
+    <string name="include_remove_folder">Прибрати %1$s</string>
+    <!-- Title of the folder picker -->
+    <string name="include_pick_only">Показувати лише папку</string>
+    <string name="include_pick_exclude">Виключити папку</string>
+    <!-- TalkBack: the folder picker's back arrow -->
+    <string name="include_up_one_folder">На рівень вище</string>
+    <string name="include_no_folders">На пристрої немає папок з аудіо.</string>
+    <!-- The folder open in the picker has no folders in it -->
+    <string name="include_no_subfolders">Немає вкладених папок</string>
+    <!-- Picker button. %1$s: the folder's name -->
+    <string name="include_choose">Вибрати «%1$s»</string>
+
+    <!-- Include & exclude: Song length (row and dialog) -->
+    <string name="include_song_length">Тривалість пісні</string>
+    <string name="include_length_message">Аудіо поза цим діапазоном не показується.</string>
+    <!-- Over the choices for the shortest / longest song listed -->
+    <string name="include_shortest">Мінімум</string>
+    <string name="include_longest">Максимум</string>
+    <!-- A choice: no limit at that end -->
+    <string name="include_length_any_choice">Будь-яка</string>
+    <!-- A length, short. %1$d: a number of seconds / minutes -->
+    <string name="include_length_seconds">%1$d с</string>
+    <!-- %1$s: a number of hours -->
+    <plurals name="include_length_hours">
+        <item quantity="one">%1$s година</item>
+        <item quantity="few">%1$s години</item>
+        <item quantity="many">%1$s годин</item>
+        <item quantity="other">%1$s години</item>
+    </plurals>
+    <!-- The range chosen. %1$s, %2$s: lengths ("30 s", "20 min") -->
+    <string name="include_length_any">Будь-яка тривалість</string>
+    <string name="include_length_at_least">Щонайменше %1$s</string>
+    <string name="include_length_up_to">До %1$s</string>
+    <string name="include_length_range">Від %1$s до %2$s</string>
+
+    <!-- Settings → Navigation -->
+    <!-- Top bar button: back to the default layout -->
+    <string name="navigation_reset">Скинути</string>
+    <string name="navigation_bottom_bar">Нижня панель</string>
+    <!-- × is the remove mark on each item -->
+    <string name="navigation_bar_hint">Утримуйте й перетягуйте вбік, щоб змінити порядок. × прибирає.</string>
+    <!-- %1$d: the fewest pages the bar can have -->
+    <string name="navigation_bar_hint_minimum">Утримуйте й перетягуйте вбік, щоб змінити порядок. Мінімум розділів: %1$d.</string>
+    <!-- Section: the pages not in the bottom bar -->
+    <string name="navigation_more">Ще</string>
+    <string name="navigation_more_hint">Натисніть, щоб додати. Усе, чого немає на панелі, є в бічному меню.</string>
+    <string name="navigation_more_hint_full">Панель заповнена: приберіть один розділ, щоб додати інший. Усе, чого немає на панелі, є в бічному меню.</string>
+    <!-- The button in the top bar, beside ⋯ -->
+    <string name="navigation_header_button">Кнопка в заголовку</string>
+    <string name="navigation_header_hint">Натисніть кнопку, щоб змінити її.</string>
+    <string name="navigation_style">Стиль</string>
+    <string name="navigation_compact_bar_title">Компактна панель</string>
+    <string name="navigation_compact_bar_summary">Назву показує лише відкритий розділ, поруч зі значком. Панель стає нижчою. З великим шрифтом використовується завжди.</string>
+    <!-- TalkBack, an item of the bar. %1$s: the page's name; %2$d: its place; %3$d: how many in the bar -->
+    <string name="navigation_bar_item">%1$s, %2$d з %3$d на нижній панелі</string>
+    <!-- TalkBack actions on a bar item -->
+    <string name="navigation_move_left">Перемістити ліворуч</string>
+    <string name="navigation_move_right">Перемістити праворуч</string>
+    <!-- TalkBack, the × on a bar item. %1$s: the page's name -->
+    <string name="navigation_remove_tab">Прибрати %1$s</string>
+    <!-- TalkBack. %1$s: what the button opens now ("Search"...) -->
+    <string name="navigation_header_button_description">Кнопка в заголовку: %1$s. Змінити</string>
+
+    <!-- Lyrics folders dialog -->
+    <string name="folders_message">Застосунок переглядає ці папки та вкладені в них, щоб знайти те, чого Android йому не надає: тексти пісень у файлі .lrc з назвою пісні, музичні файли, яких Android не показує, і cue-файли (.cue), що ділять файл альбому на треки.</string>
+    <string name="folders_refused">Android не дозволив постійний доступ до цієї папки. Виберіть іншу.</string>
+    <string name="folders_empty">Папок ще немає.</string>
+    <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
+    <string name="folders_remove">Прибрати %1$s</string>
+    <!-- A folder that's a whole memory card. %1$s: the card's id ("1234-ABCD") -->
+    <string name="folders_sd_card">SD-карта (%1$s)</string>
+    <!-- A folder that's the whole phone storage -->
+    <string name="folders_internal_storage">Внутрішня пам\'ять</string>
+
+    <!-- Backup and restore messages. %1$s: the app's name -->
+    <string name="backup_saved">Резервну копію збережено.</string>
+    <string name="backup_save_failed">Не вдалося зберегти резервну копію.</string>
+    <string name="backup_read_failed">Не вдалося прочитати цей файл.</string>
+    <string name="backup_restore_failed">Не вдалося відновити резервну копію.</string>
+    <!-- %1$s: the app's name -->
+    <string name="backup_not_a_backup">Цей файл не є резервною копією %1$s.</string>
+    <string name="backup_too_new">Цю резервну копію створено в новішій версії %1$s. Оновіть застосунок, щоб відновити її.</string>
+    <string name="backup_restored">Резервну копію відновлено.</string>
+    <!-- %1$s: how many of the backup's songs aren't on the phone (1 or more) -->
+    <plurals name="backup_restored_missing">
+        <item quantity="one">Резервну копію відновлено. Пісень з неї, яких немає на цьому телефоні: %1$s.</item>
+        <item quantity="few">Резервну копію відновлено. Пісень з неї, яких немає на цьому телефоні: %1$s.</item>
+        <item quantity="many">Резервну копію відновлено. Пісень з неї, яких немає на цьому телефоні: %1$s.</item>
+        <item quantity="other">Резервну копію відновлено. Пісень з неї, яких немає на цьому телефоні: %1$s.</item>
+    </plurals>
+
+    <!-- The phone's screen lock prompt, to open what's hidden -->
+    <string name="lock_prompt_title">Розблокувати сховані пісні</string>
+    <string name="lock_prompt_subtitle">Використайте блокування екрана телефона</string>
+
+    <!-- Library: asking for access to the music. %1$s: the app's name -->
+    <string name="permission_message">Застосунку %1$s потрібен доступ до музики й аудіо на цьому пристрої, щоб показувати та відтворювати їх.</string>
+    <string name="permission_privacy">Ваша музика залишається на вашому телефоні. Застосунок %1$s не має доступу до інтернету, тож нічого нікуди не надсилається.</string>
+    <!-- "Permissions → Music and audio": the names Android's app settings use -->
+    <string name="permission_blocked">Доступ вимкнено. Дозвольте його в розділі «Дозволи → Музика й аудіо».</string>
+    <string name="permission_open_settings">Відкрити налаштування</string>
+    <string name="permission_allow">Надати доступ</string>
+
+    <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
+    <!-- Full player and mini player -->
+    <!-- A button and accessibility action that hides the player (and on the mini player, stops and clears it) -->
+    <string name="player_close">Закрити плеєр</string>
+    <!-- Accessibility: what tapping the "Playing from …" title (or, with no queue, the song's "3 / 12 · Artist" line) does -->
+    <string name="player_go_to_list">Перейти до списку</string>
+    <!-- Accessibility: what tapping the "Queue · 3 / 12 · Artist" line does -->
+    <string name="player_go_to_queue">Перейти до черги</string>
+    <!-- Shown before the position and artist while songs play from the queue: "Queue · 3 / 12 · Artist" -->
+    <string name="player_queue">Черга</string>
+    <!-- The song's place in the list. %1$s: its number, %2$s: how many songs there are ("3 / 12") -->
+    <string name="player_position">%1$s / %2$s</string>
+    <!-- The same, read out by TalkBack. %1$s: the song's number, %2$s: how many songs there are -->
+    <string name="player_position_spoken">пісня %1$s з %2$s</string>
+    <string name="player_clear_queue">Очистити чергу</string>
+    <!-- The repeat button, by what it's doing now: off, repeating one song, repeating all -->
+    <string name="player_repeat">Повтор</string>
+    <string name="player_repeat_one">Повторювати пісню</string>
+    <string name="player_repeat_all">Повторювати все</string>
+    <!-- Accessibility: the speed button. %1$s: the speed, e.g. "1.25×" -->
+    <string name="player_speed">Швидкість відтворення %1$s</string>
+    <!-- The Speed &amp; pitch sheet (the player's speed button) -->
+    <string name="player_speed_pitch_title">Швидкість і висота тону</string>
+    <string name="player_speed_title">Швидкість</string>
+    <string name="player_pitch_title">Висота тону</string>
+    <string name="player_pitch_lower">Знизити тон</string>
+    <string name="player_pitch_raise">Підвищити тон</string>
+    <string name="player_pitch_reset">Скинути</string>
+    <string name="player_pitch_follows_speed">Тон змінюється зі швидкістю</string>
+    <string name="player_pitch_follows_speed_summary">Повільніше — нижче, швидше — вище, як на платівці</string>
+    <!-- Accessibility: the speed button while pitch isn't as recorded. %1$s: player_speed, e.g. "Playback speed 1.25×" -->
+    <string name="player_speed_pitch_changed">%1$s, тон змінено</string>
+    <!-- Accessibility: the pitch, read with its shown value. %1$s: "+2", "0", "−3" -->
+    <plurals name="player_pitch_semitones">
+        <item quantity="one">%1$s півтон</item>
+        <item quantity="few">%1$s півтони</item>
+        <item quantity="many">%1$s півтонів</item>
+        <item quantity="other">%1$s півтону</item>
+    </plurals>
+    <!-- Accessibility: the position slider's name -->
+    <string name="player_seek">Перемотування</string>
+    <!-- Accessibility: the position slider's value. %1$s: where the song is (0:42), %2$s: its length (3:15) -->
+    <string name="player_seek_state">%1$s з %2$s</string>
+    <!-- Accessibility: the buttons that jump back / forward by a few seconds. %1$s: the seconds -->
+    <plurals name="player_seek_back">
+        <item quantity="one">Назад на %1$s секунду</item>
+        <item quantity="few">Назад на %1$s секунди</item>
+        <item quantity="many">Назад на %1$s секунд</item>
+        <item quantity="other">Назад на %1$s секунди</item>
+    </plurals>
+    <plurals name="player_seek_forward">
+        <item quantity="one">Уперед на %1$s секунду</item>
+        <item quantity="few">Уперед на %1$s секунди</item>
+        <item quantity="many">Уперед на %1$s секунд</item>
+        <item quantity="other">Уперед на %1$s секунди</item>
+    </plurals>
+    <!-- Accessibility: what tapping the mini player does -->
+    <string name="mini_player_open">Відкрити плеєр</string>
+    <!-- Accessibility actions: move the mini player card to a corner of the screen -->
+    <string name="mini_player_move_top_left">Перемістити в лівий верхній кут</string>
+    <string name="mini_player_move_top_right">Перемістити в правий верхній кут</string>
+    <string name="mini_player_move_bottom_left">Перемістити в лівий нижній кут</string>
+    <string name="mini_player_move_bottom_right">Перемістити в правий нижній кут</string>
+
+    <!-- Lyrics: the full player's button that shows or hides the song's lyrics -->
+    <string name="lyrics_title">Текст пісні</string>
+
+    <!-- System media controls (notification, lock screen): what each extra button does when pressed -->
+    <string name="playback_shuffle_turn_on">Увімкнути перемішування</string>
+    <string name="playback_shuffle_turn_off">Вимкнути перемішування</string>
+    <string name="playback_repeat_this_song">Повторювати цю пісню</string>
+    <string name="playback_repeat_turn_off">Вимкнути повтор</string>
+
+    <!-- Playback errors -->
+    <string name="playback_error">Не вдалося відтворити пісню.</string>
+    <string name="playback_error_skipped">Не вдалося відтворити пісню. Її пропущено.</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named">Не вдалося відтворити «%1$s».</string>
+    <!-- %1$s: the song's title -->
+    <string name="playback_error_named_skipped">Не вдалося відтворити «%1$s». Пісню пропущено.</string>
+    <!-- A song or list asked for (e.g. by Android Auto or a saved shortcut) that has since gone -->
+    <string name="playback_not_in_library">Цього більше немає в медіатеці</string>
+    <!-- "Play … on" the phone's assistant found nothing. %1$s: what was asked for -->
+    <string name="playback_no_match">У медіатеці нічого не знайдено за запитом «%1$s»</string>
+
+    <!-- Equalizer -->
+    <string name="eq_title">Еквалайзер</string>
+    <!-- %1$s: where sound goes: a device's name, or e.g. "Phone speaker" -->
+    <string name="eq_tuning_for">Налаштування для: %1$s</string>
+    <string name="eq_own_settings">Кожен пристрій виведення має власні налаштування, вони перемикаються автоматично.</string>
+    <string name="eq_speaker_settings">Використовуються налаштування динаміка телефона, доки ви тут нічого не зміните.</string>
+    <!-- The button opening the presets. %1$s: the preset's name, or "Custom" -->
+    <string name="eq_preset_button">Пресет: %1$s</string>
+    <!-- The sliders match no preset -->
+    <string name="eq_preset_custom">Власний</string>
+    <!-- Sets every slider back to 0 (the Flat preset) -->
+    <string name="eq_reset">Скинути</string>
+    <!-- The overall volume slider before the bands -->
+    <string name="eq_preamp">Попереднє підсилення</string>
+    <string name="eq_turn_on_hint">Увімкніть еквалайзер, щоб змінити звук.</string>
+    <string name="eq_off_for_hi_res">Еквалайзер вимкнено, поки ввімкнено виведення Hi-Res.</string>
+    <string name="eq_turn_off_hi_res">Вимкнути Hi-Res</string>
+    <!-- A band's frequency. %1$d: the number -->
+    <string name="eq_frequency_hz">%1$d Гц</string>
+    <string name="eq_frequency_khz">%1$d кГц</string>
+    <!-- A slider's gain. %1$s: the number with its sign: "+3.5", "−2", "0" -->
+    <string name="eq_gain_db">%1$s дБ</string>
+    <string name="eq_presets_title">Пресети</string>
+    <string name="eq_save_current">Зберегти поточні як пресет</string>
+    <!-- Under the preset in use -->
+    <string name="eq_preset_current">Поточний</string>
+    <string name="eq_save_preset_title">Зберегти пресет</string>
+    <string name="eq_rename_preset_title">Перейменувати пресет</string>
+    <!-- %1$s: the preset's name -->
+    <string name="eq_delete_preset_title">Видалити «%1$s»?</string>
+    <string name="eq_delete_preset_text">Пресет буде видалено. Поточні налаштування еквалайзера не зміняться.</string>
+    <!-- Accessibility: the ⋮ button on a user's preset -->
+    <string name="eq_preset_options">Параметри пресету</string>
+    <!-- The built-in presets' names -->
+    <string name="eq_preset_flat">Рівний</string>
+    <string name="eq_preset_bass_boost">Підсилення басів</string>
+    <string name="eq_preset_treble_boost">Підсилення високих</string>
+    <string name="eq_preset_vocal">Вокал</string>
+    <string name="eq_preset_rock">Рок</string>
+    <string name="eq_preset_pop">Поп</string>
+    <string name="eq_preset_jazz">Джаз</string>
+    <string name="eq_preset_classical">Класика</string>
+    <string name="eq_preset_electronic">Електроніка</string>
+    <string name="eq_preset_acoustic">Акустика</string>
+
+    <!-- Audio outputs, where a device has no name of its own -->
+    <string name="output_phone_speaker">Динамік телефона</string>
+    <string name="output_bluetooth_device">Пристрій Bluetooth</string>
+    <string name="output_usb_audio">USB-аудіо</string>
+    <string name="output_wired_headphones">Дротові навушники</string>
+    <string name="output_hdmi">HDMI</string>
+
+    <!-- Sleep timer -->
+    <string name="sleep_title">Таймер сну</string>
+    <!-- The timer that's running. %1$s: e.g. "23 min left" or "End of song" -->
+    <string name="sleep_now">Зараз: %1$s</string>
+    <!-- A choice: stop after this many minutes. %1$s: the number -->
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$s хвилина</item>
+        <item quantity="few">%1$s хвилини</item>
+        <item quantity="many">%1$s хвилин</item>
+        <item quantity="other">%1$s хвилини</item>
+    </plurals>
+    <string name="sleep_end_of_current_song">До кінця поточної пісні</string>
+    <!-- The field for a number of minutes of your own -->
+    <string name="sleep_minutes_field">Хвилини</string>
+    <!-- Starts the timer with the minutes typed -->
+    <string name="sleep_start">Запустити</string>
+    <string name="sleep_turn_off">Вимкнути таймер</string>
+
+    <!-- Home screen widget -->
+    <string name="widget_nothing_playing">Нічого не відтворюється</string>
+    <!-- %1$s: the app's name -->
+    <string name="widget_tap_to_open">Натисніть, щоб відкрити %1$s</string>
+    <!-- Home screen widget: its settings screen (per widget, opened when it's added and from its long-press menu) -->
+    <string name="widget_settings_title">Налаштування віджета</string>
+    <!-- The widget drawn as it will look, at the top of its settings screen -->
+    <string name="widget_settings_preview">Попередній перегляд</string>
+    <!-- Slider: how solid the widget's background is, shown with a percentage -->
+    <string name="widget_settings_background">Фон</string>
+    <string name="widget_settings_background_summary">Наскільки щільні обкладинка чи колір під кнопками</string>
+    <!-- Choice between the two below -->
+    <string name="widget_settings_shape">Форма</string>
+    <string name="widget_settings_shape_summary">Кругла: капсула, якщо віджет широкий, інакше коло</string>
+    <string name="widget_shape_rounded">Заокруглена</string>
+    <!-- A pill when the widget is wide, else a circle -->
+    <string name="widget_shape_round">Кругла</string>
+    <!-- Switch: the song's elapsed time and length, e.g. 01:23 / 03:45 -->
+    <string name="widget_settings_live_playback">Живе відтворення</string>
+    <string name="widget_settings_live_playback_summary">Час і прогрес рухаються, поки грає пісня</string>
+
+    <!-- ===== Library, songs, playlists, queue, search ===== -->
+    <!-- App frame: messages after rescanning the device (top bar Refresh, pull to refresh) -->
+    <string name="shell_library_read_failed">Не вдалося прочитати медіатеку.</string>
+    <string name="shell_library_up_to_date">Медіатека актуальна.</string>
+    <string name="shell_library_updated">Медіатеку оновлено.</string>
+    <!-- App frame: asking before closing the player while a queue is active -->
+    <string name="shell_close_player_title">Закрити плеєр?</string>
+    <!-- %1$s: how many songs the queue holds, e.g. "12 songs" -->
+    <string name="shell_close_player_text">Відтворення зупиниться, а чергу (%1$s) буде очищено.</string>
+
+    <string name="folder_show_only">Показувати лише цю папку</string>
+    <string name="folder_exclude">Виключити папку</string>
+    <string name="folder_showing_only">Показується лише «%1$s».</string>
+    <string name="folder_excluded">Папку «%1$s» виключено.</string>
+    <!-- Settings: Include & exclude row's summary, parts joined with " · ".
+         "All folders" = no folder is set to show only. -->
+    <string name="folder_summary_all">Усі папки</string>
+    <plurals name="folder_summary_only">
+        <item quantity="one">Лише %1$s папка</item>
+        <item quantity="few">Лише %1$s папки</item>
+        <item quantity="many">Лише %1$s папок</item>
+        <item quantity="other">Лише %1$s папки</item>
+    </plurals>
+    <plurals name="folder_summary_excluded">
+        <item quantity="one">%1$s папку виключено</item>
+        <item quantity="few">%1$s папки виключено</item>
+        <item quantity="many">%1$s папок виключено</item>
+        <item quantity="other">%1$s папки виключено</item>
+    </plurals>
+
+    <!-- Library tab and song lists: shown when a list has no songs -->
+    <string name="library_empty">На цьому пристрої не знайдено музики.</string>
+    <string name="library_favorites_empty">Тут з\'являться пісні, які ви додасте у вибране.</string>
+    <string name="library_recent_empty">Тут з\'являться пісні, які ви слухаєте.</string>
+    <string name="library_top_empty">Тут з\'являться пісні, які ви слухаєте найчастіше.</string>
+
+    <!-- Playlists tab -->
+    <!-- Under "Recent" (the built-in list of songs played lately) -->
+    <string name="playlist_recent_summary">Нещодавно прослухані</string>
+    <!-- Under "Top 50" (the built-in list of the most played songs) -->
+    <string name="playlist_top_summary">Найчастіше прослухані</string>
+    <string name="playlist_your_playlists">Ваші плейлисти</string>
+    <!-- Button: import a playlist file -->
+    <string name="playlist_import">Імпорт</string>
+    <!-- Button, and the title of the dialog that names it -->
+    <string name="playlist_new">Новий плейлист</string>
+    <string name="playlist_list_empty">Створіть плейлист тут або натисніть ⋯ біля будь-якої пісні й виберіть «Додати до плейлиста».</string>
+
+    <!-- A playlist's page -->
+    <string name="playlist_options">Параметри плейлиста</string>
+    <string name="playlist_change_cover">Змінити обкладинку</string>
+    <string name="playlist_remove_cover">Видалити обкладинку</string>
+    <!-- Menu item: save the playlist as a file -->
+    <string name="playlist_export">Експорт</string>
+    <string name="playlist_delete">Видалити плейлист</string>
+    <string name="playlist_empty">Плейлист порожній. Натисніть ⋯ біля будь-якої пісні й виберіть «Додати до плейлиста».</string>
+    <string name="playlist_cover_failed">Не вдалося використати це зображення.</string>
+    <string name="playlist_rename_title">Перейменувати плейлист</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="playlist_delete_title">Видалити «%1$s»?</string>
+    <string name="playlist_delete_text">Плейлист буде видалено. Пісні залишаться на пристрої та в медіатеці.</string>
+
+    <!-- Playlist files (export and import of M3U files) -->
+    <string name="playlist_exported">Плейлист експортовано.</string>
+    <string name="playlist_export_failed">Не вдалося зберегти плейлист.</string>
+    <string name="playlist_import_failed">Не вдалося імпортувати плейлист.</string>
+    <string name="playlist_file_not_playlist">Цей файл не є плейлистом.</string>
+    <string name="playlist_import_none_found">Жодної пісні з цього плейлиста немає на телефоні.</string>
+    <!-- %1$s: how many songs the file listed (all were found) -->
+    <plurals name="playlist_imported_all">
+        <item quantity="one">Імпортовано %1$s пісню.</item>
+        <item quantity="few">Імпортовано всі %1$s пісні.</item>
+        <item quantity="many">Імпортовано всі %1$s пісень.</item>
+        <item quantity="other">Імпортовано всі %1$s пісні.</item>
+    </plurals>
+    <!-- %1$s: songs found on the phone; %2$s: songs the file listed (the count the plural follows). With one song listed it's all or none, so English never shows "one" here. -->
+    <plurals name="playlist_imported_some">
+        <item quantity="one">Імпортовано пісень: %1$s з %2$s. Решти немає на телефоні.</item>
+        <item quantity="few">Імпортовано пісень: %1$s з %2$s. Решти немає на телефоні.</item>
+        <item quantity="many">Імпортовано пісень: %1$s з %2$s. Решти немає на телефоні.</item>
+        <item quantity="other">Імпортовано пісень: %1$s з %2$s. Решти немає на телефоні.</item>
+    </plurals>
+    <!-- Name given to an imported playlist when its file has no usable name -->
+    <string name="playlist_imported_name">Імпортований плейлист</string>
+
+    <!-- Queue -->
+    <string name="queue_connecting">Підключення…</string>
+    <string name="queue_empty">Черга порожня. Виберіть «Відтворити наступною» або «Додати до черги» біля будь-якої пісні.</string>
+    <string name="queue_shuffled_note">Показано порядок перемішаного відтворення. Вимкніть перемішування, щоб змінити порядок.</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Пісні, альбоми, виконавці</string>
+    <string name="search_clear">Очистити пошук</string>
+    <!-- %1$s: what was searched for -->
+    <string name="search_no_results">За запитом «%1$s» нічого не знайдено.</string>
+    <!-- Section titles over the results -->
+    <string name="search_artists">Виконавці</string>
+    <string name="search_albums">Альбоми</string>
+    <string name="search_songs">Пісні</string>
+
+    <!-- Song options sheet -->
+    <string name="song_play_next">Відтворити наступною</string>
+    <string name="song_add_to_queue">Додати до черги</string>
+    <string name="song_add_favorite">Додати у вибране</string>
+    <string name="song_remove_favorite">Видалити з вибраного</string>
+    <!-- Option, and the title of the sheet that picks the playlist -->
+    <string name="song_add_to_playlist">Додати до плейлиста</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_remove_from_playlist">Видалити з «%1$s»</string>
+    <!-- Puts an excluded song back in the library -->
+    <string name="song_include_again">Повернути до медіатеки</string>
+    <!-- Leaves the song out of the library (the file stays) -->
+    <string name="song_exclude">Виключити</string>
+    <!-- Option, and the title of the song details dialog -->
+    <string name="song_details">Відомості</string>
+    <string name="song_delete_from_device">Видалити з пристрою</string>
+
+    <!-- Song options: messages after an option -->
+    <string name="song_playing_next">Буде відтворено наступною</string>
+    <string name="song_added_to_queue">Додано до черги</string>
+    <string name="song_added_favorite">Додано у вибране</string>
+    <string name="song_removed_favorite">Видалено з вибраного</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_added_to">Додано до «%1$s»</string>
+    <!-- %1$s: the playlist's name -->
+    <string name="song_removed_from">Видалено з «%1$s»</string>
+    <string name="song_excluded">Виключено. Знайти можна в розділі «Налаштування → Включення й виключення».</string>
+    <string name="song_unexcluded">Знову в медіатеці</string>
+    <string name="song_location_copied">Шлях скопійовано</string>
+    <string name="song_trashed">Переміщено в кошик</string>
+    <string name="song_deleted">Видалено</string>
+    <string name="song_delete_failed">Не вдалося видалити пісню.</string>
+
+    <!-- Selection: several rows of a list ticked, to act on them together -->
+    <!-- The top bar's title while selecting. %1$s: how many rows are ticked -->
+    <plurals name="selection_selected">
+        <item quantity="one">Вибрано: %1$s</item>
+        <item quantity="few">Вибрано: %1$s</item>
+        <item quantity="many">Вибрано: %1$s</item>
+        <item quantity="other">Вибрано: %1$s</item>
+    </plurals>
+    <string name="selection_select_all">Вибрати все</string>
+    <!-- The top bar's ✕, read by TalkBack -->
+    <string name="selection_cancel">Скасувати вибір</string>
+    <!-- Several folders ticked (one ticked uses the folder menu's own words) -->
+    <string name="selection_show_only_folders">Показувати лише ці папки</string>
+    <string name="selection_exclude_folders">Виключити ці папки</string>
+    <!-- %1$s: e.g. "3 folders" -->
+    <string name="selection_showing_only">Показано лише %1$s.</string>
+    <!-- %1$s: e.g. "3 folders" -->
+    <string name="selection_folders_excluded">Виключено: %1$s.</string>
+    <!-- Several playlists ticked -->
+    <string name="selection_delete_playlists">Видалити плейлисти</string>
+    <!-- %1$s: e.g. "3 playlists" -->
+    <string name="selection_delete_playlists_title">Видалити %1$s?</string>
+    <string name="selection_delete_playlists_text">Плейлисти буде видалено. Пісні залишаться на пристрої та в медіатеці.</string>
+    <!-- Several songs to delete, on Android 10 and earlier. %1$s: e.g. "12 songs" -->
+    <string name="selection_delete_songs_title">Видалити з пристрою: %1$s?</string>
+    <string name="selection_delete_songs_text">Їх буде видалено з пристрою. Цю дію неможливо скасувати.</string>
+    <string name="selection_delete_albums_text">Деякі з них — треки альбому, що зберігається в одному файлі. Видалення такого треку видалить увесь файл з усіма треками та його cue-файл.</string>
+    <!-- %1$s: e.g. "3 songs" -->
+    <string name="selection_delete_failed">Не вдалося видалити: %1$s.</string>
+
+    <!-- Song details dialog: the facts' labels -->
+    <string name="song_detail_title">Назва</string>
+    <string name="song_detail_artist">Виконавець</string>
+    <string name="song_detail_album">Альбом</string>
+    <string name="song_detail_year">Рік</string>
+    <string name="song_detail_track">Номер треку</string>
+    <!-- How long the song is -->
+    <string name="song_detail_length">Тривалість</string>
+    <!-- The file's size -->
+    <string name="song_detail_size">Розмір</string>
+    <string name="song_detail_format">Формат</string>
+    <string name="song_detail_bitrate">Бітрейт</string>
+    <string name="song_detail_sample_rate">Частота дискретизації</string>
+    <!-- When the song was added to the device -->
+    <string name="song_detail_added">Додано</string>
+    <!-- Where the file is on the device -->
+    <string name="song_detail_location">Розташування</string>
+    <string name="song_copy_location">Копіювати шлях</string>
+    <!-- A track number on a disc: %1$d the disc, %2$d the track -->
+    <string name="song_track_disc">Диск %1$d · %2$d</string>
+    <!-- %1$s: the sample rate in kilohertz, e.g. "44.1" -->
+    <string name="song_sample_rate">%1$s кГц</string>
+
+    <!-- Deleting a song (Android 10 and earlier). %1$s: the song's title -->
+    <string name="song_delete_title">Видалити цю пісню?</string>
+    <string name="song_delete_text">«%1$s» буде видалено з пристрою. Цю дію неможливо скасувати.</string>
+    <string name="song_delete_album_title">Видалити весь альбом?</string>
+    <string name="song_delete_album_text">«%1$s» — трек з альбому «%2$s», який зберігається в одному файлі. Буде видалено весь файл з усіма треками та його cue-файл.</string>
+
+    <!-- A-B repeat and saved sections of a song. -->
+    <string name="loop_ab_repeat">Повтор A-B</string>
+    <string name="loop_state_off">Вимк. Натисніть, щоб позначити початок</string>
+    <string name="loop_state_start">Початок позначено на %1$s. Натисніть, щоб позначити кінець</string>
+    <string name="loop_state_on">Повтор від %1$s до %2$s. Натисніть, щоб зупинити</string>
+    <string name="loop_tip">Початок позначено. Відтворіть або перетягніть до кінця фрагмента, потім знову натисніть A-B.</string>
+    <string name="sections_title">Фрагменти</string>
+    <string name="sections_empty">Збережених фрагментів ще немає. Позначте частину кнопкою A-B у плеєрі або додайте фрагмент тут.</string>
+    <string name="sections_current_loop">Поточний повтор</string>
+    <string name="sections_stop">Зупинити повтор</string>
+    <string name="sections_repeating">Повторюється · %1$s</string>
+    <string name="sections_new">Новий фрагмент</string>
+    <string name="sections_edit">Змінити фрагмент</string>
+    <string name="sections_default_name">Фрагмент %1$d</string>
+    <string name="sections_start">Початок</string>
+    <string name="sections_end">Кінець</string>
+    <string name="sections_now">Зараз</string>
+    <string name="sections_earlier">%1$s на 0,1 секунди раніше</string>
+    <string name="sections_later">%1$s на 0,1 секунди пізніше</string>
+    <string name="sections_too_short">Фрагмент має тривати щонайменше півсекунди</string>
+    <string name="sections_delete_title">Видалити фрагмент?</string>
+    <string name="sections_delete_text">«%1$s» буде видалено. Цю дію неможливо скасувати.</string>
+    <string name="sections_range">%1$s – %2$s</string>
+    <string name="sections_save_file">Зберегти як файл</string>
+    <string name="sections_saving">Збереження «%1$s»</string>
+    <string name="sections_saved">«%1$s» збережено</string>
+    <string name="sections_save_unsupported">Формат цієї пісні не можна зберегти як файл</string>
+    <string name="sections_save_failed">Не вдалося зберегти файл</string>
+</resources>
