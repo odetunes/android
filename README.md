@@ -31,7 +31,7 @@ Play the music on your phone. No internet, no ads, no tracking.
 - Home-screen widgets, lock-screen controls and Android Auto
 - Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3 and DTS
 - Back up and restore playlists, favourites, history and settings
-- 13 languages, right-to-left layouts, screen readers and large text
+- 16 languages, right-to-left layouts, screen readers and large text
 
 ## Download
 
