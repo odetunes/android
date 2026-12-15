@@ -534,10 +534,10 @@ private fun CoverCard(
                 }
             }
             // Out into the card's padding, so it stays clear of the circle;
-            // in the tertiary colour, so it reads apart from the picture.
+            // in the tertiary colour, softened so it doesn't outshine the names.
             if (round && ticked == null) {
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) {
-                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiary) { menu() }
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)) { menu() }
                 }
             }
         }
