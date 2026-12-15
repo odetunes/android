@@ -7,11 +7,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -32,9 +32,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -43,7 +43,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import com.example.audioplay.data.Song
@@ -216,40 +215,35 @@ fun rememberSelectable(owner: String, picks: List<Pick>?, hiddenSongs: Boolean =
 }
 
 /**
- * A row's [picture], under a see-through tint with a tick while [ticked]:
- * the artwork still shows through. The picture keeps its place either way,
- * so ticking doesn't load it again.
+ * Whether an item is ticked, while selecting: an empty circle, or a filled
+ * one with a tick. It takes the place of the item's ⋮ (as big as its button),
+ * which is hidden while selecting; the whole item toggles it.
  */
 @Composable
-fun TickedPicture(ticked: Boolean, size: Dp?, corner: Dp, modifier: Modifier = Modifier, picture: @Composable () -> Unit) {
-    BoxWithConstraints(
-        contentAlignment = Alignment.Center,
-        modifier = modifier.then(if (size != null) Modifier.size(size) else Modifier),
-    ) {
-        val tickSize = maxOf(24.dp, minOf(maxWidth, maxHeight) * 0.3f)
-        picture()
-        if (ticked) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .matchParentSize()
-                    .clip(RoundedCornerShape(corner))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = TICK_TINT_ALPHA)),
-            ) {
-                // Grows with the picture: a row's 24dp tick would be lost on a big grid cover.
-                Icon(
-                    painterResource(R.drawable.ic_check),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(tickSize),
-                )
+fun SelectionTick(ticked: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(48.dp)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(22.dp)
+                .then(
+                    if (ticked) {
+                        Modifier.background(colors.primary, CircleShape)
+                    } else {
+                        // Third-level emphasis, a step below the row's secondary text:
+                        // halfway between the theme's two outlines, the same distance
+                        // from the background in light and dark.
+                        Modifier.border(2.dp, lerp(colors.outline, colors.outlineVariant, 0.5f), CircleShape)
+                    },
+                ),
+        ) {
+            if (ticked) {
+                Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }
 }
-
-/** Enough tint that the tick reads on any artwork, little enough that the artwork shows. */
-private const val TICK_TINT_ALPHA = 0.7f
 
 /**
  * How the selection's bars come and go: the mini player's own motion (its

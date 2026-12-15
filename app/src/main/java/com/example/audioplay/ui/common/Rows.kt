@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -63,7 +62,7 @@ import com.example.audioplay.data.SongArt
 import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.selection.Pick
 import com.example.audioplay.ui.selection.RowSelect
-import com.example.audioplay.ui.selection.TickedPicture
+import com.example.audioplay.ui.selection.SelectionTick
 import com.example.audioplay.ui.selection.rememberSelectable
 import com.example.audioplay.ui.songs.SelectIn
 import java.text.NumberFormat
@@ -181,7 +180,7 @@ fun SongRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // While selecting, no single song's options, and no dragging.
                 if (select?.ticked != null) {
-                    Spacer(Modifier.size(48.dp))
+                    SelectionTick(select.ticked == true)
                 } else {
                     trailing?.invoke()
                     IconButton(onClick = onOptions) {
@@ -224,8 +223,8 @@ fun GroupRow(
         onLongClick = onLongClick,
         onLongClickLabel = if (onLongClick != null) stringResource(R.string.common_options) else null,
         select = select,
-        // While selecting, no single row's menu.
-        trailing = trailing?.let { menu -> { if (select?.ticked != null) Spacer(Modifier.size(48.dp)) else menu() } },
+        // While selecting, no single row's menu: the row's tick in its place.
+        trailing = trailing?.let { menu -> { if (select?.ticked != null) SelectionTick(select.ticked == true) else menu() } },
         supporting = subtitle?.let { { OneLine(it) } },
         leading = {
             when {
@@ -301,7 +300,7 @@ private fun ListRow(
             .semantics { if (ticked != null) selected = ticked }
             .padding(start = 16.dp, end = if (trailing != null) 4.dp else 16.dp, top = 8.dp, bottom = 8.dp),
     ) {
-        TickedPicture(ticked == true, size = 48.dp, corner = 6.dp) { leading() }
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) { leading() }
         Column(Modifier.weight(1f).padding(start = TEXT_GAP, end = if (trailing != null) TRAILING_GAP else 0.dp)) {
             TextLine(headlineEnd) {
                 CompositionLocalProvider(LocalContentColor provides colors.onSurface) {

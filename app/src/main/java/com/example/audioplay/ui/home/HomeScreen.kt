@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -117,7 +116,7 @@ import com.example.audioplay.ui.queue.QueuePage
 import com.example.audioplay.ui.search.SearchPage
 import com.example.audioplay.ui.selection.Pick
 import com.example.audioplay.ui.selection.RowSelect
-import com.example.audioplay.ui.selection.TickedPicture
+import com.example.audioplay.ui.selection.SelectionTick
 import com.example.audioplay.ui.selection.rememberSelectable
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import kotlinx.coroutines.launch
@@ -529,15 +528,17 @@ private fun CoverCard(
         Box {
             BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
                 val corner = if (round) maxWidth / 2 else 6.dp
-                TickedPicture(ticked == true, size = null, corner = corner, modifier = Modifier.fillMaxSize()) {
-                    Artwork(art, size = null, corner = corner, modifier = Modifier.fillMaxSize())
-                }
+                Artwork(art, size = null, corner = corner, modifier = Modifier.fillMaxSize())
             }
-            // Out into the card's padding, so it stays clear of the circle;
-            // in the tertiary colour, softened so it doesn't outshine the names.
-            if (round && ticked == null) {
+            // Out into the card's padding, so it stays clear of the circle.
+            // While selecting, the card's tick in its place.
+            if (round) {
                 Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) {
-                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)) { menu() }
+                    if (ticked != null) {
+                        SelectionTick(ticked)
+                    } else {
+                        RowMenuColor(menu)
+                    }
                 }
             }
         }
@@ -557,11 +558,17 @@ private fun CoverCard(
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 text(Modifier.weight(1f), Alignment.Start)
-                // Its room kept while selecting, so the text doesn't move.
-                if (ticked != null) Spacer(Modifier.size(48.dp)) else menu()
+                // While selecting, the card's tick in its place: the text doesn't move.
+                if (ticked != null) SelectionTick(ticked) else RowMenuColor(menu)
             }
         }
     }
+}
+
+/** A card's ⋮ in the colour a list row's ⋮ has (see ListRow). */
+@Composable
+private fun RowMenuColor(menu: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurfaceVariant, menu)
 }
 
 @Composable

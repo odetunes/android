@@ -55,7 +55,7 @@ import com.example.audioplay.ui.common.reorderActionList
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.selection.Pick
 import com.example.audioplay.ui.selection.RowSelect
-import com.example.audioplay.ui.selection.TickedPicture
+import com.example.audioplay.ui.selection.SelectionTick
 import com.example.audioplay.ui.selection.rememberSelectable
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -292,8 +292,9 @@ private fun QueueRow(
                 else -> ListItemDefaults.colors()
             },
             supportingContent = { OneLine(item.artist ?: stringResource(R.string.unknown_artist)) },
-            leadingContent = { TickedPicture(ticked == true, size = 48.dp, corner = 6.dp) { Artwork(item.art) } },
-            trailingContent = handle,
+            leadingContent = { Artwork(item.art) },
+            // While selecting, the row's tick in place of the drag handle.
+            trailingContent = if (ticked != null) { { SelectionTick(ticked) } } else handle,
         ) { OneLine(item.title) }
     }
 }
