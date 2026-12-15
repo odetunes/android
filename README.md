@@ -20,16 +20,18 @@ Play the music on your phone. No internet, no ads, no tracking.
 ## Features
 
 - Songs, albums, artists, folders and playlists, with sort and search
+- Music from folders you pick, for files Android doesn't list
 - Select several at once to play, queue, add to a playlist, favourite or delete them together
 - Hide songs, and protect hidden songs with your screen lock
 - Keep what you're playing private: the lock screen and notification can show just "Ode Tunes" while the phone is locked, or always
 - 10-band equalizer, remembered for each speaker or headphones
 - Crossfade, no gaps between songs, skip silence and volume levelling (ReplayGain)
 - Speed and pitch
-- A-B repeat, and named parts of songs saved to play again
+- A-B repeat, and named parts of songs saved to play again or as a new audio file
 - Synced or plain lyrics, from .lrc files or the song's tags
 - Home-screen widgets, lock-screen controls and Android Auto
-- Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3 and DTS
+- Plays MP3, AAC, FLAC, Opus, Vorbis and WAV, plus ALAC, AC-3, E-AC-3, DTS, APE and WavPack
+- Albums kept as one file with a cue sheet show as separate tracks
 - Back up and restore playlists, favourites, history and settings
 - 16 languages, right-to-left layouts, screen readers and large text
 
