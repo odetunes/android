@@ -286,7 +286,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Cartelle</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Scegli cartelle con file di testi o con musica che Android non elenca</string>
+    <string name="settings_folders_summary">Scegli cartelle con file musicali o di testi</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Esegui backup</string>
     <string name="settings_backup_summary">Salva playlist, preferiti, cronologia e impostazioni in un file</string>
@@ -381,7 +381,9 @@
     <string name="navigation_header_button_description">Pulsante dell\'intestazione: %1$s. Cambia</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">L\'app legge queste cartelle, e le cartelle al loro interno, per trovare ciò che Android non le fornisce: testi in un file .lrc con lo stesso nome del brano, file musicali che Android non elenca e cue sheet (.cue) che dividono il file di un album nelle sue tracce.</string>
+    <string name="folders_message">L\'app legge queste cartelle, e le cartelle al loro interno, per trovare musica, testi in un file .lrc con lo stesso nome del brano e cue sheet (.cue) che dividono il file di un album nelle sue tracce. Senza l\'accesso a tutta la tua musica, la libreria contiene solo la musica di queste cartelle.</string>
+    <string name="folders_only_hint">Per mostrare solo queste cartelle, disattiva Musica e audio per %1$s nelle impostazioni di Android.</string>
+    <string name="folders_all_music_hint">Per mostrare tutta la tua musica, non solo queste cartelle, consenti l\'accesso a musica e audio.</string>
     <string name="folders_refused">Android non ha consentito l\'accesso permanente a quella cartella. Provane un\'altra.</string>
     <string name="folders_empty">Ancora nessuna cartella.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -418,6 +420,7 @@
     <string name="permission_blocked">L\'accesso è stato disattivato. Consentilo in Autorizzazioni → Musica e audio.</string>
     <string name="permission_open_settings">Apri impostazioni</string>
     <string name="permission_allow">Consenti accesso</string>
+    <string name="permission_choose_folders">Oppure scegli cartelle</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

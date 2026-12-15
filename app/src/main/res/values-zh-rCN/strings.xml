@@ -267,7 +267,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">文件夹</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">选择包含歌词文件或 Android 未列出的音乐的文件夹</string>
+    <string name="settings_folders_summary">选择包含音乐或歌词文件的文件夹</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">备份</string>
     <string name="settings_backup_summary">将播放列表、收藏、播放记录和设置保存到文件</string>
@@ -360,7 +360,9 @@
     <string name="navigation_header_button_description">标题栏按钮：%1$s。更改</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">应用会读取这些文件夹及其中的子文件夹，以获取 Android 不提供的内容：与歌曲同名的 .lrc 文件中的歌词、Android 未列出的音乐文件，以及将专辑文件拆分为单曲的 CUE 文件（.cue）。</string>
+    <string name="folders_message">应用会读取这些文件夹及其中的子文件夹，查找音乐、与歌曲同名的 .lrc 文件中的歌词，以及将专辑文件拆分为单曲的 CUE 文件（.cue）。如果无法访问你的所有音乐，音乐库将只包含这些文件夹中的音乐。</string>
+    <string name="folders_only_hint">如需只显示这些文件夹，请在 Android 设置中关闭 %1$s 的“音乐和音频”权限。</string>
+    <string name="folders_all_music_hint">如需显示你的所有音乐，而不只是这些文件夹，请允许访问音乐和音频。</string>
     <string name="folders_refused">Android 不允许长期访问该文件夹。请尝试其他文件夹。</string>
     <string name="folders_empty">尚未添加文件夹。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -395,6 +397,7 @@
     <string name="permission_blocked">访问权限已关闭。请在“权限 → 音乐和音频”中允许访问。</string>
     <string name="permission_open_settings">打开设置</string>
     <string name="permission_allow">允许访问</string>
+    <string name="permission_choose_folders">改为选择文件夹</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

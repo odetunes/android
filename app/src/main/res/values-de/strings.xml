@@ -287,7 +287,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Ordner</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Wähle Ordner mit Songtext-Dateien oder mit Musik, die Android nicht auflistet</string>
+    <string name="settings_folders_summary">Wähle Ordner mit Musik oder Songtext-Dateien</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Sichern</string>
     <string name="settings_backup_summary">Playlists, Favoriten, Verlauf und Einstellungen in einer Datei speichern</string>
@@ -381,7 +381,9 @@
     <string name="navigation_header_button_description">Kopfzeilen-Schaltfläche: %1$s. Ändern</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Die App liest diese Ordner und ihre Unterordner für das, was Android ihr nicht gibt: Songtexte in einer .lrc-Datei mit dem Namen des Songs, Musikdateien, die Android nicht auflistet, und Cue-Sheets (.cue), die eine Albumdatei in ihre Songs aufteilen.</string>
+    <string name="folders_message">Die App liest diese Ordner und ihre Unterordner nach Musik, Songtexten in einer .lrc-Datei mit dem Namen des Songs und Cue-Sheets (.cue), die eine Albumdatei in ihre Songs aufteilen. Ohne Zugriff auf all deine Musik besteht die Mediathek nur aus der Musik dieser Ordner.</string>
+    <string name="folders_only_hint">Um nur diese Ordner anzuzeigen, schalte „Musik und Audio“ für %1$s in den Android-Einstellungen aus.</string>
+    <string name="folders_all_music_hint">Um deine gesamte Musik anzuzeigen, nicht nur diese Ordner, erlaube den Zugriff auf Musik und Audio.</string>
     <string name="folders_refused">Android hat keinen dauerhaften Zugriff auf diesen Ordner erlaubt. Versuch einen anderen.</string>
     <string name="folders_empty">Noch keine Ordner.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -417,6 +419,7 @@
     <string name="permission_blocked">Der Zugriff wurde deaktiviert. Erlaube ihn unter Berechtigungen → Musik und Audio.</string>
     <string name="permission_open_settings">Einstellungen öffnen</string>
     <string name="permission_allow">Zugriff erlauben</string>
+    <string name="permission_choose_folders">Stattdessen Ordner wählen</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
 <!-- Full player and mini player -->

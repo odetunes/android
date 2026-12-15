@@ -282,7 +282,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Pastas</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Escolha pastas com arquivos de letras ou com músicas que o Android não lista</string>
+    <string name="settings_folders_summary">Escolha pastas com músicas ou arquivos de letras</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Fazer backup</string>
     <string name="settings_backup_summary">Salva playlists, favoritos, histórico e configurações em um arquivo</string>
@@ -377,7 +377,9 @@
     <string name="navigation_header_button_description">Botão do cabeçalho: %1$s. Alterar</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">O app lê estas pastas, e as pastas dentro delas, para o que o Android não oferece: letras em um arquivo .lrc com o nome da música, arquivos de música que o Android não lista e folhas cue (.cue) que dividem o arquivo de um álbum em suas músicas.</string>
+    <string name="folders_message">O app lê estas pastas, e as pastas dentro delas, em busca de músicas, letras em um arquivo .lrc com o nome da música e folhas cue (.cue) que dividem o arquivo de um álbum em suas músicas. Sem acesso a todas as suas músicas, a biblioteca é só a música destas pastas.</string>
+    <string name="folders_only_hint">Para mostrar só estas pastas, desative "Música e áudio" para o %1$s nas configurações do Android.</string>
+    <string name="folders_all_music_hint">Para mostrar todas as suas músicas, não só estas pastas, permita o acesso a música e áudio.</string>
     <string name="folders_refused">O Android não permitiu acesso permanente a essa pasta. Tente outra.</string>
     <string name="folders_empty">Nenhuma pasta ainda.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -414,6 +416,7 @@
     <string name="permission_blocked">O acesso foi desativado. Permita em Permissões → Música e áudio.</string>
     <string name="permission_open_settings">Abrir configurações</string>
     <string name="permission_allow">Permitir acesso</string>
+    <string name="permission_choose_folders">Escolher pastas em vez disso</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

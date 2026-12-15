@@ -77,15 +77,17 @@ class SongArtFetcher(
 /**
  * A song's cover, about [px] square, or null if it has none. Android 10+ keeps
  * a system thumbnail cache we can ask; older versions need us to read the
- * picture embedded in the file's tags. Neither knows the APE tags of the files
- * found in picked folders (Monkey's Audio, WavPack), which are read here
- * instead. Blocking: call it off the main thread. Used for the app's images
- * ([SongArtFetcher]) and for other apps' (ArtProvider).
+ * picture embedded in the file's tags. For the files found in picked folders,
+ * the cache may have none (the files Android doesn't list): their picture is
+ * read from the file, and from its APE tag (Monkey's Audio, WavPack), which
+ * Android doesn't know. Blocking: call it off the main thread. Used for the
+ * app's images ([SongArtFetcher]) and for other apps' (ArtProvider).
  */
 fun loadSongArt(context: Context, uri: Uri, px: Int): Bitmap? =
     platformArt(context, uri, px)
         ?: if (DocumentsContract.isDocumentUri(context, uri)) {
-            readEndTagCover(context.contentResolver, uri)?.let { decodeSampled(it, px) }
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) embeddedArt(context, uri, px) else null)
+                ?: readEndTagCover(context.contentResolver, uri)?.let { decodeSampled(it, px) }
         } else {
             null
         }
@@ -99,6 +101,11 @@ private fun platformArt(context: Context, uri: Uri, px: Int): Bitmap? {
             null // no artwork, or the file can't be read
         }
     }
+    return embeddedArt(context, uri, px)
+}
+
+/** The picture embedded in the file's tags, as Android's own reader finds it. */
+private fun embeddedArt(context: Context, uri: Uri, px: Int): Bitmap? {
     val retriever = MediaMetadataRetriever()
     try {
         try {

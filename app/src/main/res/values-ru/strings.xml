@@ -291,7 +291,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Папки</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Выберите папки с файлами текстов или с музыкой, которую Android не показывает</string>
+    <string name="settings_folders_summary">Выберите папки с музыкой или файлами текстов</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Резервное копирование</string>
     <string name="settings_backup_summary">Сохранить плейлисты, избранное, историю и настройки в файл</string>
@@ -387,7 +387,9 @@
     <string name="navigation_header_button_description">Кнопка в заголовке: %1$s. Изменить</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Приложение читает эти папки и вложенные в них папки, чтобы найти то, что Android ему не даёт: тексты в файле .lrc с названием трека, музыкальные файлы, которые Android не показывает, и cue-файлы (.cue), которые делят файл альбома на треки.</string>
+    <string name="folders_message">Приложение читает эти папки и вложенные в них папки, чтобы найти музыку, тексты в файле .lrc с названием трека и cue-файлы (.cue), которые делят файл альбома на треки. Без доступа ко всей вашей музыке медиатека состоит только из музыки этих папок.</string>
+    <string name="folders_only_hint">Чтобы показывать только эти папки, отключите «Музыка и аудио» для приложения %1$s в настройках Android.</string>
+    <string name="folders_all_music_hint">Чтобы показывать всю вашу музыку, а не только эти папки, разрешите доступ к музыке и аудио.</string>
     <string name="folders_refused">Android не разрешил постоянный доступ к этой папке. Выберите другую.</string>
     <string name="folders_empty">Папок пока нет.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -425,6 +427,7 @@
     <string name="permission_blocked">Доступ отключён. Разрешите его в разделе «Разрешения → Музыка и аудио».</string>
     <string name="permission_open_settings">Открыть настройки</string>
     <string name="permission_allow">Разрешить доступ</string>
+    <string name="permission_choose_folders">Выбрать папки вместо этого</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

@@ -306,7 +306,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">المجلدات</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">اختر مجلدات فيها ملفات كلمات أو موسيقى لا يعرضها Android</string>
+    <string name="settings_folders_summary">اختر مجلدات فيها موسيقى أو ملفات كلمات</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">نسخ احتياطي</string>
     <string name="settings_backup_summary">حفظ قوائم التشغيل والمفضلة والسجل والإعدادات في ملف</string>
@@ -404,7 +404,9 @@
     <string name="navigation_header_button_description">زر الرأس: %1$s. تغيير</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">يقرأ التطبيق هذه المجلدات والمجلدات التي بداخلها لما لا يقدّمه له Android: الكلمات في ملف ‎.lrc يحمل اسم الأغنية، وملفات الموسيقى التي لا يعرضها Android، وملفات ‎.cue التي تقسّم ملف الألبوم إلى أغانيه.</string>
+    <string name="folders_message">يقرأ التطبيق هذه المجلدات والمجلدات التي بداخلها بحثًا عن الموسيقى، والكلمات في ملف ‎.lrc يحمل اسم الأغنية، وملفات ‎.cue التي تقسّم ملف الألبوم إلى أغانيه. دون الوصول إلى كل موسيقاك، تقتصر المكتبة على موسيقى هذه المجلدات.</string>
+    <string name="folders_only_hint">لعرض هذه المجلدات فقط، أوقف «الموسيقى والصوت» لتطبيق %1$s في إعدادات Android.</string>
+    <string name="folders_all_music_hint">لعرض كل موسيقاك، وليس هذه المجلدات فقط، اسمح بالوصول إلى الموسيقى والصوت.</string>
     <string name="folders_refused">لم يسمح Android بالوصول الدائم إلى هذا المجلد. جرّب مجلدًا آخر.</string>
     <string name="folders_empty">لا توجد مجلدات بعد.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -444,6 +446,7 @@
     <string name="permission_blocked">تم إيقاف الوصول. اسمح به من الأذونات ← الموسيقى والصوت.</string>
     <string name="permission_open_settings">فتح الإعدادات</string>
     <string name="permission_allow">السماح بالوصول</string>
+    <string name="permission_choose_folders">اختيار مجلدات بدلاً من ذلك</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

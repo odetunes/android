@@ -25,7 +25,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -49,14 +51,17 @@ data class SongFile(
 
 /**
  * The music library. The UI reads it from our database (instant on launch);
- * MediaStore is scanned in the background and only the differences are
- * written back, which re-emits the list.
+ * MediaStore and the picked folders (see Folders) are scanned in the
+ * background and only the differences are written back, which re-emits the
+ * list.
  *
- * Scanning needs the audio read permission.
+ * MediaStore is read only with the audio permission ([canReadMusicList]);
+ * without it, the library is the picked folders' music alone.
  */
 class SongRepository(context: Context, db: AppDatabase, private val paths: StoragePaths, private val folders: Folders) {
 
-    private val resolver = context.applicationContext.contentResolver
+    private val context = context.applicationContext
+    private val resolver = this.context.contentResolver
     private val dao = db.songs()
     private val hidden = db.hidden()
     private val details = FileDetails(context, db)
@@ -64,16 +69,24 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
 
     /**
      * The songs on the device, kept current. While collected, it also rescans
-     * whenever MediaStore reports a change, and when the picked folders
-     * change (see Folders).
+     * whenever MediaStore reports a change (with the audio permission), when
+     * the picked folders change (see Folders), and on each of [rescans] while
+     * there are picked folders: Android reports no change inside them.
+     *
+     * Collect it again when the audio permission changes.
      */
-    fun library(): Flow<List<Song>> = channelFlow {
+    fun library(rescans: Flow<Unit>): Flow<List<Song>> = channelFlow {
         val scannedOnce = MutableStateFlow(false)
         launch {
             // A media scan fires many notifications in a burst. While a sync is
             // running, conflate keeps only the latest signal: one more sync
             // afterwards, not one per notification.
-            merge(mediaStoreChanges(), folders.list.drop(1).map { }).conflate().collect {
+            val changes = if (canReadMusicList(context)) mediaStoreChanges() else flowOf(Unit)
+            merge(
+                changes,
+                folders.list.drop(1).map { },
+                rescans.filter { folders.list.value.isNotEmpty() },
+            ).conflate().collect {
                 sync()
                 scannedOnce.value = true
             }
@@ -99,8 +112,9 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     }
 
     /**
-     * Re-reads MediaStore now (the Refresh menu item). Normally unnecessary:
-     * [library] already follows MediaStore's change notifications.
+     * Re-reads MediaStore and the picked folders now (the Refresh menu item).
+     * Normally unnecessary: [library] already follows MediaStore's change
+     * notifications, and reads the folders again on each of its rescans.
      *
      * @return how many songs changed, or null if the scan was refused.
      */
@@ -225,7 +239,9 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
         // by us the first time they are seen; their songs show already, and
         // get their length or tracks when read. No removals here: a newer
         // sync may have run in the meantime.
-        val lengthsOrTags = details.readNew(scanned)
+        val lengthsOrTags = details.readNew(scanned) {
+            changed += dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
+        }
         val cueSheets = cues.readNew(scanned)
         if (lengthsOrTags || cueSheets) {
             changed += dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
@@ -239,13 +255,16 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
     }
 
     /**
-     * One MediaStore scan, off the main thread; null if it couldn't be read
-     * (the audio permission revoked, or MediaStore not answering). A failed
-     * scan changes nothing: read as "no files", it would empty the library.
+     * One scan of MediaStore and the picked folders, off the main thread;
+     * null if MediaStore couldn't be read (the audio permission revoked
+     * during the scan, or MediaStore not answering). A failed scan changes
+     * nothing: read as "no files", it would empty the library. Without the
+     * permission, MediaStore isn't read: its songs are gone from the library
+     * (and come back, with their playlists, when it's given again).
      */
     private suspend fun scanOrNull(): Scan? = try {
         withContext(Dispatchers.IO) {
-            val listed = scan() ?: return@withContext null
+            val listed = if (canReadMusicList(context)) scan() ?: return@withContext null else emptyList()
             // Music Android doesn't list, from the picked folders, and the
             // cue sheets there. If a phone lists such a file after all,
             // MediaStore's row is the one kept.

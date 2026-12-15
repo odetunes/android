@@ -46,10 +46,12 @@ import com.example.audioplay.ui.navigation.Tab
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -96,22 +98,37 @@ class LibraryViewModel(
     /** null = not checked yet. The UI reports the real value on every resume. */
     private val permissionGranted = MutableStateFlow<Boolean?>(null)
 
+    /** Each return to the app: the picked folders are read again then (see SongRepository.library). */
+    private val resumes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     fun onPermissionChecked(granted: Boolean) {
         permissionGranted.value = granted
+        resumes.tryEmit(Unit)
     }
 
+    /** Where the library comes from: Android's music list (and the picked folders), the folders alone, or nowhere yet. */
+    private enum class Source { MUSIC_LIST, FOLDERS_ONLY, NONE }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<LibraryState> = permissionGranted
-        // flatMapLatest: when permission changes, stop the old stream and start
+    val state: StateFlow<LibraryState> = combine(permissionGranted, folderAccess.list) { granted, folders ->
+        when {
+            granted == null -> null
+            granted -> Source.MUSIC_LIST
+            folders.isNotEmpty() -> Source.FOLDERS_ONLY
+            else -> Source.NONE
+        }
+    }
+        .distinctUntilChanged()
+        // flatMapLatest: when the source changes, stop the old stream and start
         // the new one. The MediaStore observer only runs while access is granted.
-        .flatMapLatest { granted ->
-            when (granted) {
+        .flatMapLatest { source ->
+            when (source) {
                 null -> flowOf(LibraryState.Loading)
-                false -> flowOf(LibraryState.NeedsPermission)
+                Source.NONE -> flowOf(LibraryState.NeedsPermission)
                 // No "Loading" here: when this stream restarts (returning to the
                 // app after 5s), the current list stays on screen until the
                 // fresh result replaces it.
-                true -> repository.library().map { LibraryState.Ready(it) }
+                Source.MUSIC_LIST, Source.FOLDERS_ONLY -> repository.library(resumes).map { LibraryState.Ready(it) }
             }
         }
         // Keep the stream alive 5s after the last screen stops listening, so a

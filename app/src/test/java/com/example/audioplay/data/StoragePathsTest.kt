@@ -28,8 +28,8 @@ class StoragePathsTest {
 
     @Test
     fun `document ids name internal storage primary and an SD card by its upper-case id`() {
-        assertEquals("primary:Music/a.lrc", StoragePaths.documentId("external_primary/Music/a.lrc"))
-        assertEquals("1A2B-3C4D:Music/a.lrc", StoragePaths.documentId("1a2b-3c4d/Music/a.lrc"))
+        assertEquals("primary:Music/a.lrc", StoragePaths("/storage/emulated/0").documentId("external_primary/Music/a.lrc"))
+        assertEquals("1A2B-3C4D:Music/a.lrc", StoragePaths("/storage/emulated/0").documentId("1a2b-3c4d/Music/a.lrc"))
     }
 
     @Test
@@ -38,6 +38,16 @@ class StoragePathsTest {
         assertEquals("1a2b-3c4d/Music/a.ape", owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = true))
         assertEquals("/storage/emulated/0/Music/a.ape", owner.fromDocumentId("primary:Music/a.ape", modern = false))
         assertEquals("/storage/1A2B-3C4D/Music/a.ape", owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = false))
-        assertEquals("1A2B-3C4D:Music/a.ape", StoragePaths.documentId(owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = true)))
+        assertEquals("1A2B-3C4D:Music/a.ape", StoragePaths("/storage/emulated/0").documentId(owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = true)))
+    }
+
+    @Test
+    fun `a full path from before Android 10 gives the same document ids`() {
+        val owner = StoragePaths("/storage/emulated/0")
+        assertEquals("primary:Music/a.lrc", owner.documentId("/storage/emulated/0/Music/a.lrc"))
+        assertEquals("1A2B-3C4D:Music/a.lrc", owner.documentId("/storage/1A2B-3C4D/Music/a.lrc"))
+        assertEquals("primary:Music/a.lrc", owner.documentId("external_primary/Music/a.lrc"))
+        // And back: the path a picked folder's file gets before Android 10.
+        assertEquals("1A2B-3C4D:Music/a.ape", owner.documentId(owner.fromDocumentId("1A2B-3C4D:Music/a.ape", modern = false)))
     }
 }

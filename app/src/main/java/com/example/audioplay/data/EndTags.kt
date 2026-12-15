@@ -10,28 +10,20 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 
-/**
- * A song's tags as read from the file itself, for the files Android doesn't
- * read: Monkey's Audio and WavPack files keep theirs at the file's end, in an
- * APEv2 tag (or the older APEv1, or an ID3v1 tag). Null fields weren't tagged.
+/*
+ * Tags at a file's end: Monkey's Audio and WavPack files keep theirs there, in
+ * an APEv2 tag (or the older APEv1, or an ID3v1 tag). Media3 doesn't read
+ * these (see FileTags for the tags it does read).
  */
-data class EndTags(
-    val title: String?,
-    val artist: String?,
-    val album: String?,
-    val year: Int?,
-    /** As Android stores it: disc number × 1000 + track number. */
-    val track: Int?,
-)
 
 /**
  * The tags at the end of the file at [uri]: its APE tag (v2 or v1), or its
  * ID3v1 tag if it has none; null if it has neither or can't be read.
  */
-fun readEndTags(resolver: ContentResolver, uri: Uri): EndTags? = withFile(resolver, uri, ::readEndTags)
+fun readEndTags(resolver: ContentResolver, uri: Uri): FileTags? = withFile(resolver, uri, ::readEndTags)
 
 /** As [readEndTags], from an open file. */
-internal fun readEndTags(file: FileChannel): EndTags? {
+internal fun readEndTags(file: FileChannel): FileTags? {
     val ape = findApeTag(file) ?: return readId3v1(file)
     val text = HashMap<String, String>()
     ape.items(file) { key, type, size, at ->
@@ -44,7 +36,7 @@ internal fun readEndTags(file: FileChannel): EndTags? {
     }
     val track = number(text["track"])
     val disc = number(text["disc"]) ?: number(text["discnumber"])
-    return EndTags(
+    return FileTags(
         title = text["title"]?.ifEmpty { null },
         artist = text["artist"]?.ifEmpty { null },
         album = text["album"]?.ifEmpty { null },
@@ -155,7 +147,7 @@ internal fun endTagsStart(file: FileChannel): Long {
 }
 
 /** The ID3v1 tag in the file's last 128 bytes, or null. */
-private fun readId3v1(file: FileChannel): EndTags? {
+private fun readId3v1(file: FileChannel): FileTags? {
     val size = file.size()
     if (size < ID3V1_SIZE) return null
     val tag = file.read(size - ID3V1_SIZE, ID3V1_SIZE.toInt())
@@ -164,7 +156,7 @@ private fun readId3v1(file: FileChannel): EndTags? {
         .substringBefore('\u0000').trim().ifEmpty { null }
     // ID3v1.1: a track number in the comment's last byte, after a zero.
     val track = if (tag[125] == 0.toByte() && tag[126] != 0.toByte()) tag[126].toInt() and 0xFF else null
-    return EndTags(
+    return FileTags(
         title = field(3, 30),
         artist = field(33, 30),
         album = field(63, 30),
@@ -173,8 +165,6 @@ private fun readId3v1(file: FileChannel): EndTags? {
     )
 }
 
-/** The number a tag value starts with: "3/12" is 3, "2004-05-01" is 2004. */
-private fun number(value: String?): Int? = value?.trim()?.takeWhile { it.isDigit() }?.take(9)?.toIntOrNull()
 
 /** Runs [read] on the file, null if it can't be opened or read. */
 internal fun <T> withFile(resolver: ContentResolver, uri: Uri, read: (FileChannel) -> T?): T? = try {

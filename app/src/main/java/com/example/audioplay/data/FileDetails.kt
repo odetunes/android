@@ -30,7 +30,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  *   (see audioBytes), over its length. Android's own counts the cover in
  *   FLAC, ALAC and Opus files, and is a VBR MP3's first frame's;
  * - tags, for the music found in picked folders, which Android doesn't read
- *   (see [readEndTags] and [FileTagsEntity]).
+ *   for the app: read by Media3 (see [tagsOf]), or from the file's end (see
+ *   [readEndTags]) where Media3 finds none; kept in [FileTagsEntity]. Their
+ *   album also sets the song's album id (see Folders.folderAlbumId).
  */
 class FileDetails(context: Context, db: AppDatabase) {
 
@@ -51,10 +53,12 @@ class FileDetails(context: Context, db: AppDatabase) {
                 if (it.bitrate != null) filled = filled.copy(bitrate = it.bitrate)
             }
             if (file.fromFolder) tags[file.tagsKey]?.let {
+                val album = it.album ?: file.album
                 filled = filled.copy(
                     title = it.title ?: file.title,
                     artist = it.artist ?: file.artist,
-                    album = it.album ?: file.album,
+                    album = album,
+                    albumId = Folders.folderAlbumId(file.path.substringBeforeLast('/'), album),
                     year = it.year ?: file.year,
                     track = it.track ?: file.track,
                 )
@@ -64,16 +68,21 @@ class FileDetails(context: Context, db: AppDatabase) {
     }
 
     /**
-     * Reads the files in [files] (as scanned) that have no length, and the
-     * tags of those from picked folders, that haven't been read; forgets what
-     * was read of files no longer there. Bitrates of the others are read by
-     * [readNewBitrates].
+     * Reads the files in [files] (as scanned) that have no length, or are from
+     * a picked folder, and haven't been read; forgets what was read of files
+     * no longer there. Bitrates of the others are read by [readNewBitrates].
      *
-     * @return whether a length or tags were found, so [fill] now gives more.
+     * A first read of a large folder takes minutes: [onBatch] is called each
+     * [BATCH] files whose tags were found, so the library shows them as it goes.
+     *
+     * @return whether a length or tags were found since the last [onBatch],
+     *   so [fill] now gives more.
      */
-    suspend fun readNew(files: List<ScannedFile>): Boolean = withContext(Dispatchers.IO) {
+    suspend fun readNew(files: List<ScannedFile>, onBatch: suspend () -> Unit): Boolean = withContext(Dispatchers.IO) {
+        // Tags first: reading them gives a folder file's length too, so the
+        // file isn't opened twice.
+        val tags = readNewTags(files, onBatch)
         val lengths = readNewLengths(files)
-        val tags = readNewTags(files)
         lengths || tags
     }
 
@@ -86,11 +95,16 @@ class FileDetails(context: Context, db: AppDatabase) {
         var found = false
         for (file in unknown) {
             if (file.key in done) continue
-            val durationMs = lengthMs(file)
-            dao.upsert(FileDetailsEntity(file.key.first, file.sizeBytes, durationMs, bitrate(file, durationMs)))
-            if (durationMs > 0) found = true
+            if (keepLength(file, readWithMedia3(file))) found = true
         }
         return found
+    }
+
+    /** Keeps the length in [read] (null: the file couldn't be read) as [file]'s, with its bitrate; whether it's known. */
+    private suspend fun keepLength(file: ScannedFile, read: Media3Read?): Boolean {
+        val durationMs = read?.durationMs ?: 0
+        dao.upsert(FileDetailsEntity(file.key.first, file.sizeBytes, durationMs, bitrate(file, durationMs)))
+        return durationMs > 0
     }
 
     /**
@@ -125,38 +139,59 @@ class FileDetails(context: Context, db: AppDatabase) {
     }
 
     /** As [readNewLengths], for the tags of the files from picked folders. */
-    private suspend fun readNewTags(files: List<ScannedFile>): Boolean {
+    private suspend fun readNewTags(files: List<ScannedFile>, onBatch: suspend () -> Unit): Boolean {
         val wanted = files.filter { it.fromFolder }.associateBy { it.tagsKey }
         val read = tagsDao.all()
         read.filter { it.key !in wanted }.takeIf { it.isNotEmpty() }?.let { tagsDao.delete(it) }
         val done = read.mapTo(HashSet()) { it.key }
+        val lengthsKnown = dao.all().mapTo(HashSet()) { it.key }
         var found = false
+        var unshown = 0
         for ((key, file) in wanted) {
             if (key in done) continue
-            val tags = readEndTags(context.contentResolver, file.uri)
+            if (unshown >= BATCH) {
+                onBatch()
+                unshown = 0
+                found = false
+            }
+            val media3 = readWithMedia3(file)
+            if (file.durationMs <= 0 && file.key !in lengthsKnown && media3 != null) {
+                if (keepLength(file, media3)) found = true
+            }
+            val tags = media3?.tags ?: readEndTags(context.contentResolver, file.uri)
             tagsDao.upsert(
                 FileTagsEntity(key.first, key.second, key.third, tags?.title, tags?.artist, tags?.album, tags?.year, tags?.track),
             )
             if (tags != null) found = true
+            if (found) unshown++
         }
         return found
     }
 
-    /** The file's length in ms, 0 if Media3 couldn't tell. */
+    /** What Media3 read of a file: its length in ms (0 if it couldn't tell) and its tags. */
+    private class Media3Read(val durationMs: Long, val tags: FileTags?)
+
+    /** The file's length and tags, read by Media3 in one go; null if it can't read the file. */
     @OptIn(UnstableApi::class)
-    private suspend fun lengthMs(file: ScannedFile): Long {
-        val us = try {
-            withTimeoutOrNull(READ_TIMEOUT_MS) {
-                retriever(context, file.uri).use { it.retrieveDurationUs().await() }
+    private suspend fun readWithMedia3(file: ScannedFile): Media3Read? = try {
+        withTimeoutOrNull(READ_TIMEOUT_MS) {
+            retriever(context, file.uri).use { retriever ->
+                val groups = retriever.retrieveTrackGroups().await()
+                val us = retriever.retrieveDurationUs().await()
+                val entries = (0 until groups.length).flatMap { g ->
+                    val group = groups[g]
+                    (0 until group.length).flatMap { f ->
+                        val metadata = group.getFormat(f).metadata
+                        if (metadata == null) emptyList() else (0 until metadata.length()).map { metadata[it] }
+                    }
+                }
+                Media3Read(lengthMs(us), tagsOf(entries))
             }
-        } catch (e: IOException) {
-            // Media3 reports an unreadable or malformed file as an IOException.
-            Log.w(TAG, "Couldn't read ${file.path}", e)
-            null
         }
-        // Rounded, not cut: Media3 gives a 3 s MP3 a few µs short; cut, that
-        // is 2,999 ms, shown as 0:02.
-        return if (us == null || us == C.TIME_UNSET || us <= 0) 0 else (us + 500) / 1000
+    } catch (e: IOException) {
+        // Media3 reports an unreadable or malformed file as an IOException.
+        Log.w(TAG, "Couldn't read ${file.path}", e)
+        null
     }
 
     private val ScannedFile.key get() = path.substringAfterLast('/') to sizeBytes
@@ -170,10 +205,19 @@ class FileDetails(context: Context, db: AppDatabase) {
 
     private companion object {
         const val TAG = "FileDetails"
+        /** How many newly read files the library waits for before showing them (see [readNew]). */
+        const val BATCH = 100
         /** How many bitrates [readNewBitrates] writes at once: one write each would be slow. */
         const val WRITE_BATCH = 500
     }
 }
+
+/**
+ * A length Media3 read, in µs, in ms; 0 if unknown. Rounded, not cut: Media3
+ * gives a 3 s MP3 a few µs short: cut, that is 2,999 ms, shown as 0:02.
+ */
+@OptIn(UnstableApi::class)
+private fun lengthMs(us: Long?): Long = if (us == null || us == C.TIME_UNSET || us <= 0) 0 else (us + 500) / 1000
 
 /** A file whose reading takes longer is taken as unreadable. */
 private const val READ_TIMEOUT_MS = 10_000L

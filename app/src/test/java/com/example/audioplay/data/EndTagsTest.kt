@@ -26,13 +26,13 @@ class EndTagsTest {
                 text("Year", "2019-06-01"),
             ),
         )
-        assertEquals(EndTags("Déjà vu ✓", "Artist A, Artist B", "An Album", 2019, 2007), tags)
+        assertEquals(FileTags("Déjà vu ✓", "Artist A, Artist B", "An Album", 2019, 2007), tags)
     }
 
     @Test
     fun `keys are read in any case, and a year may be a date`() {
         val tags = read(audio + apeTag(text("title", "T"), text("TRACK", "5"), text("date", "2022")))
-        assertEquals(EndTags("T", null, null, 2022, 5), tags)
+        assertEquals(FileTags("T", null, null, 2022, 5), tags)
     }
 
     @Test
@@ -43,7 +43,7 @@ class EndTagsTest {
 
     @Test
     fun `an ID3v1 tag alone gives its fields and track`() {
-        assertEquals(EndTags("Song", "Band", "Record", 1999, 3), read(audio + id3v1("Song", track = 3)))
+        assertEquals(FileTags("Song", "Band", "Record", 1999, 3), read(audio + id3v1("Song", track = 3)))
     }
 
     @Test
@@ -60,7 +60,7 @@ class EndTagsTest {
         val broken = tag.copyOf().also { ByteBuffer.wrap(it, footer + 12, 4).order(ByteOrder.LITTLE_ENDIAN).putInt(1 shl 30) }
         assertNull(read(audio + broken))
         // Items cut short: what can be read is kept.
-        assertEquals(EndTags(null, null, null, null, null), read(audio + apeTag(text("Title", "T"), itemCount = 5, cut = 4)))
+        assertEquals(FileTags(null, null, null, null, null), read(audio + apeTag(text("Title", "T"), itemCount = 5, cut = 4)))
     }
 
     @Test

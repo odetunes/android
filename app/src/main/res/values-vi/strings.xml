@@ -232,7 +232,7 @@
     <string name="settings_lock_hidden_summary">Yêu cầu phương thức khóa màn hình để xem hoặc thay đổi mục bị loại trừ, sao lưu hoặc khôi phục</string>
     <string name="settings_lock_hidden_unavailable">Cần đặt khóa màn hình trên điện thoại này</string>
     <string name="settings_folders_title">Thư mục</string>
-    <string name="settings_folders_summary">Chọn thư mục có tệp lời bài hát, hoặc có nhạc mà Android không liệt kê</string>
+    <string name="settings_folders_summary">Chọn thư mục có nhạc hoặc tệp lời bài hát</string>
     <string name="settings_backup_title">Sao lưu</string>
     <string name="settings_backup_summary">Lưu danh sách phát, mục yêu thích, lịch sử và cài đặt vào một tệp</string>
     <string name="settings_restore_title">Khôi phục</string>
@@ -300,7 +300,9 @@
     <string name="navigation_header_button_description">Nút đầu trang: %1$s. Thay đổi</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Ứng dụng đọc các thư mục này, và các thư mục bên trong, để tìm những gì Android không cung cấp: lời bài hát trong tệp .lrc cùng tên với bài hát, các tệp nhạc Android không liệt kê, và tệp cue (.cue) chia tệp album thành từng bài.</string>
+    <string name="folders_message">Ứng dụng đọc các thư mục này, và các thư mục bên trong, để tìm nhạc, lời bài hát trong tệp .lrc cùng tên với bài hát, và tệp cue (.cue) chia tệp album thành từng bài. Khi không có quyền truy cập toàn bộ nhạc của bạn, thư viện chỉ gồm nhạc trong các thư mục này.</string>
+    <string name="folders_only_hint">Để chỉ hiện các thư mục này, hãy tắt quyền Nhạc và âm thanh của %1$s trong cài đặt Android.</string>
+    <string name="folders_all_music_hint">Để hiện tất cả nhạc của bạn, không chỉ các thư mục này, hãy cho phép truy cập nhạc và âm thanh.</string>
     <string name="folders_refused">Android không cho phép truy cập lâu dài vào thư mục đó. Hãy thử thư mục khác.</string>
     <string name="folders_empty">Chưa có thư mục nào.</string>
     <string name="folders_remove">Gỡ bỏ %1$s</string>
@@ -329,6 +331,7 @@
     <string name="permission_blocked">Quyền truy cập đã bị tắt. Hãy cho phép trong Quyền → Nhạc và âm thanh.</string>
     <string name="permission_open_settings">Mở cài đặt</string>
     <string name="permission_allow">Cho phép truy cập</string>
+    <string name="permission_choose_folders">Chọn thư mục thay thế</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

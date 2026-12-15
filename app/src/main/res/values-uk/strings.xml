@@ -306,7 +306,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Папки</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Виберіть папки з файлами текстів пісень або з музикою, якої Android не показує</string>
+    <string name="settings_folders_summary">Виберіть папки з музикою або файлами текстів пісень</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Резервне копіювання</string>
     <string name="settings_backup_summary">Зберегти плейлисти, вибране, історію та налаштування у файл</string>
@@ -402,7 +402,9 @@
     <string name="navigation_header_button_description">Кнопка в заголовку: %1$s. Змінити</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Застосунок переглядає ці папки та вкладені в них, щоб знайти те, чого Android йому не надає: тексти пісень у файлі .lrc з назвою пісні, музичні файли, яких Android не показує, і cue-файли (.cue), що ділять файл альбому на треки.</string>
+    <string name="folders_message">Застосунок переглядає ці папки та вкладені в них, щоб знайти музику, тексти пісень у файлі .lrc з назвою пісні та cue-файли (.cue), що ділять файл альбому на треки. Без доступу до всієї вашої музики в медіатеці буде лише музика з цих папок.</string>
+    <string name="folders_only_hint">Щоб показувати лише ці папки, вимкніть «Музика й аудіо» для застосунку %1$s у налаштуваннях Android.</string>
+    <string name="folders_all_music_hint">Щоб показувати всю вашу музику, а не лише ці папки, надайте доступ до музики й аудіо.</string>
     <string name="folders_refused">Android не дозволив постійний доступ до цієї папки. Виберіть іншу.</string>
     <string name="folders_empty">Папок ще немає.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -440,6 +442,7 @@
     <string name="permission_blocked">Доступ вимкнено. Дозвольте його в розділі «Дозволи → Музика й аудіо».</string>
     <string name="permission_open_settings">Відкрити налаштування</string>
     <string name="permission_allow">Надати доступ</string>
+    <string name="permission_choose_folders">Натомість вибрати папки</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

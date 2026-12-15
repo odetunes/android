@@ -287,7 +287,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Klasörler</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Şarkı sözü dosyaları veya Android\'in listelemediği müzikler olan klasörleri seçin</string>
+    <string name="settings_folders_summary">Müzik veya şarkı sözü dosyaları olan klasörleri seçin</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Yedekle</string>
     <string name="settings_backup_summary">Çalma listelerini, favorileri, geçmişi ve ayarları bir dosyaya kaydeder</string>
@@ -381,7 +381,9 @@
     <string name="navigation_header_button_description">Başlık düğmesi: %1$s. Değiştir</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Uygulama, Android\'in vermediklerini bulmak için bu klasörleri ve içlerindeki klasörleri okur: şarkıyla aynı adı taşıyan .lrc dosyasındaki sözler, Android\'in listelemediği müzik dosyaları ve bir albüm dosyasını şarkılarına ayıran cue dosyaları (.cue).</string>
+    <string name="folders_message">Uygulama bu klasörleri ve içlerindeki klasörleri müzik, şarkıyla aynı adı taşıyan .lrc dosyasındaki sözler ve bir albüm dosyasını şarkılarına ayıran cue dosyaları (.cue) için okur. Tüm müziklerinize erişim olmadan kitaplık yalnızca bu klasörlerdeki müziklerden oluşur.</string>
+    <string name="folders_only_hint">Yalnızca bu klasörleri göstermek için Android ayarlarında %1$s uygulamasının Müzik ve ses iznini kapatın.</string>
+    <string name="folders_all_music_hint">Yalnızca bu klasörleri değil, tüm müziğinizi göstermek için müzik ve ses erişimine izin verin.</string>
     <string name="folders_refused">Android bu klasöre kalıcı erişime izin vermedi. Başka bir klasör deneyin.</string>
     <string name="folders_empty">Henüz klasör yok.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -417,6 +419,7 @@
     <string name="permission_blocked">Erişim kapatıldı. İzinler → Müzik ve ses bölümünden izin verin.</string>
     <string name="permission_open_settings">Ayarları aç</string>
     <string name="permission_allow">Erişime izin ver</string>
+    <string name="permission_choose_folders">Bunun yerine klasör seç</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
 <!-- Full player and mini player -->
