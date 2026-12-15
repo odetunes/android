@@ -50,6 +50,7 @@ import com.example.audioplay.playback.QueueItem
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.TopBarLook
 import com.example.audioplay.ui.common.formatCount
+import com.example.audioplay.ui.common.painterResourceWithStroke
 
 /*
  * Ticking several rows of a list to act on them together, as Gmail and
@@ -239,7 +240,8 @@ fun SelectionTick(ticked: Boolean, modifier: Modifier = Modifier) {
                 ),
         ) {
             if (ticked) {
-                Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
+                // The ring's 2dp line: at 16dp a 24-unit icon needs 3 units.
+                Icon(painterResourceWithStroke(R.drawable.ic_check, TICK_STROKE), contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -321,3 +323,5 @@ private fun SelectionTopBar(selection: Selection, look: TopBarLook) {
         },
     )
 }
+
+private const val TICK_STROKE = 3f
