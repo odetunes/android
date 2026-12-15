@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -471,11 +472,14 @@ private fun <T> CoverCollection(
             }
             ViewMode.GRID -> {
                 val grid = rememberLazyGridState()
+                // A gap between cards, so two ticked ones (tinted) never touch.
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 150.dp),
                     state = grid,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(8.dp).plusPageCover(),
+                    contentPadding = PaddingValues(6.dp).plusPageCover(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     itemsIndexed(items, key = { _, item -> key(item) }) { i, item ->
                         val p = picks.getOrElse(i) { pick(item) }
@@ -493,8 +497,10 @@ private fun <T> CoverCollection(
 
 /**
  * One cover in a grid: the picture, then its title and [subtitle] beside its
- * ⋮ [menu]. In a selection as a row is (see ListRow): a long press starts
- * it, a tap then ticks, and a tick takes the picture's place.
+ * ⋮ [menu]. A [round] picture (an artist) has its text centred under it, so its
+ * ⋮ sits in the card's top end corner, beside the circle. In a selection as a
+ * row is (see ListRow): a long press starts it, a tap then ticks, and a tick
+ * takes the picture's place.
  */
 @Composable
 private fun CoverCard(
@@ -518,17 +524,20 @@ private fun CoverCard(
             .semantics { if (ticked != null) selected = ticked }
             .padding(8.dp),
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
-            val corner = if (round) maxWidth / 2 else 6.dp
-            TickedPicture(ticked == true, size = null, corner = corner, modifier = Modifier.fillMaxSize()) {
-                Artwork(art, size = null, corner = corner, modifier = Modifier.fillMaxSize())
+        Box {
+            BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f)) {
+                val corner = if (round) maxWidth / 2 else 6.dp
+                TickedPicture(ticked == true, size = null, corner = corner, modifier = Modifier.fillMaxSize()) {
+                    Artwork(art, size = null, corner = corner, modifier = Modifier.fillMaxSize())
+                }
+            }
+            // Out into the card's padding, so it stays clear of the circle.
+            if (round && ticked == null) {
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) { menu() }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                horizontalAlignment = if (round) Alignment.CenterHorizontally else Alignment.Start,
-                modifier = Modifier.weight(1f).padding(top = 6.dp),
-            ) {
+        val text: @Composable (Modifier, Alignment.Horizontal) -> Unit = { modifier, alignment ->
+            Column(horizontalAlignment = alignment, modifier = modifier.padding(top = 6.dp)) {
                 OneLine(title)
                 Text(
                     subtitle,
@@ -537,8 +546,15 @@ private fun CoverCard(
                     maxLines = 1,
                 )
             }
-            // Its room kept while selecting, so the text doesn't move.
-            if (ticked != null) Spacer(Modifier.size(48.dp)) else menu()
+        }
+        if (round) {
+            text(Modifier.fillMaxWidth(), Alignment.CenterHorizontally)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                text(Modifier.weight(1f), Alignment.Start)
+                // Its room kept while selecting, so the text doesn't move.
+                if (ticked != null) Spacer(Modifier.size(48.dp)) else menu()
+            }
         }
     }
 }
