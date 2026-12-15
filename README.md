@@ -17,6 +17,14 @@ Play the music on your phone. No internet, no ads, no tracking.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_playlists.png" width="24%" alt="Playlists">
 </p>
 
+## Why Ode Tunes
+
+- **Private, and you can check it:** no internet permission, so nothing can leave your phone. Android shows this on the app's info page.
+- **Private on screen too:** hide the song from the lock screen, notification, car and watch, and keep hidden songs behind your screen lock.
+- **Plays what others skip:** APE, WavPack and DTS, albums kept as one file with a cue sheet, and music in folders Android doesn't list.
+- **Sound that follows your headphones:** the equalizer remembers its settings for each pair of headphones and each speaker.
+- **Free for good:** open source under GPL-3.0. No ads, no accounts, no paid version.
+
 ## Features
 
 - Songs, albums, artists, folders and playlists, with sort and search
