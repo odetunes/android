@@ -1,0 +1,5 @@
+- Bitrates show the audio's real rate: VBR MP3s and lossless files with a cover no longer show too high, and Android 7 to 10 shows them too
+- Space between album and artist cards; artist names centred
+- The selection header slides in with the bottom bar
+- Select all stands out, and artist cards' menu buttons are softer
+- Presets and other lists work after you drag them up
