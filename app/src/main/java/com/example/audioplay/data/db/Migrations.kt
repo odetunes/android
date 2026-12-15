@@ -29,4 +29,11 @@ internal val MIGRATIONS: Array<Migration> = arrayOf(
             db.execSQL("DROP TABLE play_history")
         }
     },
+    // A bitrate read before is the file's size over its length, its tags and
+    // cover counted as audio: the files are read again (see FileDetails).
+    object : Migration(18, 19) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DELETE FROM file_details")
+        }
+    },
 )

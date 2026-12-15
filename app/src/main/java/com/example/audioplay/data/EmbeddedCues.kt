@@ -29,29 +29,13 @@ val EMBEDDED_CUE_TYPES = setOf("flac", "ape", "wv")
  * comment: a cover picture can be megabytes.
  */
 internal fun readFlacCueSheet(file: FileChannel): String? {
-    var at = 0L
-    // An ID3v2 tag some tools put before the FLAC stream: skipped.
-    val head = file.read(0, ID3_HEADER)
-    if (head.size == ID3_HEADER && head.copyOfRange(0, 3).contentEquals(ID3_MAGIC)) {
-        val size = (head[6].toLong() and 0x7F shl 21) or (head[7].toLong() and 0x7F shl 14) or
-            (head[8].toLong() and 0x7F shl 7) or (head[9].toLong() and 0x7F)
-        val footer = if (head[5].toInt() and 0x10 != 0) ID3_HEADER else 0
-        at = ID3_HEADER + size + footer
+    var sheet: String? = null
+    // After the ID3v2 tag some tools put before the FLAC stream.
+    flacBlocks(file, id3v2End(file)) { type, at, length ->
+        if (type == VORBIS_COMMENT) sheet = cueSheetComment(file, at, at + length)
+        type != VORBIS_COMMENT
     }
-    if (!file.read(at, 4).contentEquals(FLAC_MAGIC)) return null
-    at += 4
-    repeat(MAX_BLOCKS) {
-        val header = file.read(at, 4)
-        if (header.size < 4) return null
-        val last = header[0].toInt() and 0x80 != 0
-        val type = header[0].toInt() and 0x7F
-        val length = (header[1].toLong() and 0xFF shl 16) or (header[2].toLong() and 0xFF shl 8) or (header[3].toLong() and 0xFF)
-        at += 4
-        if (type == VORBIS_COMMENT) return cueSheetComment(file, at, at + length)
-        if (last) return null
-        at += length
-    }
-    return null
+    return sheet
 }
 
 /** The CUESHEET comment in the Vorbis comment block from [start] to [end], or null. */
@@ -81,12 +65,8 @@ private fun cueSheetComment(file: FileChannel, start: Long, end: Long): String? 
     return null
 }
 
-private val ID3_MAGIC = "ID3".toByteArray(Charsets.US_ASCII)
-private const val ID3_HEADER = 10
-private val FLAC_MAGIC = "fLaC".toByteArray(Charsets.US_ASCII)
 private const val VORBIS_COMMENT = 4
 private val KEY = "CUESHEET=".toByteArray(Charsets.US_ASCII)
 
 /** More is taken as damage, not tags. */
-private const val MAX_BLOCKS = 64
 private const val MAX_COMMENTS = 10_000L

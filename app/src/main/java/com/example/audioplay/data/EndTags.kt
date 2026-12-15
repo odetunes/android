@@ -98,7 +98,13 @@ internal fun readApeCueSheet(file: FileChannel): String? {
 }
 
 /** Where an APE tag's items are, from its footer. */
-private class ApeTag(val itemsStart: Long, val itemsEnd: Long, val count: Int) {
+private class ApeTag(
+    /** Where the tag starts, its header included. */
+    val start: Long,
+    val itemsStart: Long,
+    val itemsEnd: Long,
+    val count: Int,
+) {
 
     /**
      * Calls [onItem] with each item's key, type, value size and value
@@ -134,8 +140,18 @@ private fun findApeTag(file: FileChannel): ApeTag? {
     // The tag's size counts its items and footer, not its header.
     val size = footer.int.toLong() and 0xFFFFFFFFL
     val count = footer.int
+    val hasHeader = footer.int and APE_HAS_HEADER != 0
     if (size < APE_FOOTER || size > end || count !in 0..MAX_ITEMS) return null
-    return ApeTag(itemsStart = end - size, itemsEnd = end - APE_FOOTER, count = count)
+    val start = (end - size - if (hasHeader) APE_FOOTER else 0).coerceAtLeast(0)
+    return ApeTag(start = start, itemsStart = end - size, itemsEnd = end - APE_FOOTER, count = count)
+}
+
+/** Where the tags at the file's end start: its APE tag, else its ID3v1 tag; the file's size if it has neither. */
+internal fun endTagsStart(file: FileChannel): Long {
+    findApeTag(file)?.let { return it.start }
+    val size = file.size()
+    val id3v1 = size >= ID3V1_SIZE && file.read(size - ID3V1_SIZE, 3).contentEquals(ID3V1_MAGIC)
+    return if (id3v1) size - ID3V1_SIZE else size
 }
 
 /** The ID3v1 tag in the file's last 128 bytes, or null. */
@@ -190,6 +206,8 @@ private val APE_MAGIC = "APETAGEX".toByteArray(Charsets.US_ASCII)
 private val ID3V1_MAGIC = "TAG".toByteArray(Charsets.US_ASCII)
 private const val ID3V1_SIZE = 128L
 private const val APE_FOOTER = 32L
+/** The flag saying an APE tag has a header (32 bytes, as its footer) before its items. */
+private const val APE_HAS_HEADER = 1 shl 31
 private const val ITEM_HEADER = 8
 private const val MAX_KEY = 255
 private const val APE_TEXT = 0

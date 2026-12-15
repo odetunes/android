@@ -16,7 +16,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.example.audioplay.R
 import com.example.audioplay.data.ArtworkColors
-import com.example.audioplay.data.BITRATE_AVAILABLE
 import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.LockScreenButtons
 import com.example.audioplay.data.MiniPlayerStyle
@@ -139,16 +138,13 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_palette), contentDescription = null) },
                 supportingContent = { Text(artworkColors.label) },
             ) { Text(stringResource(R.string.settings_artwork_colors_title)) }
-            // Only where Android has songs' bitrate: elsewhere there's nothing to show.
-            if (BITRATE_AVAILABLE) {
-                SwitchRow(
-                    title = stringResource(R.string.settings_bitrate_title),
-                    summary = stringResource(R.string.settings_bitrate_summary),
-                    icon = R.drawable.ic_high_quality,
-                    checked = showBitrate,
-                    onCheckedChange = onShowBitrate,
-                )
-            }
+            SwitchRow(
+                title = stringResource(R.string.settings_bitrate_title),
+                summary = stringResource(R.string.settings_bitrate_summary),
+                icon = R.drawable.ic_high_quality,
+                checked = showBitrate,
+                onCheckedChange = onShowBitrate,
+            )
             CenteredListItem(
                 onClick = { lockOpen = true },
                 leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },

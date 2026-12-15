@@ -648,6 +648,9 @@ abstract class FileDetailsDao {
     @Upsert
     abstract suspend fun upsert(row: FileDetailsEntity)
 
+    @Upsert
+    abstract suspend fun upsert(rows: List<FileDetailsEntity>)
+
     @Delete
     abstract suspend fun delete(rows: List<FileDetailsEntity>)
 }

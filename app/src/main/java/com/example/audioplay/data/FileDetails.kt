@@ -23,9 +23,12 @@ import kotlinx.coroutines.withTimeoutOrNull
  * What Android doesn't tell of some files, read by the app instead, each file
  * once, in the background, and kept:
  *
- * - length and bitrate, for the files MediaStore gives no length: Matroska
- *   (.mka) and raw AC-3 (.ac3), and the music found in picked folders; read by
- *   Media3 (see [FileDetailsEntity]);
+ * - length, for the files MediaStore gives no length: Matroska (.mka) and
+ *   raw AC-3 (.ac3), and the music found in picked folders; read by Media3
+ *   (see [FileDetailsEntity]);
+ * - bitrate, for every file: its audio's bytes, without its tags and cover
+ *   (see audioBytes), over its length. Android's own counts the cover in
+ *   FLAC, ALAC and Opus files, and is a VBR MP3's first frame's;
  * - tags, for the music found in picked folders, which Android doesn't read
  *   (see [readEndTags] and [FileTagsEntity]).
  */
@@ -37,13 +40,15 @@ class FileDetails(context: Context, db: AppDatabase) {
 
     /** [files], with what was read filled in. */
     suspend fun fill(files: List<ScannedFile>): List<ScannedFile> {
-        val lengths = if (files.any { it.durationMs <= 0 }) dao.all().associateBy { it.key } else emptyMap()
+        val details = dao.all().associateBy { it.key }
         val tags = if (files.any { it.fromFolder }) tagsDao.all().associateBy { it.key } else emptyMap()
-        if (lengths.isEmpty() && tags.isEmpty()) return files
+        if (details.isEmpty() && tags.isEmpty()) return files
         return files.map { file ->
             var filled = file
-            lengths[file.key]?.takeIf { file.durationMs <= 0 && it.durationMs > 0 }?.let {
-                filled = filled.copy(durationMs = it.durationMs, bitrate = file.bitrate ?: it.bitrate)
+            details[file.key]?.let {
+                if (file.durationMs <= 0 && it.durationMs > 0) filled = filled.copy(durationMs = it.durationMs)
+                // Ours over Android's (see the class).
+                if (it.bitrate != null) filled = filled.copy(bitrate = it.bitrate)
             }
             if (file.fromFolder) tags[file.tagsKey]?.let {
                 filled = filled.copy(
@@ -59,8 +64,10 @@ class FileDetails(context: Context, db: AppDatabase) {
     }
 
     /**
-     * Reads the files in [files] (as scanned) that have no length and haven't
-     * been read, and forgets what was read of files no longer there.
+     * Reads the files in [files] (as scanned) that have no length, and the
+     * tags of those from picked folders, that haven't been read; forgets what
+     * was read of files no longer there. Bitrates of the others are read by
+     * [readNewBitrates].
      *
      * @return whether a length or tags were found, so [fill] now gives more.
      */
@@ -73,19 +80,48 @@ class FileDetails(context: Context, db: AppDatabase) {
     private suspend fun readNewLengths(files: List<ScannedFile>): Boolean {
         val unknown = files.filter { it.durationMs <= 0 }.distinctBy { it.key }
         val read = dao.all()
-        val wanted = unknown.mapTo(HashSet()) { it.key }
+        val wanted = files.mapTo(HashSet()) { it.key }
         read.filter { it.key !in wanted }.takeIf { it.isNotEmpty() }?.let { dao.delete(it) }
         val done = read.mapTo(HashSet()) { it.key }
         var found = false
         for (file in unknown) {
             if (file.key in done) continue
             val durationMs = lengthMs(file)
-            // From the size: Media3 gives a stream's bitrate only when the file states it.
-            val bitrate = if (durationMs > 0) (file.sizeBytes * 8_000 / durationMs).toInt() else null
-            dao.upsert(FileDetailsEntity(file.key.first, file.sizeBytes, durationMs, bitrate))
+            dao.upsert(FileDetailsEntity(file.key.first, file.sizeBytes, durationMs, bitrate(file, durationMs)))
             if (durationMs > 0) found = true
         }
         return found
+    }
+
+    /**
+     * Reads the bitrate of the files in [files] that have a length and haven't
+     * been read (see the class): a few small reads a file, of its tags'
+     * and records' sizes. Run after everything else read of new files: a
+     * first run over a large library takes a while, and Android's bitrate
+     * shows meanwhile.
+     *
+     * @return whether any was read, so [fill] now gives more.
+     */
+    suspend fun readNewBitrates(files: List<ScannedFile>): Boolean = withContext(Dispatchers.IO) {
+        val done = dao.all().mapTo(HashSet()) { it.key }
+        var found = false
+        files.asSequence()
+            .filter { it.durationMs > 0 && it.key !in done }
+            .distinctBy { it.key }
+            .map { FileDetailsEntity(it.key.first, it.sizeBytes, it.durationMs, bitrate(it, it.durationMs)) }
+            .chunked(WRITE_BATCH)
+            .forEach {
+                dao.upsert(it)
+                found = true
+            }
+        found
+    }
+
+    /** [file]'s audio's bits per second over [durationMs]; null if unknown, or the file can't be read. */
+    private fun bitrate(file: ScannedFile, durationMs: Long): Int? {
+        if (durationMs <= 0) return null
+        val bytes = withFile(context.contentResolver, file.uri, ::audioBytes) ?: return null
+        return (bytes * 8_000 / durationMs).toInt()
     }
 
     /** As [readNewLengths], for the tags of the files from picked folders. */
@@ -134,6 +170,8 @@ class FileDetails(context: Context, db: AppDatabase) {
 
     private companion object {
         const val TAG = "FileDetails"
+        /** How many bitrates [readNewBitrates] writes at once: one write each would be slow. */
+        const val WRITE_BATCH = 500
     }
 }
 

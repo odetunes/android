@@ -123,7 +123,7 @@ class Settings(context: Context) {
         store.edit { it[SettingKeys.LOCK_HIDING] = on }
     }
 
-    /** Whether song lists show each song's bitrate (where Android has it: see BITRATE_AVAILABLE). On by default. */
+    /** Whether song lists show each song's bitrate (see FileDetails). On by default. */
     val showBitrate: Flow<Boolean> = data.map { it[SettingKeys.SHOW_BITRATE] ?: true }.distinctUntilChanged()
 
     suspend fun setShowBitrate(on: Boolean) {

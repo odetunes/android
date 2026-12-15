@@ -230,6 +230,10 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
         if (lengthsOrTags || cueSheets) {
             changed += dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
         }
+        // Last: the least of what's read, and the longest first run.
+        if (details.readNewBitrates(scanned)) {
+            changed += dao.applyScan(songs(), System.currentTimeMillis(), allowRemovals = false, newKey) ?: 0
+        }
         Log.d(TAG, "Scanned ${first.files.size} files, $changed rows changed")
         changed
     }

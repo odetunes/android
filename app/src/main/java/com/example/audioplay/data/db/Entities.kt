@@ -302,8 +302,9 @@ data class LibraryOptionsEntity(
 )
 
 /**
- * What we read ourselves from a file MediaStore gives no length (Matroska,
- * raw AC-3), so each is read once. Kept by file name and size, not path: a
+ * What we read ourselves of a file, so each is read once: its length, where
+ * MediaStore gives none (Matroska, raw AC-3, files from picked folders), and
+ * its bitrate (see FileDetails). Kept by file name and size, not path: a
  * moved file keeps its length, and with it its match to its song (see
  * LibraryMatcher). Not backed up: read again when needed. Added in version 15.
  */
@@ -313,7 +314,7 @@ data class FileDetailsEntity(
     val sizeBytes: Long,
     /** 0 = the file couldn't be read; it isn't tried again until it changes. */
     val durationMs: Long,
-    /** Bits per second, averaged over the file; null with no length. */
+    /** The audio's bits per second, its tags left out; null with no length or if the file couldn't be read. */
     val bitrate: Int?,
 )
 

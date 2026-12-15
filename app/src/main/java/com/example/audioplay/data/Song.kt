@@ -16,7 +16,10 @@ internal val AUDIO_COLLECTION: Uri =
         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     }
 
-/** Whether Android tells songs' bitrate: MediaStore has it from Android 11. */
+/**
+ * Whether Android tells songs' bitrate: MediaStore has it from Android 11.
+ * Shown until the app has read its own (see FileDetails).
+ */
 val BITRATE_AVAILABLE: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
 /** One song on the device, as the app uses it. */
