@@ -1,0 +1,3 @@
+- While selecting, a tick circle takes the place of each item's menu button
+- Menu buttons on album and artist cards match the ones in lists
+- Close in the notification or on the lock screen now removes the media controls on every phone, keeping your song to carry on from in the app
