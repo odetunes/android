@@ -13,7 +13,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.core.app.ApplicationProvider
-import com.example.audioplay.AUDIO_PERMISSION
+import com.example.audioplay.data.AUDIO_PERMISSION
 import com.example.audioplay.data.BackupRepository
 import com.example.audioplay.data.Folders
 import com.example.audioplay.data.LibraryFilters

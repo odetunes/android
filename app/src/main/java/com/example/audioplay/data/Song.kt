@@ -1,9 +1,13 @@
 package com.example.audioplay.data
 
+import android.Manifest
 import android.content.ContentUris
+import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.example.audioplay.data.db.SongEntity
 import kotlinx.serialization.Serializable
@@ -15,6 +19,22 @@ internal val AUDIO_COLLECTION: Uri =
     } else {
         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
     }
+
+/**
+ * The permission to read Android's music list (MediaStore). Android 13 split
+ * storage access per media type; older versions use one permission. Without
+ * it, the library is the music in the picked folders only (see Folders).
+ */
+val AUDIO_PERMISSION: String =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_AUDIO
+    } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
+    }
+
+/** Whether the app may read Android's music list ([AUDIO_PERMISSION]). */
+fun canReadMusicList(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, AUDIO_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
 /**
  * Whether Android tells songs' bitrate: MediaStore has it from Android 11.

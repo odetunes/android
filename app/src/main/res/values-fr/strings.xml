@@ -289,7 +289,7 @@
     <string name="settings_lock_hidden_summary">Demander le verrouillage de l\'écran pour voir ou modifier les exclusions, sauvegarder ou restaurer</string>
     <string name="settings_lock_hidden_unavailable">Nécessite un verrouillage de l\'écran sur ce téléphone</string>
     <string name="settings_folders_title">Dossiers</string>
-    <string name="settings_folders_summary">Choisissez des dossiers contenant des paroles ou de la musique qu\'Android ne liste pas</string>
+    <string name="settings_folders_summary">Choisissez des dossiers contenant de la musique ou des paroles</string>
     <string name="settings_backup_title">Sauvegarder</string>
     <string name="settings_backup_summary">Enregistrer les playlists, favoris, l\'historique et les paramètres dans un fichier</string>
     <string name="settings_restore_title">Restaurer</string>
@@ -366,7 +366,9 @@
     <string name="navigation_header_button_description">Bouton d\'en-tête : %1$s. Modifier</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">L\'application lit ces dossiers, et les dossiers qu\'ils contiennent, pour ce qu\'Android ne lui donne pas : les paroles dans un fichier .lrc portant le nom du titre, les fichiers musicaux qu\'Android ne liste pas, et les feuilles cue (.cue) qui découpent le fichier d\'un album en titres.</string>
+    <string name="folders_message">L\'application lit ces dossiers, et les dossiers qu\'ils contiennent, pour y trouver la musique, les paroles dans un fichier .lrc portant le nom du titre, et les feuilles cue (.cue) qui découpent le fichier d\'un album en titres. Sans accès à toute votre musique, la bibliothèque se limite à la musique de ces dossiers.</string>
+    <string name="folders_only_hint">Pour n\'afficher que ces dossiers, désactivez « Musique et audio » pour %1$s dans les paramètres d\'Android.</string>
+    <string name="folders_all_music_hint">Pour afficher toute votre musique, et pas seulement ces dossiers, autorisez l\'accès à la musique et à l\'audio.</string>
     <string name="folders_refused">Android n\'a pas autorisé un accès durable à ce dossier. Essayez-en un autre.</string>
     <string name="folders_empty">Aucun dossier pour l\'instant.</string>
     <!-- %1$s: the folder -->
@@ -402,6 +404,7 @@
     <string name="permission_blocked">L\'accès a été désactivé. Autorisez-le dans Autorisations → Musique et audio.</string>
     <string name="permission_open_settings">Ouvrir les paramètres</string>
     <string name="permission_allow">Autoriser l\'accès</string>
+    <string name="permission_choose_folders">Choisir des dossiers à la place</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

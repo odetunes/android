@@ -315,7 +315,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Carpetas</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Elige carpetas con archivos de letras o con música que Android no muestra</string>
+    <string name="settings_folders_summary">Elige carpetas con música o archivos de letras</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Crear copia de seguridad</string>
     <string name="settings_backup_summary">Guarda playlists, favoritos, historial y configuración en un archivo</string>
@@ -407,7 +407,9 @@
     <string name="navigation_header_button_description">Botón del encabezado: %1$s. Cambiar</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">La app lee estas carpetas, y las carpetas que contienen, para lo que Android no le da: letras en un archivo .lrc con el nombre de la canción, archivos de música que Android no muestra y hojas cue (.cue) que dividen el archivo de un álbum en sus canciones.</string>
+    <string name="folders_message">La app lee estas carpetas, y las carpetas que contienen, en busca de música, letras en un archivo .lrc con el nombre de la canción y hojas cue (.cue) que dividen el archivo de un álbum en sus canciones. Sin acceso a toda tu música, la biblioteca es solo la música de estas carpetas.</string>
+    <string name="folders_only_hint">Para mostrar solo estas carpetas, desactiva «Música y audio» para %1$s en la configuración de Android.</string>
+    <string name="folders_all_music_hint">Para mostrar toda tu música, no solo estas carpetas, permite el acceso a música y audio.</string>
     <string name="folders_refused">Android no permitió el acceso permanente a esa carpeta. Prueba con otra.</string>
     <string name="folders_empty">Todavía no hay carpetas.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -444,6 +446,7 @@
     <string name="permission_blocked">Se desactivó el acceso. Permítelo en Permisos → Música y audio.</string>
     <string name="permission_open_settings">Abrir configuración</string>
     <string name="permission_allow">Permitir acceso</string>
+    <string name="permission_choose_folders">Elegir carpetas en su lugar</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

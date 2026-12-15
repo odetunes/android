@@ -1,8 +1,6 @@
 package com.example.audioplay.ui.library
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
+import android.net.Uri
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,18 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.audioplay.R
+import com.example.audioplay.data.AUDIO_PERMISSION
+import com.example.audioplay.data.canReadMusicList
 import com.example.audioplay.ui.common.openAppInfo
-
-/** Android 13 split storage access per media type; older versions use one permission. */
-private val AUDIO_PERMISSION =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_AUDIO
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
-    }
 
 /**
  * Reports whether the app may read the music library, on every resume: the
@@ -47,25 +39,50 @@ private val AUDIO_PERMISSION =
 fun AudioPermissionEffect(onChecked: (Boolean) -> Unit) {
     val context = LocalContext.current
     LifecycleResumeEffect(Unit) {
-        onChecked(ContextCompat.checkSelfPermission(context, AUDIO_PERMISSION) == PackageManager.PERMISSION_GRANTED)
+        onChecked(canReadMusicList(context))
         onPauseOrDispose { }
     }
 }
 
+/**
+ * Asking Android for the music permission ([ask]). After a refusal, Android
+ * stops showing its dialog once shouldShowRequestPermissionRationale turns
+ * false ("don't ask again", or a second refusal): [blocked], and from then on
+ * only Android's settings can grant it ([openSettings]). Whether it was
+ * granted is seen on the next resume (see AudioPermissionEffect).
+ */
+class MusicAccessRequest(val blocked: Boolean, val ask: () -> Unit, val openSettings: () -> Unit)
+
 @Composable
-fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun rememberMusicAccessRequest(onResult: (Boolean) -> Unit = {}): MusicAccessRequest {
     val context = LocalContext.current
     val activity = LocalActivity.current
-    // After a refusal, Android stops showing the dialog once
-    // shouldShowRequestPermissionRationale turns false ("don't ask again", or a
-    // second refusal). From then on only system Settings can grant access.
     var blocked by rememberSaveable { mutableStateOf(false) }
-
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         onResult(granted)
         if (!granted && activity != null) {
             blocked = !ActivityCompat.shouldShowRequestPermissionRationale(activity, AUDIO_PERMISSION)
         }
+    }
+    return MusicAccessRequest(
+        blocked = blocked,
+        ask = { launcher.launch(AUDIO_PERMISSION) },
+        openSettings = { openAppInfo(context) },
+    )
+}
+
+/**
+ * Asks for the music permission, or for folders instead: with folders picked
+ * and no permission, the library is their music alone (see Folders).
+ * [onPickFolder] returns false when Android won't keep access to the folder
+ * picked; the screen then says so.
+ */
+@Composable
+fun PermissionPrompt(onResult: (Boolean) -> Unit, onPickFolder: (Uri) -> Boolean, modifier: Modifier = Modifier) {
+    val access = rememberMusicAccessRequest(onResult)
+    var folderRefused by rememberSaveable { mutableStateOf(false) }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) folderRefused = !onPickFolder(tree) // null: cancelled
     }
 
     Box(
@@ -85,15 +102,24 @@ fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier)
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (blocked) {
+            if (access.blocked) {
                 Text(
                     stringResource(R.string.permission_blocked),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Button(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.permission_open_settings)) }
+                Button(onClick = access.openSettings) { Text(stringResource(R.string.permission_open_settings)) }
             } else {
-                Button(onClick = { launcher.launch(AUDIO_PERMISSION) }) { Text(stringResource(R.string.permission_allow)) }
+                Button(onClick = access.ask) { Text(stringResource(R.string.permission_allow)) }
+            }
+            TextButton(onClick = { pickFolder.launch(null) }) { Text(stringResource(R.string.permission_choose_folders)) }
+            if (folderRefused) {
+                Text(
+                    stringResource(R.string.folders_refused),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }

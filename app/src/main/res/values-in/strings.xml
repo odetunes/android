@@ -293,7 +293,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Folder</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Pilih folder berisi file lirik, atau musik yang tidak ditampilkan Android</string>
+    <string name="settings_folders_summary">Pilih folder berisi musik atau file lirik</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Cadangkan</string>
     <string name="settings_backup_summary">Simpan playlist, favorit, riwayat, dan setelan ke file</string>
@@ -383,7 +383,9 @@
     <string name="navigation_header_button_description">Tombol header: %1$s. Ubah</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">Aplikasi membaca folder ini, dan folder di dalamnya, untuk hal yang tidak diberikan Android: lirik dalam file .lrc bernama sama dengan lagu, file musik yang tidak ditampilkan Android, dan file cue (.cue) yang membagi file album menjadi lagu-lagunya.</string>
+    <string name="folders_message">Aplikasi membaca folder ini, dan folder di dalamnya, untuk mencari musik, lirik dalam file .lrc bernama sama dengan lagu, dan file cue (.cue) yang membagi file album menjadi lagu-lagunya. Tanpa akses ke semua musik Anda, koleksi hanya berisi musik dari folder ini.</string>
+    <string name="folders_only_hint">Untuk hanya menampilkan folder ini, nonaktifkan Musik dan audio untuk %1$s di setelan Android.</string>
+    <string name="folders_all_music_hint">Untuk menampilkan semua musik Anda, bukan hanya folder ini, izinkan akses ke musik dan audio.</string>
     <string name="folders_refused">Android tidak mengizinkan akses permanen ke folder itu. Coba folder lain.</string>
     <string name="folders_empty">Belum ada folder.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -418,6 +420,7 @@
     <string name="permission_blocked">Akses dinonaktifkan. Izinkan di Izin → Musik dan audio.</string>
     <string name="permission_open_settings">Buka setelan</string>
     <string name="permission_allow">Izinkan akses</string>
+    <string name="permission_choose_folders">Pilih folder saja</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

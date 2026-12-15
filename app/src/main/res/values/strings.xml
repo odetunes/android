@@ -330,7 +330,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">Folders</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">Pick folders with lyrics files, or with music Android doesn\'t list</string>
+    <string name="settings_folders_summary">Pick folders with music or lyrics files</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">Back up</string>
     <string name="settings_backup_summary">Save playlists, favourites, history and settings to a file</string>
@@ -424,7 +424,9 @@
     <string name="navigation_header_button_description">Header button: %1$s. Change</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">The app reads these folders, and the folders inside them, for what Android doesn\'t give it: lyrics in a .lrc file named like the song, music files Android doesn\'t list, and cue sheets (.cue) that split an album file into its tracks.</string>
+    <string name="folders_message">The app reads these folders, and the folders inside them, for music, lyrics in a .lrc file named like the song, and cue sheets (.cue) that split an album file into its tracks. Without access to all your music, the library is these folders\' music alone.</string>
+    <string name="folders_only_hint">To show only these folders, turn off Music and audio for %1$s in Android\'s settings.</string>
+    <string name="folders_all_music_hint">To show all your music, not only these folders, allow access to music and audio.</string>
     <string name="folders_refused">Android didn\'t allow lasting access to that folder. Try another one.</string>
     <string name="folders_empty">No folders yet.</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -460,6 +462,7 @@
     <string name="permission_blocked">Access was turned off. Allow it under Permissions → Music and audio.</string>
     <string name="permission_open_settings">Open settings</string>
     <string name="permission_allow">Allow access</string>
+    <string name="permission_choose_folders">Choose folders instead</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
 <!-- Full player and mini player -->

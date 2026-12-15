@@ -15,10 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * Folders the user let the app read (Settings > Folders), picked with
  * Android's folder picker; each covers the folders inside it. They're for
- * files the music permission doesn't cover:
- * - .lrc lyrics files beside the songs (from Android 10; see LyricsRepository),
- * - music Android doesn't list ([files]): MediaStore calls these file
- *   types "unknown", and hides them from an app that may read only music;
+ * files the music permission doesn't cover, or for the whole library
+ * without it:
+ * - the music in them ([files]): all of it when the app may not read
+ *   Android's music list, else what Android doesn't list (MediaStore calls
+ *   some file types "unknown", and hides them from an app that may read only
+ *   music);
+ * - .lrc lyrics files beside the songs (see LyricsRepository);
  * - cue sheets (.cue), the track lists of albums kept as one file (see
  *   CueTracks), which Android hides the same way.
  *
@@ -67,11 +70,12 @@ class Folders(context: Context, private val paths: StoragePaths) {
             .map { it.uri }
 
     /**
-     * The music in the folders ([list]) that Android doesn't list
+     * The music in the folders ([list]): every file of a type the app plays
      * ([MUSIC_TYPES]), with what the file system tells: the file name as the
      * title and the folder's name as the album, as Android does for a file
      * without tags; its tags and length are read later, once (see
-     * FileDetails). Its path is stored in MediaStore's form, so it's shown,
+     * FileDetails). Where Android lists a file too, its entry is the one kept
+     * (see SongRepository). Its path is stored in MediaStore's form, so it's shown,
      * filtered and matched like any song's. And the cue sheets (.cue) in the
      * folders, with their paths in the same form (see CueSheets).
      *
@@ -103,7 +107,7 @@ class Folders(context: Context, private val paths: StoragePaths) {
                         title = name.substringBeforeLast('.', name),
                         artist = null,
                         album = album,
-                        albumId = folderAlbumId(path.substringBeforeLast('/')),
+                        albumId = folderAlbumId(path.substringBeforeLast('/'), album),
                         durationMs = 0, // read later (see FileDetails)
                         sizeBytes = size,
                         dateAddedSec = modifiedMs / 1000,
@@ -153,14 +157,16 @@ class Folders(context: Context, private val paths: StoragePaths) {
         private const val WRITE = Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
         /**
-         * File types the app plays that Android doesn't list, by extension:
-         * found only in picked folders: raw E-AC-3 (Media3 reads it with its
-         * AC-3 reader), Monkey's Audio and WavPack (the app's own readers,
-         * [ApeExtractor] and [WavPackExtractor]), and WebM (Android files it
-         * as video; an audio-only one is music). FFmpeg decodes the first
-         * three.
+         * File types the app plays, by extension. Android doesn't list raw
+         * E-AC-3 (Media3 reads it with its AC-3 reader), Monkey's Audio and
+         * WavPack (the app's own readers, [ApeExtractor] and
+         * [WavPackExtractor]), and WebM (Android files it as video; an
+         * audio-only one is music), so they come only from picked folders.
          */
-        val MUSIC_TYPES = setOf("eac3", "ec3", "ape", "wv", "webm", "weba")
+        val MUSIC_TYPES = setOf(
+            "mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "wav", "mka", "ac3", "amr", "awb",
+            "eac3", "ec3", "ape", "wv", "webm", "weba",
+        )
 
         private const val CUE_TYPE = "cue"
 
@@ -173,11 +179,13 @@ class Folders(context: Context, private val paths: StoragePaths) {
         )
 
         /**
-         * An album id for the songs of one folder: below zero, so it never
-         * meets one of MediaStore's (which count up from 1), and the same
+         * An album id for the songs of one [album] in one folder, as Android
+         * groups albums: a folder with two albums holds two. Below zero, so it
+         * never meets one of MediaStore's (which count up from 1), and the same
          * on every scan.
          */
-        internal fun folderAlbumId(folderPath: String): Long = -1L - (folderPath.hashCode().toLong() and 0x7fffffffL)
+        internal fun folderAlbumId(folderPath: String, album: String?): Long =
+            -1L - ("$folderPath/${album.orEmpty()}".hashCode().toLong() and 0x7fffffffL)
     }
 }
 

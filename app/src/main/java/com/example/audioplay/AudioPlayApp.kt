@@ -51,7 +51,7 @@ class AudioPlayApp : Application(), SingletonImageLoader.Factory {
     val audioOutputs by lazy { AudioOutputs(this) }
     val equalizerRepository by lazy { EqualizerRepository(settings, database, audioOutputs) }
     val backupRepository by lazy { BackupRepository(database, settings, storagePaths, playlistCovers) }
-    val lyricsRepository by lazy { LyricsRepository(this, songRepository, folders) }
+    val lyricsRepository by lazy { LyricsRepository(this, songRepository, folders, storagePaths) }
 
     /**
      * For work that must finish even if the screen or service that started it

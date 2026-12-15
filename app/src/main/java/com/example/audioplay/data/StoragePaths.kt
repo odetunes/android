@@ -48,20 +48,26 @@ class StoragePaths(private val primaryRoot: String) {
         return if (modern) stored else absolute(stored)
     }
 
+    /**
+     * The file's id with Android's file screens (the external storage
+     * documents provider): "primary:Music/a.lrc", "1A2B-3C4D:Music/a.lrc".
+     * The opposite of [fromDocumentId], for a path stored on any version
+     * (before Android 10 a full path, "/storage/emulated/0/Music/a.lrc").
+     */
+    fun documentId(stored: String): String {
+        if (stored.startsWith("$primaryRoot/")) return "primary:${stored.removePrefix("$primaryRoot/")}"
+        if (stored.startsWith("$STORAGE/")) {
+            val onCard = stored.removePrefix("$STORAGE/")
+            return "${onCard.substringBefore('/')}:${onCard.substringAfter('/', "")}"
+        }
+        val volume = stored.substringBefore('/')
+        val root = if (volume == PRIMARY_VOLUME) "primary" else volume.uppercase()
+        return "$root:${stored.substringAfter('/', "")}"
+    }
+
     companion object {
         /** MediaStore's volume name for internal storage. */
         const val PRIMARY_VOLUME = "external_primary"
         private const val STORAGE = "/storage"
-
-        /**
-         * The file's id with Android's file screens (the external storage
-         * documents provider): "primary:Music/a.lrc", "1A2B-3C4D:Music/a.lrc".
-         * For paths stored from Android 10.
-         */
-        fun documentId(stored: String): String {
-            val volume = stored.substringBefore('/')
-            val root = if (volume == PRIMARY_VOLUME) "primary" else volume.uppercase()
-            return "$root:${stored.substringAfter('/', "")}"
-        }
     }
 }

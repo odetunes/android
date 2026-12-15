@@ -293,7 +293,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">資料夾</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">選擇包含歌詞檔案或 Android 未列出的音樂的資料夾</string>
+    <string name="settings_folders_summary">選擇包含音樂或歌詞檔案的資料夾</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">備份</string>
     <string name="settings_backup_summary">將播放清單、我的最愛、播放記錄和設定儲存為檔案</string>
@@ -386,7 +386,9 @@
     <string name="navigation_header_button_description">標頭按鈕：%1$s。變更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">應用程式會讀取這些資料夾及其中的子資料夾，以取得 Android 不提供的內容：與歌曲同名的 .lrc 檔案中的歌詞、Android 未列出的音樂檔案，以及將專輯檔案分割成單曲的 CUE 檔案（.cue）。</string>
+    <string name="folders_message">應用程式會讀取這些資料夾及其中的子資料夾，尋找音樂、與歌曲同名的 .lrc 檔案中的歌詞，以及將專輯檔案分割成單曲的 CUE 檔案（.cue）。如果無法存取你的所有音樂，音樂庫只會包含這些資料夾中的音樂。</string>
+    <string name="folders_only_hint">如要只顯示這些資料夾，請在 Android 設定中關閉 %1$s 的「音樂和音訊」權限。</string>
+    <string name="folders_all_music_hint">如要顯示你的所有音樂，而不只是這些資料夾，請允許存取音樂和音訊。</string>
     <string name="folders_refused">Android 不允許持續存取該資料夾，請改選其他資料夾。</string>
     <string name="folders_empty">尚未新增資料夾。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -421,6 +423,7 @@
     <string name="permission_blocked">存取權已關閉。請前往「權限」→「音樂和音訊」允許存取。</string>
     <string name="permission_open_settings">開啟設定</string>
     <string name="permission_allow">允許存取</string>
+    <string name="permission_choose_folders">改為選擇資料夾</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

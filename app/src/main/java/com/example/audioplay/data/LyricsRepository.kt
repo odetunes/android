@@ -25,14 +25,19 @@ import java.io.InputStream
  *
  * From Android 10 the music permission doesn't cover .lrc files: they're
  * read from the folders the user picked (see [Folders]). Before that, the
- * storage permission covers them.
+ * storage permission covers them, if given; else the folders do too.
  */
-class LyricsRepository(private val context: Context, private val songs: SongRepository, private val folders: Folders) {
+class LyricsRepository(
+    private val context: Context,
+    private val songs: SongRepository,
+    private val folders: Folders,
+    private val paths: StoragePaths,
+) {
 
     private val resolver = context.contentResolver
 
-    /** Whether .lrc files need folders picked (Android 10+; see Folders). */
-    private val needsFolders: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+    /** Whether a stored path is the file's real one, readable with the storage permission (before Android 10). */
+    private val realPaths: Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
 
     /**
      * The song's lyrics, or null if it has none. For one track of an album
@@ -57,17 +62,19 @@ class LyricsRepository(private val context: Context, private val songs: SongRepo
     private fun sidecar(path: String): String? {
         val base = path.substringBeforeLast('.', path)
         val names = listOf("$base.lrc", "$base.LRC")
-        if (!needsFolders) {
-            // Before Android 10 the path is the file's real one.
-            val file = names.map(::File).firstOrNull { it.isFile } ?: return null
-            return try {
-                file.inputStream().use(::readLyricsFile)
+        if (realPaths) {
+            // Without the storage permission the file can't be seen this way:
+            // then the picked folders are tried.
+            val file = names.map(::File).firstOrNull { it.isFile }
+            val text = try {
+                file?.inputStream()?.use(::readLyricsFile)
             } catch (_: IOException) {
                 null
             }
+            if (text != null) return text
         }
         for (name in names) {
-            val docId = StoragePaths.documentId(name)
+            val docId = paths.documentId(name)
             for (tree in folders.list.value) {
                 if (tree.authority != EXTERNAL_STORAGE) continue
                 val treeId = DocumentsContract.getTreeDocumentId(tree)

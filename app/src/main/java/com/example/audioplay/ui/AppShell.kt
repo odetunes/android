@@ -622,7 +622,7 @@ fun AppShell() {
                                 .imePadding()
 
                             if (libraryState == LibraryState.NeedsPermission) {
-                                PermissionPrompt(library::onPermissionChecked, area)
+                                PermissionPrompt(library::onPermissionChecked, library::addPickedFolder, area)
                                 return@Scaffold
                             }
 

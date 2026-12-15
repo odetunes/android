@@ -292,7 +292,7 @@
     <!-- Also the title of the dialog it opens -->
     <string name="settings_folders_title">フォルダ</string>
     <!-- Shown while no folder is picked; .lrc is a file type, keep it -->
-    <string name="settings_folders_summary">歌詞ファイルや、Android が一覧に表示しない音楽があるフォルダを選択します</string>
+    <string name="settings_folders_summary">音楽や歌詞ファイルがあるフォルダを選択します</string>
     <!-- "Back up": the action of saving a backup -->
     <string name="settings_backup_title">バックアップ</string>
     <string name="settings_backup_summary">プレイリスト、お気に入り、履歴、設定をファイルに保存します</string>
@@ -382,7 +382,9 @@
     <string name="navigation_header_button_description">ヘッダーのボタン: %1$s。変更</string>
 
     <!-- Lyrics folders dialog -->
-    <string name="folders_message">アプリはこれらのフォルダ（とその中のフォルダ）から、Android が渡さないものを読み込みます：曲と同じ名前の .lrc ファイルの歌詞、Android が一覧に表示しない音楽ファイル、そしてアルバムのファイルを曲ごとに分ける CUE シート（.cue）です。</string>
+    <string name="folders_message">アプリはこれらのフォルダ（とその中のフォルダ）から、音楽、曲と同じ名前の .lrc ファイルの歌詞、そしてアルバムのファイルを曲ごとに分ける CUE シート（.cue）を読み込みます。すべての音楽へのアクセスがない場合、ライブラリはこれらのフォルダの音楽だけになります。</string>
+    <string name="folders_only_hint">これらのフォルダだけを表示するには、Android の設定で %1$s の「音楽とオーディオ」をオフにしてください。</string>
+    <string name="folders_all_music_hint">これらのフォルダだけでなくすべての音楽を表示するには、音楽とオーディオへのアクセスを許可してください。</string>
     <string name="folders_refused">Android でそのフォルダへの継続的なアクセスが許可されませんでした。別のフォルダをお試しください。</string>
     <string name="folders_empty">フォルダはまだありません。</string>
     <!-- TalkBack, the × beside a folder. %1$s: the folder ("Music/Live") -->
@@ -417,6 +419,7 @@
     <string name="permission_blocked">アクセスがオフになっています。[権限] → [音楽とオーディオ] で許可してください。</string>
     <string name="permission_open_settings">設定を開く</string>
     <string name="permission_allow">アクセスを許可</string>
+    <string name="permission_choose_folders">代わりにフォルダを選択</string>
 
     <!-- ===== Player, mini player, equalizer, sleep timer, notification, widget ===== -->
     <!-- Full player and mini player -->

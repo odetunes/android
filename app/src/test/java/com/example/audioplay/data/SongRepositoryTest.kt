@@ -7,7 +7,10 @@ import com.example.audioplay.data.db.FolderRuleEntity
 import com.example.audioplay.data.db.putSongs
 import com.example.audioplay.data.db.song
 import com.example.audioplay.data.db.testDatabase
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
@@ -71,14 +74,22 @@ class SongRepositoryTest {
     }
 
     @Test fun `with no music found, the library is empty once scanned`() = runBlocking {
-        assertEquals(emptyList<Song>(), withTimeout(10_000) { repo.library().first() })
+        assertEquals(emptyList<Song>(), withTimeout(10_000) { repo.library(emptyFlow()).first() })
     }
 
     @Test fun `the library lists the listed songs as they are now`() = runBlocking {
         // Songs from a picked folder that is no longer picked: shown until the scan finds them gone.
         db.putSongs(song("b", title = "beta", mediaStoreId = null, documentUri = "content://t/b"), song("a", title = "Alpha", mediaStoreId = null, documentUri = "content://t/a"), song("c", folder = "Podcasts/", mediaStoreId = null, documentUri = "content://t/c"))
         db.libraryFilters().upsert(FolderRuleEntity("Podcasts/", include = false, addedAtMs = 0))
-        val first = withTimeout(10_000) { repo.library().first() }
+        val first = withTimeout(10_000) { repo.library(emptyFlow()).first() }
         assertEquals(listOf("Alpha", "beta"), first.map { it.title })
+    }
+
+    @Test fun `without the audio permission, MediaStore's songs leave the library after the confirming scan`() = runBlocking {
+        db.putSongs(song("a"), song("b"))
+        val lists = withTimeout(15_000) { repo.library(emptyFlow()).take(2).toList() }
+        assertEquals(listOf(listOf("a", "b"), emptyList()), lists.map { list -> list.map { it.key } })
+        // Kept, marked gone: they come back with their playlists when the permission does.
+        assertEquals(listOf("a", "b"), db.backup().keys().sorted())
     }
 }
