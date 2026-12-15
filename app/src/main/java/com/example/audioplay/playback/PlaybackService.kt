@@ -1291,17 +1291,26 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * ✕ in the system's media controls (notification, lock screen, car):
-     * stops the music and lets the notification go, keeping the song, the
-     * queue and the exact position. The app then shows the song paused in its
-     * mini player, and Play goes on from there (Media3 prepares a stopped
-     * player again on Play). Only the app's own ✕ empties the player
-     * ([close]): it asks first when a queue would be lost, which these
+     * stops the music and ends the service, keeping the song, the queue and
+     * the exact position (saved here; [restore] reads them back when the
+     * service starts again). The app then shows the song paused in its mini
+     * player, and Play goes on from there. Only the app's own ✕ empties the
+     * player ([close]): it asks first when a queue would be lost, which these
      * controls can't.
+     *
+     * Ending the service releases the media session. Some phones' media
+     * panels (realme's, for one) keep a card for as long as the session
+     * lives, not the notification, so a stopped but living session left the
+     * card up. While the app is on screen its controller keeps the service
+     * bound; Android ends it once the app lets go (PlaybackConnection
+     * releases on stop).
      */
+    @OptIn(UnstableApi::class) // pauseAllPlayersAndStopSelf
     private fun stop() {
         saveState()
         endTail()
         exo.stop()
+        pauseAllPlayersAndStopSelf()
     }
 
     /**
