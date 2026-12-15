@@ -4,14 +4,15 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -275,7 +276,10 @@ private fun SelectionTopBar(selection: Selection, look: TopBarLook) {
         },
         actions = {
             if (selection.active && !selection.allTicked && selection.list != null) {
-                TextButton(onClick = selection::selectAll) { Text(stringResource(R.string.selection_select_all)) }
+                // Tonal, so it stands out on the bar as the one action there.
+                FilledTonalButton(onClick = selection::selectAll, modifier = Modifier.padding(end = 8.dp)) {
+                    Text(stringResource(R.string.selection_select_all))
+                }
             }
         },
     )
