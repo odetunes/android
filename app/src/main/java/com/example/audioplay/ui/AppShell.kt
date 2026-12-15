@@ -4,7 +4,6 @@ import android.content.res.Resources
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -171,6 +170,7 @@ import com.example.audioplay.ui.selection.LocalSelection
 import com.example.audioplay.ui.selection.Pick
 import com.example.audioplay.ui.selection.Selection
 import com.example.audioplay.ui.selection.rememberSelectionActions
+import com.example.audioplay.ui.selection.selectionBarsMotion
 import com.example.audioplay.ui.songs.SongOptionsHost
 import com.example.audioplay.ui.songs.SongOptionsRequest
 import com.example.audioplay.ui.songs.tell
@@ -943,16 +943,16 @@ fun AppShell() {
                     // The selection's bar, in the mini player's place above the bottom bar.
                     // The two trade places at once: the bar slides up from behind the bottom
                     // bar as the mini player slides down behind it, and back. Same motion as
-                    // the mini player's (the sheet's default, tween(): 300 ms), solid, and
+                    // the mini player's (selectionBarsMotion, shared with the top bar), solid, and
                     // drawn after the player sheet, so it's in front of the mini player, not
                     // hidden behind it. Growing from its top edge, the bar's top shows first:
                     // it moves up as one piece, like the mini player. It starts once the
                     // list has said what it shows (a frame after the long press): before,
                     // the bar has no actions, and starting empty it would also grow sideways.
                     AnimatedVisibility(
-                        visible = selection.active && selection.list != null,
-                        enter = expandVertically(tween(), expandFrom = Alignment.Top),
-                        exit = shrinkVertically(tween(), shrinkTowards = Alignment.Top),
+                        visible = selection.barsShown,
+                        enter = expandVertically(selectionBarsMotion(), expandFrom = Alignment.Top),
+                        exit = shrinkVertically(selectionBarsMotion(), shrinkTowards = Alignment.Top),
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             // Over the page only: beside the rail, on the bottom bar.

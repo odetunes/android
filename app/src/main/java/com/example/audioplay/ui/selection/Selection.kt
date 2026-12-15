@@ -1,12 +1,18 @@
 package com.example.audioplay.ui.selection
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -29,6 +35,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -114,6 +121,13 @@ class Selection(owner: String? = null, keys: Set<String> = emptySet()) {
         private set
 
     val active: Boolean get() = owner != null
+
+    /**
+     * Whether the selection's bars show (top and bottom): once the list has
+     * said what it shows, a frame after the long press. Before, the bottom
+     * bar has no actions; one rule for both bars keeps them in step.
+     */
+    val barsShown: Boolean get() = active && list != null
 
     /** The ticked rows, in the list's order. */
     val picks: List<Pick> get() = list?.picks?.filter { it.key in keys }.orEmpty()
@@ -238,12 +252,29 @@ fun TickedPicture(ticked: Boolean, size: Dp?, corner: Dp, modifier: Modifier = M
 private const val TICK_TINT_ALPHA = 0.7f
 
 /**
+ * How the selection's bars come and go: the mini player's own motion (its
+ * sheet's default, tween(): 300 ms). The top bar, the bottom bar and the mini
+ * player share it, so the whole selection moves as one.
+ */
+fun <T> selectionBarsMotion(): FiniteAnimationSpec<T> = tween()
+
+/**
  * The page's top bar ([topBar]), or while a list on it is selecting, the
- * selection's ([SelectionTopBar]): one fades into the other.
+ * selection's ([SelectionTopBar]). They trade places as the bottom bars do,
+ * mirrored: the incoming bar slides down from the top edge as the other slides
+ * up out of it, at the same moment and speed as the selection's bottom bar.
  */
 @Composable
 fun SelectionOrTopBar(selection: Selection, look: TopBarLook = TopBarLook.Solid, topBar: @Composable () -> Unit) {
-    Crossfade(selection.active, animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(), label = "selectionTopBar") { selecting ->
+    AnimatedContent(
+        targetState = selection.barsShown,
+        transitionSpec = {
+            slideInVertically(selectionBarsMotion()) { -it } togetherWith
+                slideOutVertically(selectionBarsMotion()) { -it }
+        },
+        modifier = Modifier.clipToBounds(),
+        label = "selectionTopBar",
+    ) { selecting ->
         if (selecting) SelectionTopBar(selection, look) else topBar()
     }
 }
@@ -252,9 +283,14 @@ fun SelectionOrTopBar(selection: Selection, look: TopBarLook = TopBarLook.Solid,
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SelectionTopBar(selection: Selection, look: TopBarLook) {
-    // While it fades out after the selection ends, it keeps showing the last count.
+    // While it slides out after the selection ends, it keeps showing what it
+    // last showed (count, Select all), so it leaves as one piece.
     var count by remember { mutableIntStateOf(selection.keys.size) }
-    if (selection.active) count = selection.keys.size
+    var selectAll by remember { mutableStateOf(false) }
+    if (selection.active) {
+        count = selection.keys.size
+        selectAll = selection.barsShown && !selection.allTicked
+    }
     TopAppBar(
         modifier = look.modifier,
         colors = if (look.seeThrough) {
@@ -275,9 +311,16 @@ private fun SelectionTopBar(selection: Selection, look: TopBarLook) {
             )
         },
         actions = {
-            if (selection.active && !selection.allTicked && selection.list != null) {
-                // Tonal, so it stands out on the bar as the one action there.
-                FilledTonalButton(onClick = selection::selectAll, modifier = Modifier.padding(end = 8.dp)) {
+            if (selectAll) {
+                // Tonal, so it stands out on the bar as the one action there;
+                // its container softened, so it doesn't outweigh the count.
+                FilledTonalButton(
+                    onClick = selection::selectAll,
+                    modifier = Modifier.padding(end = 8.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f),
+                    ),
+                ) {
                     Text(stringResource(R.string.selection_select_all))
                 }
             }
