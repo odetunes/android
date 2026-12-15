@@ -31,10 +31,12 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -531,9 +533,12 @@ private fun CoverCard(
                     Artwork(art, size = null, corner = corner, modifier = Modifier.fillMaxSize())
                 }
             }
-            // Out into the card's padding, so it stays clear of the circle.
+            // Out into the card's padding, so it stays clear of the circle;
+            // in the tertiary colour, so it reads apart from the picture.
             if (round && ticked == null) {
-                Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) { menu() }
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp)) {
+                    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.tertiary) { menu() }
+                }
             }
         }
         val text: @Composable (Modifier, Alignment.Horizontal) -> Unit = { modifier, alignment ->
