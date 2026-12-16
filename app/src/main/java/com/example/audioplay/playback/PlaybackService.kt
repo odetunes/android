@@ -556,9 +556,30 @@ class PlaybackService : MediaLibraryService() {
         followFades()
 
         // What the active player's events would have done for the new song.
-        playCounter.onItemStarted(to.currentMediaItem?.mediaId, to.duration.orZero(), to.isPlaying)
+        onSongChanged(to.currentMediaItem?.mediaId, Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)
         updateWidget(to)
         publishButtons()
+    }
+
+    /**
+     * Another song came on in the active player ([key]; [reason] as Media3
+     * gives it): by a song change of its own, or by a crossfade (see
+     * [startCrossfade]), which both must handle alike.
+     */
+    private fun onSongChanged(key: String?, reason: Int) {
+        loopOnSongChange(key, reason)
+        // Moved off the song left over from a cleared queue: it leaves the list.
+        guestIndex?.let { guest ->
+            if (exo.currentMediaItemIndex != guest) {
+                guestIndex = null
+                serviceScope.launch(Dispatchers.Main) {
+                    if (guest < exo.mediaItemCount) exo.removeMediaItem(guest)
+                }
+            }
+        }
+        // Also comes when a song repeats, which correctly counts as a new play.
+        playCounter.onItemStarted(key, exo.duration.orZero(), exo.isPlaying)
+        restartedStuck = null
         saveState()
     }
 
@@ -1425,24 +1446,12 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            val player = player ?: return
+            if (!isActive) return
             // Another song: Next, Previous, or one picked. (The crossfade's own
-            // move happens while the incoming player is still the idle one.)
+            // move happens while the incoming player is still the idle one: it
+            // calls onSongChanged itself.)
             cutCrossfade(keepFadeIn = false)
-            loopOnSongChange(mediaItem?.mediaId, reason)
-            // Moved off the song left over from a cleared queue: it leaves the list.
-            guestIndex?.let { guest ->
-                if (exo.currentMediaItemIndex != guest) {
-                    guestIndex = null
-                    serviceScope.launch(Dispatchers.Main) {
-                        if (guest < exo.mediaItemCount) exo.removeMediaItem(guest)
-                    }
-                }
-            }
-            // Also fires when a song repeats, which correctly counts as a new play.
-            playCounter.onItemStarted(mediaItem?.mediaId, player.duration.orZero(), player.isPlaying)
-            restartedStuck = null
-            saveState()
+            onSongChanged(mediaItem?.mediaId, reason)
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -1582,10 +1591,11 @@ class PlaybackService : MediaLibraryService() {
          * buttons (the system's media controls connect through our own
          * process, so they count as ours).
          *
-         * Other apps get the standard playback commands. Only trusted ones
-         * (the system, and apps Android lets control media: Android Auto,
-         * Wear, Assistant) may also browse the library and read the covers;
-         * any other app can play and pause but can't list the user's music.
+         * Trusted apps (the system, and apps Android lets control media:
+         * Android Auto, Wear, Assistant) get the standard commands and may
+         * browse the library and read the covers. Any other app gets Media3's
+         * defaults for apps it doesn't trust: it can see what's playing but
+         * not control it, and can't list the user's music.
          */
         // The per-controller builder and DEFAULT_SESSION_COMMANDS are @UnstableApi.
         @OptIn(UnstableApi::class)
