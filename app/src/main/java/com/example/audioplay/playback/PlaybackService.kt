@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.Looper
 import android.os.PowerManager
@@ -176,11 +177,11 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * Where music was playing when a call (or other short interruption)
-     * took the sound; null when none is under way. See [onCallRoutePause].
+     * took the sound; null when none is under way. See [onUnplugged].
      */
     private var interruptedOn: AudioOutput? = null
 
-    /** While music waits for a call to end: stops it resuming if [interruptedOn] goes. See [onCallRoutePause]. */
+    /** While music waits for a call to end: pauses it for good if [interruptedOn] goes. See [onUnplugged]. */
     private var resumeGuard: Job? = null
 
     /**
@@ -267,7 +268,6 @@ class PlaybackService : MediaLibraryService() {
         // 16-bit until the saved choice of output is read (see restore and setOutputMode).
         active = Voice(hiRes = false)
         active.exo.setAudioAttributes(MUSIC, /* handleAudioFocus = */ true)
-        active.exo.setHandleAudioBecomingNoisy(true)
         val player = exo
         sleepTimer = SleepTimer(serviceScope, { exo }, { gain ->
             sleepGain = gain
@@ -370,6 +370,13 @@ class PlaybackService : MediaLibraryService() {
             // own, which a not-exported receiver never hears. Safe: all three
             // are protected broadcasts, which only the system may send.
             ContextCompat.RECEIVER_EXPORTED,
+        )
+        // Headphones unplugged (see onUnplugged). Not exported: it's the system's own broadcast.
+        ContextCompat.registerReceiver(
+            this,
+            unplugWatch,
+            IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         serviceScope.launch {
             app.settings.songPrivacy.collect {
@@ -582,9 +589,7 @@ class PlaybackService : MediaLibraryService() {
         b.playbackParameters = a.playbackParameters
         b.pauseAtEndOfMediaItems = a.pauseAtEndOfMediaItems
         a.setAudioAttributes(MUSIC, false)
-        a.setHandleAudioBecomingNoisy(false)
         b.setAudioAttributes(MUSIC, true)
-        b.setHandleAudioBecomingNoisy(true)
         if (hasSongs) b.prepare()
         b.playWhenReady = play
         active = to
@@ -938,6 +943,7 @@ class PlaybackService : MediaLibraryService() {
         }
         session = null
         unregisterReceiver(lockWatch)
+        unregisterReceiver(unplugWatch)
         serviceScope.cancel()
         super.onDestroy()
     }
@@ -1240,33 +1246,44 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    /** Android's "headphones gone" signal (see [onUnplugged]). */
+    private val unplugWatch = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = onUnplugged()
+    }
+
     /**
-     * "Headphones gone" during a call. Bluetooth headphones moving over to
-     * the call look to Android just like being disconnected, and that pause
-     * would outlast the call. So if the headphones music was playing on are
-     * still connected, playing is asked for again: Android hands the sound
-     * back when the call ends (the player accepts focus late), and music
-     * resumes there.
+     * Headphones (or another private output) unplugged: Android says so just
+     * before it moves the sound to the speaker.
      *
-     * The rule: music resumes only on the output it was playing on, so it
-     * never starts on the speaker. Android says "headphones gone" a moment
-     * before it takes them off its device list, so at this point unplugged
-     * wired earphones still look connected. Hence [resumeGuard]: until the
-     * music resumes, it is cancelled (paused for real) the moment that
-     * output leaves the list, which always comes before the call ends.
+     * Playing: pause at once, so nobody nearby hears it.
+     *
+     * Silenced by a call: the player is left as it is, still waiting for
+     * Android to hand the sound back when the call ends, and the music
+     * resumes then only on the output it was playing on, never the speaker.
+     * Bluetooth headphones that the call takes over get this signal too, yet
+     * stay connected: music comes back on them after the call. Unplugged
+     * wired earphones are taken off Android's device list about a second
+     * after the signal, always before a call can end: [resumeGuard] pauses
+     * for real the moment that happens (which also gives up the claim on the
+     * sound). Pausing at the signal itself would give up that claim at once,
+     * and with it the resume after the call.
      */
-    private fun onCallRoutePause(playingOn: AudioOutput) {
-        if (!app.audioOutputs.isConnected(playingOn)) {
-            endInterruption()
+    private fun onUnplugged() {
+        val player = exo
+        if (player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
+            player.playWhenReady = false
+            return
+        }
+        val playingOn = interruptedOn
+        if (playingOn == null || !app.audioOutputs.isConnected(playingOn)) {
+            player.playWhenReady = false // a real pause: ends the interruption (onPlayWhenReadyChanged)
             return
         }
         resumeGuard?.cancel()
         resumeGuard = serviceScope.launch {
             app.audioOutputs.connected.first { playingOn !in it }
-            exo.playWhenReady = false // a real pause: ends the interruption (onPlayWhenReadyChanged)
+            exo.playWhenReady = false
         }
-        // Posted, not changed from inside the player's own callback.
-        serviceScope.launch(Dispatchers.Main) { exo.playWhenReady = true }
     }
 
     /** The interruption is over: music resumed, or was paused for real. */
@@ -1572,12 +1589,7 @@ class PlaybackService : MediaLibraryService() {
             }
             if (!isActive) return
             sleepTimer.onPlayWhenReadyChanged(playWhenReady, reason)
-            if (playWhenReady) return
-            if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY) {
-                interruptedOn?.let(::onCallRoutePause)
-            } else {
-                endInterruption() // paused for real: the user, the sleep timer, the end
-            }
+            if (!playWhenReady) endInterruption() // paused for real: the user, unplugging, the sleep timer, the end
         }
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
