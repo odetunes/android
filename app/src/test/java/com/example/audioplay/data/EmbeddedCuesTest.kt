@@ -70,4 +70,44 @@ class EmbeddedCuesTest {
     }
 
     private fun le(value: Int) = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(value).array()
+
+    @Test
+    fun `only the CUESHEET key itself counts, after any number of other comments`() {
+        val flac = flac(comments("CUESHEETX=nope", "CUE=nope", "ARTIST=a", "TITLE=b", "cueSheet=$sheet"))
+        assertEquals(sheet, read(flac))
+        assertNull(read(flac(comments("CUESHEETX=nope"))))
+    }
+
+    @Test
+    fun `an empty CUESHEET comment is an empty sheet, which parses to none`() {
+        val text = read(flac(comments("CUESHEET=")))
+        assertEquals("", text)
+        assertNull(CueSheet.parse(text!!))
+    }
+
+    @Test
+    fun `a sheet with accented and non-Latin titles is read as UTF-8`() {
+        val accented = "FILE \"Альбом.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"Déjà vu\"\nINDEX 01 00:00:00\n"
+        assertEquals(accented, read(flac(comments("CUESHEET=$accented"))))
+    }
+
+    @Test
+    fun `a vendor string or comment running past its block gives none, not a crash`() {
+        val (_, body) = comments("CUESHEET=$sheet")
+        val longVendor = body.copyOf().also { ByteBuffer.wrap(it, 0, 4).order(ByteOrder.LITTLE_ENDIAN).putInt(1 shl 20) }
+        assertNull(read(flac(4 to longVendor)))
+        // A count far past the comments there: they are read until the block ends.
+        val (_, titleOnly) = comments("TITLE=x")
+        val hugeCount = titleOnly.copyOf().also { ByteBuffer.wrap(it, 10, 4).order(ByteOrder.LITTLE_ENDIAN).putInt(-1) }
+        assertNull(read(flac(4 to hugeCount)))
+        val found = body.copyOf().also { ByteBuffer.wrap(it, 10, 4).order(ByteOrder.LITTLE_ENDIAN).putInt(-1) }
+        assertEquals(sheet, read(flac(4 to found)))
+    }
+
+    @Test
+    fun `a FLAC file cut off inside its metadata gives none`() {
+        val whole = flac(block(6, ByteArray(5000)), comments("CUESHEET=$sheet"))
+        assertNull(read(whole.copyOf(2000)))
+        assertNull(read(whole.copyOf(3)))
+    }
 }

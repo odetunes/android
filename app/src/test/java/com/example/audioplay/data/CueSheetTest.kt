@@ -80,6 +80,203 @@ class CueSheetTest {
     }
 
     @Test
+    fun `one file per track, each track's INDEX 01 under its own FILE, gives each file its track`() {
+        val text = """
+            FILE "01.wav" WAVE
+              TRACK 01 AUDIO
+                TITLE "One"
+                INDEX 01 00:00:00
+            FILE "02.wav" WAVE
+              TRACK 02 AUDIO
+                TITLE "Two"
+                INDEX 00 00:00:00
+                INDEX 01 00:01:00
+        """.trimIndent()
+        assertEquals(
+            listOf(
+                CueSheet.File("01.wav", listOf(CueSheet.Track(1, "One", null, 0))),
+                CueSheet.File("02.wav", listOf(CueSheet.Track(2, "Two", null, 1_000))),
+            ),
+            CueSheet.parse(text)?.files,
+        )
+    }
+
+    @Test
+    fun `one sheet with two album files keeps each file's tracks apart`() {
+        val text = """
+            TITLE "Box"
+            FILE "CD1.flac" WAVE
+              TRACK 01 AUDIO
+                INDEX 01 00:00:00
+              TRACK 02 AUDIO
+                INDEX 01 03:00:00
+            FILE "CD2.flac" WAVE
+              TRACK 01 AUDIO
+                INDEX 01 00:00:00
+              TRACK 02 AUDIO
+                INDEX 01 05:00:00
+        """.trimIndent()
+        val files = CueSheet.parse(text)?.files
+        assertEquals(listOf("CD1.flac", "CD2.flac"), files?.map { it.name })
+        assertEquals(listOf(listOf(0L, 180_000L), listOf(0L, 300_000L)), files?.map { f -> f.tracks.map { it.startMs } })
+        assertEquals("Box", CueSheet.parse(text)?.title)
+    }
+
+    @Test
+    fun `tracks before any FILE line belong to no file and are dropped`() {
+        val text = "TRACK 01 AUDIO\nINDEX 01 00:00:00\nFILE \"a.flac\" WAVE\nTRACK 02 AUDIO\nINDEX 01 00:00:00\n"
+        assertEquals(listOf(CueSheet.File("a.flac", listOf(CueSheet.Track(2, null, null, 0)))), CueSheet.parse(text)?.files)
+        assertNull(CueSheet.parse("TRACK 01 AUDIO\nINDEX 01 00:00:00\n"))
+    }
+
+    @Test
+    fun `a FILE line with no tracks adds no file`() {
+        val text = "FILE \"empty.wav\" WAVE\nFILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n"
+        assertEquals(listOf("a.flac"), CueSheet.parse(text)?.files?.map { it.name })
+    }
+
+    @Test
+    fun `old Mac line ends, blank lines, tabs and extra spaces are read`() {
+        val text = "\r\n\tTITLE   \"Album\"  \r\r  FILE \"a.flac\"  WAVE\r\t\tTRACK  01   AUDIO\r\t\t\tINDEX   01    00:02:00   \r"
+        val sheet = CueSheet.parse(text)
+        assertEquals("Album", sheet?.title)
+        assertEquals(listOf(CueSheet.File("a.flac", listOf(CueSheet.Track(1, null, null, 2_000)))), sheet?.files)
+    }
+
+    @Test
+    fun `REM DATE and DISCNUMBER are read in their common forms`() {
+        fun sheet(rem: String) = CueSheet.parse("$rem\nFILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n")
+        assertEquals(2001, sheet("REM DATE \"2001\"")?.year)
+        assertEquals(2001, sheet("REM DATE 2001-05-01")?.year)
+        assertEquals(2001, sheet("rem date 2001/05/01")?.year)
+        assertNull(sheet("REM DATE unknown")?.year)
+        assertNull(sheet("REM DATE")?.year)
+        assertNull(sheet("REM DATE 0000")?.year)
+        assertEquals(1, sheet("REM DISCNUMBER 1/2")?.disc)
+        assertEquals(3, sheet("REM DISCNUMBER \"3\"")?.disc)
+        assertNull(sheet("REM DISCNUMBER 0")?.disc)
+        assertNull(sheet("REM DISCNUMBER one")?.disc)
+        assertNull(sheet("REM COMMENT \"ExactAudioCopy v1.6\"")?.year)
+    }
+
+    @Test
+    fun `REM lines inside a track don't change the album`() {
+        val text = "REM DATE 1999\nFILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nREM DATE 2005\nREM DISCNUMBER 4\nINDEX 01 00:00:00\n"
+        val sheet = CueSheet.parse(text)
+        assertEquals(1999, sheet?.year)
+        assertNull(sheet?.disc)
+    }
+
+    @Test
+    fun `album TITLE and PERFORMER after FILE but before the first TRACK are the album's`() {
+        val sheet = CueSheet.parse("FILE \"a.flac\" WAVE\nTITLE \"Album\"\nPERFORMER \"Band\"\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n")
+        assertEquals("Album", sheet?.title)
+        assertEquals("Band", sheet?.performer)
+        assertEquals(CueSheet.Track(1, null, null, 0), sheet?.files?.single()?.tracks?.single())
+    }
+
+    @Test
+    fun `missing titles and performers are null, empty quotes too`() {
+        val text = "TITLE \"\"\nPERFORMER \"  \"\nFILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"\"\nINDEX 01 00:00:00\n"
+        val sheet = CueSheet.parse(text)
+        assertNull(sheet?.title)
+        assertNull(sheet?.performer)
+        assertEquals(CueSheet.Track(1, null, null, 0), sheet?.files?.single()?.tracks?.single())
+    }
+
+    @Test
+    fun `quoted values keep inner quotes and drop what follows the closing one`() {
+        val text = "FILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"Say \"Hi\" now\"\nPERFORMER \"Band\" extra\nINDEX 01 00:00:00\n"
+        val track = CueSheet.parse(text)?.files?.single()?.tracks?.single()
+        assertEquals("Say \"Hi\" now", track?.title)
+        assertEquals("Band", track?.performer)
+    }
+
+    @Test
+    fun `unicode titles are kept as written`() {
+        val track = CueSheet.parse("FILE \"Альбом.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"夜に駆ける — Déjà vu\"\nINDEX 01 00:00:00\n")
+            ?.files?.single()
+        assertEquals("Альбом.flac", track?.name)
+        assertEquals("夜に駆ける — Déjà vu", track?.tracks?.single()?.title)
+    }
+
+    @Test
+    fun `a bare file name may hold spaces, its type after the last one`() {
+        assertEquals("My Album.flac", CueSheet.parse("FILE My Album.flac WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n")?.files?.single()?.name)
+        assertEquals("album.flac", CueSheet.parse("FILE album.flac\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n")?.files?.single()?.name)
+        // A path in the name is kept: CueTracks takes the name from it.
+        assertEquals("CD1\\a.flac", CueSheet.parse("FILE \"CD1\\a.flac\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n")?.files?.single()?.name)
+    }
+
+    @Test
+    fun `a track with no usable INDEX or number is dropped, the others kept`() {
+        val text = """
+            FILE "a.flac" WAVE
+              TRACK 01 AUDIO
+                TITLE "No index"
+              TRACK 02 AUDIO
+                TITLE "Bad time"
+                INDEX 01 99:99:99
+              TRACK XX AUDIO
+                TITLE "Bad number"
+                INDEX 01 01:00:00
+              TRACK 04 AUDIO
+                TITLE "Good"
+                INDEX 01 02:00:00
+        """.trimIndent()
+        assertEquals(listOf(CueSheet.Track(4, "Good", null, 120_000)), CueSheet.parse(text)?.files?.single()?.tracks)
+    }
+
+    @Test
+    fun `a bad INDEX 01 falls back to INDEX 00, and INDEX 02 is ignored`() {
+        val text = "FILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nINDEX 00 00:01:00\nINDEX 01 xx\nINDEX 02 00:09:00\n"
+        assertEquals(1_000L, CueSheet.parse(text)?.files?.single()?.tracks?.single()?.startMs)
+    }
+
+    @Test
+    fun `INDEX 01 before INDEX 00 still starts the track`() {
+        val text = "FILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:05:00\nINDEX 00 00:03:00\n"
+        assertEquals(5_000L, CueSheet.parse(text)?.files?.single()?.tracks?.single()?.startMs)
+    }
+
+    @Test
+    fun `a data track before the audio, as on an enhanced CD, is skipped`() {
+        val text = "FILE \"a.bin\" BINARY\nTRACK 01 MODE1/2352\nINDEX 01 00:00:00\nTRACK 02 AUDIO\nTITLE \"Song\"\nINDEX 01 10:00:00\n"
+        assertEquals(listOf(CueSheet.Track(2, "Song", null, 600_000)), CueSheet.parse(text)?.files?.single()?.tracks)
+    }
+
+    @Test
+    fun `lines it doesn't know are skipped`() {
+        val text = """
+            CATALOG 0123456789012
+            CDTEXTFILE "a.cdt"
+            FILE "a.flac" WAVE
+              TRACK 01 AUDIO
+                FLAGS DCP
+                ISRC USABC1234567
+                SONGWRITER "Writer"
+                PREGAP 00:02:00
+                INDEX 01 00:00:00
+                POSTGAP 00:01:00
+        """.trimIndent()
+        assertEquals(listOf(CueSheet.Track(1, null, null, 0)), CueSheet.parse(text)?.files?.single()?.tracks)
+    }
+
+    @Test
+    fun `frame times keep their meeting point and reject damaged forms`() {
+        // Every frame is a distinct, rising ms value: one track's end meets the next's start.
+        val ms = (0..74).map { CueSheet.timeMs("00:00:%02d".format(it))!! }
+        assertEquals(ms.sorted().distinct(), ms)
+        assertEquals(60_000L, CueSheet.timeMs("01:00:00"))
+        assertNull(CueSheet.timeMs("-1:00:00"))
+        assertNull(CueSheet.timeMs("00:00:-1"))
+        assertNull(CueSheet.timeMs("aa:00:00"))
+        assertNull(CueSheet.timeMs("00:00:00:00"))
+        assertNull(CueSheet.timeMs(""))
+    }
+
+
+    @Test
     fun `a track whose pregap ends the file before starts at its INDEX 01 in the next file`() {
         val text = """
             FILE "01.wav" WAVE
@@ -155,4 +352,5 @@ class CueSheetTest {
         // A lone quote is no title.
         assertNull(CueSheet.parse("FILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"\nINDEX 01 00:00:00\n")?.files?.single()?.tracks?.single()?.title)
     }
+
 }
