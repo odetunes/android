@@ -75,13 +75,18 @@ fun SongOptionsHost(
                         onDismiss()
                     }
                     SongAction.PLAY_NEXT -> {
-                        val added = connection?.playNext(listOf(song))
-                        tell(res.getString(R.string.song_playing_next), added?.let { { currentConnection?.undoAdd(it) } })
+                        // No player yet: nothing was added, so nothing is said.
+                        connection?.let { c ->
+                            val added = c.playNext(listOf(song))
+                            tell(res.getString(R.string.song_playing_next), added?.let { { currentConnection?.undoAdd(it) } })
+                        }
                         onDismiss()
                     }
                     SongAction.ADD_TO_QUEUE -> {
-                        val added = connection?.addToQueue(listOf(song))
-                        tell(res.getString(R.string.song_added_to_queue), added?.let { { currentConnection?.undoAdd(it) } })
+                        connection?.let { c ->
+                            val added = c.addToQueue(listOf(song))
+                            tell(res.getString(R.string.song_added_to_queue), added?.let { { currentConnection?.undoAdd(it) } })
+                        }
                         onDismiss()
                     }
                     SongAction.FAVORITE -> {

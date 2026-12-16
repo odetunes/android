@@ -153,7 +153,8 @@ class SelectionActions internal constructor(
                     selection.clear()
                 } else {
                     withSongs(picks) { songs ->
-                        val added = connection()?.playNext(songs)
+                        // No player yet: nothing was added, so nothing is said.
+                        val added = (connection() ?: return@withSongs).playNext(songs)
                         tell(res.getString(R.string.song_playing_next), added?.let { { connection()?.undoAdd(it) } })
                     }
                 }
@@ -161,7 +162,7 @@ class SelectionActions internal constructor(
             SelectionAction.PLAY -> withSongs(picks) { connection()?.controller?.playAll(it, shuffle = false) }
             SelectionAction.SHUFFLE -> withSongs(picks) { connection()?.controller?.playAll(it, shuffle = true) }
             SelectionAction.ADD_TO_QUEUE -> withSongs(picks) { songs ->
-                val added = connection()?.addToQueue(songs)
+                val added = (connection() ?: return@withSongs).addToQueue(songs)
                 tell(res.getString(R.string.song_added_to_queue), added?.let { { connection()?.undoAdd(it) } })
             }
             SelectionAction.ADD_FAVORITE, SelectionAction.REMOVE_FAVORITE -> withSongs(picks) { songs ->

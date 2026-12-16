@@ -78,4 +78,81 @@ class CueSheetTest {
         assertNull(CueSheet.parse("Just some text\nwith lines"))
         assertNull(CueSheet.parse("FILE \"a.bin\" BINARY\nTRACK 01 MODE1/2352\nINDEX 01 00:00:00\n"))
     }
+
+    @Test
+    fun `a track whose pregap ends the file before starts at its INDEX 01 in the next file`() {
+        val text = """
+            FILE "01.wav" WAVE
+              TRACK 01 AUDIO
+                TITLE "One"
+                INDEX 01 00:00:00
+              TRACK 02 AUDIO
+                TITLE "Two"
+                PERFORMER "Guest"
+                INDEX 00 03:58:20
+            FILE "02.wav" WAVE
+                INDEX 01 00:00:00
+              TRACK 03 AUDIO
+                TITLE "Three"
+                INDEX 00 04:01:00
+            FILE "03.wav" WAVE
+                INDEX 01 00:00:00
+        """.trimIndent()
+        assertEquals(
+            listOf(
+                CueSheet.File("01.wav", listOf(CueSheet.Track(1, "One", null, 0))),
+                CueSheet.File("02.wav", listOf(CueSheet.Track(2, "Two", "Guest", 0))),
+                CueSheet.File("03.wav", listOf(CueSheet.Track(3, "Three", null, 0))),
+            ),
+            CueSheet.parse(text)?.files,
+        )
+    }
+
+    @Test
+    fun `a track carried into the next file with no INDEX 01 there is dropped`() {
+        val text = "FILE \"01.wav\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\nTRACK 02 AUDIO\nINDEX 00 03:00:00\n" +
+            "FILE \"02.wav\" WAVE\nTRACK 03 AUDIO\nINDEX 01 00:00:00\n"
+        assertEquals(
+            listOf(
+                CueSheet.File("01.wav", listOf(CueSheet.Track(1, null, null, 0))),
+                CueSheet.File("02.wav", listOf(CueSheet.Track(3, null, null, 0))),
+            ),
+            CueSheet.parse(text)?.files,
+        )
+    }
+
+    @Test
+    fun `a track with INDEX 01 stays in its file when the next FILE comes`() {
+        val text = "FILE \"01.wav\" WAVE\nTRACK 01 AUDIO\nINDEX 00 00:00:00\nINDEX 01 00:02:00\nFILE \"02.wav\" WAVE\nTRACK 02 AUDIO\nINDEX 01 00:00:00\n"
+        assertEquals(
+            listOf(
+                CueSheet.File("01.wav", listOf(CueSheet.Track(1, null, null, 2_000))),
+                CueSheet.File("02.wav", listOf(CueSheet.Track(2, null, null, 0))),
+            ),
+            CueSheet.parse(text)?.files,
+        )
+    }
+
+    @Test
+    fun `a tab between a command and its value separates them`() {
+        val sheet = CueSheet.parse("REM\tDATE\t2001\nFILE\t\"a.flac\"\tWAVE\nTRACK\t01 AUDIO\nTITLE\t\"One\"\nINDEX\t01 00:00:00\n")
+        assertEquals(listOf(CueSheet.File("a.flac", listOf(CueSheet.Track(1, "One", null, 0)))), sheet?.files)
+        assertEquals(2001, sheet?.year)
+        assertEquals("a.flac", CueSheet.parse("FILE a.flac\tWAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\n")?.files?.single()?.name)
+    }
+
+    @Test
+    fun `a byte-order mark before the first line is ignored`() {
+        val sheet = CueSheet.parse("\uFEFFFILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nINDEX 01 00:00:00\nTRACK 02 AUDIO\nINDEX 01 01:00:00\n")
+        assertEquals(2, sheet?.files?.single()?.tracks?.size)
+    }
+
+    @Test
+    fun `a title missing its closing quote keeps its words`() {
+        val track = CueSheet.parse("FILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"Unclosed title\nINDEX 01 00:00:00\n")
+            ?.files?.single()?.tracks?.single()
+        assertEquals("Unclosed title", track?.title)
+        // A lone quote is no title.
+        assertNull(CueSheet.parse("FILE \"a.flac\" WAVE\nTRACK 01 AUDIO\nTITLE \"\nINDEX 01 00:00:00\n")?.files?.single()?.tracks?.single()?.title)
+    }
 }

@@ -100,4 +100,34 @@ class LyricsTest {
         // Music only: no words sung.
         assertEquals(null, album.part(240_000, 390_000))
     }
+
+    @Test
+    fun `enhanced LRC word times are left out of a line's words`() {
+        assertEquals(
+            Lyrics.Synced(listOf(Line(12_000, "Waiting in a car"), Line(15_000, "Waiting"))),
+            Lyrics.parse("[00:12.00]<00:12.00>Waiting <00:12.50>in <00:12.80>a <00:13.00>car\n[00:15.00]<00:15.00>Waiting<00:16.00>"),
+        )
+    }
+
+    @Test
+    fun `angle brackets that aren't times stay in the words`() {
+        assertEquals(Lyrics.Synced(listOf(Line(1_000, "<3 you"))), Lyrics.parse("[00:01.00]<3 you"))
+    }
+
+    @Test
+    fun `a section label with a colon stays in plain lyrics`() {
+        assertEquals(Lyrics.Plain("[Chorus: Beyoncé]\nWords"), Lyrics.parse("[Chorus: Beyoncé]\nWords"))
+        assertEquals(Lyrics.Plain("[Verse 1: Jay-Z]\nMore"), Lyrics.parse("[Verse 1: Jay-Z]\nMore"))
+    }
+
+    @Test
+    fun `the standard LRC tags are dropped, in any case`() {
+        val text = "[AR:a]\n[al:b]\n[au:c]\n[by:d]\n[length: 03:20]\n[re:e]\n[ve:1]\n[tool:f]\n[la:en]\n[id:x]\n[#:note]\nWords"
+        assertEquals(Lyrics.Plain("Words"), Lyrics.parse(text))
+    }
+
+    @Test
+    fun `offset is read in any case`() {
+        assertEquals(Lyrics.Synced(listOf(Line(800, "Hi"))), Lyrics.parse("[OFFSET:+200]\n[00:01.00]Hi"))
+    }
 }

@@ -74,10 +74,16 @@ class EqualizerViewModel(private val repository: EqualizerRepository, private va
                 // Saved to the output it was made for, even if the output
                 // changed in the meantime.
                 repository.replace(value.output, value.settings)
-                // Saved: the saved value now shows the same thing. A newer
-                // draft (the finger kept moving) stays until it's saved too.
-                draft.compareAndSet(value, null)
             }
+        }
+        // The draft goes once the saved value shown has caught up with it,
+        // not when the save returns: until then state still holds the older
+        // saved value, and the next edit would build on it and undo this one.
+        // A newer draft (the finger kept moving) stays until it's saved too.
+        viewModelScope.launch {
+            combine(repository.current, draft) { (output, saved), unsaved ->
+                unsaved?.takeIf { it.output == output && it.settings == saved.settings }
+            }.filterNotNull().collect { draft.compareAndSet(it, null) }
         }
     }
 

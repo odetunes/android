@@ -70,22 +70,26 @@ data class CueSheet(
                 index1 = null
             }
 
-            fun endFile() {
-                endTrack()
+            fun endFile(keepTrack: Boolean = false) {
+                if (!keepTrack) endTrack()
                 val name = fileName
                 if (name != null && tracks.isNotEmpty()) files += File(name, tracks)
                 fileName = null
                 tracks = mutableListOf()
             }
 
-            for (raw in text.lineSequence()) {
-                val line = raw.trim()
-                val command = line.substringBefore(' ').uppercase()
-                val rest = line.substringAfter(' ', "").trim()
+            // A cue sheet kept in an audio file's tags may keep its byte-order mark.
+            for (raw in text.removePrefix("\uFEFF").lineSequence()) {
+                val (command, rest) = split(raw)
                 val inTrack = number != null
-                when (command) {
+                when (command.uppercase()) {
                     "FILE" -> {
-                        endFile()
+                        // A track not started yet (no INDEX 01) starts in the
+                        // new file: EAC's "files with gaps" sheets end a file
+                        // with the next track's pregap (INDEX 00).
+                        val carried = inTrack && index1 == null
+                        endFile(keepTrack = carried)
+                        if (carried) index0 = null
                         fileName = fileName(rest)
                     }
                     "TRACK" -> {
@@ -105,9 +109,9 @@ data class CueSheet(
                     "TITLE" -> if (inTrack) trackTitle = value(rest) else title = value(rest)
                     "PERFORMER" -> if (inTrack) trackPerformer = value(rest) else performer = value(rest)
                     "REM" -> if (!inTrack) {
-                        val key = rest.substringBefore(' ').uppercase()
-                        val remValue = value(rest.substringAfter(' ', ""))
-                        when (key) {
+                        val (key, remRest) = split(rest)
+                        val remValue = value(remRest)
+                        when (key.uppercase()) {
                             "DATE" -> year = remValue?.take(4)?.toIntOrNull()?.takeIf { it in 1..9999 }
                             "DISCNUMBER" -> disc = remValue?.takeWhile { it.isDigit() }?.toIntOrNull()?.takeIf { it in 1..999 }
                         }
@@ -118,17 +122,28 @@ data class CueSheet(
             return if (files.isEmpty()) null else CueSheet(title, performer, year, disc, files)
         }
 
-        /** A quoted value, or a bare one; null if empty. */
+        /** A line's first word and the rest, split at any spaces or tabs. */
+        private fun split(line: String): Pair<String, String> {
+            val parts = line.trim().split(WHITESPACE, limit = 2)
+            return parts[0] to parts.getOrElse(1) { "" }.trim()
+        }
+
+        /** A quoted value (to the end of the line if its closing quote is missing), or a bare one; null if empty. */
         private fun value(text: String): String? {
             val t = text.trim()
-            val unquoted = if (t.length >= 2 && t.startsWith('"')) t.substring(1, t.lastIndexOf('"').coerceAtLeast(1)) else t
+            val unquoted = when {
+                !t.startsWith('"') -> t
+                t.lastIndexOf('"') > 0 -> t.substring(1, t.lastIndexOf('"'))
+                else -> t.substring(1)
+            }
             return unquoted.trim().ifEmpty { null }
         }
 
         /** FILE's name: quoted, or bare up to its type (WAVE, MP3…) at the end. */
         private fun fileName(rest: String): String? {
             if (rest.startsWith('"')) return value(rest)
-            val bare = rest.substringBeforeLast(' ', rest).trim()
+            val typeAt = rest.indexOfLast { it.isWhitespace() }
+            val bare = (if (typeAt < 0) rest else rest.substring(0, typeAt)).trim()
             return bare.ifEmpty { null }
         }
 

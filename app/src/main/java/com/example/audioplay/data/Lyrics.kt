@@ -71,11 +71,12 @@ sealed interface Lyrics {
                         times += time
                     } else {
                         // "[ar:Someone]" is metadata: the whole line goes.
-                        // "[Chorus]" is words, and stays.
-                        if (times.isEmpty() && META.matches(tag)) {
+                        // "[Chorus]" and "[Chorus: Someone]" are words, and stay.
+                        val meta = META.matchEntire(tag)
+                        if (times.isEmpty() && meta != null) {
                             tagOnly = true
-                            if (tag.startsWith("offset:")) {
-                                tag.removePrefix("offset:").trim().removePrefix("+").toLongOrNull()?.let { offsetMs = it }
+                            if (meta.groupValues[1].equals("offset", ignoreCase = true)) {
+                                meta.groupValues[2].trim().removePrefix("+").toLongOrNull()?.let { offsetMs = it }
                             }
                         }
                         break
@@ -83,7 +84,11 @@ sealed interface Lyrics {
                     rest = rest.substring(end + 1).trimStart()
                 }
                 when {
-                    times.isNotEmpty() -> times.forEach { timed += Line(it, rest.trim()) }
+                    times.isNotEmpty() -> {
+                        // Enhanced LRC times each word (<00:12.50>): the line's words are the rest.
+                        val words = WORD_TIME.replace(rest, "").trim()
+                        times.forEach { timed += Line(it, words) }
+                    }
                     !tagOnly -> plain += raw.trimEnd()
                 }
             }
@@ -107,7 +112,9 @@ sealed interface Lyrics {
         }
 
         private val TIME = Regex("""(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?""")
-        private val META = Regex("""[a-zA-Z#]+:.*""")
+        /** LRC's ID tags ([ar:…], [offset:…]); any other "[x: y]" is a label in the words. */
+        private val META = Regex("""(ar|al|ti|au|by|offset|length|re|ve|tool|la|lang|id|#):(.*)""", RegexOption.IGNORE_CASE)
+        private val WORD_TIME = Regex("""<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>""")
 
         /**
          * The text of an ID3 USLT frame (unsynced lyrics): an encoding byte,
