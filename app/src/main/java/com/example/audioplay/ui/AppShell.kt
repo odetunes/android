@@ -93,6 +93,7 @@ import com.example.audioplay.ui.common.AlbumHeader
 import com.example.audioplay.ui.common.AppDialog
 import com.example.audioplay.ui.common.AppSnackbarHost
 import com.example.audioplay.ui.common.ArtistHeader
+import com.example.audioplay.ui.common.DirectPageSlide
 import com.example.audioplay.ui.common.LibraryRefresh
 import com.example.audioplay.ui.common.LocalHidingLock
 import com.example.audioplay.ui.common.LocalIsPlaying
@@ -218,12 +219,16 @@ fun AppShell() {
     // The bar, the rail and the top bar show the page it's heading to; a tap
     // in the bar moves it there, and so does a swipe. Saved with the screen.
     val tabPager = rememberPagerState(initialPage = bar.indexOf(StartScreen.tab(context)).coerceAtLeast(0)) { navLayout.bar.size }
+    // A tap slides straight to its page, passing no other (see DirectPageSlide).
+    val tabSlide = remember(tabPager) { DirectPageSlide<Tab>(tabPager) }
+    // The bar's pages as the pager lays them out now; a page index means a place here.
+    fun pagerTabs() = tabSlide.pages(navLayout.bar)
     // Read from the pager when called: a tap handler may come from an earlier
     // composition, whose values are out of date by then.
-    fun currentOpenTab() = navLayout.bar.getOrElse(tabPager.targetPage) { navLayout.bar.first() }
+    fun currentOpenTab() = pagerTabs().getOrElse(tabPager.targetPage) { navLayout.bar.first() }
     val openTab = currentOpenTab()
     LaunchedEffect(tabPager) {
-        snapshotFlow { tabPager.settledPage }.collect { page -> navLayout.bar.getOrNull(page)?.let { StartScreen.remember(context, it) } }
+        snapshotFlow { pagerTabs().getOrNull(tabPager.settledPage) }.collect { tab -> tab?.let { StartScreen.remember(context, it) } }
     }
     fun setNavLayout(layout: NavLayout) {
         // Pages added, removed or reordered: the open one stays open (the
@@ -231,6 +236,7 @@ fun AppShell() {
         val open = currentOpenTab()
         NavLayoutStore.set(context, layout)
         navLayout = layout
+        tabSlide.reset()
         tabPager.requestScrollToPage(layout.bar.indexOf(open).coerceAtLeast(0))
     }
     // Settings → Start screen: a tab, or null = the last one used.
@@ -241,7 +247,7 @@ fun AppShell() {
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     // The Queue tab is on screen, not as the first tab (see the sidebar's gesturesEnabled).
-    val queueTabShown = backStack.size == 1 && tabPager.settledPage > 0 && bar.getOrNull(tabPager.settledPage) == Tab.QUEUE
+    val queueTabShown = backStack.size == 1 && tabPager.settledPage > 0 && pagerTabs().getOrNull(tabPager.settledPage) == Tab.QUEUE
     val uriHandler = LocalUriHandler.current
     var sleepDialogOpen by rememberSaveable { mutableStateOf(false) }
     // The song whose options are open (any screen can open them).
@@ -265,14 +271,18 @@ fun AppShell() {
     }
     fun selectTab(tab: Tab) {
         selection.clear()
-        val page = navLayout.bar.indexOf(tab)
-        if (page < 0) return
+        if (tab !in navLayout.bar) return
         val covered = backStack.size > 1
         while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
         if (!covered && tab == currentOpenTab()) return
         // From a page over the tabs, closing it is the change shown; on the
-        // tabs, the pages slide there. A tap during the slide redirects it.
-        if (covered) tabPager.requestScrollToPage(page) else scope.launch { tabPager.animateScrollToPage(page) }
+        // tabs, the pages slide straight there. A tap during the slide redirects it.
+        if (covered) {
+            tabSlide.reset()
+            tabPager.requestScrollToPage(navLayout.bar.indexOf(tab))
+        } else {
+            scope.launch { tabSlide.slideTo(navLayout.bar, tab) }
+        }
     }
     // A page opened from the sidebar (Settings, Equalizer...) isn't part of
     // any tab, so no tab shows as current there, or on pages opened from it.
@@ -298,7 +308,8 @@ fun AppShell() {
     }
     // Leaving the page (another page opened, Back, another tab) ends a
     // selection. Compared with the page it was on, saved: a rotation is no change.
-    val page = "${backStack.size}:${backStack.lastOrNull()}:${tabPager.settledPage}"
+    // By tab, not index: putting the order back after a slide moves its index.
+    val page = "${backStack.size}:${backStack.lastOrNull()}:${pagerTabs().getOrNull(tabPager.settledPage)}"
     var selectionPage by rememberSaveable { mutableStateOf(page) }
     LaunchedEffect(page) {
         if (page != selectionPage) {
@@ -662,7 +673,7 @@ fun AppShell() {
                                 entryProvider = entryProvider<NavKey> {
                                     entry<HomeRoute> {
                                         HomeScreen(
-                                            tabs = bar,
+                                            tabs = pagerTabs(),
                                             pager = tabPager,
                                             header = navLayout.header,
                                             onHeader = { onHeader(it) },
