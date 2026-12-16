@@ -256,6 +256,7 @@ fun MediaController.ui() = PlaybackConnection(
     androidx.compose.runtime.mutableStateOf<String?>(null),
     androidx.compose.runtime.mutableStateOf(false),
     androidx.compose.runtime.mutableStateOf<Loop?>(null),
+    androidx.compose.runtime.mutableStateOf<androidx.media3.common.MediaItem?>(null),
 )
 
 /**

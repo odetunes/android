@@ -4,35 +4,40 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.click
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.MediaItem
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.audioplay.R
+import com.example.audioplay.playback.ClosedSongPlayer
 import com.example.audioplay.playback.NowPlaying
+import com.example.audioplay.playback.ResumeProtocol
 import com.example.audioplay.playback.load
 import com.example.audioplay.playback.settle
 import com.example.audioplay.playback.testExoPlayer
 import com.example.audioplay.playback.testSong
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -179,6 +184,38 @@ class MiniPlayerTest {
         for (label in listOf(R.string.action_previous, R.string.action_play, R.string.action_next)) {
             val node = compose.onNode(hasContentDescription(string(label))).fetchSemanticsNode()
             assertTrue(node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Disabled) != null)
+        }
+    }
+
+    @Test fun `over the song closed by the system's close, every button is on and each loads it first`() {
+        val empty = testExoPlayer()
+        val pressed = mutableListOf<ResumeProtocol.Then>()
+        val closedSong = ClosedSongPlayer(empty, MediaItem.Builder().setMediaId("a").build()) { pressed += it }
+        try {
+            var useCard by mutableStateOf(false)
+            compose.setContent {
+                MaterialTheme {
+                    if (useCard) MiniPlayerCard(closedSong, song, queueActive = false, hidden = false, onOpen = {}, onClose = {})
+                    else MiniPlayer(closedSong, song, queueActive = false, hidden = false, onOpen = {}, onClose = {})
+                }
+            }
+            for (asCard in listOf(false, true)) {
+                pressed.clear()
+                useCard = asCard
+                compose.waitForIdle()
+                for (label in listOf(R.string.action_play, R.string.action_next, R.string.action_previous)) {
+                    compose.onNode(hasContentDescription(string(label))).assertIsEnabled().performClick()
+                }
+                assertEquals(
+                    "card $asCard",
+                    listOf(ResumeProtocol.Then.PLAY, ResumeProtocol.Then.NEXT, ResumeProtocol.Then.PREVIOUS),
+                    pressed,
+                )
+                assertEquals("the empty player itself is untouched", 0, empty.mediaItemCount)
+                assertFalse(empty.playWhenReady)
+            }
+        } finally {
+            empty.release()
         }
     }
 

@@ -117,6 +117,38 @@ class ProtocolsTest {
         assertNull(SourceProtocol.from(extras))
     }
 
+    @Test fun `the closed song comes back as sent, none unless set`() {
+        val extras = Bundle()
+        assertNull(ResumeProtocol.from(extras))
+        ResumeProtocol.put(extras, null)
+        assertNull(ResumeProtocol.from(extras))
+        val song = ResumeProtocol.summary(
+            MediaItem.Builder()
+                .setMediaId("k1")
+                .setMediaMetadata(
+                    MediaMetadata.Builder().setTitle("Tïtle").setArtist("Artist").setAlbumTitle("Album")
+                        .setArtworkData(ByteArray(500_000), MediaMetadata.PICTURE_TYPE_FRONT_COVER).build(),
+                )
+                .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse("content://x/1")).build())
+                .build(),
+        )
+        ResumeProtocol.put(extras, song)
+        val back = ResumeProtocol.from(extras)!!
+        assertEquals("k1", back.mediaId)
+        assertEquals("Tïtle", back.mediaMetadata.title.toString())
+        assertEquals("Artist", back.mediaMetadata.artist.toString())
+        assertEquals(Uri.parse("content://x/1"), back.requestMetadata.mediaUri)
+        // Only what the mini player shows: no cover bytes in the extras.
+        assertNull(back.mediaMetadata.artworkData)
+        assertNull(back.mediaMetadata.albumTitle)
+    }
+
+    @Test fun `resume's press comes back as sent, nothing when missing or unknown`() {
+        for (then in ResumeProtocol.Then.entries) assertEquals(then, ResumeProtocol.then(ResumeProtocol.args(then)))
+        assertEquals(ResumeProtocol.Then.NOTHING, ResumeProtocol.then(Bundle()))
+        assertEquals(ResumeProtocol.Then.NOTHING, ResumeProtocol.then(Bundle().apply { putString("then", "JUMP") }))
+    }
+
     @Test fun `restoring is off unless set`() {
         val extras = Bundle()
         assertFalse(RestoreProtocol.isRestoring(extras))
@@ -137,6 +169,7 @@ class ProtocolsTest {
             SleepProtocol.SET, SleepProtocol.CANCEL, SourceProtocol.SET, SearchProtocol.PLAY,
             LoopProtocol.SET, LoopProtocol.CLEAR,
             MediaButtons.SHUFFLE_ON, MediaButtons.SHUFFLE_OFF, MediaButtons.REPEAT, MediaButtons.CLOSE,
+            ResumeProtocol.RESUME,
         ) + QueueProtocol.commands + WidgetProtocol.commands
         val names = all.map { it.customAction }
         assertEquals(names.distinct(), names)

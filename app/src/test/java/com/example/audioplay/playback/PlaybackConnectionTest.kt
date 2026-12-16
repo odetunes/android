@@ -43,7 +43,8 @@ class PlaybackConnectionTest {
     private val receivedArgs = mutableListOf<Bundle>()
     private val addedItems = mutableListOf<MediaItem>()
 
-    private val custom = SleepProtocol.run { listOf(SET, CANCEL) } + QueueProtocol.commands + LoopProtocol.commands + SourceProtocol.SET
+    private val custom = SleepProtocol.run { listOf(SET, CANCEL) } + QueueProtocol.commands + LoopProtocol.commands + SourceProtocol.SET +
+        ResumeProtocol.RESUME
 
     private val session = MediaSession.Builder(context, player).setCallback(object : MediaSession.Callback {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo) =
@@ -92,7 +93,8 @@ class PlaybackConnectionTest {
     private val source = mutableStateOf<String?>(null)
     private val restoring = mutableStateOf(false)
     private val loop = mutableStateOf<Loop?>(null)
-    private val connection by lazy { PlaybackConnection(controller, sleep, queue, source, restoring, loop) }
+    private val closed = mutableStateOf<MediaItem?>(null)
+    private val connection by lazy { PlaybackConnection(controller, sleep, queue, source, restoring, loop, closed) }
 
     @After fun release() {
         MediaController.releaseFuture(controllerFuture)
@@ -132,11 +134,13 @@ class PlaybackConnectionTest {
         source.value = "album:1"
         restoring.value = true
         loop.value = Loop("a", 1, 2)
+        closed.value = MediaItem.Builder().setMediaId("b").build()
         assertEquals(SleepState.EndOfSong, connection.sleep)
         assertTrue(connection.queueActive)
         assertEquals("album:1", connection.source)
         assertTrue(connection.restoring)
         assertEquals(Loop("a", 1, 2), connection.loop)
+        assertEquals("b", connection.closedSong?.mediaId)
     }
 
     // A-B repeat
@@ -237,6 +241,13 @@ class PlaybackConnectionTest {
     @Test fun `clear and close send their commands`() {
         assertEquals(listOf("QUEUE_CLEAR"), sent { clearQueue() })
         assertEquals(listOf("CLOSE_PLAYER"), sent { close() })
+    }
+
+    @Test fun `resume sends what to do once loaded`() {
+        for (then in ResumeProtocol.Then.entries) {
+            assertEquals(listOf("RESUME"), sent { resume(then) })
+            assertEquals(then, ResumeProtocol.then(receivedArgs.last()))
+        }
     }
 
     // Sleep
