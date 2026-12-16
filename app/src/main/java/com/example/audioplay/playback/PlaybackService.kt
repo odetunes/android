@@ -42,7 +42,6 @@ import androidx.media3.session.SessionResult
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.MainActivity
 import com.example.audioplay.R
-import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.extractorsFactory
 import com.example.audioplay.data.VolumeLevelling
@@ -175,14 +174,8 @@ class PlaybackService : MediaLibraryService() {
     private var source: String? = null
     private var pendingSource: String? = null
 
-    /**
-     * Where music was playing when a call (or other short interruption)
-     * took the sound; null when none is under way. See [onUnplugged].
-     */
-    private var interruptedOn: AudioOutput? = null
-
-    /** While music waits for a call to end: pauses it for good if [interruptedOn] goes. See [onUnplugged]. */
-    private var resumeGuard: Job? = null
+    /** Music silenced by a call, and headphones unplugged (see CallInterruption). */
+    private lateinit var call: CallInterruption
 
     /**
      * Songs that wouldn't play one after another (see [skipUnplayable]); back
@@ -259,6 +252,7 @@ class PlaybackService : MediaLibraryService() {
         // are skipped (see onPlayerError), so none is wanted after an error either.
         setShowNotificationForIdlePlayer(SHOW_NOTIFICATION_FOR_IDLE_PLAYER_NEVER)
         app = application as AudioPlayApp
+        call = CallInterruption(app.audioOutputs::isConnected)
         store = app.playbackStore
         playCounter = PlayCounter(
             now = SystemClock::elapsedRealtime, // a clock that never jumps (unlike wall time)
@@ -378,6 +372,9 @@ class PlaybackService : MediaLibraryService() {
             IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
+        serviceScope.launch {
+            app.audioOutputs.connected.collect { if (call.onOutputsChanged(it)) exo.playWhenReady = false }
+        }
         serviceScope.launch {
             app.settings.songPrivacy.collect {
                 songPrivacy = it
@@ -1246,51 +1243,12 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
-    /** Android's "headphones gone" signal (see [onUnplugged]). */
+    /** Android's "headphones gone" signal (see CallInterruption.onUnplugged). */
     private val unplugWatch = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = onUnplugged()
-    }
-
-    /**
-     * Headphones (or another private output) unplugged: Android says so just
-     * before it moves the sound to the speaker.
-     *
-     * Playing: pause at once, so nobody nearby hears it.
-     *
-     * Silenced by a call: the player is left as it is, still waiting for
-     * Android to hand the sound back when the call ends, and the music
-     * resumes then only on the output it was playing on, never the speaker.
-     * Bluetooth headphones that the call takes over get this signal too, yet
-     * stay connected: music comes back on them after the call. Unplugged
-     * wired earphones are taken off Android's device list about a second
-     * after the signal, always before a call can end: [resumeGuard] pauses
-     * for real the moment that happens (which also gives up the claim on the
-     * sound). Pausing at the signal itself would give up that claim at once,
-     * and with it the resume after the call.
-     */
-    private fun onUnplugged() {
-        val player = exo
-        if (player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) {
-            player.playWhenReady = false
-            return
+        override fun onReceive(context: Context, intent: Intent) {
+            val silenced = exo.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
+            if (call.onUnplugged(silenced)) exo.playWhenReady = false
         }
-        val playingOn = interruptedOn
-        if (playingOn == null || !app.audioOutputs.isConnected(playingOn)) {
-            player.playWhenReady = false // a real pause: ends the interruption (onPlayWhenReadyChanged)
-            return
-        }
-        resumeGuard?.cancel()
-        resumeGuard = serviceScope.launch {
-            app.audioOutputs.connected.first { playingOn !in it }
-            exo.playWhenReady = false
-        }
-    }
-
-    /** The interruption is over: music resumed, or was paused for real. */
-    private fun endInterruption() {
-        interruptedOn = null
-        resumeGuard?.cancel()
-        resumeGuard = null
     }
 
     /** The app's ✕ (mini player): stop, empty the player, drop the queue. */
@@ -1589,7 +1547,7 @@ class PlaybackService : MediaLibraryService() {
             }
             if (!isActive) return
             sleepTimer.onPlayWhenReadyChanged(playWhenReady, reason)
-            if (!playWhenReady) endInterruption() // paused for real: the user, unplugging, the sleep timer, the end
+            if (!playWhenReady) call.onPaused()
         }
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
@@ -1605,21 +1563,13 @@ class PlaybackService : MediaLibraryService() {
             if (!isActive) return
             when {
                 reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS ->
-                    if (interruptedOn == null) interruptedOn = app.audioOutputs.current.value
-                // The sound came back on its own, still meant to play: over.
-                // The output it played on checked once more as it resumes:
-                // [resumeGuard] relies on Android's events coming in their
-                // usual order; on a phone where they don't, the headphones
-                // may be gone with the guard still waiting, and music would
-                // start on the speaker.
-                exo.playWhenReady -> {
-                    val playingOn = interruptedOn
-                    if (playingOn != null && !app.audioOutputs.isConnected(playingOn)) {
+                    call.onSilenced(app.audioOutputs.current.value)
+                // The sound came back on its own, still meant to play.
+                exo.playWhenReady ->
+                    if (call.onSoundBack()) {
                         // Posted, not changed from inside the player's own callback.
                         serviceScope.launch(Dispatchers.Main) { exo.playWhenReady = false }
                     }
-                    endInterruption()
-                }
             }
         }
     }
