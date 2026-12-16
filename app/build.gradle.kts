@@ -80,6 +80,20 @@ android {
         }
     }
 
+    testOptions {
+        // Robolectric tests read the app's resources (strings, layouts) as on a phone.
+        unitTests.isIncludeAndroidResources = true
+        // One test JVM with capped memory, so a test run never takes over the machine.
+        unitTests.all {
+            it.maxParallelForks = 1
+            it.maxHeapSize = "1g"
+        }
+    }
+    // The exported database schemas, for the migration tests (MigrationTest):
+    // Robolectric reads assets from the build under test, so the debug build
+    // carries them. Release builds don't.
+    sourceSets["debug"].assets.directories.add("$projectDir/schemas")
+
     buildTypes {
         // A separate app: a test build installs beside the released one
         // instead of over it (which Android refuses: they're signed apart).
@@ -235,6 +249,15 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Android code in JVM tests (Robolectric): the database, the playback service, screens.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.media3.test.utils)
+    testImplementation(libs.androidx.media3.test.utils.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
