@@ -22,7 +22,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
@@ -113,7 +112,6 @@ class BackupRepositoryTest {
         assertEquals(once, other.made())
     }
 
-    @Ignore("Suspected bug: BackupRepository.restore keys existing playlists by name (associateBy keeps only the last), so both backup playlists named Mix merge into the second one; the second restore appends a to it")
     @Test fun `restoring twice adds nothing more, with two playlists of the same name`() = runTest {
         // Names needn't be unique: two playlists may both be called Mix.
         phone.playlists().create(PlaylistEntity(name = "Mix", createdAtMs = 0), listOf("a"))
