@@ -230,8 +230,14 @@ class PlaybackService : MediaLibraryService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + logBackgroundFailures(TAG))
     private var queueSaveJob: Job? = null
 
-    /** Loading the saved playback at start-up (see [afterRestore]). */
+    /** Loading the saved playback at start-up, or for [ResumeProtocol.RESUME] (see [afterRestore]). */
     private var restoring: Job? = null
+
+    /**
+     * The song closed by ✕ in the system's media controls ([stop]), shown
+     * by the app until it or something else loads (see ResumeProtocol).
+     */
+    private var resumable: MediaItem? = null
     private var tickJob: Job? = null
 
     /** Moves the widgets' live playback while playing (WidgetClock). */
@@ -295,14 +301,7 @@ class PlaybackService : MediaLibraryService() {
 
         // Published while it loads (see RestoreProtocol), before any controller
         // can connect: connections are handled on this thread, after onCreate.
-        restoring = serviceScope.launch {
-            try {
-                restore()
-            } finally {
-                restoring = null
-                publishExtras()
-            }
-        }
+        startRestore()
         publishExtras()
         serviceScope.launch { dropMissingSongs() }
         // The system controls' two buttons, as chosen in Settings.
@@ -1006,6 +1005,47 @@ class PlaybackService : MediaLibraryService() {
      * the lock screen with the app closed starts the service) would act on
      * an empty player, or be undone by the loading (it sets both modes too).
      */
+    private fun startRestore() {
+        restoring = serviceScope.launch {
+            try {
+                restore()
+            } finally {
+                restoring = null
+                publishExtras()
+            }
+        }
+    }
+
+    /**
+     * [ResumeProtocol.RESUME]: loads the saved playback again, as at
+     * start-up, then does [then]. With nothing left to load (its songs were
+     * deleted meanwhile), the app stops showing the closed song.
+     */
+    private fun resumeClosed(then: ResumeProtocol.Then) = serviceScope.future {
+        // A start-up load still running brings the same playback.
+        restoring?.join()
+        if (exo.mediaItemCount == 0 && resumable != null) {
+            startRestore()
+            publishExtras() // the app keeps the player as it is while it loads
+            restoring?.join()
+        }
+        val player = session?.player
+        if (player == null || exo.mediaItemCount == 0) {
+            if (resumable != null) {
+                resumable = null
+                publishExtras()
+            }
+        } else {
+            when (then) {
+                ResumeProtocol.Then.NOTHING -> Unit
+                ResumeProtocol.Then.PLAY -> player.play()
+                ResumeProtocol.Then.NEXT -> player.seekToNext()
+                ResumeProtocol.Then.PREVIOUS -> player.seekToPrevious()
+            }
+        }
+        SessionResult(SessionResult.RESULT_SUCCESS)
+    }
+
     private fun afterRestore(change: () -> Unit) = serviceScope.future {
         restoring?.join()
         change()
@@ -1135,6 +1175,7 @@ class PlaybackService : MediaLibraryService() {
         // (nothing to read) leaves its finished job in [restoring].
         RestoreProtocol.putRestoring(extras, restoring?.isActive == true)
         LoopProtocol.put(extras, loop)
+        ResumeProtocol.put(extras, resumable)
         session?.setSessionExtras(extras)
     }
 
@@ -1300,6 +1341,9 @@ class PlaybackService : MediaLibraryService() {
     private fun stop() {
         queueSaveJob?.cancel()
         saveQueue()
+        // Set before close() publishes: the app never sees the player empty
+        // without it, so its mini player stays (see ResumeProtocol).
+        resumable = exo.currentMediaItem?.let(ResumeProtocol::summary)
         close()
         // The emptied player's own save (scheduleQueueSave, onDestroy) then
         // finds nothing changed since the one above, and leaves it in place.
@@ -1308,6 +1352,32 @@ class PlaybackService : MediaLibraryService() {
         savedAnchor = null
         savedSource = null
         pauseAllPlayersAndStopSelf()
+    }
+
+    /**
+     * The app's ✕ on the song closed by the system's ✕: forgets it for good,
+     * as the app's ✕ always does (the saved playback goes too).
+     */
+    private fun forgetClosed() {
+        if (resumable == null) return
+        resumable = null
+        queueSaveJob?.cancel()
+        store.saveQueue(emptyList(), emptyList(), state(exo))
+    }
+
+    /**
+     * Something loaded after the system's ✕: the app stops showing the
+     * closed song, but only once the session shows the new songs, so it
+     * never sees an empty player without either (see awaitSessionPlayer).
+     */
+    private fun settleResumed() {
+        serviceScope.launch {
+            awaitSessionPlayer()
+            if (exo.mediaItemCount > 0 && resumable != null) {
+                resumable = null
+                publishExtras()
+            }
+        }
     }
 
     /**
@@ -1517,6 +1587,7 @@ class PlaybackService : MediaLibraryService() {
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             val player = player ?: return
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) {
+                if (player.mediaItemCount > 0 && resumable != null) settleResumed()
                 scheduleQueueSave()
                 // Every song removed from the queue: done with it, like played out.
                 if (player.mediaItemCount == 0 && list != null) {
@@ -1623,6 +1694,7 @@ class PlaybackService : MediaLibraryService() {
                 .add(SourceProtocol.SET)
                 .add(SearchProtocol.PLAY)
                 .apply { LoopProtocol.commands.forEach(::add) }
+                .add(ResumeProtocol.RESUME)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(commands)
@@ -1673,7 +1745,11 @@ class PlaybackService : MediaLibraryService() {
                 MediaButtons.REPEAT.customAction ->
                     return afterRestore { session.player.repeatMode = nextRepeatMode(session.player.repeatMode) }
                 MediaButtons.CLOSE.customAction -> stop()
-                QueueProtocol.CLOSE_PLAYER.customAction -> close()
+                QueueProtocol.CLOSE_PLAYER.customAction -> {
+                    forgetClosed()
+                    close()
+                }
+                ResumeProtocol.RESUME.customAction -> return resumeClosed(ResumeProtocol.then(args))
                 WidgetProtocol.PREVIOUS.customAction -> return afterRestore { session.player.seekToPrevious() }
                 WidgetProtocol.NEXT.customAction -> return afterRestore { session.player.seekToNext() }
                 QueueProtocol.CLEAR.customAction -> clearQueue()

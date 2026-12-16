@@ -63,7 +63,7 @@ fun rememberIsPlaying(player: Player): Boolean {
     return playing
 }
 
-private fun MediaItem.toNowPlaying(): NowPlaying {
+internal fun MediaItem.toNowPlaying(): NowPlaying {
     val uri = requestMetadata.mediaUri
     return NowPlaying(
         key = mediaId,

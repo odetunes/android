@@ -37,6 +37,7 @@ class PlaybackConnection internal constructor(
     private val sourceState: MutableState<String?>,
     private val restoringState: MutableState<Boolean>,
     private val loopState: MutableState<Loop?>,
+    private val resumeState: MutableState<MediaItem?>,
 ) {
     /** The sleep timer, as the service last reported it. */
     val sleep: SleepState by sleepState
@@ -55,6 +56,17 @@ class PlaybackConnection internal constructor(
 
     /** The A-B repeat on the song playing, as the service last reported it; null = none. */
     val loop: Loop? by loopState
+
+    /**
+     * The song closed by ✕ in the system's media controls, while the player
+     * is empty: shown until it or something else loads (see ResumeProtocol).
+     */
+    val closedSong: MediaItem? by resumeState
+
+    /** Loads the closed song's playback again ([closedSong]), then does [then]. */
+    internal fun resume(then: ResumeProtocol.Then) {
+        controller.sendCustomCommand(ResumeProtocol.RESUME, ResumeProtocol.args(then))
+    }
 
     /**
      * The player's A-B button: the first press marks A where the song is,
@@ -166,6 +178,7 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
     val sourceState = remember { mutableStateOf<String?>(null) }
     val restoringState = remember { mutableStateOf(false) }
     val loopState = remember { mutableStateOf<Loop?>(null) }
+    val resumeState = remember { mutableStateOf<MediaItem?>(null) }
     // Bumped when the link drops by itself: restarts the effect, which connects anew.
     var attempt by remember { mutableIntStateOf(0) }
 
@@ -182,6 +195,7 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
                     sourceState.value = SourceProtocol.from(extras)
                     restoringState.value = RestoreProtocol.isRestoring(extras)
                     loopState.value = LoopProtocol.from(extras)
+                    resumeState.value = ResumeProtocol.from(extras)
                 }
 
                 @OptIn(UnstableApi::class) // SessionError
@@ -206,7 +220,8 @@ fun rememberPlaybackConnection(onMessage: (String) -> Unit): PlaybackConnection?
                 sourceState.value = SourceProtocol.from(controller.sessionExtras)
                 restoringState.value = RestoreProtocol.isRestoring(controller.sessionExtras)
                 loopState.value = LoopProtocol.from(controller.sessionExtras)
-                connection = PlaybackConnection(controller, sleepState, queueState, sourceState, restoringState, loopState)
+                resumeState.value = ResumeProtocol.from(controller.sessionExtras)
+                connection = PlaybackConnection(controller, sleepState, queueState, sourceState, restoringState, loopState, resumeState)
             },
             ContextCompat.getMainExecutor(context),
         )

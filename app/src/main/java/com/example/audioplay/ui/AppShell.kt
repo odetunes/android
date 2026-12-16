@@ -74,13 +74,16 @@ import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.MiniPlayerStyle
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.UiText
+import com.example.audioplay.playback.ClosedSongPlayer
 import com.example.audioplay.playback.NowPlaying
+import com.example.audioplay.playback.ResumeProtocol
 import com.example.audioplay.playback.SleepState
 import com.example.audioplay.playback.playAll
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.playback.rememberIsPlaying
 import com.example.audioplay.playback.rememberNowPlaying
 import com.example.audioplay.playback.rememberPlaybackConnection
+import com.example.audioplay.playback.toNowPlaying
 import com.example.audioplay.ui.about.AboutScreen
 import com.example.audioplay.ui.about.LicensesScreen
 import com.example.audioplay.ui.about.ProjectLinks
@@ -180,6 +183,7 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -312,6 +316,21 @@ fun AppShell() {
     val nowPlaying = player?.let { rememberNowPlaying(it) }
     val isPlaying = player?.let { rememberIsPlaying(it) } == true
     val playerSheet = rememberPlayerSheetState()
+    // Closed by ✕ in the system's media controls, the player is empty but
+    // its song stays in view, as Android's own resume card keeps it; using
+    // the player brings its playback back (see ResumeProtocol).
+    val closedSong = connection?.closedSong?.takeIf { nowPlaying == null }
+    val shownPlayer = remember(player, closedSong) {
+        if (player != null && closedSong != null) ClosedSongPlayer(player, closedSong) { connection?.resume(it) } else player
+    }
+    LaunchedEffect(closedSong != null) {
+        if (closedSong == null) return@LaunchedEffect
+        // Closed with the full player open: back to the mini player, which keeps the song.
+        if (playerSheet.isExpanded) playerSheet.collapse()
+        // Opening the full player loads it, for the position, queue and the rest.
+        snapshotFlow { playerSheet.isExpanded }.first { it }
+        connection?.resume(ResumeProtocol.Then.NOTHING)
+    }
     // Selecting, the mini player slides away for the selection's actions;
     // after, it slides back up by itself (see PlayerSheet's shown).
     LaunchedEffect(selection.active) { if (selection.active) playerSheet.dismiss() }
@@ -331,7 +350,7 @@ fun AppShell() {
     // Kept until the sheet is gone (see hasSong below).
     var lastSong by remember { mutableStateOf<NowPlaying?>(null) }
     LaunchedEffect(nowPlaying) { if (nowPlaying != null) lastSong = nowPlaying }
-    val shownSong = nowPlaying ?: lastSong
+    val shownSong = nowPlaying ?: closedSong?.toNowPlaying() ?: lastSong
     // Not waiting for the player: shown as it was while it connects (coming
     // back to the app), its controls waiting for it.
     val showPlayer = shownSong != null && !playerCovered
@@ -354,7 +373,7 @@ fun AppShell() {
     // the service still loading the saved playback (coming back restarts one
     // that stopped in the background). The sheet keeps where it was, so
     // coming back shows it as it was left.
-    val hasSong = connection?.takeUnless { it.restoring }?.let { nowPlaying != null }
+    val hasSong = connection?.takeUnless { it.restoring }?.let { nowPlaying != null || closedSong != null }
     // The mini player is in view while there's a song, unless it's being closed.
     val miniShown = hasSong == true && !closing && !closeConfirmOpen
     // Once the song is gone (closed here, or ✕ in the system's media
@@ -904,8 +923,8 @@ fun AppShell() {
                                         Unit
                                     }
                                     when (miniStyle) {
-                                        MiniPlayerStyle.BAR -> MiniPlayer(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer, hidden = playerSheet.isCovering)
-                                        MiniPlayerStyle.CARD -> MiniPlayerCard(player, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer, hidden = playerSheet.isCovering)
+                                        MiniPlayerStyle.BAR -> MiniPlayer(shownPlayer, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer, hidden = playerSheet.isCovering)
+                                        MiniPlayerStyle.CARD -> MiniPlayerCard(shownPlayer, song, queueActive, onOpen = openPlayer, onClose = dismissPlayer, hidden = playerSheet.isCovering)
                                     }
                                 },
                                 full = {
@@ -915,7 +934,7 @@ fun AppShell() {
                                     val loopTipSeen by library.loopTipSeen.collectAsStateWithLifecycle()
                                     PlayerScreen(
                                         nowPlaying = song,
-                                        player = player,
+                                        player = shownPlayer,
                                         isFavorite = { it in favorites },
                                         onToggleFavorite = { key -> scope.launch { playlists.toggleFavorite(key) } },
                                         queueActive = connection?.queueActive == true,
