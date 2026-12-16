@@ -43,8 +43,12 @@ class DirectPageSlide<K : Any>(private val pager: PagerState) {
             // new order: the pager finds it by key at its next layout.
             if (shown != null) snapshotFlow { pager.currentPage }.first { it == beside.indexOf(shown) }
             pager.animateScrollToPage(beside.indexOf(target))
+            // The order back, and the page's place in it given with it: found
+            // by its key instead, the pager builds the pages it passes looking.
+            arranged = null
+            pager.requestScrollToPage(order.indexOf(target))
         } finally {
-            // Unless a newer slide took over.
+            // Stopped (a swipe, or a newer slide took over): the newer one keeps its order.
             if (arranged === beside) arranged = null
         }
     }
