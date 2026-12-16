@@ -21,13 +21,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -140,11 +140,6 @@ class EqualizerViewModelTest {
         assertEquals(-3f, all.preampDb)
     }
 
-    @Ignore(
-        "Suspected bug (intermittent): EqualizerViewModel.kt:79 clears the draft as soon as the save returns, " +
-            "before Settings' flow has brought the saved value into state; edit() (line 85-86) then builds on the " +
-            "older state.value, so the band changed just before is saved back to its old value.",
-    )
     @Test fun `a change after the last one was saved builds on it (each slider's change is kept)`() = runTest {
         showing()
         vm.state.first()
@@ -156,6 +151,20 @@ class EqualizerViewModelTest {
             val both = settings.equalizer("speaker").first { it.settings.bands[1].gainDb == -a }.settings
             assertEquals("round $round", a, both.bands[0].gainDb)
         }
+    }
+
+    @Test fun `once a change is saved and shown, a change saved elsewhere shows`() = runTest {
+        showing()
+        vm.state.first()
+        vm.setBand(0, 2f)
+        vm.state.first { it.settings.bands[0].gainDb == 2f }
+        settings.equalizer("speaker").first { it.settings.bands[0].gainDb == 2f }
+        // A restore comes from another screen, long after the save is shown.
+        repeat(50) { Thread.sleep(5); yield() }
+        // As a backup restore writes it.
+        settings.setEqualizer("speaker", EqSettings.FLAT.copy(preampDb = -4f))
+        val shown = vm.state.first { it.settings.preampDb == -4f }.settings
+        assertEquals(0f, shown.bands[0].gainDb)
     }
 
     @Test fun `choosing a preset turns the equalizer on and shows it as chosen`() = runTest {

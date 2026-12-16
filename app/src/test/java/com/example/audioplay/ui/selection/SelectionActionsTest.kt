@@ -23,7 +23,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -316,11 +315,12 @@ class SelectionActionsTest {
         }
     }
 
-    @Ignore("Suspected bug: with no player connected, SelectionActions.run(ADD_TO_QUEUE) still says \"Added to queue\" (connection() is null, so nothing was added)")
-    @Test fun `with no player connected, adding to the queue doesn't say it was added`() = runTest {
-        tick(songs("a1").map { Pick.OneSong(it) })
-        actions().run(SelectionAction.ADD_TO_QUEUE)
-        repeat(50) { Thread.sleep(5); yield() }
-        assertNull(snackbar.currentSnackbarData)
+    @Test fun `with no player connected, adding to the queue or playing next says nothing`() = runTest {
+        for (action in listOf(SelectionAction.ADD_TO_QUEUE, SelectionAction.PLAY_NEXT)) {
+            tick(songs("a1").map { Pick.OneSong(it) })
+            actions().run(action)
+            repeat(50) { Thread.sleep(5); yield() }
+            assertNull("$action", snackbar.currentSnackbarData)
+        }
     }
 }

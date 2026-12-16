@@ -93,6 +93,16 @@ class QueueFlowTest {
         untilShown(hasText(string(R.string.song_playing_next)))
     }
 
+    @Test fun `adding to an empty player still says so, with no undo`() = screens {
+        songs("a", "b", "c")
+        open()
+        untilShown(hasText("Song a"))
+        songOption("c", R.string.song_add_to_queue)
+        until("c queued") { player.keys == listOf("c") }
+        untilShown(hasText(string(R.string.song_added_to_queue)))
+        assertEquals(0, compose.onAllNodes(hasText(string(R.string.action_undo))).fetchSemanticsNodes().size)
+    }
+
     @Test fun `undo in the message takes the add back`() = screens {
         playingA()
         songOption("c", R.string.song_add_to_queue)
