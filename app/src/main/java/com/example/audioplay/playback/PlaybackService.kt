@@ -1290,26 +1290,27 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * ✕ in the system's media controls (notification, lock screen, car):
-     * stops the music and ends the service, keeping the song, the queue and
-     * the exact position (saved here; [restore] reads them back when the
-     * service starts again). The app then shows the song paused in its mini
-     * player, and Play goes on from there. Only the app's own ✕ empties the
-     * player ([close]): it asks first when a queue would be lost, which these
-     * controls can't.
+     * ✕ in the system's media controls (notification, lock screen, quick
+     * settings, car): closes the player as the app's own ✕ does ([close]),
+     * whether the app is on screen or not, and ends the service. What was
+     * playing stays saved (queue, position, modes) as the playback to load
+     * next time ([restore]); the app's own ✕ forgets it.
      *
-     * Ending the service releases the media session. Some phones' media
+     * The player must be emptied, not just stopped: some phones' media
      * panels (realme's, for one) keep a card for as long as the session
-     * lives, not the notification, so a stopped but living session left the
-     * card up. While the app is on screen its controller keeps the service
-     * bound; Android ends it once the app lets go (PlaybackConnection
-     * releases on stop).
+     * holds a song, even a stopped one.
      */
     @OptIn(UnstableApi::class) // pauseAllPlayersAndStopSelf
     private fun stop() {
-        saveState()
-        endTail()
-        exo.stop()
+        queueSaveJob?.cancel()
+        saveQueue()
+        close()
+        // The emptied player's own save (scheduleQueueSave, onDestroy) then
+        // finds nothing changed since the one above, and leaves it in place.
+        savedQueueKeys = emptyList()
+        savedListKeys = emptyList()
+        savedAnchor = null
+        savedSource = null
         pauseAllPlayersAndStopSelf()
     }
 

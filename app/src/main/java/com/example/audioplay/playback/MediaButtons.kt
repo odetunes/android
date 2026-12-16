@@ -23,9 +23,8 @@ import com.example.audioplay.data.LockScreenButtons
  *
  * Shuffle and repeat show their state (shuffle lit while on; repeat's icon
  * for off, all or one) and change it, repeat in the full player's order:
- * off → one → all. Close stops the music and ends the service, keeping the
- * song, queue and position (see PlaybackService.stop); only the app's own ✕
- * empties the player, as it can ask first.
+ * off → one → all. Close closes the player as the app's own ✕ does and ends
+ * the service, keeping what was playing for next time (see PlaybackService.stop).
  */
 @OptIn(UnstableApi::class)
 object MediaButtons {

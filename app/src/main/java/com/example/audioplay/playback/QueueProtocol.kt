@@ -18,7 +18,8 @@ internal object QueueProtocol {
 
     /**
      * The app's ✕ (mini player, or swiping it down): stops and empties the
-     * player, queue and all. The system's ✕ only stops (MediaButtons.CLOSE).
+     * player, queue and all. The system's ✕ (MediaButtons.CLOSE) does the
+     * same but keeps what was playing for next time (PlaybackService.stop).
      */
     val CLOSE_PLAYER = SessionCommand("com.example.audioplay.CLOSE_PLAYER", Bundle.EMPTY)
 
