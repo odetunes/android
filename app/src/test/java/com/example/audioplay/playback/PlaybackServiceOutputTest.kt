@@ -14,7 +14,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
-import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
@@ -272,11 +271,6 @@ class PlaybackServiceOutputTest {
         assertEquals(1f, c.volume)
     }
 
-    @Ignore(
-        "Suspected bug: a crossfade never runs loopOnSongChange (startCrossfade, PlaybackService.kt:538-563; the " +
-            "incoming player's own transition is ignored as it isn't active yet, :1428), so the A marked on the song " +
-            "before stays published, and comes back if that song plays again (repeat all)",
-    )
     @Test fun `a crossfade into the next song ends the A marked on the song before`() = h {
         settings { setCrossfade(Crossfade.S2) }
         val c = playing("a", "b", seconds = 6)
@@ -287,16 +281,27 @@ class PlaybackServiceOutputTest {
         assertEquals(null, LoopProtocol.from(c.sessionExtras))
     }
 
-    @Ignore(
-        "Suspected bug: as above, a loop waiting for the next song (pendingLoop) never starts when a crossfade " +
-            "brings that song on: loopOnSongChange isn't run for it (PlaybackService.kt:538-563)",
-    )
     @Test fun `a loop waiting for the next song starts when a crossfade brings it on`() = h {
         settings { setCrossfade(Crossfade.S2) }
         val c = playing("a", "b", seconds = 6)
         c.ui().setLoop(Loop("b", 1_000, 3_000))
         until("b", timeoutMs = 15_000) { c.currentKey == "b" }
         until("b's loop") { LoopProtocol.from(c.sessionExtras) == Loop("b", 1_000, 3_000) }
+    }
+
+    @Test fun `a crossfade off a cleared queue's song lets it leave the list`() = h {
+        settings { setCrossfade(Crossfade.S2) }
+        val c = playing("a", "b", "c", "d", index = 1, seconds = 6)
+        c.ui().addToQueue(songs("x", seconds = 6))
+        until("queued") { c.keys == listOf("b", "x") }
+        settle()
+        c.seekToNext()
+        until("x") { c.currentKey == "x" }
+        settle()
+        c.ui().clearQueue()
+        until("x kept in the list") { c.keys == listOf("a", "b", "x", "c", "d") }
+        until("c", timeoutMs = 15_000) { c.currentKey == "c" }
+        until("x gone", seen = { "${c.keys}" }) { c.keys == listOf("a", "b", "c", "d") }
     }
 
     @Test fun `turning crossfade off lets the second player go`() = h {
