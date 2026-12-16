@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.audioplay.AudioPlayApp
 import com.example.audioplay.data.AudioOutput
 import com.example.audioplay.data.EqualizerRepository
+import com.example.audioplay.data.OutputEq
 import com.example.audioplay.data.Settings
 import com.example.audioplay.playback.eq.EqPreset
 import com.example.audioplay.playback.eq.EqPresets
@@ -57,11 +58,22 @@ class EqualizerViewModel(private val repository: EqualizerRepository, private va
     /** Shown in preference to the saved value, while it's for the current output. */
     private val draft = MutableStateFlow<Draft?>(null)
 
+    /**
+     * The current output and its saved equalizer: the one copy that edits
+     * build on, [state] shows and the draft is checked against, so none of
+     * them can be behind the others.
+     */
+    private val saved: StateFlow<Pair<AudioOutput, OutputEq>> = repository.current.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        repository.output.value to OutputEq(EqSettings.FLAT, own = true),
+    )
+
     val state: StateFlow<EqualizerState> =
-        combine(repository.current, draft, repository.allPresets, settings.hiResOutput) { (output, saved), unsaved, presets, hiRes ->
+        combine(saved, draft, repository.allPresets, settings.hiResOutput) { (output, eq), unsaved, presets, hiRes ->
             val pending = unsaved?.takeIf { it.output == output }
-            val shown = pending?.settings ?: saved.settings
-            EqualizerState(output, pending != null || saved.own, shown, presets, EqPresets.matching(shown, presets), hiRes)
+            val shown = pending?.settings ?: eq.settings
+            EqualizerState(output, pending != null || eq.own, shown, presets, EqPresets.matching(shown, presets), hiRes)
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
@@ -76,21 +88,26 @@ class EqualizerViewModel(private val repository: EqualizerRepository, private va
                 repository.replace(value.output, value.settings)
             }
         }
-        // The draft goes once the saved value shown has caught up with it,
-        // not when the save returns: until then state still holds the older
-        // saved value, and the next edit would build on it and undo this one.
-        // A newer draft (the finger kept moving) stays until it's saved too.
+        // The draft goes once [saved] has caught up with it, not when the
+        // save returns: until then [saved] still holds the older value, and
+        // the next edit would build on it and undo this one. A newer draft
+        // (the finger kept moving) stays until it's saved too.
         viewModelScope.launch {
-            combine(repository.current, draft) { (output, saved), unsaved ->
-                unsaved?.takeIf { it.output == output && it.settings == saved.settings }
+            combine(saved, draft) { (output, eq), unsaved ->
+                unsaved?.takeIf { it.output == output && it.settings == eq.settings }
             }.filterNotNull().collect { draft.compareAndSet(it, null) }
         }
     }
 
+    /** The current output's settings as the user last set them: the draft, else the saved value. */
+    private fun latest(): Pair<AudioOutput, EqSettings> {
+        val (output, eq) = saved.value
+        return output to (draft.value?.takeIf { it.output == output }?.settings ?: eq.settings)
+    }
+
     private fun edit(change: (EqSettings) -> EqSettings) {
-        val now = state.value
-        val base = draft.value?.takeIf { it.output == now.output }?.settings ?: now.settings
-        draft.value = Draft(now.output, change(base))
+        val (output, base) = latest()
+        draft.value = Draft(output, change(base))
     }
 
     fun setEnabled(enabled: Boolean) = edit { it.copy(enabled = enabled) }
@@ -111,7 +128,7 @@ class EqualizerViewModel(private val repository: EqualizerRepository, private va
 
     /** Saves the current sliders as a new preset of the user's. */
     fun saveAs(name: String) {
-        val current = state.value.settings
+        val current = latest().second
         viewModelScope.launch { repository.saveAs(name, current) }
     }
 
