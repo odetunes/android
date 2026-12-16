@@ -89,6 +89,39 @@ class BackupTest {
     }
 
     @Test
+    fun `a backup playlist merges into the phone's playlist of the same name, any case or outer spaces`() {
+        assertEquals(listOf(1, null), playlistMatches(listOf("  mix ", "Road"), listOf("Chill", "Mix")))
+    }
+
+    @Test
+    fun `same names pair up in order, so two playlists of one name stay two`() {
+        assertEquals(listOf(0, 2), playlistMatches(listOf("Mix", "Mix"), listOf("Mix", "Chill", "Mix")))
+    }
+
+    @Test
+    fun `more of a name in the backup than on the phone makes the rest anew`() {
+        assertEquals(listOf(0, null, null), playlistMatches(listOf("Mix", "Mix", "Mix"), listOf("Mix")))
+    }
+
+    @Test
+    fun `fewer of a name in the backup merge into the first ones on the phone`() {
+        assertEquals(listOf(0), playlistMatches(listOf("Mix"), listOf("Mix", "Mix")))
+    }
+
+    @Test
+    fun `restoring again pairs each backup playlist with the one the first restore made`() {
+        // The first restore onto an empty phone makes both, in the backup's order.
+        val backup = listOf("Mix", "Mix")
+        assertEquals(listOf(null, null), playlistMatches(backup, emptyList()))
+        assertEquals(listOf(0, 1), playlistMatches(backup, listOf("Mix", "Mix")))
+    }
+
+    @Test
+    fun `nothing to match`() {
+        assertEquals(emptyList<Int?>(), playlistMatches(emptyList(), listOf("Mix")))
+    }
+
+    @Test
     fun `merging a playlist adds only what it doesn't hold, counted per song`() {
         assertEquals(listOf("c", "a"), playlistAdditions(listOf("a", "b", "c", "a"), listOf("b", "a")))
         assertEquals(emptyList<String>(), playlistAdditions(listOf("a", "b"), listOf("a", "b", "b")))

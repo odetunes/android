@@ -197,6 +197,21 @@ fun restoredPlays(backup: Backup, keyOf: Map<String, String>): List<SongPlaysEnt
 }
 
 /**
+ * Which playlist on the phone each of a backup's playlists merges into, by
+ * name (any case, outer spaces aside): an index into [phone], or null to
+ * make it anew. Same names pair up in order, the first of a name in the
+ * backup with the first on the phone, the second with the second, so two
+ * playlists of one name stay two, and restoring the same backup again
+ * merges each into its own copy.
+ */
+fun playlistMatches(backup: List<String>, phone: List<String>): List<Int?> {
+    val free = phone.indices.groupByTo(mutableMapOf(), { nameKey(phone[it]) }) { it }
+    return backup.map { name -> free[nameKey(name)]?.removeFirstOrNull() }
+}
+
+private fun nameKey(name: String) = name.trim().lowercase()
+
+/**
  * What merging a backup's playlist into one of the same name adds: its songs
  * that the playlist doesn't hold yet, in the backup's order. Counted per
  * song, so a song the backup holds twice and the playlist once is added once

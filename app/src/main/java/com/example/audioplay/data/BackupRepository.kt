@@ -79,19 +79,14 @@ class BackupRepository(
                 val keyOf = resolveSongs(backup.songs, dao.keys().toSet(), db.songs().presentPaths().map { M3u.Known(it.key, it.path, it.cueTrack, it.title, it.artist) }, paths)
 
                 val held = dao.entries().groupBy({ it.playlistId }, { it.songKey })
-                val byName = dao.playlists().associateBy { it.name.trim().lowercase() }.toMutableMap()
-                for (playlist in backup.playlists) {
+                val onPhone = dao.playlists()
+                val matches = playlistMatches(backup.playlists.map { it.name }, onPhone.map { it.name })
+                for ((playlist, match) in backup.playlists.zip(matches)) {
                     val keys = playlist.songs.mapNotNull(keyOf::get)
-                    val nameKey = playlist.name.trim().lowercase()
-                    val existing = byName[nameKey]
+                    val existing = match?.let(onPhone::get)
                     if (existing != null) {
                         playlists.append(existing.id, playlistAdditions(keys, held[existing.id].orEmpty()))
-                        if (existing.cover == null) {
-                            restoredCover(playlist)?.let { cover ->
-                                playlists.setCover(existing.id, cover)
-                                byName[nameKey] = existing.copy(cover = cover) // a later same-name entry keeps it
-                            }
-                        }
+                        if (existing.cover == null) restoredCover(playlist)?.let { playlists.setCover(existing.id, it) }
                     } else if (keys.isNotEmpty() || playlist.songs.isEmpty()) {
                         // Not made when it had songs but none are on this phone: it would be empty.
                         playlists.create(
