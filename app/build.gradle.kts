@@ -58,6 +58,9 @@ android {
         versionName = "1.1.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The name Android shows (home screen, app settings, widget list).
+        // Builds that install beside the real app get their own, below.
+        manifestPlaceholders["appLabel"] = "@string/app_name"
     }
 
     // The upload key that signs release builds for Google Play. Its location
@@ -82,6 +85,7 @@ android {
         // instead of over it (which Android refuses: they're signed apart).
         debug {
             applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Ode Tunes Debug"
         }
         release {
             signingConfig = signingConfigs.findByName("release")
@@ -96,6 +100,16 @@ android {
                     files.add(file("keep-rules.pro"))
                 }
             }
+        }
+        // A test build for trying changes on a phone that has the real app
+        // installed: built like a release, so it runs as fast, but a separate
+        // app named "Ode Tunes Test". (Gradle reserves names starting with
+        // "test", hence "preview".)
+        create("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "Ode Tunes Test"
+            matchingFallbacks += "release"
         }
     }
     // Strips debug symbols from FFmpeg's native code with the NDK that built it.
