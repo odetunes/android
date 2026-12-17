@@ -51,9 +51,25 @@ Download the APK from the [Releases](https://github.com/odetunes/android/release
 
 Obtainium installs it from GitHub and keeps it updated.
 
+### Google Play (testing)
+
+Ode Tunes is being tested on Google Play before its public release there. To join:
+
+1. Join the [Ode Tunes Testers](https://groups.google.com/g/odetunes-testers) group with your Google account.
+2. Open the [testing page](https://play.google.com/apps/testing/io.github.odetunes.android) and tap **Become a tester**.
+3. Install Ode Tunes from Google Play. Updates come through Play like any app.
+
+Found a problem? [Open an issue](https://github.com/odetunes/android/issues).
+
 ## Privacy
 
 The app has no internet permission, so nothing can leave your phone. Read the [privacy policy](https://odetunes.github.io/privacy/).
+
+## Translate
+
+Ode Tunes is translated on [Weblate](https://hosted.weblate.org/engage/odetunes/). Add a language, or fix a word in one, from your browser; no code or GitHub account needed.
+
+<a href="https://hosted.weblate.org/engage/odetunes/"><img src="https://hosted.weblate.org/widget/odetunes/multi-auto.svg" alt="Translation status"></a>
 
 ## Building
 
