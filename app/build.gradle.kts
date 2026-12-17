@@ -144,6 +144,12 @@ android {
             enableSplit = false
         }
     }
+    // Translations come from Weblate, one text at a time, so a language is
+    // often part done; Android shows English for the rest. Lint would fail
+    // the build for every text a language doesn't have yet.
+    lint {
+        warning += "MissingTranslation"
+    }
 }
 
 // APK files are named odetunes-<version>-<processor type>-<build type>.apk.

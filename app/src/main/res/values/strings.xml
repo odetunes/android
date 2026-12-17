@@ -1,8 +1,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!--
-        Every text the app shows, in English. A translation is a copy of this
-        file in values-<language>/ (values-hi/, values-es/, values-pt-rBR/...)
-        with the texts changed and the names kept. Android picks the phone's
+        Every text the app shows, in English. Translations are made on
+        Weblate (https://hosted.weblate.org/engage/odetunes/), which writes
+        them to values-<language>/ (values-es/, values-pt-rBR/...): change
+        English here, translations there.
+        A translation is a copy of this file with the texts changed and the
+        names kept. Android picks the phone's
         (or, on Android 13+, the app's own) language, and falls back to these
         for anything not translated yet.
 
