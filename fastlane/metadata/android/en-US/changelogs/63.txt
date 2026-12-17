@@ -1,0 +1,4 @@
+- Music no longer starts again after a call if you unplugged your earphones during it
+- Closing from quick settings while the app is open keeps the mini player; press Play to carry on
+- Tapping a far tab slides straight to it
+- Fixes for crossfade, restored playlists, cue sheets, lyrics and the equalizer
