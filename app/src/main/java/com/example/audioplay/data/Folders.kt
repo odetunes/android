@@ -156,9 +156,11 @@ class Folders(context: Context, private val paths: StoragePaths) {
          * File types the app plays that Android doesn't list, by extension:
          * found only in picked folders: raw E-AC-3 (Media3 reads it with its
          * AC-3 reader), Monkey's Audio and WavPack (the app's own readers,
-         * [ApeExtractor] and [WavPackExtractor]). FFmpeg decodes all three.
+         * [ApeExtractor] and [WavPackExtractor]), and WebM (Android files it
+         * as video; an audio-only one is music). FFmpeg decodes the first
+         * three.
          */
-        val MUSIC_TYPES = setOf("eac3", "ec3", "ape", "wv")
+        val MUSIC_TYPES = setOf("eac3", "ec3", "ape", "wv", "webm", "weba")
 
         private const val CUE_TYPE = "cue"
 

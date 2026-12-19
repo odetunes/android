@@ -32,6 +32,8 @@ data class ScannedFile(
     val endMs: Long? = null,
     /** The address of the .cue file listing the track; null when the audio file holds its own cue sheet. */
     val cueUri: String? = null,
+    /** For one track of an album kept as one file: the whole file's length; null for a whole file, or if unknown. */
+    val fileDurationMs: Long? = null,
 ) {
     /** Where the file is read from (see songUri). */
     val uri get() = songUri(mediaStoreId, documentUri)
@@ -153,5 +155,6 @@ object LibraryMatcher {
         startMs = startMs,
         endMs = endMs,
         cueUri = cueUri,
+        fileDurationMs = fileDurationMs,
     )
 }

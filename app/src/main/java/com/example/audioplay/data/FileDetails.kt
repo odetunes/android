@@ -25,7 +25,13 @@ import kotlinx.coroutines.withTimeoutOrNull
  *
  * - length, for the files MediaStore gives no length: Matroska (.mka) and
  *   raw AC-3 (.ac3), and the music found in picked folders; read by Media3
- *   (see [FileDetailsEntity]);
+ *   (see [FileDetailsEntity]), or, for a kind whose length Media3 knows only
+ *   once it has played it through (raw AAC, AC-3 and AMR, an MP3 without a
+ *   VBR header, Matroska without its length), read through here (see
+ *   [scannedLengthUs]). The player is given it (see extractorsFactory);
+ * - length, for an MP3 without a VBR header, whose length Android estimates
+ *   from its first frame's bitrate: from every frame's header (see
+ *   [mp3LengthUs]);
  * - bitrate, for every file: its audio's bytes, without its tags and cover
  *   (see audioBytes), over its length. Android's own counts the cover in
  *   FLAC, ALAC and Opus files, and is a VBR MP3's first frame's;
@@ -46,7 +52,8 @@ class FileDetails(context: Context, db: AppDatabase) {
         return files.map { file ->
             var filled = file
             details[file.key]?.let {
-                if (file.durationMs <= 0 && it.durationMs > 0) filled = filled.copy(durationMs = it.durationMs)
+                // Ours over Android's: the same, or exact where Android's is an estimate (see the class).
+                if (it.durationMs > 0) filled = filled.copy(durationMs = it.durationMs)
                 // Ours over Android's (see the class).
                 if (it.bitrate != null) filled = filled.copy(bitrate = it.bitrate)
             }
@@ -86,7 +93,7 @@ class FileDetails(context: Context, db: AppDatabase) {
         var found = false
         for (file in unknown) {
             if (file.key in done) continue
-            val durationMs = lengthMs(file)
+            val durationMs = scannedLengthMs(file) ?: lengthMs(file)
             dao.upsert(FileDetailsEntity(file.key.first, file.sizeBytes, durationMs, bitrate(file, durationMs)))
             if (durationMs > 0) found = true
         }
@@ -108,13 +115,39 @@ class FileDetails(context: Context, db: AppDatabase) {
         files.asSequence()
             .filter { it.durationMs > 0 && it.key !in done }
             .distinctBy { it.key }
-            .map { FileDetailsEntity(it.key.first, it.sizeBytes, it.durationMs, bitrate(it, it.durationMs)) }
+            .map {
+                val durationMs = exactMp3LengthMs(it) ?: it.durationMs
+                FileDetailsEntity(it.key.first, it.sizeBytes, durationMs, bitrate(it, durationMs))
+            }
             .chunked(WRITE_BATCH)
             .forEach {
                 dao.upsert(it)
                 found = true
             }
         found
+    }
+
+    /**
+     * The exact length of [file] if it's an MP3 Android can only estimate the
+     * length of (see [mp3LengthUs]); null for any other.
+     */
+    private fun exactMp3LengthMs(file: ScannedFile): Long? {
+        if (file.path.substringAfterLast('.').lowercase() !in MPEG_AUDIO_TYPES) return null
+        val us = withFile(context.contentResolver, file.uri, ::mp3LengthUs) ?: return null
+        return (us + 500) / 1000
+    }
+
+    /**
+     * The length of [file] read through, for a kind whose length Media3 knows
+     * only once it has played it through (see the class); null for any other,
+     * or one that gives its own.
+     */
+    private fun scannedLengthMs(file: ScannedFile): Long? {
+        val extension = file.path.substringAfterLast('.').lowercase()
+        if (extension in MPEG_AUDIO_TYPES) return exactMp3LengthMs(file)
+        val scanner = SCANNERS[extension] ?: return null
+        val us = withFile(context.contentResolver, file.uri) { scannedLengthUs(it, scanner) } ?: return null
+        return (us + 500) / 1000
     }
 
     /** [file]'s audio's bits per second over [durationMs]; null if unknown, or the file can't be read. */
@@ -172,6 +205,22 @@ class FileDetails(context: Context, db: AppDatabase) {
         const val TAG = "FileDetails"
         /** How many bitrates [readNewBitrates] writes at once: one write each would be slow. */
         const val WRITE_BATCH = 500
+
+        /** MPEG audio files, by extension. */
+        val MPEG_AUDIO_TYPES = setOf("mp3", "mp2", "mp1", "mpga")
+
+        /** The other kinds read through for their length (see [scannedLengthMs]), by extension. */
+        val SCANNERS: Map<String, (ByteArray) -> IndexScanner> = mapOf(
+            "aac" to { _ -> FrameScanner(AdtsFrames) },
+            "ac3" to { _ -> FrameScanner(Ac3Frames) },
+            "eac3" to { _ -> FrameScanner(Ac3Frames) },
+            "ec3" to { _ -> FrameScanner(Ac3Frames) },
+            "amr" to { head -> FrameScanner(AmrFrames.of(head)) },
+            "awb" to { head -> FrameScanner(AmrFrames.of(head)) },
+            "mka" to { _ -> MatroskaScanner() },
+            "webm" to { _ -> MatroskaScanner() },
+            "weba" to { _ -> MatroskaScanner() },
+        )
     }
 }
 

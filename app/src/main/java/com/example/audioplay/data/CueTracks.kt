@@ -91,6 +91,7 @@ object CueTracks {
                 startMs = track.startMs,
                 endMs = endMs,
                 cueUri = cue.cueUri,
+                fileDurationMs = fileMs,
             )
         }
     }

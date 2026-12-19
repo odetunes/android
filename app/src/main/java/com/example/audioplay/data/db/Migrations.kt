@@ -36,4 +36,13 @@ internal val MIGRATIONS: Array<Migration> = arrayOf(
             db.execSQL("DELETE FROM file_details")
         }
     },
+    // Lengths read before were estimates for an MP3 without a VBR header
+    // (Android's) and a raw AC-3 file (from its first frame), and missing
+    // for a raw AAC file in a picked folder; bitrates with them: the files
+    // are read again, exactly (see FileDetails).
+    object : Migration(19, 20) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("DELETE FROM file_details")
+        }
+    },
 )

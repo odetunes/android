@@ -33,6 +33,9 @@ class CueTracksTest {
         assertEquals(listOf(0L, 200_000L, 450_000L), listOf(first.startMs, second.startMs, last.startMs))
         assertEquals(listOf(200_000L, 450_000L, null), listOf(first.endMs, second.endMs, last.endMs))
         assertEquals(listOf(200_000L, 250_000L, 150_000L), listOf(first.durationMs, second.durationMs, last.durationMs))
+        // Each track carries its whole file's length, for the player.
+        assertEquals(listOf(600_000L, 600_000L, 600_000L), songs.take(3).map { it.fileDurationMs })
+        assertEquals(null, other.fileDurationMs)
         assertEquals(listOf(1, 2, 3), songs.take(3).map { it.cueTrack })
         assertEquals(listOf(1, 2, 3), songs.take(3).map { it.track })
         // The cue sheet's album, artist and year; the file's album id and bitrate.
@@ -103,6 +106,7 @@ class CueTracksTest {
     fun `the last track's length waits for the file's`() {
         val songs = CueTracks.expand(listOf(file("v/a.ape", durationMs = 0)), listOf(cue("v/a.cue", sheet("a.ape", 0, 1_000))))
         assertEquals(listOf(1_000L, 0L), songs.map { it.durationMs })
+        assertEquals(listOf(null, null), songs.map { it.fileDurationMs })
     }
 
     @Test

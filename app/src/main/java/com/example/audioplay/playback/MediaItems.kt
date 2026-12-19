@@ -1,5 +1,6 @@
 package com.example.audioplay.playback
 
+import android.os.Bundle
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -41,8 +42,13 @@ fun Song.toMediaItem(): MediaItem =
                 .setTrackNumber(track?.rem(1000))
                 .setDiscNumber(track?.div(1000))
                 .setDurationMs(durationMs.takeIf { it > 0 })
+                // A track's length is its part's; the player is given the file's too (see SongSources).
+                .setExtras(fileDurationMs?.takeIf { it > 0 }?.let { Bundle().apply { putLong(EXTRA_FILE_DURATION_MS, it) } })
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .build(),
         )
         .build()
+
+/** In a cue track's metadata extras: its whole file's length, in ms. */
+internal const val EXTRA_FILE_DURATION_MS = "fileDurationMs"

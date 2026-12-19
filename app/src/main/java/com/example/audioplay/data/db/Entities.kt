@@ -62,6 +62,12 @@ data class SongEntity(
     val endMs: Long? = null,
     /** The .cue file's address (to delete it with the album); null when the audio file holds the cue sheet. */
     val cueUri: String? = null,
+    /**
+     * For one track of an album kept as one file: the whole file's length,
+     * for the player (see SongSources); null for a whole file ([durationMs]
+     * is its own) or if unknown. Added in schema version 21.
+     */
+    val fileDurationMs: Long? = null,
 )
 
 @Entity(tableName = "playlists")
