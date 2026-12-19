@@ -166,6 +166,7 @@
     <string name="about_version">Phiên bản %1$s</string>
     <string name="about_licenses">Giấy phép nguồn mở</string>
     <string name="about_licenses_summary">Các thư viện được dùng để xây dựng ứng dụng này</string>
+    <string name="about_user_guide">Hướng dẫn sử dụng</string>
     <string name="about_privacy_policy">Chính sách quyền riêng tư</string>
 <string name="about_acknowledgements">Lời cảm ơn</string>
     <string name="licenses_source">Mã nguồn</string>

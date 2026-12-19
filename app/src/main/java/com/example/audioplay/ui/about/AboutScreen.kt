@@ -32,7 +32,7 @@ import com.example.audioplay.ui.common.ScrollingContent
 import com.example.audioplay.ui.common.SectionHeading
 import com.example.audioplay.ui.common.SectionHeadingDefaults
 
-/** The app (logo, name, what it is, version), its open source licenses, privacy policy, acknowledgements, and who makes it. */
+/** The app (logo, name, what it is, version), its user guide, open source licenses, privacy policy, acknowledgements, and who makes it. */
 @Composable
 fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
     val context = LocalContext.current
@@ -67,6 +67,7 @@ fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 }
             }
 
+            LinkRow(stringResource(R.string.about_user_guide), R.drawable.ic_guide, ProjectLinks.USER_GUIDE)
             CenteredListItem(
                 onClick = onLicenses,
                 leadingContent = { Icon(painterResource(R.drawable.ic_license), contentDescription = null) },

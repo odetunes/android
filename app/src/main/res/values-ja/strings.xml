@@ -180,6 +180,7 @@
     <string name="about_version">バージョン %1$s</string>
     <string name="about_licenses">オープンソース ライセンス</string>
     <string name="about_licenses_summary">このアプリで使われているライブラリ</string>
+    <string name="about_user_guide">ユーザーガイド</string>
     <string name="about_privacy_policy">プライバシー ポリシー</string>
 <string name="about_acknowledgements">謝辞</string>
     <string name="licenses_source">ソースコード</string>

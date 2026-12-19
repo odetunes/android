@@ -17,6 +17,9 @@ object ProjectLinks {
     /** About → Acknowledgements: the README's section of thanks. */
     const val ACKNOWLEDGEMENTS = "https://github.com/odetunes/android#acknowledgements"
 
+    /** About → User guide: the website's guide to every feature. */
+    const val USER_GUIDE = "https://odetunes.github.io/guide/"
+
     /** About → Privacy policy: the website's page, also linked from the Play listing. */
     const val PRIVACY_POLICY = "https://odetunes.github.io/privacy/"
 
