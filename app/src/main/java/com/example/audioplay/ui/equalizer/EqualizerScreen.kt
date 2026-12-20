@@ -207,6 +207,10 @@ private fun GainRow(label: String, db: Float, enabled: Boolean, columns: GainCol
             // slider moved back lands exactly on the preset's value again).
             onValueChange = { onChange((it * 2).roundToInt() / 2f) },
             valueRange = -max..max,
+            // As stops too, so a key press moves half a dB (rounding a smaller
+            // move would leave the value where it was).
+            steps = halfDbStops(-max..max),
+            showTicks = false,
             enabled = enabled,
             modifier = Modifier
                 .weight(1f)
@@ -225,6 +229,13 @@ private fun GainRow(label: String, db: Float, enabled: Boolean, columns: GainCol
         )
     }
 }
+
+/**
+ * A slider's stops between its ends for [range] in half-dB steps (the ends
+ * themselves aren't counted): 47 for −12…+12 dB.
+ */
+internal fun halfDbStops(range: ClosedFloatingPointRange<Float>): Int =
+    ((range.endInclusive - range.start) * 2).roundToInt() - 1
 
 /** Presets: built-in, then yours (rename/delete), then "Save current as preset". */
 @OptIn(ExperimentalMaterial3Api::class)

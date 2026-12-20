@@ -16,7 +16,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
  * Material3's Slider now keeps its value in a SliderState; this hands it
  * [value] after every recomposition, and reports drags through
  * [onValueChange], so the caller stays the single owner of the value.
- * [steps]: stops between the ends it snaps to (0: none, any value).
+ * [steps]: stops between the ends it snaps to (0: none, any value). A key
+ * press (arrow keys, TalkBack's swipe up or down) moves one stop; with none,
+ * 1% of the range. [showTicks]: a dot on the track at each stop (off where
+ * they'd be too close together to read).
  * [trackOverlay] draws over the track (marks on it) in the track's own
  * space: the start of the range at x = 0, its end at x = width, which is
  * where the thumb's centre is at each.
@@ -28,6 +31,7 @@ fun ValueSlider(
     modifier: Modifier = Modifier,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
+    showTicks: Boolean = true,
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
     trackOverlay: (DrawScope.() -> Unit)? = null,
@@ -42,14 +46,15 @@ fun ValueSlider(
         onValueChangeFinished = onValueChangeFinished,
         // Material's own track (as Slider's default), with the overlay on top.
         track = {
-            SliderDefaults.Track(
-                sliderState = it,
-                enabled = enabled,
-                modifier = if (trackOverlay == null) Modifier else Modifier.drawWithContent {
-                    drawContent()
-                    trackOverlay()
-                },
-            )
+            val overlay = if (trackOverlay == null) Modifier else Modifier.drawWithContent {
+                drawContent()
+                trackOverlay()
+            }
+            if (showTicks) {
+                SliderDefaults.Track(sliderState = it, enabled = enabled, modifier = overlay)
+            } else {
+                SliderDefaults.Track(sliderState = it, enabled = enabled, modifier = overlay, drawTick = { _, _ -> })
+            }
         },
     )
 }
