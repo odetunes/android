@@ -105,6 +105,20 @@ class IndexedExtractorTest {
     }
 
     @Test
+    fun `a map the reader sends before reading, as Media3's AC-3 reader does, waits for the first points`() {
+        val run = Harness(frames(200), media3Map = SeekMap.Unseekable(C.TIME_UNSET), mapAtInit = true)
+        assertTrue(run.maps.isEmpty())
+        run.read(1)
+        val map = run.maps.single()
+        assertTrue(map.isSeekable)
+        assertEquals(frameUs(200), map.durationUs)
+        val point = run.seekTo(3_500_000)
+        assertTrue(point.timeUs in 2_500_001..3_500_000)
+        run.read(1)
+        assertEquals(point.timeUs, run.samples.last())
+    }
+
+    @Test
     fun `a reader that reads past the points in one go stops their noting, its samples still timed exactly`() {
         val run = Harness(frames(2000), chunk = 1000 * FRAME)
         run.readAll()
@@ -190,13 +204,14 @@ class IndexedExtractorTest {
         lengthUs: Long = C.TIME_UNSET,
         ownIndexIsExact: Boolean = false,
         sniff: Boolean = true,
+        mapAtInit: Boolean = false,
         newScanner: (ByteArray) -> IndexScanner = { FrameScanner(AdtsFrames) },
     ) {
         val opens = mutableListOf<Long>()
         val maps = mutableListOf<SeekMap>()
         val samples = mutableListOf<Long>()
         var firstReadFrom = -1L
-        private val reader = FakeReader(media3Map, sniffSkips, chunk) { if (firstReadFrom < 0) firstReadFrom = it }
+        private val reader = FakeReader(media3Map, sniffSkips, chunk, mapAtInit) { if (firstReadFrom < 0) firstReadFrom = it }
         private val extractor = IndexedExtractor(reader, lengthUs, retime = true, ownIndexIsExact, newScanner)
         private var input: ExtractorInput
         private val holder = PositionHolder()
@@ -249,12 +264,14 @@ class IndexedExtractorTest {
     /**
      * A reader as Media3's AAC and AC-3 ones: [chunk] bytes a read, a sample
      * a frame, timed from 0 after a seek with each frame's length rounded
-     * down to a µs; its map sent on its first read.
+     * down to a µs; its map sent on its first read, or from [init] as
+     * Media3's AC-3 reader does when [mapAtInit].
      */
     private class FakeReader(
         private val map: SeekMap,
         private val sniffSkips: Int,
         private val chunk: Int,
+        private val mapAtInit: Boolean,
         private val onRead: (Long) -> Unit,
     ) : Extractor {
         private lateinit var output: ExtractorOutput
@@ -273,6 +290,10 @@ class IndexedExtractorTest {
             track = output.track(0, C.TRACK_TYPE_AUDIO)
             track.format(Format.Builder().setSampleRate(44100).build())
             output.endTracks()
+            if (mapAtInit) {
+                output.seekMap(map)
+                mapSent = true
+            }
         }
 
         override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {

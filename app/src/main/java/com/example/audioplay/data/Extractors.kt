@@ -108,7 +108,9 @@ private const val ID3_HEADER = 10
  *
  * Its seek map is sent when [inner] sends its own, if points were found
  * (else the file is taken as not of that kind after all, and Media3's map is
- * used, as it is for a Matroska file with its own index). Its length is
+ * used, as it is for a Matroska file with its own index). One sent before
+ * anything is read (Media3's AC-3 reader sends an unseekable one from
+ * [init]) waits for the first reading ahead. Its length is
  * [lengthUs], or Media3's estimate until the end is read.
  *
  * @param retime whether samples get exact times (see [SampleRetimer]): after
@@ -143,6 +145,9 @@ internal class IndexedExtractor(
     /** Whether points are still noted: not once the end is read, Media3's map is used, or the reading got past them. */
     private var noting = true
 
+    /** A map [inner] sent before anything was read, held for the first reading ahead (see [read]). */
+    private var early: SeekMap? = null
+
     /** The seek map sent, if it's this one; the length found when the end was read. */
     private var map: PointMap? = null
     private var foundLengthUs = C.TIME_UNSET
@@ -163,13 +168,21 @@ internal class IndexedExtractor(
                 super.track(id, type).let { if (retime) RetimedTrack(it) else it }
 
             override fun seekMap(seekMap: SeekMap) {
-                if (map == null) output.seekMap(choose(seekMap))
+                when {
+                    map != null -> Unit
+                    scanner == null -> early = seekMap
+                    else -> output.seekMap(choose(seekMap))
+                }
             }
         })
     }
 
     override fun read(input: ExtractorInput, seekPosition: PositionHolder): Int {
         if (noting) readAhead(input)
+        early?.let {
+            early = null
+            if (map == null) output.seekMap(choose(it))
+        }
         return inner.read(input, seekPosition)
     }
 
