@@ -119,6 +119,7 @@ import com.example.audioplay.playback.rememberPlayPosition
 import com.example.audioplay.ui.common.AppSnackbarHost
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.MediaControlsLayout
+import com.example.audioplay.ui.common.SliderLook
 import com.example.audioplay.ui.common.ScrollOnceText
 import com.example.audioplay.ui.common.ValueSlider
 import com.example.audioplay.ui.common.formatCount
@@ -721,7 +722,7 @@ private fun SeekBar(player: Player?, loop: Loop?) {
 private fun DrawScope.drawLoop(loop: Loop, durationMs: Long, handle: Float, color: Color) {
     val reach = LOOP_MARK_REACH.toPx()
     val arm = LOOP_MARK_ARM.toPx()
-    val clear = HANDLE_CLEARANCE.toPx()
+    val clear = SliderLook.HandleClearance.toPx()
     fun x(ms: Long) = (ms.toFloat() / durationMs).coerceIn(0f, 1f) * size.width
     val handleX = handle.coerceIn(0f, 1f) * size.width
     val a = x(loop.startMs)
@@ -758,10 +759,11 @@ private fun DrawScope.drawLoop(loop: Loop, durationMs: Long, handle: Float, colo
 private val LOOP_MARK_WIDTH = 3.dp
 /** How often the seek bar's handle moves while playing. */
 private const val PROGRESS_TICK_MS = 1_000L
-/** How long the brackets' arms are: longer than the handle is wide, so they show beside it. */
+/**
+ * How long the brackets' arms are. The handle is a diamond, narrowest at
+ * the arms' height, so they show beside it even with the handle on A.
+ */
 private val LOOP_MARK_ARM = 8.dp
-/** The gap the track leaves either side of the handle's centre (Material's handle and its gap). */
-private val HANDLE_CLEARANCE = 8.dp
 /** How far the loop's brackets reach past the track, above and below. */
 private val LOOP_MARK_REACH = 6.dp
 

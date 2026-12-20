@@ -27,7 +27,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.example.audioplay.ui.common.AppBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -80,6 +79,7 @@ import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.ConfirmDialog
 import com.example.audioplay.ui.common.OneLine
 import com.example.audioplay.ui.common.SheetTitle
+import com.example.audioplay.ui.common.ValueRangeSlider
 import com.example.audioplay.ui.common.formatDuration
 import com.example.audioplay.ui.songs.tell
 import kotlinx.coroutines.Job
@@ -518,7 +518,7 @@ private fun SectionDialog(
         )
         Spacer(Modifier.height(16.dp))
         if (durationMs != null && durationMs > 0) {
-            RangeSlider(
+            ValueRangeSlider(
                 value = start.toFloat()..end.toFloat(),
                 onValueChange = { range ->
                     start = range.start.toLong()
