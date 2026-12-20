@@ -1,9 +1,15 @@
 package com.example.audioplay.data
 
+import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.Extractor
+import androidx.media3.extractor.amr.AmrExtractor
 import androidx.media3.extractor.flac.FlacExtractor
+import androidx.media3.extractor.mkv.MatroskaExtractor
 import androidx.media3.extractor.mp3.Mp3Extractor
 import androidx.media3.extractor.ts.Ac3Extractor
+import androidx.media3.extractor.ts.AdtsExtractor
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.audioplay.data.TestBytes.id3v2Tag
 import org.junit.Assert.assertEquals
@@ -12,16 +18,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Which reader takes which file, and raw AC-3 files made seekable. */
+/**
+ * Which reader takes which file, and a raw AC-3 file through the whole
+ * chain: Media3's AC-3 reader inside the app's IndexedExtractor, which notes
+ * where frames are as it reads and seeks to them.
+ */
 @UnstableApi
 @RunWith(AndroidJUnit4::class)
 class ExtractorsTest {
 
     /**
      * A raw AC-3 file of [count] frames: 48 kHz stereo at 64 kbit/s, so 256
-     * bytes and 32 ms a frame.
+     * bytes, 1,536 samples and 32 ms a frame. Points are noted at frame 0 and
+     * then about once a second: frames 32, 64 and 96.
      */
-    private fun ac3(count: Int = 10): ByteArray {
+    private fun ac3(count: Int = 100): ByteArray {
         val frame = ByteArray(256).also {
             it[0] = 0x0B
             it[1] = 0x77
@@ -33,13 +44,13 @@ class ExtractorsTest {
     }
 
     @Test
-    fun `the app's own readers come first, then Media3's with AC-3 made seekable`() {
+    fun `the app's own readers come first, then Media3's, with MP3, AAC, AC-3, AMR and Matroska indexed as they play`() {
         for (extractors in listOf(extractorsFactory().createExtractors(), extractorsFactory().createExtractors(android.net.Uri.parse("file:///a.ape"), emptyMap()))) {
             assertTrue(extractors[0] is ApeExtractor)
             assertTrue(extractors[1] is WavPackExtractor)
-            assertFalse(extractors.any { it is Ac3Extractor })
+            assertFalse(extractors.any { it is Mp3Extractor || it is AdtsExtractor || it is Ac3Extractor || it is AmrExtractor || it is MatroskaExtractor })
+            assertEquals(5, extractors.count { it is IndexedExtractor })
             assertTrue(extractors.any { it is FlacExtractor })
-            assertTrue(extractors.any { it is Mp3Extractor })
         }
     }
 
@@ -51,48 +62,64 @@ class ExtractorsTest {
     }
 
     @Test
-    fun `a raw AC-3 file is taken by the AC-3 reader alone of the app's`() {
+    fun `a raw AC-3 file is taken by the AC-3 reader, not the app's own`() {
         val extractors = extractorsFactory().createExtractors()
         assertFalse(ExtractorRun.sniff(extractors[0], ac3()))
         assertFalse(ExtractorRun.sniff(extractors[1], ac3()))
-        assertEquals(1, extractors.count { it.javaClass.simpleName == "SeekableAc3Extractor" && ExtractorRun.sniff(it, ac3()) })
+        assertTrue(ExtractorRun.sniff(indexedAc3(), ac3()))
     }
 
     @Test
-    fun `a raw AC-3 file has a length and seeks by its constant bitrate`() {
-        val run = ExtractorRun(seekableAc3(), ac3()).readAll()
+    fun `a raw AC-3 file has its exact length and seeks to its own frames`() {
+        val run = ExtractorRun(indexedAc3(), ac3()).readAll()
         val seekMap = run.output.seekMap!!
         assertTrue(seekMap.isSeekable)
-        assertEquals(320_000L, seekMap.durationUs)
-        assertEquals(10, run.track.sampleCount)
-        assertEquals((0 until 10).map { it * 32_000L }, run.track.sampleTimesUs)
-        val point = seekMap.getSeekPoints(160_000).first
-        assertEquals(1_280L, point.position)
-        assertEquals(160_000L, point.timeUs)
+        assertEquals(3_200_000L, seekMap.durationUs)
+        assertEquals(100, run.track.sampleCount)
+        assertEquals((0 until 100).map { it * 32_000L }, run.track.sampleTimesUs)
+        // The last point at or before the time asked for.
+        val point = seekMap.getSeekPoints(1_500_000).first
+        assertEquals(32 * 256L, point.position)
+        assertEquals(1_024_000L, point.timeUs)
     }
 
     @Test
-    fun `after a seek in a raw AC-3 file, its samples are timed from where it landed`() {
-        val run = ExtractorRun(seekableAc3(), ac3()).readHeader()
+    fun `the library's length is the file's length`() {
+        val run = ExtractorRun(indexedAc3(lengthUs = 3_250_000), ac3()).readAll()
+        assertEquals(3_250_000L, run.output.seekMap!!.durationUs)
+    }
+
+    @Test
+    fun `after a seek in a raw AC-3 file, its samples are timed from the frame it landed on`() {
+        val run = ExtractorRun(indexedAc3(), ac3()).readHeader()
         // The first read may have given a few samples already.
         val before = run.track.sampleCount
-        run.seekTo(160_000).readAll()
-        assertEquals((5 until 10).map { it * 32_000L }, run.track.sampleTimesUs.drop(before))
+        // Media3 passes the time asked for (2.5 s), not the point's (2.048 s).
+        run.seekTo(2_500_000).readAll()
+        assertEquals((64 until 100).map { it * 32_000L }, run.track.sampleTimesUs.drop(before))
     }
 
     @Test
     fun `a raw AC-3 file after an ID3v2 tag is measured from its first frame`() {
-        val run = ExtractorRun(seekableAc3(), id3v2Tag(20) + ac3()).readAll()
-        assertEquals(320_000L, run.output.seekMap!!.durationUs)
-        assertEquals(30L + 1_280L, run.output.seekMap!!.getSeekPoints(160_000).first.position)
+        val run = ExtractorRun(indexedAc3(), id3v2Tag(20) + ac3()).readAll()
+        val seekMap = run.output.seekMap!!
+        assertEquals(3_200_000L, seekMap.durationUs)
+        assertEquals(30L, seekMap.getSeekPoints(0).first.position)
+        assertEquals(30L + 32 * 256L, seekMap.getSeekPoints(1_500_000).first.position)
     }
 
     @Test
-    fun `a raw AC-3 file of unknown size plays but can't be seeked`() {
-        val run = ExtractorRun(seekableAc3(), ac3(), unknownLength = true).readAll()
-        assertFalse(run.output.seekMap!!.isSeekable)
-        assertEquals(10, run.track.sampleCount)
+    fun `a raw AC-3 file of unknown size plays in full and seeks to the frames read`() {
+        val run = ExtractorRun(indexedAc3(), ac3(), unknownLength = true).readAll()
+        assertEquals(100, run.track.sampleCount)
+        val seekMap = run.output.seekMap!!
+        assertTrue(seekMap.isSeekable)
+        assertEquals(32 * 256L, seekMap.getSeekPoints(1_500_000).first.position)
     }
 
-    private fun seekableAc3() = extractorsFactory().createExtractors().single { it.javaClass.simpleName == "SeekableAc3Extractor" }
+    /** The factory's AC-3 reader: Media3's, in its place in the list, after the app's two. */
+    private fun indexedAc3(lengthUs: Long = C.TIME_UNSET): Extractor {
+        val at = DefaultExtractorsFactory().createExtractors().indexOfFirst { it is Ac3Extractor }
+        return extractorsFactory(lengthUs).createExtractors()[at + 2].also { assertTrue(it is IndexedExtractor) }
+    }
 }
