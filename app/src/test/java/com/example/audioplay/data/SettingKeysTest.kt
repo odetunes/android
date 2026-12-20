@@ -13,6 +13,11 @@ class SettingKeysTest {
     }
 
     @Test
+    fun pauseOnUnplugIsASwitchSoBackupsRestoreIt() {
+        assertTrue(SettingKeys.isSwitch("player.pauseOnUnplug"))
+    }
+
+    @Test
     fun aSettingIsNotTheOtherKind() {
         assertFalse(SettingKeys.isSwitch(SettingKeys.CROSSFADE.name))
         assertFalse(SettingKeys.isText(SettingKeys.LYRICS_ON.name))

@@ -247,6 +247,12 @@
     <string name="action_add_folder">Ordner hinzufügen</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Allgemein</string>
+    <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_section_playback">Wiedergabe</string>
+    <string name="settings_section_lock_screen">Sperrbildschirm &amp; Benachrichtigung</string>
+    <string name="settings_section_library">Mediathek</string>
+    <string name="settings_section_backup">Sicherung</string>
     <string name="settings_theme_title">Design</string>
     <string name="settings_start_screen_title">Startbildschirm</string>
     <string name="settings_navigation_title">Navigation</string>
@@ -261,6 +267,7 @@
     <string name="settings_bitrate_summary">kbit/s jedes Songs unter seiner Länge</string>
     <string name="settings_lock_screen_buttons_title">Sperrbildschirm-Tasten</string>
     <string name="settings_song_privacy_title">Titeldetails auf Sperrbildschirm und in Benachrichtigung</string>
+    <string name="settings_song_details_title">Titeldetails</string>
     <string name="settings_song_privacy_note">Ausgeblendet zeigen Sperrbildschirm, Benachrichtigung und heruntergezogener Player „Ode Tunes“ statt Titel und Cover. Ebenso Autos, Uhren und Bluetooth-Displays. Die App selbst zeigt den Titel immer.</string>
     <string name="song_privacy_show">Angezeigt</string>
     <string name="song_privacy_while_locked">Ausgeblendet, wenn gesperrt</string>
@@ -279,6 +286,11 @@
     <string name="settings_seek_step_title">Sprungweite</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · wie weit Zurück und Vor springen</string>
+    <string name="settings_background_play_title">Wiedergabe im Hintergrund</string>
+    <string name="settings_background_play_unrestricted">Uneingeschränkt · Android beendet %1$s im Hintergrund nicht</string>
+    <string name="settings_background_play_optimised">Optimiert · Android kann %1$s beenden, während die Wiedergabe pausiert ist. Tippen und uneingeschränkte Akkunutzung erlauben</string>
+    <string name="settings_pause_on_unplug_title">Pausieren, wenn Kopfhörer getrennt werden</string>
+    <string name="settings_pause_on_unplug_summary">Kabel oder Bluetooth: Die Musik hält an, statt über den Lautsprecher weiterzuspielen</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">Einschließen &amp; ausschließen</string>
     <string name="settings_lock_hidden_title">Ausgeblendete Songs sperren</string>

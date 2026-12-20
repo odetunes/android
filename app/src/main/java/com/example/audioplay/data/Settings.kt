@@ -166,6 +166,16 @@ class Settings(context: Context) {
     }
 
     /**
+     * Whether music pauses when headphones disconnect (wired or Bluetooth),
+     * before it can play on the speaker. On by default; off, it plays on.
+     */
+    val pauseOnUnplug: Flow<Boolean> = data.map { it[SettingKeys.PAUSE_ON_UNPLUG] ?: true }.distinctUntilChanged()
+
+    suspend fun setPauseOnUnplug(on: Boolean) {
+        store.edit { it[SettingKeys.PAUSE_ON_UNPLUG] = on }
+    }
+
+    /**
      * Whether songs go out at full precision (float) instead of 16-bit: what
      * 24-bit songs need to keep their detail. Off by default. While on, the
      * player can't apply the equalizer, volume levelling or skip silence
@@ -280,6 +290,7 @@ internal object SettingKeys {
     val LOCK_HIDING = switch("library.lockHiding")
     val LYRICS_ON = switch("player.lyrics")
     val SKIP_SILENCE = switch("player.skipSilence")
+    val PAUSE_ON_UNPLUG = switch("player.pauseOnUnplug")
     val PITCH_FOLLOWS_SPEED = switch("player.pitchFollowsSpeed")
     val HI_RES_OUTPUT = switch("player.hiResOutput")
     val VOLUME_LEVELLING = text("player.volumeLevelling")

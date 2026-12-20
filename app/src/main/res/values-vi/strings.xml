@@ -200,6 +200,12 @@
     <string name="action_add_folder">Thêm thư mục</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Chung</string>
+    <string name="settings_section_appearance">Giao diện</string>
+    <string name="settings_section_playback">Phát nhạc</string>
+    <string name="settings_section_lock_screen">Màn hình khóa và thông báo</string>
+    <string name="settings_section_library">Thư viện</string>
+    <string name="settings_section_backup">Sao lưu</string>
     <string name="settings_theme_title">Giao diện</string>
     <string name="settings_start_screen_title">Màn hình bắt đầu</string>
     <string name="settings_navigation_title">Điều hướng</string>
@@ -213,6 +219,7 @@
     <string name="settings_bitrate_summary">kbps của mỗi bài hát, dưới thời lượng</string>
     <string name="settings_lock_screen_buttons_title">Nút trên màn hình khóa</string>
     <string name="settings_song_privacy_title">Chi tiết bài hát trên màn hình khóa và thông báo</string>
+    <string name="settings_song_details_title">Chi tiết bài hát</string>
     <string name="settings_song_privacy_note">Khi ẩn, màn hình khóa, thông báo và trình phát kéo xuống chỉ hiện Ode Tunes thay cho bài hát và ảnh bìa. Ô tô, đồng hồ và màn hình Bluetooth cũng vậy. Trong ứng dụng vẫn luôn hiện bài hát.</string>
     <string name="song_privacy_show">Hiện</string>
     <string name="song_privacy_while_locked">Ẩn khi khóa</string>
@@ -228,6 +235,11 @@
     <string name="settings_crossfade_summary">%1$s · mỗi bài hát mờ dần sang bài tiếp theo khi sắp hết</string>
     <string name="settings_seek_step_title">Bước tua</string>
     <string name="settings_seek_step_summary">%1$s · khoảng tua lùi và tua tới</string>
+    <string name="settings_background_play_title">Phát trong nền</string>
+    <string name="settings_background_play_unrestricted">Không hạn chế · Android sẽ không dừng %1$s khi chạy trong nền</string>
+    <string name="settings_background_play_optimised">Được tối ưu hóa · Android có thể dừng %1$s khi đang tạm dừng. Nhấn và cho phép dùng pin không hạn chế</string>
+    <string name="settings_pause_on_unplug_title">Tạm dừng khi ngắt kết nối tai nghe</string>
+    <string name="settings_pause_on_unplug_summary">Có dây hoặc Bluetooth: nhạc dừng lại thay vì tiếp tục phát qua loa</string>
     <string name="settings_include_exclude_title">Bao gồm và loại trừ</string>
     <string name="settings_lock_hidden_title">Khóa bài hát ẩn</string>
     <string name="settings_lock_hidden_summary">Yêu cầu phương thức khóa màn hình để xem hoặc thay đổi mục bị loại trừ, sao lưu hoặc khôi phục</string>

@@ -227,6 +227,12 @@
     <string name="action_add_folder">新增資料夾</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">一般</string>
+    <string name="settings_section_appearance">外觀</string>
+    <string name="settings_section_playback">播放</string>
+    <string name="settings_section_lock_screen">螢幕鎖定畫面和通知</string>
+    <string name="settings_section_library">媒體庫</string>
+    <string name="settings_section_backup">備份</string>
     <string name="settings_theme_title">主題</string>
     <string name="settings_start_screen_title">起始畫面</string>
     <string name="settings_navigation_title">導覽</string>
@@ -241,6 +247,7 @@
     <string name="settings_bitrate_summary">在每首歌曲的長度下方顯示 kbps</string>
     <string name="settings_lock_screen_buttons_title">螢幕鎖定畫面按鈕</string>
     <string name="settings_song_privacy_title">螢幕鎖定畫面和通知中的歌曲詳細資料</string>
+    <string name="settings_song_details_title">歌曲詳細資料</string>
     <string name="settings_song_privacy_note">隱藏時，螢幕鎖定畫面、通知和下拉的播放器只顯示 Ode Tunes，不顯示歌曲和封面。車用裝置、手錶和藍牙螢幕也一樣。應用程式內一律顯示歌曲。</string>
     <string name="song_privacy_show">顯示</string>
     <string name="song_privacy_while_locked">鎖定時隱藏</string>
@@ -259,6 +266,11 @@
     <string name="settings_seek_step_title">快轉/倒轉間隔</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · 倒轉和快轉一次跳轉的長度</string>
+    <string name="settings_background_play_title">背景播放</string>
+    <string name="settings_background_play_unrestricted">不受限制 · Android 不會在背景停止 %1$s</string>
+    <string name="settings_background_play_optimised">最佳化 · 暫停時 Android 可能會停止 %1$s。輕觸後允許不受限制地使用電池</string>
+    <string name="settings_pause_on_unplug_title">耳機中斷連線時暫停</string>
+    <string name="settings_pause_on_unplug_summary">有線或藍牙耳機：音樂會停止，而不是改由喇叭繼續播放</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">包含與排除</string>
     <string name="settings_lock_hidden_title">鎖定隱藏的歌曲</string>

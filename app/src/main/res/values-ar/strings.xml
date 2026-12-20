@@ -266,6 +266,12 @@
     <string name="action_add_folder">إضافة مجلد</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">عام</string>
+    <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_section_playback">التشغيل</string>
+    <string name="settings_section_lock_screen">شاشة القفل والإشعار</string>
+    <string name="settings_section_library">المكتبة</string>
+    <string name="settings_section_backup">النسخ الاحتياطي</string>
     <string name="settings_theme_title">المظهر</string>
     <string name="settings_start_screen_title">شاشة البدء</string>
     <string name="settings_navigation_title">التنقّل</string>
@@ -280,6 +286,7 @@
     <string name="settings_bitrate_summary">معدل كل أغنية بالكيلوبت/ث أسفل مدتها</string>
     <string name="settings_lock_screen_buttons_title">أزرار شاشة القفل</string>
     <string name="settings_song_privacy_title">تفاصيل الأغنية على شاشة القفل والإشعار</string>
+    <string name="settings_song_details_title">تفاصيل الأغنية</string>
     <string name="settings_song_privacy_note">عند الإخفاء، تعرض شاشة القفل والإشعار والمشغّل المنسدل ‏Ode Tunes بدل الأغنية وصورتها. وكذلك السيارات والساعات وشاشات البلوتوث. يعرض التطبيق نفسه الأغنية دائمًا.</string>
     <string name="song_privacy_show">ظاهرة</string>
     <string name="song_privacy_while_locked">مخفية أثناء القفل</string>
@@ -298,6 +305,11 @@
     <string name="settings_seek_step_title">خطوة التقديم</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · مقدار القفز للخلف وللأمام</string>
+    <string name="settings_background_play_title">التشغيل في الخلفية</string>
+    <string name="settings_background_play_unrestricted">غير مقيَّد · لن يوقف Android تطبيق %1$s في الخلفية</string>
+    <string name="settings_background_play_optimised">محسَّن · قد يوقف Android تطبيق %1$s أثناء الإيقاف المؤقت. انقر واسمح باستخدام البطارية دون قيود</string>
+    <string name="settings_pause_on_unplug_title">الإيقاف المؤقت عند فصل سماعات الرأس</string>
+    <string name="settings_pause_on_unplug_summary">سلكية أو بلوتوث: تتوقف الموسيقى بدلًا من أن تستمر من مكبّر الصوت</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">التضمين والاستبعاد</string>
     <string name="settings_lock_hidden_title">قفل الأغاني المخفية</string>

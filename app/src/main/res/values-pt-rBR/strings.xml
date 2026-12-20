@@ -242,6 +242,12 @@
     <string name="action_add_folder">Adicionar pasta</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Geral</string>
+    <string name="settings_section_appearance">Aparência</string>
+    <string name="settings_section_playback">Reprodução</string>
+    <string name="settings_section_lock_screen">Tela de bloqueio e notificação</string>
+    <string name="settings_section_library">Biblioteca</string>
+    <string name="settings_section_backup">Backup</string>
     <string name="settings_theme_title">Tema</string>
     <string name="settings_start_screen_title">Tela inicial</string>
     <string name="settings_navigation_title">Navegação</string>
@@ -256,6 +262,7 @@
     <string name="settings_bitrate_summary">Os kbps de cada música abaixo da duração</string>
     <string name="settings_lock_screen_buttons_title">Botões da tela de bloqueio</string>
     <string name="settings_song_privacy_title">Detalhes da música na tela de bloqueio e na notificação</string>
+    <string name="settings_song_details_title">Detalhes da música</string>
     <string name="settings_song_privacy_note">Quando oculta, a tela de bloqueio, a notificação e o player puxado para baixo mostram Ode Tunes em vez da música e da capa. Carros, relógios e telas Bluetooth também. O app sempre mostra a música.</string>
     <string name="song_privacy_show">Visíveis</string>
     <string name="song_privacy_while_locked">Ocultos quando bloqueado</string>
@@ -274,6 +281,11 @@
     <string name="settings_seek_step_title">Intervalo de avanço</string>
     <!-- %1$s: the choice made ("10 segundos"...) -->
     <string name="settings_seek_step_summary">%1$s · quanto voltar e avançar pulam</string>
+    <string name="settings_background_play_title">Reprodução em segundo plano</string>
+    <string name="settings_background_play_unrestricted">Sem restrições · o Android não vai interromper o %1$s em segundo plano</string>
+    <string name="settings_background_play_optimised">Otimizada · o Android pode interromper o %1$s enquanto estiver pausado. Toque e permita o uso da bateria sem restrições</string>
+    <string name="settings_pause_on_unplug_title">Pausar ao desconectar os fones</string>
+    <string name="settings_pause_on_unplug_summary">Com fio ou Bluetooth: a música para em vez de continuar pelo alto-falante</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">Incluir e ocultar</string>
     <string name="settings_lock_hidden_title">Bloquear músicas ocultas</string>

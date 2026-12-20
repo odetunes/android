@@ -98,4 +98,34 @@ class CallInterruptionTest {
         assertFalse(call.onOutputsChanged(connected))
         assertFalse(call.onSoundBack())
     }
+
+    @Test fun `with pause on unplug off, unplugging while playing plays on`() {
+        call.pauseOnUnplug = false
+        assertFalse(call.onUnplugged(silenced = false))
+    }
+
+    @Test fun `with pause on unplug off, unplugged during a call resumes after it`() {
+        call.pauseOnUnplug = false
+        call.onSilenced(wired)
+        assertFalse(call.onUnplugged(silenced = true))
+        assertFalse(remove(wired))
+        assertFalse(call.onSoundBack())
+        assertNull(call.interruptedOn)
+    }
+
+    @Test fun `with pause on unplug off, headphones gone unannounced during a call resume after it`() {
+        call.pauseOnUnplug = false
+        call.onSilenced(buds)
+        connected = connected - buds
+        assertFalse(call.onSoundBack())
+    }
+
+    @Test fun `turned back on, unplugging pauses again`() {
+        call.pauseOnUnplug = false
+        call.pauseOnUnplug = true
+        assertTrue(call.onUnplugged(silenced = false))
+        call.onSilenced(wired)
+        assertFalse(call.onUnplugged(silenced = true))
+        assertTrue(remove(wired))
+    }
 }

@@ -247,6 +247,12 @@
     <string name="action_add_folder">Klasör ekle</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Genel</string>
+    <string name="settings_section_appearance">Görünüm</string>
+    <string name="settings_section_playback">Çalma</string>
+    <string name="settings_section_lock_screen">Kilit ekranı ve bildirim</string>
+    <string name="settings_section_library">Kitaplık</string>
+    <string name="settings_section_backup">Yedekleme</string>
     <string name="settings_theme_title">Tema</string>
     <string name="settings_start_screen_title">Başlangıç ekranı</string>
     <string name="settings_navigation_title">Gezinme</string>
@@ -261,6 +267,7 @@
     <string name="settings_bitrate_summary">Her şarkının kbps değeri, süresinin altında</string>
     <string name="settings_lock_screen_buttons_title">Kilit ekranı düğmeleri</string>
     <string name="settings_song_privacy_title">Kilit ekranında ve bildirimde şarkı ayrıntıları</string>
+    <string name="settings_song_details_title">Şarkı ayrıntıları</string>
     <string name="settings_song_privacy_note">Gizlendiğinde kilit ekranı, bildirim ve aşağı çekilen oynatıcı şarkı ve kapak yerine Ode Tunes gösterir. Arabalar, saatler ve Bluetooth ekranları da öyle. Uygulamanın kendisi şarkıyı her zaman gösterir.</string>
     <string name="song_privacy_show">Gösteriliyor</string>
     <string name="song_privacy_while_locked">Kilitliyken gizli</string>
@@ -279,6 +286,11 @@
     <string name="settings_seek_step_title">Atlama adımı</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · geri ve ileri atlama miktarı</string>
+    <string name="settings_background_play_title">Arka planda çalma</string>
+    <string name="settings_background_play_unrestricted">Kısıtlanmamış · Android, %1$s uygulamasını arka planda durdurmaz</string>
+    <string name="settings_background_play_optimised">Optimize edilmiş · Android, duraklatıldığında %1$s uygulamasını durdurabilir. Dokunun ve kısıtlanmamış pil kullanımına izin verin</string>
+    <string name="settings_pause_on_unplug_title">Kulaklık bağlantısı kesilince duraklat</string>
+    <string name="settings_pause_on_unplug_summary">Kablolu veya Bluetooth: müzik hoparlörden çalmaya devam etmek yerine durur</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">Dahil et ve hariç tut</string>
     <string name="settings_lock_hidden_title">Gizli şarkıları kilitle</string>

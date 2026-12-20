@@ -3,17 +3,25 @@ package com.example.audioplay.ui.settings
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.example.audioplay.ui.common.SectionHeading
+import com.example.audioplay.ui.common.SectionHeadingDefaults
+import com.example.audioplay.ui.common.openAppInfo
 import com.example.audioplay.R
 import com.example.audioplay.data.ArtworkColors
 import com.example.audioplay.data.Crossfade
@@ -66,6 +74,8 @@ fun SettingsScreen(
     onCrossfade: (Crossfade) -> Unit,
     seekStep: SeekStep,
     onSeekStep: (SeekStep) -> Unit,
+    pauseOnUnplug: Boolean,
+    onPauseOnUnplug: (Boolean) -> Unit,
     onIncludeExclude: () -> Unit,
     lockHiding: Boolean,
     onLockHiding: (Boolean) -> Unit,
@@ -91,11 +101,7 @@ fun SettingsScreen(
 
     BarScaffold(topBar = { DetailTopBar(stringResource(R.string.settings_title), null, onBack, look = it) }) {
         ScrollingContent {
-            CenteredListItem(
-                onClick = { themeOpen = true },
-                leadingContent = { Icon(painterResource(R.drawable.ic_brightness_6), contentDescription = null) },
-                supportingContent = { activity?.let { Text(ThemePreference.get(it).label) } },
-            ) { Text(stringResource(R.string.settings_theme_title)) }
+            SectionHeading(stringResource(R.string.settings_section_general), Modifier.padding(SectionHeadingDefaults.PagePadding))
             // Android 13+ only: earlier versions have no per-app language (the app follows the phone's).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val context = LocalContext.current
@@ -113,6 +119,12 @@ fun SettingsScreen(
                 // A start page since taken out of the bar: the app opens on the bar's first.
                 supportingContent = { Text(startScreenLabel(startScreen?.let { if (it in barTabs) it else barTabs.first() })) },
             ) { Text(stringResource(R.string.settings_start_screen_title)) }
+            SectionHeading(stringResource(R.string.settings_section_appearance), Modifier.padding(SectionHeadingDefaults.PagePadding))
+            CenteredListItem(
+                onClick = { themeOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_brightness_6), contentDescription = null) },
+                supportingContent = { activity?.let { Text(ThemePreference.get(it).label) } },
+            ) { Text(stringResource(R.string.settings_theme_title)) }
             CenteredListItem(
                 onClick = onNavigation,
                 leadingContent = { Icon(painterResource(R.drawable.ic_bottom_bar), contentDescription = null) },
@@ -145,19 +157,7 @@ fun SettingsScreen(
                 checked = showBitrate,
                 onCheckedChange = onShowBitrate,
             )
-            CenteredListItem(
-                onClick = { lockOpen = true },
-                leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
-                supportingContent = { Text(lockScreenButtons.label) },
-            ) { Text(stringResource(R.string.settings_lock_screen_buttons_title)) }
-            CenteredListItem(
-                onClick = { privacyOpen = true },
-                leadingContent = {
-                    val icon = if (songPrivacy == SongPrivacy.SHOW) R.drawable.ic_visibility else R.drawable.ic_visibility_off
-                    Icon(painterResource(icon), contentDescription = null)
-                },
-                supportingContent = { Text(songPrivacy.label) },
-            ) { Text(stringResource(R.string.settings_song_privacy_title)) }
+            SectionHeading(stringResource(R.string.settings_section_playback), Modifier.padding(SectionHeadingDefaults.PagePadding))
             SwitchRow(
                 title = stringResource(R.string.settings_hi_res_title),
                 summary = stringResource(R.string.settings_hi_res_summary),
@@ -198,6 +198,29 @@ fun SettingsScreen(
                 leadingContent = { Icon(painterResource(R.drawable.ic_seek_back), contentDescription = null) },
                 supportingContent = { Text(stringResource(R.string.settings_seek_step_summary, seekStep.label)) },
             ) { Text(stringResource(R.string.settings_seek_step_title)) }
+            BackgroundPlayRow()
+            SwitchRow(
+                title = stringResource(R.string.settings_pause_on_unplug_title),
+                summary = stringResource(R.string.settings_pause_on_unplug_summary),
+                icon = R.drawable.ic_headphones,
+                checked = pauseOnUnplug,
+                onCheckedChange = onPauseOnUnplug,
+            )
+            SectionHeading(stringResource(R.string.settings_section_lock_screen), Modifier.padding(SectionHeadingDefaults.PagePadding))
+            CenteredListItem(
+                onClick = { lockOpen = true },
+                leadingContent = { Icon(painterResource(R.drawable.ic_lock), contentDescription = null) },
+                supportingContent = { Text(lockScreenButtons.label) },
+            ) { Text(stringResource(R.string.settings_lock_screen_buttons_title)) }
+            CenteredListItem(
+                onClick = { privacyOpen = true },
+                leadingContent = {
+                    val icon = if (songPrivacy == SongPrivacy.SHOW) R.drawable.ic_visibility else R.drawable.ic_visibility_off
+                    Icon(painterResource(icon), contentDescription = null)
+                },
+                supportingContent = { Text(songPrivacy.label) },
+            ) { Text(stringResource(R.string.settings_song_details_title)) }
+            SectionHeading(stringResource(R.string.settings_section_library), Modifier.padding(SectionHeadingDefaults.PagePadding))
             CenteredListItem(
                 onClick = onIncludeExclude,
                 leadingContent = { Icon(painterResource(R.drawable.ic_folder), contentDescription = null) },
@@ -229,6 +252,7 @@ fun SettingsScreen(
                     )
                 },
             ) { Text(stringResource(R.string.settings_folders_title)) }
+            SectionHeading(stringResource(R.string.settings_section_backup), Modifier.padding(SectionHeadingDefaults.PagePadding))
             CenteredListItem(
                 onClick = onBackup,
                 leadingContent = { Icon(painterResource(R.drawable.ic_file_upload), contentDescription = null) },
@@ -337,3 +361,21 @@ fun SettingsScreen(
 /** A tab's name, or "Last used" for null. */
 @Composable
 private fun startScreenLabel(tab: Tab?): String = tab?.label ?: stringResource(R.string.settings_start_last_used)
+
+/**
+ * Whether Android may stop the app in the background (see [BatteryUse]); a
+ * tap opens the app's info page, where battery use is set. Read again each
+ * time the app comes back, as it's changed there.
+ */
+@Composable
+private fun BackgroundPlayRow() {
+    val context = LocalContext.current
+    var batteryUse by remember { mutableStateOf(BatteryUse.of(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { batteryUse = BatteryUse.of(context) }
+    CenteredListItem(
+        onClick = { openAppInfo(context) },
+        leadingContent = { Icon(painterResource(R.drawable.ic_battery), contentDescription = null) },
+        trailingContent = { Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null) },
+        supportingContent = { Text(stringResource(batteryUse.summary, stringResource(R.string.app_name))) },
+    ) { Text(stringResource(R.string.settings_background_play_title)) }
+}

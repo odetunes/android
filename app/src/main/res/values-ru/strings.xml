@@ -251,6 +251,12 @@
     <string name="action_add_folder">Добавить папку</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Общие</string>
+    <string name="settings_section_appearance">Оформление</string>
+    <string name="settings_section_playback">Воспроизведение</string>
+    <string name="settings_section_lock_screen">Экран блокировки и уведомление</string>
+    <string name="settings_section_library">Медиатека</string>
+    <string name="settings_section_backup">Резервная копия</string>
     <string name="settings_theme_title">Тема</string>
     <string name="settings_start_screen_title">Начальный экран</string>
     <string name="settings_navigation_title">Навигация</string>
@@ -265,6 +271,7 @@
     <string name="settings_bitrate_summary">Битрейт (кбит/с) под длительностью каждого трека</string>
     <string name="settings_lock_screen_buttons_title">Кнопки на заблокированном экране</string>
     <string name="settings_song_privacy_title">Сведения о треке на заблокированном экране и в уведомлении</string>
+    <string name="settings_song_details_title">Сведения о треке</string>
     <string name="settings_song_privacy_note">Когда скрыто, заблокированный экран, уведомление и выдвижной плеер показывают Ode Tunes вместо трека и обложки. Автомобили, часы и Bluetooth-экраны тоже. Само приложение всегда показывает трек.</string>
     <string name="song_privacy_show">Показываются</string>
     <string name="song_privacy_while_locked">Скрыты при блокировке</string>
@@ -283,6 +290,11 @@
     <string name="settings_seek_step_title">Шаг перемотки</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · на сколько перематывают кнопки назад и вперёд</string>
+    <string name="settings_background_play_title">Воспроизведение в фоне</string>
+    <string name="settings_background_play_unrestricted">Без ограничений · Android не остановит %1$s в фоне</string>
+    <string name="settings_background_play_optimised">Оптимизировано · Android может остановить %1$s на паузе. Нажмите и разрешите использование батареи без ограничений</string>
+    <string name="settings_pause_on_unplug_title">Пауза при отключении наушников</string>
+    <string name="settings_pause_on_unplug_summary">Проводных или Bluetooth: музыка останавливается, а не продолжает играть через динамик</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">Включение и исключение</string>
     <string name="settings_lock_hidden_title">Защитить скрытые треки</string>

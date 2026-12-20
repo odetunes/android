@@ -226,6 +226,12 @@
     <string name="action_add_folder">フォルダを追加</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">全般</string>
+    <string name="settings_section_appearance">表示</string>
+    <string name="settings_section_playback">再生</string>
+    <string name="settings_section_lock_screen">ロック画面と通知</string>
+    <string name="settings_section_library">ライブラリ</string>
+    <string name="settings_section_backup">バックアップ</string>
     <string name="settings_theme_title">テーマ</string>
     <string name="settings_start_screen_title">起動時の画面</string>
     <string name="settings_navigation_title">ナビゲーション</string>
@@ -240,6 +246,7 @@
     <string name="settings_bitrate_summary">各曲の再生時間の下に kbps を表示します</string>
     <string name="settings_lock_screen_buttons_title">ロック画面のボタン</string>
     <string name="settings_song_privacy_title">ロック画面と通知の曲の詳細</string>
+    <string name="settings_song_details_title">曲の詳細</string>
     <string name="settings_song_privacy_note">隠すと、ロック画面・通知・引き下ろしたプレーヤーには曲名やアートワークではなく「Ode Tunes」と表示されます。車、腕時計、Bluetooth 画面も同様です。アプリ内では常に曲が表示されます。</string>
     <string name="song_privacy_show">表示</string>
     <string name="song_privacy_while_locked">ロック中は非表示</string>
@@ -258,6 +265,11 @@
     <string name="settings_seek_step_title">スキップ間隔</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · 早戻し・早送りで移動する長さ</string>
+    <string name="settings_background_play_title">バックグラウンド再生</string>
+    <string name="settings_background_play_unrestricted">制限なし · Android はバックグラウンドで %1$s を停止しません</string>
+    <string name="settings_background_play_optimised">最適化 · 一時停止中に Android が %1$s を停止することがあります。タップして、電池の使用を「制限なし」にしてください</string>
+    <string name="settings_pause_on_unplug_title">ヘッドホンが外れたら一時停止</string>
+    <string name="settings_pause_on_unplug_summary">有線でも Bluetooth でも、スピーカーから流れ続けずに音楽を止めます</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">表示と除外</string>
     <string name="settings_lock_hidden_title">非表示の曲をロック</string>

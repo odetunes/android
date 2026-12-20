@@ -254,6 +254,12 @@
     <string name="action_add_folder">Dodaj folder</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Ogólne</string>
+    <string name="settings_section_appearance">Wygląd</string>
+    <string name="settings_section_playback">Odtwarzanie</string>
+    <string name="settings_section_lock_screen">Ekran blokady i powiadomienie</string>
+    <string name="settings_section_library">Biblioteka</string>
+    <string name="settings_section_backup">Kopia zapasowa</string>
     <string name="settings_theme_title">Motyw</string>
     <string name="settings_start_screen_title">Ekran startowy</string>
     <string name="settings_navigation_title">Nawigacja</string>
@@ -268,6 +274,7 @@
     <string name="settings_bitrate_summary">Wartość kbps każdego utworu pod jego długością</string>
     <string name="settings_lock_screen_buttons_title">Przyciski na ekranie blokady</string>
     <string name="settings_song_privacy_title">Szczegóły utworu na ekranie blokady i w powiadomieniu</string>
+    <string name="settings_song_details_title">Szczegóły utworu</string>
     <string name="settings_song_privacy_note">Gdy są ukryte, ekran blokady, powiadomienie i rozwinięty odtwarzacz pokazują Ode Tunes zamiast utworu i jego okładki. To samo dotyczy samochodów, zegarków i ekranów Bluetooth. Sama aplikacja zawsze pokazuje utwór.</string>
     <string name="song_privacy_show">Widoczne</string>
     <string name="song_privacy_while_locked">Ukryte po zablokowaniu</string>
@@ -286,6 +293,11 @@
     <string name="settings_seek_step_title">Krok przewijania</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · o ile przewijają przyciski wstecz i do przodu</string>
+    <string name="settings_background_play_title">Odtwarzanie w tle</string>
+    <string name="settings_background_play_unrestricted">Bez ograniczeń · Android nie zatrzyma aplikacji %1$s w tle</string>
+    <string name="settings_background_play_optimised">Zoptymalizowane · Android może zatrzymać aplikację %1$s podczas pauzy. Kliknij i zezwól na nieograniczone użycie baterii</string>
+    <string name="settings_pause_on_unplug_title">Wstrzymaj po odłączeniu słuchawek</string>
+    <string name="settings_pause_on_unplug_summary">Przewodowych lub Bluetooth: muzyka zatrzymuje się, zamiast grać dalej z głośnika</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">Uwzględnij i wyklucz</string>
     <string name="settings_lock_hidden_title">Blokuj ukryte utwory</string>

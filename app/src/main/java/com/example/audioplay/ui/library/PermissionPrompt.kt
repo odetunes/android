@@ -1,11 +1,8 @@
 package com.example.audioplay.ui.library
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +29,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.audioplay.R
+import com.example.audioplay.ui.common.openAppInfo
 
 /** Android 13 split storage access per media type; older versions use one permission. */
 private val AUDIO_PERMISSION =
@@ -93,11 +91,7 @@ fun PermissionPrompt(onResult: (Boolean) -> Unit, modifier: Modifier = Modifier)
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Button(onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-                    )
-                }) { Text(stringResource(R.string.permission_open_settings)) }
+                Button(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.permission_open_settings)) }
             } else {
                 Button(onClick = { launcher.launch(AUDIO_PERMISSION) }) { Text(stringResource(R.string.permission_allow)) }
             }

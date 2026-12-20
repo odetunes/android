@@ -840,6 +840,7 @@ fun AppShell() {
                                         val levelling by library.volumeLevelling.collectAsStateWithLifecycle()
                                         val crossfade by library.crossfade.collectAsStateWithLifecycle()
                                         val seekStep by library.seekStep.collectAsStateWithLifecycle()
+                                        val pauseOnUnplug by library.pauseOnUnplug.collectAsStateWithLifecycle()
                                         val pickedFolders by library.pickedFolders.collectAsStateWithLifecycle()
                                         SettingsScreen(
                                             onBack = { back() },
@@ -865,6 +866,8 @@ fun AppShell() {
                                             onCrossfade = library::setCrossfade,
                                             seekStep = seekStep,
                                             onSeekStep = library::setSeekStep,
+                                            pauseOnUnplug = pauseOnUnplug,
+                                            onPauseOnUnplug = library::setPauseOnUnplug,
                                             startScreen = startScreen,
                                             onStartScreen = { tab ->
                                                 StartScreen.set(context, tab)

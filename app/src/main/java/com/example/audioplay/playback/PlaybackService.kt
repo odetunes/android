@@ -373,6 +373,7 @@ class PlaybackService : MediaLibraryService() {
         serviceScope.launch {
             app.audioOutputs.connected.collect { if (call.onOutputsChanged(it)) exo.playWhenReady = false }
         }
+        serviceScope.launch { app.settings.pauseOnUnplug.collect { call.pauseOnUnplug = it } }
         serviceScope.launch {
             app.settings.songPrivacy.collect {
                 songPrivacy = it

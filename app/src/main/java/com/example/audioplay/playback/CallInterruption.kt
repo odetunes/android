@@ -9,7 +9,9 @@ import com.example.audioplay.data.AudioOutput
  * true means: pause now, for real.
  *
  * The rule: music never starts on the speaker. After a call it resumes
- * only on the output it was playing on.
+ * only on the output it was playing on. Unless [pauseOnUnplug] is off
+ * (the listener's choice): then headphones leaving never pause, during a
+ * call or not, and the music goes on wherever Android sends the sound.
  *
  * Android says "headphones gone" just before it moves the sound to the
  * speaker. During a call that signal comes for Bluetooth headphones the
@@ -22,6 +24,9 @@ import com.example.audioplay.data.AudioOutput
  * [isConnected]: whether an output is on Android's device list right now.
  */
 class CallInterruption(private val isConnected: (AudioOutput) -> Boolean) {
+
+    /** Whether headphones leaving pause the music (the listener's setting; on by default). */
+    var pauseOnUnplug = true
 
     /** Where music was playing when the sound was taken; null when no interruption is under way. */
     var interruptedOn: AudioOutput? = null
@@ -40,6 +45,7 @@ class CallInterruption(private val isConnected: (AudioOutput) -> Boolean) {
      * sounding. Playing: pause at once, so nobody nearby hears it.
      */
     fun onUnplugged(silenced: Boolean): Boolean {
+        if (!pauseOnUnplug) return false
         if (!silenced) return true
         val playingOn = interruptedOn
         if (playingOn == null || !isConnected(playingOn)) return true
@@ -50,7 +56,7 @@ class CallInterruption(private val isConnected: (AudioOutput) -> Boolean) {
     /** Android's device list changed to [connected]. */
     fun onOutputsChanged(connected: Set<AudioOutput>): Boolean {
         val playingOn = interruptedOn ?: return false
-        return watching && playingOn !in connected
+        return pauseOnUnplug && watching && playingOn !in connected
     }
 
     /**
@@ -61,7 +67,7 @@ class CallInterruption(private val isConnected: (AudioOutput) -> Boolean) {
     fun onSoundBack(): Boolean {
         val playingOn = interruptedOn
         end()
-        return playingOn != null && !isConnected(playingOn)
+        return pauseOnUnplug && playingOn != null && !isConnected(playingOn)
     }
 
     /** Paused for real (the user, unplugging, the sleep timer, the end): no resume to wait for. */

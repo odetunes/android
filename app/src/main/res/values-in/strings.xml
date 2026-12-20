@@ -227,6 +227,12 @@
     <string name="action_add_folder">Tambah folder</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Umum</string>
+    <string name="settings_section_appearance">Tampilan</string>
+    <string name="settings_section_playback">Pemutaran</string>
+    <string name="settings_section_lock_screen">Layar kunci &amp; notifikasi</string>
+    <string name="settings_section_library">Koleksi</string>
+    <string name="settings_section_backup">Cadangan</string>
     <string name="settings_theme_title">Tema</string>
     <string name="settings_start_screen_title">Layar awal</string>
     <string name="settings_navigation_title">Navigasi</string>
@@ -241,6 +247,7 @@
     <string name="settings_bitrate_summary">kbps setiap lagu di bawah durasinya</string>
     <string name="settings_lock_screen_buttons_title">Tombol layar kunci</string>
     <string name="settings_song_privacy_title">Detail lagu di layar kunci dan notifikasi</string>
+    <string name="settings_song_details_title">Detail lagu</string>
     <string name="settings_song_privacy_note">Saat disembunyikan, layar kunci, notifikasi, dan pemutar yang ditarik ke bawah menampilkan Ode Tunes, bukan lagu dan artwork-nya. Begitu juga mobil, jam tangan, dan layar Bluetooth. Aplikasinya sendiri selalu menampilkan lagu.</string>
     <string name="song_privacy_show">Ditampilkan</string>
     <string name="song_privacy_while_locked">Disembunyikan saat terkunci</string>
@@ -259,6 +266,11 @@
     <string name="settings_seek_step_title">Langkah lompat</string>
     <!-- %1$s: the choice made ("10 seconds"...) -->
     <string name="settings_seek_step_summary">%1$s · seberapa jauh lompatan mundur dan maju</string>
+    <string name="settings_background_play_title">Putar di latar belakang</string>
+    <string name="settings_background_play_unrestricted">Tidak dibatasi · Android tidak akan menghentikan %1$s di latar belakang</string>
+    <string name="settings_background_play_optimised">Dioptimalkan · Android dapat menghentikan %1$s saat dijeda. Ketuk dan izinkan penggunaan baterai tanpa batasan</string>
+    <string name="settings_pause_on_unplug_title">Jeda saat headphone terputus</string>
+    <string name="settings_pause_on_unplug_summary">Kabel atau Bluetooth: musik berhenti, tidak berlanjut lewat speaker</string>
     <!-- Also the title of the page it opens -->
     <string name="settings_include_exclude_title">Sertakan &amp; kecualikan</string>
     <string name="settings_lock_hidden_title">Kunci lagu tersembunyi</string>

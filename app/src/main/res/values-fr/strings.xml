@@ -224,6 +224,12 @@
     <string name="action_add_folder">Ajouter un dossier</string>
 
     <!-- Settings: the rows (title, and the line under it) -->
+    <string name="settings_section_general">Général</string>
+    <string name="settings_section_appearance">Apparence</string>
+    <string name="settings_section_playback">Lecture</string>
+    <string name="settings_section_lock_screen">Écran de verrouillage et notification</string>
+    <string name="settings_section_library">Bibliothèque</string>
+    <string name="settings_section_backup">Sauvegarde</string>
     <string name="settings_theme_title">Thème</string>
     <string name="settings_start_screen_title">Écran de démarrage</string>
     <string name="settings_navigation_title">Navigation</string>
@@ -237,6 +243,7 @@
     <string name="settings_bitrate_summary">Le débit (kbit/s) de chaque titre sous sa durée</string>
     <string name="settings_lock_screen_buttons_title">Boutons de l\'écran de verrouillage</string>
     <string name="settings_song_privacy_title">Détails du titre sur l\'écran de verrouillage et la notification</string>
+    <string name="settings_song_details_title">Détails du titre</string>
     <string name="settings_song_privacy_note">Masqué, l\'écran de verrouillage, la notification et le lecteur déroulé affichent Ode Tunes au lieu du titre et de la pochette. Les voitures, montres et écrans Bluetooth aussi. L\'appli affiche toujours le titre.</string>
     <string name="song_privacy_show">Affichés</string>
     <string name="song_privacy_while_locked">Masqués si verrouillé</string>
@@ -253,6 +260,11 @@
     <string name="settings_crossfade_summary">%1$s · chaque titre se fond dans le suivant à la fin</string>
     <string name="settings_seek_step_title">Pas de saut</string>
     <string name="settings_seek_step_summary">%1$s · durée des sauts en arrière et en avant</string>
+    <string name="settings_background_play_title">Lecture en arrière-plan</string>
+    <string name="settings_background_play_unrestricted">Sans restriction · Android n\'arrêtera pas %1$s en arrière-plan</string>
+    <string name="settings_background_play_optimised">Optimisée · Android peut arrêter %1$s pendant une pause. Appuyez et autorisez une utilisation de la batterie sans restriction</string>
+    <string name="settings_pause_on_unplug_title">Pause quand le casque est déconnecté</string>
+    <string name="settings_pause_on_unplug_summary">Filaire ou Bluetooth : la musique s\'arrête au lieu de continuer sur le haut-parleur</string>
     <string name="settings_include_exclude_title">Inclure et exclure</string>
     <string name="settings_lock_hidden_title">Verrouiller les titres masqués</string>
     <string name="settings_lock_hidden_summary">Demander le verrouillage de l\'écran pour voir ou modifier les exclusions, sauvegarder ou restaurer</string>

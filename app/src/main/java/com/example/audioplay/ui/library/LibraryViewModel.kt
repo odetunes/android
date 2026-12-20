@@ -197,6 +197,13 @@ class LibraryViewModel(
         viewModelScope.launch { settings.setSkipSilence(on) }
     }
 
+    val pauseOnUnplug: StateFlow<Boolean> =
+        settings.pauseOnUnplug.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setPauseOnUnplug(on: Boolean) {
+        viewModelScope.launch { settings.setPauseOnUnplug(on) }
+    }
+
     val pitchFollowsSpeed: StateFlow<Boolean> =
         settings.pitchFollowsSpeed.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
