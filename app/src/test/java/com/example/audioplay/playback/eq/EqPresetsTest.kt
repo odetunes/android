@@ -1,6 +1,7 @@
 package com.example.audioplay.playback.eq
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,6 +28,30 @@ class EqPresetsTest {
         assertEquals(EqSettings.BAND_FREQUENCIES_HZ, applied.bands.map { it.frequencyHz })
         assertEquals(-6f, applied.preampDb)
         assertEquals(EqSettings.FLAT.enabled, applied.enabled)
+    }
+
+    @Test
+    fun `a preset keeps the bass boost and still matches with it`() {
+        val boosted = EqSettings.FLAT.copy(bassDb = 5f)
+        val applied = EqPresets.apply(boosted, bassBoost)
+        assertEquals(5f, applied.bassDb)
+        assertEquals(bassBoost, EqPresets.matching(applied, EqPresets.BUILT_IN))
+    }
+
+    @Test
+    fun `reset clears the sliders and the bass boost and turns it on`() {
+        val busy = EqPresets.apply(EqSettings.FLAT, bassBoost).copy(bassDb = 5f, enabled = false)
+        val reset = EqPresets.reset(busy)
+        assertEquals(EqSettings.FLAT.copy(enabled = true), reset)
+        assertTrue(EqPresets.isReset(reset))
+    }
+
+    @Test
+    fun `reset has something to do while any slider or the bass boost is set`() {
+        assertTrue(EqPresets.isReset(EqSettings.FLAT))
+        assertFalse(EqPresets.isReset(EqSettings.FLAT.copy(bassDb = 0.5f)))
+        assertFalse(EqPresets.isReset(EqSettings.FLAT.copy(preampDb = -1f)))
+        assertFalse(EqPresets.isReset(EqPresets.apply(EqSettings.FLAT, bassBoost)))
     }
 
     @Test

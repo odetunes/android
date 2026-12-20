@@ -506,6 +506,8 @@
     <string name="eq_reset">リセット</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">プリアンプ</string>
+    <string name="eq_bass_boost">低音強調</string>
+    <string name="eq_bass_boost_hint">音割れしないよう、ほかの音域は同じだけ小さくなります。</string>
     <string name="eq_turn_on_hint">音を調整するには、イコライザーをオンにしてください。</string>
     <string name="eq_off_for_hi_res">ハイレゾ出力がオンの間、イコライザーはオフです。</string>
     <string name="eq_turn_off_hi_res">ハイレゾをオフ</string>

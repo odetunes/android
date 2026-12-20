@@ -510,6 +510,8 @@
     <string name="eq_reset">重置</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">前置放大</string>
+    <string name="eq_bass_boost">低音增强</string>
+    <string name="eq_bass_boost_hint">其余部分会相应调低同样的幅度，避免响亮的歌曲失真。</string>
     <string name="eq_turn_on_hint">开启均衡器即可调整音效。</string>
     <string name="eq_off_for_hi_res">高解析度输出开启时，均衡器不可用。</string>
     <string name="eq_turn_off_hi_res">关闭高解析度</string>

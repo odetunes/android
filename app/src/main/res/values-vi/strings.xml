@@ -421,6 +421,8 @@
     <string name="eq_preset_custom">Tùy chỉnh</string>
     <string name="eq_reset">Đặt lại</string>
     <string name="eq_preamp">Tiền khuếch đại</string>
+    <string name="eq_bass_boost">Tăng âm trầm</string>
+    <string name="eq_bass_boost_hint">Phần còn lại sẽ nhỏ đi một mức tương ứng để bài hát lớn tiếng không bị méo.</string>
     <string name="eq_turn_on_hint">Bật bộ cân bằng để thay đổi âm thanh.</string>
     <string name="eq_off_for_hi_res">Bộ chỉnh âm tắt khi đầu ra độ phân giải cao đang bật.</string>
     <string name="eq_turn_off_hi_res">Tắt độ phân giải cao</string>

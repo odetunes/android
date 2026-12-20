@@ -510,6 +510,8 @@
     <string name="eq_reset">重設</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">前級增益</string>
+    <string name="eq_bass_boost">低音增強</string>
+    <string name="eq_bass_boost_hint">其餘部分會相應調低同樣的幅度，避免響亮的歌曲失真。</string>
     <string name="eq_turn_on_hint">開啟等化器即可調整音效。</string>
     <string name="eq_off_for_hi_res">高解析度輸出開啟時，等化器無法使用。</string>
     <string name="eq_turn_off_hi_res">關閉高解析度</string>

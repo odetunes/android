@@ -563,6 +563,8 @@
     <string name="eq_reset">Resetuj</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Przedwzmacniacz</string>
+    <string name="eq_bass_boost">Wzmocnienie basów</string>
+    <string name="eq_bass_boost_hint">Reszta gra o tyle samo ciszej, aby głośne utwory nie były zniekształcone.</string>
     <string name="eq_turn_on_hint">Włącz korektor, aby zmienić brzmienie.</string>
     <string name="eq_off_for_hi_res">Korektor jest wyłączony, gdy wyjście hi-res jest włączone.</string>
     <string name="eq_turn_off_hi_res">Wyłącz hi-res</string>

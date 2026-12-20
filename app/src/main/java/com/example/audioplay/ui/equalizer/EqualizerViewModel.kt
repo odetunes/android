@@ -123,8 +123,12 @@ class EqualizerViewModel(private val repository: EqualizerRepository, private va
         s.copy(bands = s.bands.mapIndexed { i, band -> if (i == index) band.copy(gainDb = db.inRange()) else band })
     }
 
+    fun setBass(db: Float) = edit { it.copy(bassDb = db.coerceIn(0f, EqSettings.MAX_GAIN_DB)) }
+
     /** Applying a preset also turns the equalizer on: choosing one means wanting to hear it. */
     fun apply(preset: EqPreset) = edit { EqPresets.apply(it, preset).copy(enabled = true) }
+
+    fun reset() = edit(EqPresets::reset)
 
     /** Saves the current sliders as a new preset of the user's. */
     fun saveAs(name: String) {

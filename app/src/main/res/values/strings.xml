@@ -554,6 +554,8 @@
 <string name="eq_reset">Reset</string>
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Preamp</string>
+<string name="eq_bass_boost">Bass boost</string>
+<string name="eq_bass_boost_hint">The rest plays quieter by the same amount, so loud songs don\'t distort.</string>
 <string name="eq_turn_on_hint">Turn the equalizer on to change the sound.</string>
 <string name="eq_off_for_hi_res">The equalizer is off while hi-res output is on.</string>
 <string name="eq_turn_off_hi_res">Turn off hi-res</string>

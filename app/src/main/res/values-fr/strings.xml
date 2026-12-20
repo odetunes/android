@@ -482,6 +482,8 @@
     <string name="eq_preset_custom">Personnalisé</string>
     <string name="eq_reset">Réinitialiser</string>
     <string name="eq_preamp">Préampli</string>
+    <string name="eq_bass_boost">Renforcement des basses</string>
+    <string name="eq_bass_boost_hint">Le reste est baissé d\'autant, pour que les morceaux forts ne saturent pas.</string>
     <string name="eq_turn_on_hint">Activez l\'égaliseur pour modifier le son.</string>
     <string name="eq_off_for_hi_res">L\'égaliseur est désactivé tant que la sortie haute résolution est activée.</string>
     <string name="eq_turn_off_hi_res">Désactiver la haute résolution</string>

@@ -11,7 +11,9 @@ import kotlin.math.sqrt
  *
  * Each band is a "peaking" filter: it raises or lowers a bell-shaped region
  * of frequencies around its centre and leaves the rest alone. Chaining one
- * per band gives a graphic equalizer.
+ * per band gives a graphic equalizer. The bass boost is one more filter, a
+ * "low shelf": it raises everything below its frequency by the same amount,
+ * like a tone control's bass knob.
  *
  * Every filter is a biquad: each output sample is a weighted sum of the last
  * two inputs and the last two outputs (five coefficients). The coefficients
@@ -38,14 +40,28 @@ class EqFilterBank(private val sampleRate: Int, private val channelCount: Int) {
      * Applies new settings. Bands at or above 45% of the sample rate are left
      * out: a filter that close to the highest representable frequency
      * (half the sample rate) is unstable.
+     *
+     * The bass boost also lowers the level by as much as it raises the bass
+     * (as the built-in presets do with the preamp), so the low notes end up
+     * no louder than before and a loud song can't clip: the rest plays
+     * quieter instead.
      */
     fun set(settings: EqSettings) {
-        val flat = !settings.enabled || (settings.preampDb == 0f && settings.bands.all { it.gainDb == 0f })
-        preamp = if (flat) 1.0 else dbToLinear(settings.preampDb)
-        // Every band stays in the chain, even at 0 dB (where it changes
-        // nothing), so the set of filters is stable while a slider moves.
+        val flat = !settings.enabled ||
+            (settings.preampDb == 0f && settings.bassDb == 0f && settings.bands.all { it.gainDb == 0f })
+        preamp = if (flat) 1.0 else dbToLinear(settings.preampDb - settings.bassDb)
+        // Every band and the bass shelf stay in the chain, even at 0 dB
+        // (where they change nothing), so the set of filters is stable while
+        // a slider moves.
         val usable = if (flat) emptyList() else settings.bands.filter { it.frequencyHz < sampleRate * 0.45 }
-        val newBands = usable.map { peaking(it.frequencyHz.toDouble(), it.gainDb.toDouble(), BAND_Q) }.toTypedArray()
+        val newBands = if (flat) {
+            emptyArray()
+        } else {
+            (
+                usable.map { peaking(it.frequencyHz.toDouble(), it.gainDb.toDouble(), BAND_Q) } +
+                    lowShelf(EqSettings.BASS_FREQUENCY_HZ.toDouble(), settings.bassDb.toDouble())
+                ).toTypedArray()
+        }
         // Keep the filters' memory when only gains changed, so dragging a
         // slider doesn't click; start fresh when the set of bands changes.
         if (newBands.size != bands.size) {
@@ -92,6 +108,26 @@ class EqFilterBank(private val sampleRate: Int, private val channelCount: Int) {
             b2 = (1 - alpha * a) / a0,
             a1 = (-2 * cosW0) / a0,
             a2 = (1 - alpha / a) / a0,
+        )
+    }
+
+    /**
+     * The cookbook's low shelf with slope S = 1, the steepest that doesn't
+     * overshoot: [gainDb] below [f0] (half of it at [f0]), nothing far above.
+     */
+    private fun lowShelf(f0: Double, gainDb: Double): Coefficients {
+        val a = 10.0.pow(gainDb / 40)
+        val w0 = 2 * PI * f0 / sampleRate
+        val cosW0 = cos(w0)
+        val alpha = sin(w0) / 2 * sqrt(2.0) // S = 1
+        val twoSqrtAAlpha = 2 * sqrt(a) * alpha
+        val a0 = (a + 1) + (a - 1) * cosW0 + twoSqrtAAlpha
+        return Coefficients(
+            b0 = a * ((a + 1) - (a - 1) * cosW0 + twoSqrtAAlpha) / a0,
+            b1 = 2 * a * ((a - 1) - (a + 1) * cosW0) / a0,
+            b2 = a * ((a + 1) - (a - 1) * cosW0 - twoSqrtAAlpha) / a0,
+            a1 = -2 * ((a - 1) + (a + 1) * cosW0) / a0,
+            a2 = ((a + 1) + (a - 1) * cosW0 - twoSqrtAAlpha) / a0,
         )
     }
 

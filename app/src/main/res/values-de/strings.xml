@@ -536,6 +536,8 @@
 <string name="eq_reset">Zurücksetzen</string>
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Vorverstärker</string>
+<string name="eq_bass_boost">Bass-Boost</string>
+<string name="eq_bass_boost_hint">Der Rest wird um denselben Wert leiser, damit laute Songs nicht verzerren.</string>
 <string name="eq_turn_on_hint">Schalte den Equalizer ein, um den Klang zu ändern.</string>
 <string name="eq_off_for_hi_res">Der Equalizer ist aus, solange die Hi-Res-Ausgabe an ist.</string>
 <string name="eq_turn_off_hi_res">Hi-Res ausschalten</string>

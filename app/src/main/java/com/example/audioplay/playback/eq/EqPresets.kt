@@ -44,6 +44,16 @@ object EqPresets {
         builtIn("acoustic", R.string.eq_preset_acoustic, 4, 4, 3, 1, 2, 2, 3, 3, 3, 2),
     )
 
+    /** Every slider at 0 dB. */
+    val FLAT: EqPreset = BUILT_IN.first()
+
+    /** Reset: the Flat preset and no bass boost, turned on (like choosing a preset). */
+    fun reset(settings: EqSettings): EqSettings = apply(settings, FLAT).copy(enabled = true, bassDb = 0f)
+
+    /** Whether there's nothing for Reset to change in the sound's shape (on/off aside). */
+    fun isReset(settings: EqSettings): Boolean =
+        settings.bassDb == 0f && matching(settings, listOf(FLAT)) != null
+
     /** [id]: the key's stable part, as it's always been (the English name, lowercase, dashed). */
     private fun builtIn(id: String, @StringRes name: Int, vararg gains: Int): EqPreset {
         require(gains.size == EqSettings.BAND_FREQUENCIES_HZ.size)
@@ -51,12 +61,12 @@ object EqPresets {
         return EqPreset(
             key = "builtin:$id",
             name = UiText.Res(name),
-            preampDb = -maxBoost.toFloat(),
+            preampDb = (-maxBoost).toFloat(), // negated as an Int: 0 stays 0, not -0.0f
             gainsDb = gains.map { it.toFloat() },
         )
     }
 
-    /** [settings] with [preset]'s sliders (on/off stays as it is). */
+    /** [settings] with [preset]'s sliders (on/off and the bass boost stay as they are). */
     fun apply(settings: EqSettings, preset: EqPreset): EqSettings = settings.copy(
         preampDb = preset.preampDb,
         bands = EqSettings.BAND_FREQUENCIES_HZ.mapIndexed { i, hz -> EqBand(hz, preset.gainsDb.getOrElse(i) { 0f }) },

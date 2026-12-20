@@ -507,6 +507,8 @@
     <string name="eq_reset">Reset</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Preamp</string>
+    <string name="eq_bass_boost">Penguat bass</string>
+    <string name="eq_bass_boost_hint">Bagian lainnya diputar lebih pelan sebesar nilai yang sama agar lagu yang keras tidak pecah.</string>
     <string name="eq_turn_on_hint">Aktifkan equalizer untuk mengubah suara.</string>
     <string name="eq_off_for_hi_res">Equalizer mati selama output resolusi tinggi aktif.</string>
     <string name="eq_turn_off_hi_res">Matikan resolusi tinggi</string>

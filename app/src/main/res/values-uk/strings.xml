@@ -575,6 +575,8 @@
     <string name="eq_reset">Скинути</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Попереднє підсилення</string>
+    <string name="eq_bass_boost">Підсилення басів</string>
+    <string name="eq_bass_boost_hint">Решта звучить тихіше на ту саму величину, щоб гучні пісні не спотворювалися.</string>
     <string name="eq_turn_on_hint">Увімкніть еквалайзер, щоб змінити звук.</string>
     <string name="eq_off_for_hi_res">Еквалайзер вимкнено, поки ввімкнено виведення Hi-Res.</string>
     <string name="eq_turn_off_hi_res">Вимкнути Hi-Res</string>

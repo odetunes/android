@@ -1,6 +1,7 @@
 package com.example.audioplay.playback.eq
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
@@ -12,19 +13,20 @@ class EqFilterBankTest {
 
     private val rate = 44_100
 
-    private fun settings(vararg gains: Pair<Int, Float>, preampDb: Float = 0f) = EqSettings(
+    private fun settings(vararg gains: Pair<Int, Float>, preampDb: Float = 0f, bassDb: Float = 0f) = EqSettings(
         enabled = true,
         preampDb = preampDb,
         bands = EqSettings.BAND_FREQUENCIES_HZ.map { hz -> EqBand(hz, gains.toMap()[hz] ?: 0f) },
+        bassDb = bassDb,
     )
 
-    /** Plays a sine at [hz] through the bank and returns how much louder (dB) it came out. */
-    private fun gainAt(hz: Double, s: EqSettings): Double {
+    /** Plays a sine at [hz] (peak [level]) through the bank and returns how much louder (dB) it came out. */
+    private fun gainAt(hz: Double, s: EqSettings, level: Double = 0.25): Double {
         val bank = EqFilterBank(rate, channelCount = 1).apply { set(s) }
         var peakIn = 0.0
         var peakOut = 0.0
         for (n in 0 until rate) { // one second
-            val x = 0.25 * sin(2 * PI * hz * n / rate)
+            val x = level * sin(2 * PI * hz * n / rate)
             val y = bank.process(x, 0)
             if (n > rate / 2) { // after the filters settle
                 peakIn = maxOf(peakIn, abs(x))
@@ -77,9 +79,64 @@ class EqFilterBankTest {
     }
 
     @Test
+    fun `bass boost keeps the low notes and lowers the rest by its amount`() {
+        val s = settings(bassDb = 6f)
+        assertEquals(0.0, gainAt(30.0, s), 0.3)
+        assertEquals(-3.0, gainAt(100.0, s), 0.3) // half way at its frequency
+        assertEquals(-6.0, gainAt(1_000.0, s), 0.1)
+        assertEquals(-6.0, gainAt(8_000.0, s), 0.1)
+    }
+
+    @Test
+    fun `bass boost adds to the bands and the preamp`() {
+        val s = settings(1_000 to 4f, preampDb = -2f, bassDb = 6f)
+        assertEquals(-4.0, gainAt(1_000.0, s), 0.3) // -2 preamp, -6 for the bass, +4 band
+        assertEquals(-2.0, gainAt(30.0, s), 0.3)
+    }
+
+    @Test
+    fun `full bass boost can't push a full-scale low note past full scale`() {
+        val s = settings(bassDb = EqSettings.MAX_GAIN_DB)
+        listOf(20.0, 40.0, 62.0, 100.0, 200.0).forEach { hz ->
+            assertTrue("$hz Hz", gainAt(hz, s, level = 1.0) <= 0.05)
+        }
+    }
+
+    @Test
+    fun `bass boost alone is not flat, and at 0 dB it changes nothing`() {
+        assertFalse(EqFilterBank(rate, 2).apply { set(settings(bassDb = 0.5f)) }.isFlat)
+        assertEquals(6.0, gainAt(1_000.0, settings(1_000 to 6f, bassDb = 0f)), 0.3)
+        assertEquals(0.0, gainAt(40.0, settings(1_000 to 6f, bassDb = 0f)), 0.1)
+    }
+
+    @Test
+    fun `turned off ignores the bass boost too`() {
+        val bank = EqFilterBank(rate, 2).apply { set(settings(bassDb = 8f).copy(enabled = false)) }
+        assertTrue(bank.isFlat)
+    }
+
+    @Test
     fun `settings survive saving and loading`() {
-        val s = settings(31 to -3.5f, 16_000 to 2f, preampDb = -2f)
+        val s = settings(31 to -3.5f, 16_000 to 2f, preampDb = -2f, bassDb = 4.5f)
         assertEquals(s, EqSettings.decode(s.encode()))
         assertEquals(EqSettings.FLAT, EqSettings.decode("garbage"))
+        assertEquals(EqSettings.FLAT, EqSettings.decode(EqSettings.FLAT.encode() + "|1.0"))
+    }
+
+    @Test
+    fun `settings saved before the bass boost load with none`() {
+        val old = "1|-2.0|" + EqSettings.BAND_FREQUENCIES_HZ.joinToString(",") { "$it:1.0" }
+        val s = EqSettings.decode(old)
+        assertTrue(s.enabled)
+        assertEquals(-2f, s.preampDb)
+        assertEquals(List(10) { 1f }, s.bands.map { it.gainDb })
+        assertEquals(0f, s.bassDb)
+    }
+
+    @Test
+    fun `a saved bass boost out of range is held in range`() {
+        val base = EqSettings.FLAT.encode().substringBeforeLast('|')
+        assertEquals(EqSettings.MAX_GAIN_DB, EqSettings.decode("$base|40.0").bassDb)
+        assertEquals(0f, EqSettings.decode("$base|-3.0").bassDb)
     }
 }

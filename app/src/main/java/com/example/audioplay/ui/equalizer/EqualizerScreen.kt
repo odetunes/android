@@ -69,8 +69,8 @@ import com.example.audioplay.ui.common.resolve
 import kotlin.math.roundToInt
 
 /**
- * The equalizer: on/off, which output it's tuning, presets, the preamp and
- * the 10 bands as horizontal sliders (label, slider, value). Horizontal rows
+ * The equalizer: on/off, which output it's tuning, presets, the bass boost,
+ * the preamp and the 10 bands as horizontal sliders (label, slider, value). Horizontal rows
  * fit a phone, are easy to drag precisely, and work well with TalkBack.
  */
 @Composable
@@ -126,13 +126,15 @@ fun EqualizerScreen(onBack: () -> Unit, viewModel: EqualizerViewModel = viewMode
                     Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
                 }
                 TextButton(
-                    onClick = { EqPresets.BUILT_IN.first().let(viewModel::apply) },
-                    enabled = state.active?.key != EqPresets.BUILT_IN.first().key,
+                    onClick = viewModel::reset,
+                    enabled = !EqPresets.isReset(settings),
                 ) { Text(stringResource(R.string.eq_reset)) }
             }
 
             // With hi-res output on, the player plays songs unprocessed: nothing here applies.
             val enabled = settings.enabled && !state.hiResOutput
+            BassBoost(settings.bassDb, enabled, viewModel::setBass)
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
             val res = LocalResources.current
             val preamp = stringResource(R.string.eq_preamp)
             val columns = gainColumns(listOf(preamp) + settings.bands.map { frequencyLabel(res, it.frequencyHz) })
@@ -236,6 +238,40 @@ private fun GainRow(label: String, db: Float, enabled: Boolean, columns: GainCol
  */
 internal fun halfDbStops(range: ClosedFloatingPointRange<Float>): Int =
     ((range.endInclusive - range.start) * 2).roundToInt() - 1
+
+/**
+ * The bass boost: its name and value above a full-width slider (its name is
+ * longer than a band's in most languages, so it doesn't share their columns),
+ * 0…+12 dB in half-dB steps like the bands, and why the song gets quieter.
+ */
+@Composable
+private fun BassBoost(db: Float, enabled: Boolean, onChange: (Float) -> Unit) {
+    val label = stringResource(R.string.eq_bass_boost)
+    val value = formatDb(LocalResources.current, db)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
+    }
+    ValueSlider(
+        value = db,
+        onValueChange = { onChange((it * 2).roundToInt() / 2f) },
+        valueRange = 0f..EqSettings.MAX_GAIN_DB,
+        steps = halfDbStops(0f..EqSettings.MAX_GAIN_DB),
+        showTicks = false,
+        enabled = enabled,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = label
+                stateDescription = value
+            },
+    )
+    Text(
+        stringResource(R.string.eq_bass_boost_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
 
 /** Presets: built-in, then yours (rename/delete), then "Save current as preset". */
 @OptIn(ExperimentalMaterial3Api::class)

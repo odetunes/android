@@ -589,6 +589,8 @@
     <string name="eq_reset">إعادة الضبط</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">التضخيم المسبق</string>
+    <string name="eq_bass_boost">تعزيز الجهير</string>
+    <string name="eq_bass_boost_hint">يُخفَض باقي الصوت بالقدر نفسه حتى لا تتشوه الأغاني العالية.</string>
     <string name="eq_turn_on_hint">فعّل معادل الصوت لتغيير الصوت.</string>
     <string name="eq_off_for_hi_res">معادل الصوت متوقف أثناء تشغيل الإخراج عالي الدقة.</string>
     <string name="eq_turn_off_hi_res">إيقاف الدقة العالية</string>

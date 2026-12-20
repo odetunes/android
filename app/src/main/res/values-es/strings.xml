@@ -539,6 +539,8 @@
     <string name="eq_reset">Restablecer</string>
     <!-- The overall volume slider before the bands -->
     <string name="eq_preamp">Preamplificador</string>
+    <string name="eq_bass_boost">Refuerzo de graves</string>
+    <string name="eq_bass_boost_hint">El resto suena más bajo en la misma medida, para que las canciones fuertes no se distorsionen.</string>
     <string name="eq_turn_on_hint">Activa el ecualizador para cambiar el sonido.</string>
     <string name="eq_off_for_hi_res">El ecualizador está desactivado mientras la salida de alta resolución está activada.</string>
     <string name="eq_turn_off_hi_res">Desactivar alta resolución</string>

@@ -536,6 +536,8 @@
 <string name="eq_reset">Sıfırla</string>
 <!-- The overall volume slider before the bands -->
 <string name="eq_preamp">Ön yükseltici</string>
+<string name="eq_bass_boost">Bas güçlendirme</string>
+<string name="eq_bass_boost_hint">Kalan ses aynı miktarda kısılır, böylece yüksek sesli şarkılar bozulmaz.</string>
 <string name="eq_turn_on_hint">Sesi değiştirmek için ekolayzırı açın.</string>
 <string name="eq_off_for_hi_res">Yüksek çözünürlüklü çıkış açıkken ekolayzer kapalıdır.</string>
 <string name="eq_turn_off_hi_res">Yüksek çözünürlüğü kapat</string>
