@@ -694,6 +694,8 @@
     <string name="song_include_again">Yeniden dahil et</string>
     <!-- Leaves the song out of the library (the file stays) -->
     <string name="song_exclude">Hariç tut</string>
+    <string name="song_go_to_album">Albüme git</string>
+    <string name="song_go_to_artist">Sanatçıya git</string>
     <!-- Option, and the title of the song details dialog -->
     <string name="song_details">Ayrıntılar</string>
     <string name="song_delete_from_device">Cihazdan sil</string>

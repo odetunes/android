@@ -79,7 +79,7 @@ fun SongsScreen(
             SongList(
                 loaded,
                 onPlay,
-                onOptions = { song, selectIn -> onOptions(SongOptionsRequest(song, place, selectIn)) },
+                onOptions = { song, selectIn -> onOptions(SongOptionsRequest(song, place, selectIn, from = source)) },
                 owner = owner,
                 empty = empty,
                 state = listState,

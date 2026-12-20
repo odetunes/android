@@ -662,6 +662,8 @@
     <string name="song_include_again">除外を解除</string>
     <!-- Leaves the song out of the library (the file stays) -->
     <string name="song_exclude">除外</string>
+    <string name="song_go_to_album">アルバムへ移動</string>
+    <string name="song_go_to_artist">アーティストへ移動</string>
     <!-- Option, and the title of the song details dialog -->
     <string name="song_details">詳細</string>
     <string name="song_delete_from_device">デバイスから削除</string>

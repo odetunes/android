@@ -663,6 +663,8 @@
     <string name="song_include_again">Sertakan lagi</string>
     <!-- Leaves the song out of the library (the file stays) -->
     <string name="song_exclude">Kecualikan</string>
+    <string name="song_go_to_album">Buka album</string>
+    <string name="song_go_to_artist">Buka artis</string>
     <!-- Option, and the title of the song details dialog -->
     <string name="song_details">Detail</string>
     <string name="song_delete_from_device">Hapus dari perangkat</string>

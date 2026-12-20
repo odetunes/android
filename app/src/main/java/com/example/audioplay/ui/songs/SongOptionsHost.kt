@@ -19,6 +19,9 @@ import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.library.LibraryViewModel
+import com.example.audioplay.ui.navigation.AlbumRoute
+import com.example.audioplay.ui.navigation.ArtistRoute
+import com.example.audioplay.ui.navigation.Route
 import com.example.audioplay.ui.playlists.PlaylistsViewModel
 import com.example.audioplay.ui.selection.Selection
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +35,8 @@ private enum class Stage { OPTIONS, PICK_PLAYLIST, NEW_PLAYLIST, DETAILS, DELETE
  * message, with Undo where the change can be undone.
  *
  * Lives once in the app frame; any screen opens it by setting [request].
- * Sections closes it and hands the song to [onSections] (a sheet of its own).
+ * Sections closes it and hands the song to [onSections] (a sheet of its own);
+ * Go to album and Go to artist close it and open that page with [onOpen].
  */
 @Composable
 fun SongOptionsHost(
@@ -44,6 +48,7 @@ fun SongOptionsHost(
     snackbar: SnackbarHostState,
     selection: Selection,
     onSections: (Song) -> Unit,
+    onOpen: (Route) -> Unit,
 ) {
     // The app frame's scope: changes and their messages outlive the sheet.
     val scope = rememberCoroutineScope()
@@ -122,6 +127,14 @@ fun SongOptionsHost(
                     SongAction.SECTIONS -> {
                         onDismiss()
                         onSections(song)
+                    }
+                    SongAction.GO_TO_ALBUM -> {
+                        onDismiss()
+                        onOpen(AlbumRoute(song.albumId, song.album))
+                    }
+                    SongAction.GO_TO_ARTIST -> {
+                        onDismiss()
+                        onOpen(ArtistRoute(song.artist))
                     }
                     SongAction.DETAILS -> stage = Stage.DETAILS
                     SongAction.DELETE -> stage = Stage.DELETE

@@ -743,6 +743,8 @@
     <string name="song_include_again">Повернути до медіатеки</string>
     <!-- Leaves the song out of the library (the file stays) -->
     <string name="song_exclude">Виключити</string>
+    <string name="song_go_to_album">Перейти до альбому</string>
+    <string name="song_go_to_artist">Перейти до виконавця</string>
     <!-- Option, and the title of the song details dialog -->
     <string name="song_details">Відомості</string>
     <string name="song_delete_from_device">Видалити з пристрою</string>

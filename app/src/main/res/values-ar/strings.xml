@@ -755,6 +755,8 @@
     <string name="song_include_again">تضمين مجددًا</string>
     <!-- Leaves the song out of the library (the file stays) -->
     <string name="song_exclude">استبعاد</string>
+    <string name="song_go_to_album">الانتقال إلى الألبوم</string>
+    <string name="song_go_to_artist">الانتقال إلى الفنان</string>
     <!-- Option, and the title of the song details dialog -->
     <string name="song_details">التفاصيل</string>
     <string name="song_delete_from_device">حذف من الجهاز</string>

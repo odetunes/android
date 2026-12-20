@@ -1016,6 +1016,7 @@ fun AppShell() {
             snackbar = snackbar,
             selection = selection,
             onSections = { song -> sectionsFor = SectionsRequest(song.key, song.title, song) },
+            onOpen = { open(it) },
         )
 
         selectionActions.Steps()

@@ -26,6 +26,7 @@ import com.example.audioplay.data.SongArt
 import com.example.audioplay.ui.common.Artwork
 import com.example.audioplay.ui.common.CenteredListItem
 import com.example.audioplay.ui.common.OneLine
+import com.example.audioplay.ui.navigation.PlaySource
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -47,10 +48,16 @@ sealed interface SongPlace {
 
 /**
  * [selectIn]: the list the song's row is in and the row's key there (see
- * Pick), for Select; null where its row can't be ticked.
+ * Pick), for Select; null where its row can't be ticked. [from]: the page's
+ * own list where the row is on one (an album, an artist...), else null.
  */
 @Serializable
-data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.Library, val selectIn: SelectIn? = null) {
+data class SongOptionsRequest(
+    val song: Song,
+    val place: SongPlace = SongPlace.Library,
+    val selectIn: SelectIn? = null,
+    val from: PlaySource? = null,
+) {
     companion object {
         /** Keeps an open song's options open through a rotation (null: none open). */
         val Saver = Saver<SongOptionsRequest?, String>(
@@ -65,7 +72,17 @@ data class SongOptionsRequest(val song: Song, val place: SongPlace = SongPlace.L
 data class SelectIn(val owner: String, val key: String)
 
 enum class SongAction {
-    SELECT, PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, SECTIONS, HIDE, UNHIDE, DETAILS, DELETE,
+    SELECT, PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, SECTIONS, HIDE, UNHIDE,
+    GO_TO_ALBUM, GO_TO_ARTIST, DETAILS, DELETE,
+}
+
+/**
+ * Go to album and Go to artist: offered when the song has one, except on
+ * that album's or artist's own page ([from]), which is already open.
+ */
+fun goToOptions(song: Song, from: PlaySource?): List<SongAction> = buildList {
+    if (song.album != null && !(from is PlaySource.Album && from.albumId == song.albumId)) add(SongAction.GO_TO_ALBUM)
+    if (song.artist != null && !(from is PlaySource.Artist && from.name == song.artist)) add(SongAction.GO_TO_ARTIST)
 }
 
 /** The options for one song, as a bottom sheet. Only shows them: [onAction] does the work. */
@@ -120,6 +137,13 @@ fun SongOptionsSheet(
                 Option(stringResource(R.string.song_include_again), R.drawable.ic_visibility) { onAction(SongAction.UNHIDE) }
             } else {
                 Option(stringResource(R.string.song_exclude), R.drawable.ic_visibility_off) { onAction(SongAction.HIDE) }
+            }
+            val goTo = goToOptions(song, request.from)
+            if (SongAction.GO_TO_ALBUM in goTo) {
+                Option(stringResource(R.string.song_go_to_album), R.drawable.ic_album) { onAction(SongAction.GO_TO_ALBUM) }
+            }
+            if (SongAction.GO_TO_ARTIST in goTo) {
+                Option(stringResource(R.string.song_go_to_artist), R.drawable.ic_person) { onAction(SongAction.GO_TO_ARTIST) }
             }
             Option(stringResource(R.string.song_details), R.drawable.ic_info) { onAction(SongAction.DETAILS) }
             Option(stringResource(R.string.song_delete_from_device), R.drawable.ic_delete, destructive = true) { onAction(SongAction.DELETE) }

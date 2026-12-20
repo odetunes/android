@@ -699,6 +699,8 @@
     <string name="song_include_again">Volver a incluir</string>
     <!-- Leaves the song out of the library (the file stays) -->
     <string name="song_exclude">Excluir</string>
+    <string name="song_go_to_album">Ir al álbum</string>
+    <string name="song_go_to_artist">Ir al artista</string>
     <!-- Option, and the title of the song details dialog -->
     <string name="song_details">Detalles</string>
     <string name="song_delete_from_device">Borrar del dispositivo</string>

@@ -548,6 +548,8 @@
     <string name="song_remove_from_playlist">Xóa khỏi %1$s</string>
     <string name="song_include_again">Bao gồm lại</string>
     <string name="song_exclude">Loại trừ</string>
+    <string name="song_go_to_album">Đi tới album</string>
+    <string name="song_go_to_artist">Đi tới nghệ sĩ</string>
     <string name="song_details">Chi tiết</string>
     <string name="song_delete_from_device">Xóa khỏi thiết bị</string>
 
