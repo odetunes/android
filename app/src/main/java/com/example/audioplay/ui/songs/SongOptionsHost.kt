@@ -10,6 +10,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +19,7 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.playNow
 import com.example.audioplay.ui.common.NameDialog
+import com.example.audioplay.ui.common.shareSongs
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
@@ -60,6 +62,7 @@ fun SongOptionsHost(
     val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
     // Messages are shown from callbacks: their texts are looked up there.
     val res = LocalResources.current
+    val context = LocalContext.current
 
     fun tell(text: String, undo: (suspend () -> Unit)? = null) =
         scope.tell(snackbar, text, res.getString(R.string.action_undo), undo)
@@ -135,6 +138,10 @@ fun SongOptionsHost(
                     SongAction.GO_TO_ARTIST -> {
                         onDismiss()
                         onOpen(ArtistRoute(song.artist))
+                    }
+                    SongAction.SHARE -> {
+                        onDismiss()
+                        shareSongs(context, listOf(song))
                     }
                     SongAction.DETAILS -> stage = Stage.DETAILS
                     SongAction.DELETE -> stage = Stage.DELETE

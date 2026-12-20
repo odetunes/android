@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -292,6 +293,9 @@ class LibraryViewModel(
     /** An artist's songs, in the Library tab's sort. */
     fun artistSongs(name: String?): Flow<List<Song>> =
         sortedSongs.filterNotNull().map { list -> list.filter { it.artist == name } }.flowOn(Dispatchers.Default)
+
+    /** The library's song with [key]; null if it's not in the library. */
+    suspend fun song(key: String): Song? = songs.first().firstOrNull { it.key == key }
 
     /** An album's songs, in disc and track order. */
     fun albumSongs(albumId: Long): Flow<List<Song>> =

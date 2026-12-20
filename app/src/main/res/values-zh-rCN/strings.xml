@@ -15,6 +15,13 @@
     <string name="action_remove">移除</string>
     <string name="action_clear">清除</string>
     <string name="action_undo">撤消</string>
+    <string name="action_share">分享</string>
+    <plurals name="share_too_many">
+        <item quantity="other">一次最多分享 %1$d 首歌曲</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="other">%1$d 首曲目未分享：它们属于以单个文件保存的专辑</item>
+    </plurals>
     <string name="action_close">关闭</string>
     <string name="action_back">返回</string>
     <string name="action_more_options">更多选项</string>

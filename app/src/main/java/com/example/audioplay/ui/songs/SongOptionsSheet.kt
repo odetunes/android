@@ -73,7 +73,7 @@ data class SelectIn(val owner: String, val key: String)
 
 enum class SongAction {
     SELECT, PLAY, PLAY_NEXT, ADD_TO_QUEUE, FAVORITE, ADD_TO_PLAYLIST, REMOVE_FROM_PLAYLIST, SECTIONS, HIDE, UNHIDE,
-    GO_TO_ALBUM, GO_TO_ARTIST, DETAILS, DELETE,
+    GO_TO_ALBUM, GO_TO_ARTIST, SHARE, DETAILS, DELETE,
 }
 
 /**
@@ -144,6 +144,10 @@ fun SongOptionsSheet(
             }
             if (SongAction.GO_TO_ARTIST in goTo) {
                 Option(stringResource(R.string.song_go_to_artist), R.drawable.ic_person) { onAction(SongAction.GO_TO_ARTIST) }
+            }
+            // A track of an album kept as one file isn't a file of its own (see planShare).
+            if (!song.isCueTrack) {
+                Option(stringResource(R.string.action_share), R.drawable.ic_share) { onAction(SongAction.SHARE) }
             }
             Option(stringResource(R.string.song_details), R.drawable.ic_info) { onAction(SongAction.DETAILS) }
             Option(stringResource(R.string.song_delete_from_device), R.drawable.ic_delete, destructive = true) { onAction(SongAction.DELETE) }

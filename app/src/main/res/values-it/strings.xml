@@ -15,6 +15,17 @@
     <string name="action_remove">Rimuovi</string>
     <string name="action_clear">Cancella</string>
     <string name="action_undo">Annulla</string>
+    <string name="action_share">Condividi</string>
+    <plurals name="share_too_many">
+        <item quantity="one">Condividi fino a %1$d brano alla volta</item>
+        <item quantity="many">Condividi fino a %1$d brani alla volta</item>
+        <item quantity="other">Condividi fino a %1$d brani alla volta</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="one">%1$d traccia non condivisa: fa parte di un album salvato come un unico file</item>
+        <item quantity="many">%1$d tracce non condivise: fanno parte di album salvati come un unico file</item>
+        <item quantity="other">%1$d tracce non condivise: fanno parte di album salvati come un unico file</item>
+    </plurals>
     <string name="action_close">Chiudi</string>
     <string name="action_back">Indietro</string>
     <string name="action_more_options">Altre opzioni</string>

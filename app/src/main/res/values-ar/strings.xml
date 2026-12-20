@@ -14,6 +14,23 @@
     <string name="action_remove">إزالة</string>
     <string name="action_clear">محو</string>
     <string name="action_undo">تراجع</string>
+    <string name="action_share">مشاركة</string>
+    <plurals name="share_too_many">
+        <item quantity="zero">يمكن مشاركة %1$d أغنية كحد أقصى في المرة الواحدة</item>
+        <item quantity="one">يمكن مشاركة %1$d أغنية كحد أقصى في المرة الواحدة</item>
+        <item quantity="two">يمكن مشاركة %1$d أغنية كحد أقصى في المرة الواحدة</item>
+        <item quantity="few">يمكن مشاركة %1$d أغنية كحد أقصى في المرة الواحدة</item>
+        <item quantity="many">يمكن مشاركة %1$d أغنية كحد أقصى في المرة الواحدة</item>
+        <item quantity="other">يمكن مشاركة %1$d أغنية كحد أقصى في المرة الواحدة</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="zero">لم تتم مشاركة %1$d مقاطع: إنها أجزاء من ألبومات محفوظة كملف واحد</item>
+        <item quantity="one">لم تتم مشاركة %1$d مقطع: إنه جزء من ألبوم محفوظ كملف واحد</item>
+        <item quantity="two">لم تتم مشاركة %1$d مقاطع: إنها أجزاء من ألبومات محفوظة كملف واحد</item>
+        <item quantity="few">لم تتم مشاركة %1$d مقاطع: إنها أجزاء من ألبومات محفوظة كملف واحد</item>
+        <item quantity="many">لم تتم مشاركة %1$d مقاطع: إنها أجزاء من ألبومات محفوظة كملف واحد</item>
+        <item quantity="other">لم تتم مشاركة %1$d مقاطع: إنها أجزاء من ألبومات محفوظة كملف واحد</item>
+    </plurals>
     <string name="action_close">إغلاق</string>
     <string name="action_back">رجوع</string>
     <string name="action_more_options">خيارات إضافية</string>

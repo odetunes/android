@@ -175,6 +175,8 @@ fun PlayerScreen(
     loopTipSeen: Boolean,
     onLoopTipShown: () -> Unit,
     onSections: () -> Unit,
+    /** null: the song can't be shared (a track of an album kept as one file, or not in the library). */
+    onShare: (() -> Unit)?,
 ) {
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     val messages = remember { SnackbarHostState() }
@@ -220,6 +222,7 @@ fun PlayerScreen(
                                 // Always here while a queue is active; beside shuffle and repeat only when there's room.
                                 if (queueActive) MenuItem(stringResource(R.string.player_clear_queue), R.drawable.ic_playlist_remove) { menuOpen = false; onClearQueue() }
                                 MenuItem(stringResource(R.string.sections_title), R.drawable.ic_bookmark) { menuOpen = false; onSections() }
+                                if (onShare != null) MenuItem(stringResource(R.string.action_share), R.drawable.ic_share) { menuOpen = false; onShare() }
                                 MenuItem(stringResource(R.string.eq_title), R.drawable.ic_equalizer) { menuOpen = false; onEqualizer() }
                                 MenuItem(stringResource(R.string.sleep_title), R.drawable.ic_bedtime) { menuOpen = false; onSleep() }
                             }

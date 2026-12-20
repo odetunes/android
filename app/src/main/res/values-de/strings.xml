@@ -27,6 +27,15 @@
     <string name="action_remove">Entfernen</string>
     <string name="action_clear">Leeren</string>
     <string name="action_undo">Rückgängig</string>
+    <string name="action_share">Teilen</string>
+    <plurals name="share_too_many">
+        <item quantity="one">Bis zu %1$d Titel auf einmal teilen</item>
+        <item quantity="other">Bis zu %1$d Titel auf einmal teilen</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="one">%1$d Titel nicht geteilt: Er gehört zu einem Album, das als eine Datei gespeichert ist</item>
+        <item quantity="other">%1$d Titel nicht geteilt: Sie gehören zu Alben, die als eine Datei gespeichert sind</item>
+    </plurals>
     <string name="action_close">Schließen</string>
     <string name="action_back">Zurück</string>
     <string name="action_more_options">Weitere Optionen</string>

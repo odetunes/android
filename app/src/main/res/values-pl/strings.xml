@@ -15,6 +15,19 @@
     <string name="action_remove">Usuń</string>
     <string name="action_clear">Wyczyść</string>
     <string name="action_undo">Cofnij</string>
+    <string name="action_share">Udostępnij</string>
+    <plurals name="share_too_many">
+        <item quantity="one">Udostępnij maksymalnie %1$d utwór naraz</item>
+        <item quantity="few">Udostępnij maksymalnie %1$d utwory naraz</item>
+        <item quantity="many">Udostępnij maksymalnie %1$d utworów naraz</item>
+        <item quantity="other">Udostępnij maksymalnie %1$d utworu naraz</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="one">Nie udostępniono %1$d ścieżki: jest częścią albumu zapisanego jako jeden plik</item>
+        <item quantity="few">Nie udostępniono %1$d ścieżek: są częścią albumów zapisanych jako jeden plik</item>
+        <item quantity="many">Nie udostępniono %1$d ścieżek: są częścią albumów zapisanych jako jeden plik</item>
+        <item quantity="other">Nie udostępniono %1$d ścieżki: są częścią albumów zapisanych jako jeden plik</item>
+    </plurals>
     <string name="action_close">Zamknij</string>
     <string name="action_back">Wstecz</string>
     <string name="action_more_options">Więcej opcji</string>

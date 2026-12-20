@@ -27,6 +27,15 @@
     <string name="action_remove">Kaldır</string>
     <string name="action_clear">Temizle</string>
     <string name="action_undo">Geri al</string>
+    <string name="action_share">Paylaş</string>
+    <plurals name="share_too_many">
+        <item quantity="one">Tek seferde en fazla %1$d şarkı paylaşın</item>
+        <item quantity="other">Tek seferde en fazla %1$d şarkı paylaşın</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="one">%1$d parça paylaşılmadı: tek dosya olarak saklanan bir albümün parçası</item>
+        <item quantity="other">%1$d parça paylaşılmadı: tek dosya olarak saklanan albümlerin parçası</item>
+    </plurals>
     <string name="action_close">Kapat</string>
     <string name="action_back">Geri</string>
     <string name="action_more_options">Diğer seçenekler</string>

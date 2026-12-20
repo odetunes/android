@@ -15,6 +15,13 @@
     <string name="action_remove">Gỡ bỏ</string>
     <string name="action_clear">Xóa hết</string>
     <string name="action_undo">Hoàn tác</string>
+    <string name="action_share">Chia sẻ</string>
+    <plurals name="share_too_many">
+        <item quantity="other">Chia sẻ tối đa %1$d bài hát mỗi lần</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="other">Không chia sẻ %1$d bản nhạc: chúng thuộc album được lưu thành một tệp</item>
+    </plurals>
     <string name="action_close">Đóng</string>
     <string name="action_back">Quay lại</string>
     <string name="action_more_options">Tùy chọn khác</string>

@@ -27,6 +27,19 @@
     <string name="action_remove">Прибрати</string>
     <string name="action_clear">Очистити</string>
     <string name="action_undo">Відмінити</string>
+    <string name="action_share">Поділитися</string>
+    <plurals name="share_too_many">
+        <item quantity="one">Можна поділитися щонайбільше %1$d треком за раз</item>
+        <item quantity="few">Можна поділитися щонайбільше %1$d треками за раз</item>
+        <item quantity="many">Можна поділитися щонайбільше %1$d треками за раз</item>
+        <item quantity="other">Можна поділитися щонайбільше %1$d трека за раз</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="one">%1$d трек не надіслано: він є частиною альбому, збереженого одним файлом</item>
+        <item quantity="few">%1$d треки не надіслано: вони є частинами альбомів, збережених одним файлом</item>
+        <item quantity="many">%1$d треків не надіслано: вони є частинами альбомів, збережених одним файлом</item>
+        <item quantity="other">%1$d треку не надіслано: вони є частинами альбомів, збережених одним файлом</item>
+    </plurals>
     <string name="action_close">Закрити</string>
     <string name="action_back">Назад</string>
     <string name="action_more_options">Інші параметри</string>

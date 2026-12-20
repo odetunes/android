@@ -15,6 +15,17 @@
     <string name="action_remove">Quitar</string>
     <string name="action_clear">Borrar</string>
     <string name="action_undo">Deshacer</string>
+    <string name="action_share">Compartir</string>
+    <plurals name="share_too_many">
+        <item quantity="one">Comparte hasta %1$d canción a la vez</item>
+        <item quantity="many">Comparte hasta %1$d canciones a la vez</item>
+        <item quantity="other">Comparte hasta %1$d canciones a la vez</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="one">%1$d pista no compartida: forma parte de un álbum guardado como un solo archivo</item>
+        <item quantity="many">%1$d pistas no compartidas: forman parte de álbumes guardados como un solo archivo</item>
+        <item quantity="other">%1$d pistas no compartidas: forman parte de álbumes guardados como un solo archivo</item>
+    </plurals>
     <string name="action_close">Cerrar</string>
     <string name="action_back">Atrás</string>
     <string name="action_more_options">Más opciones</string>

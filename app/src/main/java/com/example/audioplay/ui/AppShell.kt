@@ -41,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -111,6 +112,7 @@ import com.example.audioplay.ui.common.count
 import com.example.audioplay.ui.common.rememberBarBlurStyle
 import com.example.audioplay.ui.common.rememberHidingLock
 import com.example.audioplay.ui.common.rememberSystemBlurEnabled
+import com.example.audioplay.ui.common.shareSongs
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.equalizer.EqualizerScreen
 import com.example.audioplay.ui.home.FolderAction
@@ -959,6 +961,10 @@ fun AppShell() {
                                 full = {
                                     val song = shownSong ?: return@PlayerSheet
                                     val favorites by playlists.favoriteKeys.collectAsStateWithLifecycle()
+                                    // The playing song as the library has it, to share its file (see planShare).
+                                    val shareable by produceState<Song?>(null, song.key) {
+                                        value = library.song(song.key)?.takeUnless { it.isCueTrack }
+                                    }
                                     val pitchFollowsSpeed by library.pitchFollowsSpeed.collectAsStateWithLifecycle()
                                     val loopTipSeen by library.loopTipSeen.collectAsStateWithLifecycle()
                                     PlayerScreen(
@@ -982,6 +988,7 @@ fun AppShell() {
                                         loopTipSeen = loopTipSeen,
                                         onLoopTipShown = library::setLoopTipSeen,
                                         onSections = { sectionsFor = SectionsRequest(song.key, song.title) },
+                                        onShare = shareable?.let { file -> { shareSongs(context, listOf(file)) } },
                                     )
                                 },
                             )

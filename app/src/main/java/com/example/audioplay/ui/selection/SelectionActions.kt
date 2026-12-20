@@ -1,5 +1,6 @@
 package com.example.audioplay.ui.selection
 
+import android.content.Context
 import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -40,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,10 +53,13 @@ import com.example.audioplay.data.Song
 import com.example.audioplay.playback.PlaybackConnection
 import com.example.audioplay.playback.playAll
 import com.example.audioplay.ui.common.ConfirmDialog
+import com.example.audioplay.ui.common.MAX_SHARED
 import com.example.audioplay.ui.common.NameDialog
 import com.example.audioplay.ui.common.count
 import com.example.audioplay.ui.common.fadeEdges
+import com.example.audioplay.ui.common.planShare
 import com.example.audioplay.ui.common.rememberBarBlurStyle
+import com.example.audioplay.ui.common.shareSongs
 import com.example.audioplay.ui.common.songCount
 import com.example.audioplay.ui.library.LibraryViewModel
 import com.example.audioplay.ui.player.ISLAND_CORNER
@@ -79,7 +84,7 @@ enum class SelectionAction {
     PLAY, SHUFFLE, ADD_TO_QUEUE, ADD_TO_PLAYLIST, PLAY_NEXT,
     ADD_FAVORITE, REMOVE_FAVORITE, EXCLUDE, INCLUDE_AGAIN, DELETE,
     REMOVE_FROM_PLAYLIST, SHOW_ONLY_FOLDERS, EXCLUDE_FOLDERS, DELETE_PLAYLISTS,
-    REMOVE_FROM_QUEUE,
+    REMOVE_FROM_QUEUE, SHARE,
 }
 
 /** A step an action waits on, over the list (kept through a rotation). */
@@ -100,6 +105,7 @@ class SelectionActions internal constructor(
     private val scope: CoroutineScope,
     private val snackbar: SnackbarHostState,
     private val res: Resources,
+    private val context: Context,
     private val library: LibraryViewModel,
     private val playlists: PlaylistsViewModel,
     private val connection: () -> PlaybackConnection?,
@@ -159,6 +165,15 @@ class SelectionActions internal constructor(
                         tell(res.getString(R.string.song_playing_next), added?.let { { connection()?.undoAdd(it) } })
                     }
                 }
+            }
+            SelectionAction.SHARE -> withSongs(picks) { songs ->
+                val plan = planShare(songs)
+                if (plan.tooMany) {
+                    tell(res.getQuantityString(R.plurals.share_too_many, MAX_SHARED, MAX_SHARED))
+                    return@withSongs
+                }
+                shareSongs(context, plan.files)
+                if (plan.skipped > 0) tell(res.getQuantityString(R.plurals.share_skipped_tracks, plan.skipped, plan.skipped))
             }
             SelectionAction.PLAY -> withSongs(picks) { connection()?.controller?.playAll(it, shuffle = false) }
             SelectionAction.SHUFFLE -> withSongs(picks) { connection()?.controller?.playAll(it, shuffle = true) }
@@ -298,6 +313,7 @@ class SelectionActions internal constructor(
                 add(SelectionAction.ADD_TO_QUEUE)
                 add(SelectionAction.ADD_TO_PLAYLIST)
                 add(SelectionAction.PLAY_NEXT)
+                add(SelectionAction.SHARE)
                 when {
                     picks.all { it is Pick.Folder } -> {
                         add(SelectionAction.SHOW_ONLY_FOLDERS)
@@ -386,6 +402,7 @@ class SelectionActions internal constructor(
             SelectionAction.DELETE_PLAYLISTS ->
                 stringResource(if (one) R.string.playlist_delete else R.string.selection_delete_playlists)
             SelectionAction.REMOVE_FROM_QUEUE -> stringResource(R.string.action_remove)
+            SelectionAction.SHARE -> stringResource(R.string.action_share)
         }
 
         fun icon(action: SelectionAction): Int = when (action) {
@@ -400,6 +417,7 @@ class SelectionActions internal constructor(
             SelectionAction.INCLUDE_AGAIN, SelectionAction.SHOW_ONLY_FOLDERS -> R.drawable.ic_visibility
             SelectionAction.DELETE, SelectionAction.DELETE_PLAYLISTS -> R.drawable.ic_delete
             SelectionAction.REMOVE_FROM_PLAYLIST, SelectionAction.REMOVE_FROM_QUEUE -> R.drawable.ic_playlist_remove
+            SelectionAction.SHARE -> R.drawable.ic_share
         }
     }
 
@@ -527,6 +545,7 @@ fun rememberSelectionActions(
     // The app frame's scope: changes and their messages outlive the selection.
     val scope = rememberCoroutineScope()
     val res = LocalResources.current
+    val context = LocalContext.current
     // The connection there is when an action runs (it's made anew after a drop).
     val currentConnection by rememberUpdatedState(connection)
     val stage = rememberSaveable { mutableStateOf(Stage.NONE) }
@@ -536,7 +555,7 @@ fun rememberSelectionActions(
             restore = { Json.decodeFromString<List<Song>>(it) },
         ),
     ) { mutableStateOf(null) }
-    return remember(selection, scope, snackbar, res, library, playlists) {
-        SelectionActions(selection, scope, snackbar, res, library, playlists, { currentConnection }, stage, deleting)
+    return remember(selection, scope, snackbar, res, context, library, playlists) {
+        SelectionActions(selection, scope, snackbar, res, context, library, playlists, { currentConnection }, stage, deleting)
     }
 }

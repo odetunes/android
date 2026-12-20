@@ -14,6 +14,13 @@
     <string name="action_remove">削除</string>
     <string name="action_clear">クリア</string>
     <string name="action_undo">元に戻す</string>
+    <string name="action_share">共有</string>
+    <plurals name="share_too_many">
+        <item quantity="other">一度に共有できるのは %1$d 曲までです</item>
+    </plurals>
+    <plurals name="share_skipped_tracks">
+        <item quantity="other">%1$d 曲は共有されませんでした：1 つのファイルとして保存されたアルバムの一部です</item>
+    </plurals>
     <string name="action_close">閉じる</string>
     <string name="action_back">戻る</string>
     <string name="action_more_options">その他のオプション</string>
