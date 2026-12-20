@@ -22,4 +22,4 @@ fun rememberBarBlurStyle(color: Color): HazeBlurStyle = remember(color) {
 }
 
 private val BLUR_RADIUS = 24.dp
-private const val TINT_ALPHA = 0.4f
+private const val TINT_ALPHA = 0.55f
