@@ -122,6 +122,7 @@ class SelectionActions internal constructor(
             is Pick.Album -> library.albumSongs(pick.albumId).first()
             is Pick.Artist -> library.artistSongs(pick.name).first()
             is Pick.Folder -> library.folderSongs(pick.path).first()
+            is Pick.Genre -> library.genreSongs(pick.name).first()
             is Pick.Playlist -> playlists.playlistSongs(pick.id).first().map { it.song }
             is Pick.Queued -> emptyList()
         }

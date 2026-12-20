@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">未知艺人</string>
+    <string name="unknown_genre">未知流派</string>
     <string name="unknown_album">未知专辑</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">群星</string>
@@ -43,6 +44,9 @@
     </plurals>
     <plurals name="count_artists">
         <item quantity="other">%1$s 位艺人</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="other">%1$s 个流派</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="other">%1$s 张专辑</item>
@@ -60,6 +64,7 @@
     <string name="tab_artists">艺人</string>
     <string name="tab_albums">专辑</string>
     <string name="tab_folders">文件夹</string>
+    <string name="tab_genres">流派</string>
     <string name="tab_favorites">收藏</string>
     <string name="tab_queue">播放队列</string>
     <string name="tab_search">搜索</string>
@@ -73,6 +78,7 @@
     <string name="playing_from">正在播放</string>
     <string name="playing_from_album">正在播放专辑</string>
     <string name="playing_from_artist">正在播放艺人</string>
+    <string name="playing_from_genre">正在播放流派</string>
     <string name="playing_from_folder">正在播放文件夹</string>
     <string name="playing_from_playlist">正在播放播放列表</string>
     <string name="playing_from_search">正在播放搜索结果</string>
@@ -691,6 +697,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">标题</string>
     <string name="song_detail_artist">艺人</string>
+    <string name="song_detail_genre">流派</string>
     <string name="song_detail_album">专辑</string>
     <string name="song_detail_year">年份</string>
     <string name="song_detail_track">曲目</string>

@@ -30,6 +30,10 @@ sealed interface PlaySource {
     @Serializable @SerialName("folder")
     data class Folder(val path: String) : PlaySource
 
+    /** [name] null = songs with no genre tag. */
+    @Serializable @SerialName("genre")
+    data class Genre(val name: String?) : PlaySource
+
     /** [name] as it was then; the header shows the current one. */
     @Serializable @SerialName("playlist")
     data class Playlist(val playlistId: Long, val name: String) : PlaySource
@@ -105,6 +109,9 @@ fun PlaySource.playingFrom(songs: List<Song>, playlists: Map<Long, String>, topL
     is PlaySource.Folder ->
         PlayingFrom(R.string.playing_from_folder, UiText.Plain(path.trimEnd('/').ifEmpty { path }))
             .takeIf { songs.any { it.folder == path } }
+    is PlaySource.Genre ->
+        PlayingFrom(R.string.playing_from_genre, name?.let(UiText::Plain) ?: UiText.Res(R.string.unknown_genre))
+            .takeIf { songs.any { it.genre == name } }
 }
 
 /** The screen that shows this source's list; null for the Library tab (not a screen of its own). */
@@ -118,5 +125,6 @@ fun PlaySource.route(playlists: Map<Long, String>): Route? = when (this) {
     is PlaySource.Album -> AlbumRoute(albumId, title)
     is PlaySource.Artist -> ArtistRoute(name)
     is PlaySource.Folder -> FolderRoute(path)
+    is PlaySource.Genre -> GenreRoute(name)
 }
 

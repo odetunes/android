@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Nghệ sĩ không xác định</string>
+    <string name="unknown_genre">Thể loại không xác định</string>
     <string name="unknown_album">Album không xác định</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Nhiều nghệ sĩ</string>
@@ -43,6 +44,9 @@
     </plurals>
     <plurals name="count_artists">
         <item quantity="other">%1$s nghệ sĩ</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="other">%1$s thể loại</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="other">%1$s album</item>
@@ -60,6 +64,7 @@
     <string name="tab_artists">Nghệ sĩ</string>
     <string name="tab_albums">Album</string>
     <string name="tab_folders">Thư mục</string>
+    <string name="tab_genres">Thể loại</string>
     <string name="tab_favorites">Yêu thích</string>
     <string name="tab_queue">Hàng đợi</string>
     <string name="tab_search">Tìm kiếm</string>
@@ -73,6 +78,7 @@
     <string name="playing_from">Đang phát từ</string>
     <string name="playing_from_album">Đang phát từ album</string>
     <string name="playing_from_artist">Đang phát từ nghệ sĩ</string>
+    <string name="playing_from_genre">Đang phát từ thể loại</string>
     <string name="playing_from_folder">Đang phát từ thư mục</string>
     <string name="playing_from_playlist">Đang phát từ danh sách phát</string>
     <string name="playing_from_search">Đang phát từ tìm kiếm</string>
@@ -570,6 +576,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Tiêu đề</string>
     <string name="song_detail_artist">Nghệ sĩ</string>
+    <string name="song_detail_genre">Thể loại</string>
     <string name="song_detail_album">Album</string>
     <string name="song_detail_year">Năm</string>
     <string name="song_detail_track">Bản nhạc</string>

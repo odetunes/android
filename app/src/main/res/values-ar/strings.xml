@@ -29,6 +29,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">فنان غير معروف</string>
+    <string name="unknown_genre">نوع غير معروف</string>
     <string name="unknown_album">ألبوم غير معروف</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">فنانون متعددون</string>
@@ -57,6 +58,14 @@
         <item quantity="few">%1$s فنانين</item>
         <item quantity="many">%1$s فنانًا</item>
         <item quantity="other">%1$s فنان</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="zero">%1$s نوع</item>
+        <item quantity="one">%1$s نوع</item>
+        <item quantity="two">%1$s نوعان</item>
+        <item quantity="few">%1$s أنواع</item>
+        <item quantity="many">%1$s نوعًا</item>
+        <item quantity="other">%1$s نوع</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="zero">%1$s ألبوم</item>
@@ -89,6 +98,7 @@
     <string name="tab_artists">الفنان</string>
     <string name="tab_albums">الألبوم</string>
     <string name="tab_folders">المجلد</string>
+    <string name="tab_genres">النوع</string>
     <string name="tab_favorites">المفضلة</string>
     <string name="tab_queue">قائمة الانتظار</string>
     <string name="tab_search">بحث</string>
@@ -102,6 +112,7 @@
     <string name="playing_from">التشغيل من</string>
     <string name="playing_from_album">التشغيل من الألبوم</string>
     <string name="playing_from_artist">التشغيل من الفنان</string>
+    <string name="playing_from_genre">التشغيل من النوع</string>
     <string name="playing_from_folder">التشغيل من المجلد</string>
     <string name="playing_from_playlist">التشغيل من قائمة التشغيل</string>
     <string name="playing_from_search">التشغيل من البحث</string>
@@ -780,6 +791,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">العنوان</string>
     <string name="song_detail_artist">الفنان</string>
+    <string name="song_detail_genre">النوع</string>
     <string name="song_detail_album">الألبوم</string>
     <string name="song_detail_year">السنة</string>
     <string name="song_detail_track">رقم المقطع</string>

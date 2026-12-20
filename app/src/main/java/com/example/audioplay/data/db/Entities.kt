@@ -68,6 +68,8 @@ data class SongEntity(
      * is its own) or if unknown. Added in schema version 21.
      */
     val fileDurationMs: Long? = null,
+    /** The genre tag; null if untagged. Added in schema version 22 (the next scan fills it). */
+    val genre: String? = null,
 )
 
 @Entity(tableName = "playlists")
@@ -348,6 +350,8 @@ data class FileTagsEntity(
     val year: Int?,
     /** As Android stores it: disc number × 1000 + track number. */
     val track: Int?,
+    /** Added in schema version 22, when the files were read again for it. */
+    val genre: String? = null,
 )
 
 /**

@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Неизвестный исполнитель</string>
+    <string name="unknown_genre">Неизвестный жанр</string>
     <string name="unknown_album">Неизвестный альбом</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Разные исполнители</string>
@@ -52,6 +53,12 @@
         <item quantity="few">%1$s исполнителя</item>
         <item quantity="many">%1$s исполнителей</item>
         <item quantity="other">%1$s исполнителя</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s жанр</item>
+        <item quantity="few">%1$s жанра</item>
+        <item quantity="many">%1$s жанров</item>
+        <item quantity="other">%1$s жанра</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s альбом</item>
@@ -78,6 +85,7 @@
     <string name="tab_artists">Исполнители</string>
     <string name="tab_albums">Альбомы</string>
     <string name="tab_folders">Папки</string>
+    <string name="tab_genres">Жанры</string>
     <string name="tab_favorites">Избранное</string>
     <string name="tab_queue">Очередь</string>
     <string name="tab_search">Поиск</string>
@@ -91,6 +99,7 @@
     <string name="playing_from">Сейчас играет</string>
     <string name="playing_from_album">Играет альбом</string>
     <string name="playing_from_artist">Играет исполнитель</string>
+    <string name="playing_from_genre">Играет жанр</string>
     <string name="playing_from_folder">Играет папка</string>
     <string name="playing_from_playlist">Играет плейлист</string>
     <string name="playing_from_search">Играет из поиска</string>
@@ -744,6 +753,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Название</string>
     <string name="song_detail_artist">Исполнитель</string>
+    <string name="song_detail_genre">Жанр</string>
     <string name="song_detail_album">Альбом</string>
     <string name="song_detail_year">Год</string>
     <string name="song_detail_track">Номер трека</string>

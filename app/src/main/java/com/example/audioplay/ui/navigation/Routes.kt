@@ -35,6 +35,7 @@ enum class Tab(@StringRes val labelRes: Int, @DrawableRes val icon: Int, val def
     ARTISTS(R.string.tab_artists, R.drawable.ic_person, ViewMode.LIST),
     ALBUMS(R.string.tab_albums, R.drawable.ic_album, ViewMode.GRID),
     FOLDERS(R.string.tab_folders, R.drawable.ic_folder),
+    GENRES(R.string.tab_genres, R.drawable.ic_guitar, ViewMode.LIST),
     FAVORITES(R.string.tab_favorites, R.drawable.ic_favorite),
     QUEUE(R.string.tab_queue, R.drawable.ic_queue_music),
     SEARCH(R.string.tab_search, R.drawable.ic_search),
@@ -67,6 +68,9 @@ fun Tab.pageRoute(): Route = when (this) {
 @Serializable data class AlbumRoute(val albumId: Long, val title: String?) : Route
 
 @Serializable data class FolderRoute(val path: String) : Route
+
+/** [name] null = songs with no genre tag. */
+@Serializable data class GenreRoute(val name: String?) : Route
 
 @Serializable data class PlaylistRoute(val playlistId: Long, val name: String) : Route
 

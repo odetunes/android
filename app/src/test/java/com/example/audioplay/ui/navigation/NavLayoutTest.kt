@@ -10,7 +10,7 @@ class NavLayoutTest {
     private val default = NavLayout.DEFAULT
 
     @Test fun `by default the sidebar has what the bar and header don't`() {
-        assertEquals(listOf(Tab.FAVORITES, Tab.QUEUE), default.sidebarPages)
+        assertEquals(listOf(Tab.GENRES, Tab.FAVORITES, Tab.QUEUE), default.sidebarPages)
         assertTrue(default.settingsInSidebar)
     }
 
@@ -24,7 +24,7 @@ class NavLayoutTest {
 
     @Test fun `a removed page goes to the sidebar`() {
         val layout = default.remove(Tab.FOLDERS)
-        assertEquals(listOf(Tab.FOLDERS, Tab.FAVORITES, Tab.QUEUE), layout.sidebarPages)
+        assertEquals(listOf(Tab.FOLDERS, Tab.GENRES, Tab.FAVORITES, Tab.QUEUE), layout.sidebarPages)
     }
 
     @Test fun `adding the header's page to the bar makes the header Settings`() {
@@ -32,14 +32,14 @@ class NavLayoutTest {
         assertEquals(Tab.SEARCH, layout.bar.last())
         assertEquals(HeaderButton.Settings, layout.header)
         assertFalse(layout.settingsInSidebar)
-        assertEquals(listOf(Tab.FOLDERS, Tab.FAVORITES, Tab.QUEUE), layout.sidebarPages)
+        assertEquals(listOf(Tab.FOLDERS, Tab.GENRES, Tab.FAVORITES, Tab.QUEUE), layout.sidebarPages)
     }
 
     @Test fun `the header can't repeat a page in the bar`() {
         assertEquals(default, default.withHeader(HeaderButton.Page(Tab.LIBRARY)))
         val queue = default.withHeader(HeaderButton.Page(Tab.QUEUE))
         assertEquals(HeaderButton.Page(Tab.QUEUE), queue.header)
-        assertEquals(listOf(Tab.FAVORITES, Tab.SEARCH), queue.sidebarPages)
+        assertEquals(listOf(Tab.GENRES, Tab.FAVORITES, Tab.SEARCH), queue.sidebarPages)
     }
 
     @Test fun `moving reorders the bar`() {

@@ -22,6 +22,7 @@ data class EndTags(
     val year: Int?,
     /** As Android stores it: disc number × 1000 + track number. */
     val track: Int?,
+    val genre: String? = null,
 )
 
 /**
@@ -51,6 +52,7 @@ internal fun readEndTags(file: FileChannel): EndTags? {
         // "Year" is the usual key; FFmpeg writes "date".
         year = (number(text["year"]) ?: number(text["date"]))?.takeIf { it in 1..9999 },
         track = track?.let { (disc ?: 0) * 1000 + it },
+        genre = genreName(text["genre"]),
     )
 }
 
@@ -170,6 +172,8 @@ private fun readId3v1(file: FileChannel): EndTags? {
         album = field(63, 30),
         year = field(93, 4)?.toIntOrNull()?.takeIf { it in 1..9999 },
         track = track,
+        // A number on the ID3v1 list, in the last byte.
+        genre = id3v1Genre(tag[127].toInt() and 0xFF),
     )
 }
 
@@ -214,7 +218,7 @@ private const val APE_TEXT = 0
 private const val APE_BINARY = 1
 private const val COVER_KEY = "Cover Art (Front)"
 private const val CUE_SHEET_KEY = "Cuesheet"
-private val TEXT_KEYS = setOf("title", "artist", "album", "year", "date", "track", "disc", "discnumber")
+private val TEXT_KEYS = setOf("title", "artist", "album", "year", "date", "track", "disc", "discnumber", "genre")
 
 /** Larger values are taken as damage, not tags. */
 private const val MAX_TEXT = 64 * 1024L

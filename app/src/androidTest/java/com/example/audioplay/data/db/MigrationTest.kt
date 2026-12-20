@@ -41,6 +41,25 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun genreColumnsAreAddedAndFolderTagsReadAgain() {
+        helper.createDatabase(DB, 21).use { db ->
+            db.execSQL(
+                "INSERT INTO songs (key, mediaStoreId, path, title, albumId, durationMs, sizeBytes, dateAddedSec, startMs) " +
+                    "VALUES ('a', 1, 'v/a.mp3', 'a', 0, 0, 0, 0, 0)",
+            )
+            db.execSQL("INSERT INTO file_tags (fileName, sizeBytes, modifiedSec, title) VALUES ('a.ape', 10, 5, 'A')")
+        }
+
+        // Also checks the result matches version 22's schema exactly.
+        helper.runMigrationsAndValidate(DB, 22, true, *MIGRATIONS).use { db ->
+            val genre = db.query("SELECT key, genre FROM songs").use { c -> c.moveToFirst(); c.getString(0) to c.getString(1) }
+            // The song is kept; its genre comes with the next scan.
+            assertEquals("a" to null, genre)
+            assertEquals(0, db.query("SELECT * FROM file_tags").use { it.count })
+        }
+    }
+
     private companion object {
         const val DB = "migration-test"
     }

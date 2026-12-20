@@ -46,6 +46,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_genre">Unknown genre</string>
     <string name="unknown_album">Unknown album</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Various artists</string>
@@ -62,6 +63,10 @@
     <plurals name="count_artists">
         <item quantity="one">%1$s artist</item>
         <item quantity="other">%1$s artists</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s genre</item>
+        <item quantity="other">%1$s genres</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s album</item>
@@ -82,6 +87,7 @@
     <string name="tab_artists">Artist</string>
     <string name="tab_albums">Album</string>
     <string name="tab_folders">Folder</string>
+    <string name="tab_genres">Genre</string>
     <string name="tab_favorites">Favorite</string>
     <string name="tab_queue">Queue</string>
     <string name="tab_search">Search</string>
@@ -95,6 +101,7 @@
     <string name="playing_from">Playing from</string>
     <string name="playing_from_album">Playing from album</string>
     <string name="playing_from_artist">Playing from artist</string>
+    <string name="playing_from_genre">Playing from genre</string>
     <string name="playing_from_folder">Playing from folder</string>
     <string name="playing_from_playlist">Playing from playlist</string>
     <string name="playing_from_search">Playing from search</string>
@@ -769,6 +776,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Title</string>
     <string name="song_detail_artist">Artist</string>
+    <string name="song_detail_genre">Genre</string>
     <string name="song_detail_album">Album</string>
     <string name="song_detail_year">Year</string>
     <string name="song_detail_track">Track</string>

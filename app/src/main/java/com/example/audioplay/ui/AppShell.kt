@@ -128,6 +128,7 @@ import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.EqualizerRoute
 import com.example.audioplay.ui.navigation.FavoritesRoute
 import com.example.audioplay.ui.navigation.FolderRoute
+import com.example.audioplay.ui.navigation.GenreRoute
 import com.example.audioplay.ui.navigation.HeaderButton
 import com.example.audioplay.ui.navigation.HomeRoute
 import com.example.audioplay.ui.navigation.IncludeExcludeRoute
@@ -436,6 +437,7 @@ fun AppShell() {
             is Pick.Album -> PlaySource.Album(pick.albumId, pick.title)
             is Pick.Artist -> PlaySource.Artist(pick.name)
             is Pick.Folder -> PlaySource.Folder(pick.path)
+            is Pick.Genre -> PlaySource.Genre(pick.name)
             is Pick.Playlist -> PlaySource.Playlist(pick.id, pick.name)
             else -> null
         }
@@ -745,6 +747,19 @@ fun AppShell() {
                                             refresh = refresh,
                                             owner = route.toString(),
                                             detail = route.path,
+                                        )
+                                    }
+                                    entry<GenreRoute> { route ->
+                                        SongsScreen(
+                                            title = route.name ?: stringResource(R.string.unknown_genre),
+                                            songs = remember(route) { library.genreSongs(route.name) },
+                                            onBack = { back() },
+                                            onPlay = playFrom(PlaySource.Genre(route.name)),
+                                            onPlayAll = playAllFrom(PlaySource.Genre(route.name)),
+                                            source = PlaySource.Genre(route.name),
+                                            onOptions = openOptions,
+                                            refresh = refresh,
+                                            owner = route.toString(),
                                         )
                                     }
                                     entry<FavoritesRoute> {

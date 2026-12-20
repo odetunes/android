@@ -90,4 +90,5 @@ object SortKeysFor {
         year = { it.year },
     )
     val folders = SortKeys<FolderGroup>(title = { it.name }, dateAddedSec = { it.latestAddedSec })
+    val genres = SortKeys<GenreGroup>(title = { it.name ?: "" }, dateAddedSec = { it.latestAddedSec })
 }

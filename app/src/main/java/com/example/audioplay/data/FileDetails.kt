@@ -64,6 +64,7 @@ class FileDetails(context: Context, db: AppDatabase) {
                     album = it.album ?: file.album,
                     year = it.year ?: file.year,
                     track = it.track ?: file.track,
+                    genre = it.genre ?: file.genre,
                 )
             }
             filled
@@ -168,7 +169,7 @@ class FileDetails(context: Context, db: AppDatabase) {
             if (key in done) continue
             val tags = readEndTags(context.contentResolver, file.uri)
             tagsDao.upsert(
-                FileTagsEntity(key.first, key.second, key.third, tags?.title, tags?.artist, tags?.album, tags?.year, tags?.track),
+                FileTagsEntity(key.first, key.second, key.third, tags?.title, tags?.artist, tags?.album, tags?.year, tags?.track, tags?.genre),
             )
             if (tags != null) found = true
         }

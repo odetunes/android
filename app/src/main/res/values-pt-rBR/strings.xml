@@ -29,6 +29,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Artista desconhecido</string>
+    <string name="unknown_genre">Gênero desconhecido</string>
     <string name="unknown_album">Álbum desconhecido</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Vários artistas</string>
@@ -48,6 +49,11 @@
         <item quantity="one">%1$s artista</item>
         <item quantity="many">%1$s artistas</item>
         <item quantity="other">%1$s artistas</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s gênero</item>
+        <item quantity="many">%1$s gêneros</item>
+        <item quantity="other">%1$s gêneros</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s álbum</item>
@@ -71,6 +77,7 @@
     <string name="tab_artists">Artista</string>
     <string name="tab_albums">Álbum</string>
     <string name="tab_folders">Pasta</string>
+    <string name="tab_genres">Gênero</string>
     <string name="tab_favorites">Favoritos</string>
     <string name="tab_queue">Fila</string>
     <string name="tab_search">Pesquisar</string>
@@ -84,6 +91,7 @@
     <string name="playing_from">Tocando de</string>
     <string name="playing_from_album">Tocando do álbum</string>
     <string name="playing_from_artist">Tocando do artista</string>
+    <string name="playing_from_genre">Tocando do gênero</string>
     <string name="playing_from_folder">Tocando da pasta</string>
     <string name="playing_from_playlist">Tocando da playlist</string>
     <string name="playing_from_search">Tocando da pesquisa</string>
@@ -726,6 +734,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Título</string>
     <string name="song_detail_artist">Artista</string>
+    <string name="song_detail_genre">Gênero</string>
     <string name="song_detail_album">Álbum</string>
     <string name="song_detail_year">Ano</string>
     <string name="song_detail_track">Faixa</string>

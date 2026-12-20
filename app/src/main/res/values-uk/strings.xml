@@ -43,6 +43,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Невідомий виконавець</string>
+    <string name="unknown_genre">Невідомий жанр</string>
     <string name="unknown_album">Невідомий альбом</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Різні виконавці</string>
@@ -65,6 +66,12 @@
         <item quantity="few">%1$s виконавці</item>
         <item quantity="many">%1$s виконавців</item>
         <item quantity="other">%1$s виконавця</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s жанр</item>
+        <item quantity="few">%1$s жанри</item>
+        <item quantity="many">%1$s жанрів</item>
+        <item quantity="other">%1$s жанру</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s альбом</item>
@@ -91,6 +98,7 @@
     <string name="tab_artists">Виконавці</string>
     <string name="tab_albums">Альбоми</string>
     <string name="tab_folders">Папки</string>
+    <string name="tab_genres">Жанри</string>
     <string name="tab_favorites">Вибране</string>
     <string name="tab_queue">Черга</string>
     <string name="tab_search">Пошук</string>
@@ -104,6 +112,7 @@
     <string name="playing_from">Зараз грає</string>
     <string name="playing_from_album">Грає альбом</string>
     <string name="playing_from_artist">Грає виконавець</string>
+    <string name="playing_from_genre">Грає жанр</string>
     <string name="playing_from_folder">Грає папка</string>
     <string name="playing_from_playlist">Грає плейлист</string>
     <string name="playing_from_search">Грає з пошуку</string>
@@ -798,6 +807,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Назва</string>
     <string name="song_detail_artist">Виконавець</string>
+    <string name="song_detail_genre">Жанр</string>
     <string name="song_detail_album">Альбом</string>
     <string name="song_detail_year">Рік</string>
     <string name="song_detail_track">Номер треку</string>

@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Artis tidak dikenal</string>
+    <string name="unknown_genre">Genre tidak dikenal</string>
     <string name="unknown_album">Album tidak dikenal</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Berbagai artis</string>
@@ -43,6 +44,9 @@
     </plurals>
     <plurals name="count_artists">
         <item quantity="other">%1$s artis</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="other">%1$s genre</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="other">%1$s album</item>
@@ -60,6 +64,7 @@
     <string name="tab_artists">Artis</string>
     <string name="tab_albums">Album</string>
     <string name="tab_folders">Folder</string>
+    <string name="tab_genres">Genre</string>
     <string name="tab_favorites">Favorit</string>
     <string name="tab_queue">Antrean</string>
     <string name="tab_search">Cari</string>
@@ -73,6 +78,7 @@
     <string name="playing_from">Diputar dari</string>
     <string name="playing_from_album">Diputar dari album</string>
     <string name="playing_from_artist">Diputar dari artis</string>
+    <string name="playing_from_genre">Diputar dari genre</string>
     <string name="playing_from_folder">Diputar dari folder</string>
     <string name="playing_from_playlist">Diputar dari playlist</string>
     <string name="playing_from_search">Diputar dari pencarian</string>
@@ -688,6 +694,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Judul</string>
     <string name="song_detail_artist">Artis</string>
+    <string name="song_detail_genre">Genre</string>
     <string name="song_detail_album">Album</string>
     <string name="song_detail_year">Tahun</string>
     <string name="song_detail_track">Trek</string>

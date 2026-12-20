@@ -1,7 +1,7 @@
 package com.example.audioplay.data
 
 /*
- * The Artist, Album and Folder tabs: the library grouped three ways. Computed
+ * The Artist, Album, Folder and Genre tabs: the library grouped four ways. Computed
  * from the song list in memory (fast for tens of thousands of songs), so the
  * groups are always consistent with the library.
  */
@@ -13,6 +13,14 @@ data class ArtistGroup(
     /** When the newest of its songs was added, for "Date Added" sorting. */
     val latestAddedSec: Long,
     /** A song whose artwork represents the group. */
+    val cover: Song,
+)
+
+data class GenreGroup(
+    /** null = songs with no genre tag ("Unknown genre"). */
+    val name: String?,
+    val songCount: Int,
+    val latestAddedSec: Long,
     val cover: Song,
 )
 
@@ -40,6 +48,11 @@ data class FolderGroup(
 fun groupArtists(songs: List<Song>): List<ArtistGroup> =
     songs.groupBy { it.artist }.map { (name, list) ->
         ArtistGroup(name, list.size, list.maxOf { it.dateAddedSec }, list.first())
+    }
+
+fun groupGenres(songs: List<Song>): List<GenreGroup> =
+    songs.groupBy { it.genre }.map { (name, list) ->
+        GenreGroup(name, list.size, list.maxOf { it.dateAddedSec }, list.first())
     }
 
 fun groupAlbums(songs: List<Song>): List<AlbumGroup> =

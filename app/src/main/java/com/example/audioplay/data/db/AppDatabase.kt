@@ -33,7 +33,7 @@ import androidx.room.RoomDatabase
         FileTagsEntity::class,
         FileCueEntity::class,
     ],
-    version = 21,
+    version = 22,
     exportSchema = true,
     // Room compares the exported schemas of both versions and writes the
     // migration itself, when the change is unambiguous:
@@ -58,6 +58,9 @@ import androidx.room.RoomDatabase
     // tags and cover, by hand: see Migrations.kt.
     // 19 → 20 empties it again, so lengths are read exactly: see Migrations.kt.
     // 20 → 21 a nullable column (songs.fileDurationMs; the next scan fills it).
+    // 21 → 22 nullable columns songs.genre (the next scan fills it) and
+    // file_tags.genre, emptying file_tags so the files are read again for
+    // it, by hand: see Migrations.kt.
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),

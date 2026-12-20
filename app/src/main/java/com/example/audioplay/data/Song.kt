@@ -58,6 +58,8 @@ data class Song(
     val cueUri: String? = null,
     /** For one track of an album kept as one file: the whole file's length; null for a whole file, or if unknown. */
     val fileDurationMs: Long? = null,
+    /** The genre tag (see genreName); null if untagged. */
+    val genre: String? = null,
 ) {
     /**
      * content:// address used to play the file and load its artwork. Worked
@@ -102,6 +104,7 @@ fun SongEntity.toSong() = Song(
     endMs = endMs,
     cueUri = cueUri,
     fileDurationMs = fileDurationMs,
+    genre = genre,
 )
 
 /**

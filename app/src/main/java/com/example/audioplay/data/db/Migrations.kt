@@ -45,4 +45,13 @@ internal val MIGRATIONS: Array<Migration> = arrayOf(
             db.execSQL("DELETE FROM file_details")
         }
     },
+    // Genres: the songs' column is filled by the next scan; the tags of the
+    // files from picked folders are read again, for theirs (see FileDetails).
+    object : Migration(21, 22) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `songs` ADD COLUMN `genre` TEXT")
+            db.execSQL("ALTER TABLE `file_tags` ADD COLUMN `genre` TEXT")
+            db.execSQL("DELETE FROM file_tags")
+        }
+    },
 )

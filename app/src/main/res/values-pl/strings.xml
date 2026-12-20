@@ -31,6 +31,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Nieznany wykonawca</string>
+    <string name="unknown_genre">Nieznany gatunek</string>
     <string name="unknown_album">Nieznany album</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Różni wykonawcy</string>
@@ -53,6 +54,12 @@
         <item quantity="few">%1$s wykonawcy</item>
         <item quantity="many">%1$s wykonawców</item>
         <item quantity="other">%1$s wykonawcy</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s gatunek</item>
+        <item quantity="few">%1$s gatunki</item>
+        <item quantity="many">%1$s gatunków</item>
+        <item quantity="other">%1$s gatunku</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s album</item>
@@ -79,6 +86,7 @@
     <string name="tab_artists">Wykonawcy</string>
     <string name="tab_albums">Albumy</string>
     <string name="tab_folders">Foldery</string>
+    <string name="tab_genres">Gatunki</string>
     <string name="tab_favorites">Ulubione</string>
     <string name="tab_queue">Kolejka</string>
     <string name="tab_search">Szukaj</string>
@@ -92,6 +100,7 @@
     <string name="playing_from">Odtwarzanie z</string>
     <string name="playing_from_album">Odtwarzanie z albumu</string>
     <string name="playing_from_artist">Odtwarzanie utworów wykonawcy</string>
+    <string name="playing_from_genre">Odtwarzanie utworów z gatunku</string>
     <string name="playing_from_folder">Odtwarzanie z folderu</string>
     <string name="playing_from_playlist">Odtwarzanie z playlisty</string>
     <string name="playing_from_search">Odtwarzanie z wyszukiwania</string>
@@ -786,6 +795,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Tytuł</string>
     <string name="song_detail_artist">Wykonawca</string>
+    <string name="song_detail_genre">Gatunek</string>
     <string name="song_detail_album">Album</string>
     <string name="song_detail_year">Rok</string>
     <string name="song_detail_track">Numer utworu</string>

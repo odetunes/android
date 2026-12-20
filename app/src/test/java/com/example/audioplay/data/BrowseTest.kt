@@ -17,10 +17,11 @@ class BrowseTest {
         year: Int? = null,
         track: Int? = null,
         folder: String = "Music/",
+        genre: String? = null,
     ) = Song(
         key = "k${nextId}", mediaStoreId = nextId++, title = title, artist = artist, album = album,
         albumId = albumId, durationMs = duration, dateAddedSec = added, folder = folder, year = year, track = track,
-        bitrate = null,
+        bitrate = null, genre = genre,
     )
 
     private fun List<Song>.titles() = map { it.title }
@@ -73,6 +74,19 @@ class BrowseTest {
     @Test fun `album cover is its first track`() {
         val album = groupAlbums(listOf(song("second", track = 2), song("first", track = 1))).single()
         assertEquals("first", album.cover.title)
+    }
+
+    @Test fun `genres group by name, untagged songs together`() {
+        val genres = groupGenres(
+            listOf(
+                song("a", genre = "Jazz", added = 5), song("b", genre = "Jazz", added = 9),
+                song("c", genre = null), song("d", genre = null), song("e", genre = "Rock"),
+            ),
+        ).associateBy { it.name }
+        assertEquals(setOf("Jazz", null, "Rock"), genres.keys)
+        assertEquals(2, genres.getValue("Jazz").songCount)
+        assertEquals(9L, genres.getValue("Jazz").latestAddedSec)
+        assertEquals(2, genres.getValue(null).songCount)
     }
 
     @Test fun `artists group untagged songs together`() {

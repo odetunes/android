@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Artista desconocido</string>
+    <string name="unknown_genre">Género desconocido</string>
     <string name="unknown_album">Álbum desconocido</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Varios artistas</string>
@@ -49,6 +50,11 @@
         <item quantity="one">%1$s artista</item>
         <item quantity="many">%1$s artistas</item>
         <item quantity="other">%1$s artistas</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s género</item>
+        <item quantity="many">%1$s géneros</item>
+        <item quantity="other">%1$s géneros</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s álbum</item>
@@ -72,6 +78,7 @@
     <string name="tab_artists">Artistas</string>
     <string name="tab_albums">Álbumes</string>
     <string name="tab_folders">Carpetas</string>
+    <string name="tab_genres">Géneros</string>
     <string name="tab_favorites">Favoritos</string>
     <string name="tab_queue">Fila</string>
     <string name="tab_search">Buscar</string>
@@ -85,6 +92,7 @@
     <string name="playing_from">Reproduciendo desde</string>
     <string name="playing_from_album">Reproduciendo desde el álbum</string>
     <string name="playing_from_artist">Reproduciendo desde el artista</string>
+    <string name="playing_from_genre">Reproduciendo desde el género</string>
     <string name="playing_from_folder">Reproduciendo desde la carpeta</string>
     <string name="playing_from_playlist">Reproduciendo desde la playlist</string>
     <string name="playing_from_search">Reproduciendo desde la búsqueda</string>
@@ -724,6 +732,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Título</string>
     <string name="song_detail_artist">Artista</string>
+    <string name="song_detail_genre">Género</string>
     <string name="song_detail_album">Álbum</string>
     <string name="song_detail_year">Año</string>
     <string name="song_detail_track">Pista</string>

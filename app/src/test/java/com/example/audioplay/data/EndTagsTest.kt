@@ -47,6 +47,18 @@ class EndTagsTest {
     }
 
     @Test
+    fun `an APE genre is read, an ID3v1 number named`() {
+        assertEquals("Bollywood", read(audio + apeTag(text("Title", "T"), text("Genre", "Bollywood")))?.genre)
+        assertEquals("Rock", read(audio + apeTag(text("Title", "T"), text("genre", "(17)")))?.genre)
+    }
+
+    @Test
+    fun `an ID3v1 tag's genre byte is its name, 255 none`() {
+        assertEquals("Jazz", read(audio + id3v1("Song", track = 3, genre = 8))?.genre)
+        assertNull(read(audio + id3v1("Song", track = 3))?.genre)
+    }
+
+    @Test
     fun `a file without tags has none`() {
         assertNull(read(audio))
         assertNull(read(ByteArray(10)))
@@ -105,10 +117,10 @@ class EndTagsTest {
         return headerOrFooter(true) + body + headerOrFooter(false)
     }
 
-    private fun id3v1(title: String, track: Int): ByteArray {
+    private fun id3v1(title: String, track: Int, genre: Int = 0xFF): ByteArray {
         fun field(text: String, size: Int) = text.toByteArray(Charsets.ISO_8859_1).copyOf(size)
         return "TAG".toByteArray() + field(title, 30) + field("Band", 30) + field("Record", 30) + field("1999", 4) +
-            ByteArray(28) + 0.toByte() + track.toByte() + 0xFF.toByte()
+            ByteArray(28) + 0.toByte() + track.toByte() + genre.toByte()
     }
 
     private fun le(value: Int) = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(value).array()

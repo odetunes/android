@@ -29,6 +29,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">不明なアーティスト</string>
+    <string name="unknown_genre">不明なジャンル</string>
     <string name="unknown_album">不明なアルバム</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">オムニバス</string>
@@ -42,6 +43,9 @@
     </plurals>
     <plurals name="count_artists">
         <item quantity="other">%1$s 人のアーティスト</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="other">%1$s ジャンル</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="other">%1$s 枚のアルバム</item>
@@ -59,6 +63,7 @@
     <string name="tab_artists">アーティスト</string>
     <string name="tab_albums">アルバム</string>
     <string name="tab_folders">フォルダ</string>
+    <string name="tab_genres">ジャンル</string>
     <string name="tab_favorites">お気に入り</string>
     <string name="tab_queue">キュー</string>
     <string name="tab_search">検索</string>
@@ -72,6 +77,7 @@
     <string name="playing_from">再生元</string>
     <string name="playing_from_album">アルバムから再生中</string>
     <string name="playing_from_artist">アーティストから再生中</string>
+    <string name="playing_from_genre">ジャンルから再生中</string>
     <string name="playing_from_folder">フォルダから再生中</string>
     <string name="playing_from_playlist">プレイリストから再生中</string>
     <string name="playing_from_search">検索結果から再生中</string>
@@ -687,6 +693,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">タイトル</string>
     <string name="song_detail_artist">アーティスト</string>
+    <string name="song_detail_genre">ジャンル</string>
     <string name="song_detail_album">アルバム</string>
     <string name="song_detail_year">年</string>
     <string name="song_detail_track">トラック</string>

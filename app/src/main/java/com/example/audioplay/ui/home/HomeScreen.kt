@@ -102,6 +102,7 @@ import com.example.audioplay.ui.navigation.AlbumRoute
 import com.example.audioplay.ui.navigation.ArtistRoute
 import com.example.audioplay.ui.navigation.FavoritesRoute
 import com.example.audioplay.ui.navigation.FolderRoute
+import com.example.audioplay.ui.navigation.GenreRoute
 import com.example.audioplay.ui.navigation.HeaderButton
 import com.example.audioplay.ui.navigation.PlaySource
 import com.example.audioplay.ui.navigation.PlaylistRoute
@@ -125,7 +126,7 @@ import kotlinx.coroutines.launch
 private fun Tab.sortFields(): List<SortField> = when (this) {
     Tab.LIBRARY -> SortField.entries
     Tab.ALBUMS -> listOf(SortField.DATE_ADDED, SortField.ALPHABETICAL, SortField.RELEASE_DATE)
-    Tab.ARTISTS, Tab.FOLDERS, Tab.PLAYLISTS -> listOf(SortField.DATE_ADDED, SortField.ALPHABETICAL)
+    Tab.ARTISTS, Tab.FOLDERS, Tab.GENRES, Tab.PLAYLISTS -> listOf(SortField.DATE_ADDED, SortField.ALPHABETICAL)
     Tab.FAVORITES, Tab.QUEUE, Tab.SEARCH -> emptyList()
 }
 
@@ -259,6 +260,7 @@ private fun tabCount(tab: Tab, pages: PageContext, librarySongs: List<Song>?): S
     Tab.ARTISTS -> pages.library.artists.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_artists, it.size) }
     Tab.ALBUMS -> pages.library.albums.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_albums, it.size) }
     Tab.FOLDERS -> pages.library.folders.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_folders, it.size) }
+    Tab.GENRES -> pages.library.genres.collectAsStateWithLifecycle().value?.let { LocalResources.current.count(R.plurals.count_genres, it.size) }
     Tab.FAVORITES -> pages.playlists.favorites.collectAsStateWithLifecycle().value?.let { LocalResources.current.songCount(it.size) }
     Tab.QUEUE, Tab.SEARCH -> null
 }
@@ -329,6 +331,24 @@ private fun Page(
                 subtitle = { listOfNotNull(it.artist ?: stringResource(R.string.various_artists), it.year?.toString()).joinToString(" · ") },
                 art = { SongArt(it.cover) },
                 onClick = { onOpen(AlbumRoute(it.albumId, it.title)) },
+            )
+        }
+        Tab.GENRES -> {
+            val genres = library.genres.collectAsStateWithLifecycle().value.orEmpty()
+            val genreSort by library.sorts.getValue(Tab.GENRES).collectAsStateWithLifecycle()
+            val genreView by library.views.getValue(Tab.GENRES).collectAsStateWithLifecycle()
+            CoverCollection(
+                genres,
+                genreView,
+                owner = tab.owner,
+                pick = { Pick.Genre(it.name) },
+                onPlayGroup = pages.onPlayGroup,
+                key = { "genre:${it.name}" },
+                label = genreSort.sectionLabel(SortKeysFor.genres),
+                title = { it.name ?: stringResource(R.string.unknown_genre) },
+                subtitle = { LocalResources.current.songCount(it.songCount) },
+                art = { SongArt(it.cover) },
+                onClick = { onOpen(GenreRoute(it.name)) },
             )
         }
         Tab.FOLDERS -> {

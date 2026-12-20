@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">不明的演出者</string>
+    <string name="unknown_genre">不明的類型</string>
     <string name="unknown_album">不明的專輯</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">多位演出者</string>
@@ -43,6 +44,9 @@
     </plurals>
     <plurals name="count_artists">
         <item quantity="other">%1$s 位演出者</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="other">%1$s 個類型</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="other">%1$s 張專輯</item>
@@ -60,6 +64,7 @@
     <string name="tab_artists">演出者</string>
     <string name="tab_albums">專輯</string>
     <string name="tab_folders">資料夾</string>
+    <string name="tab_genres">類型</string>
     <string name="tab_favorites">我的最愛</string>
     <string name="tab_queue">待播清單</string>
     <string name="tab_search">搜尋</string>
@@ -73,6 +78,7 @@
     <string name="playing_from">播放來源</string>
     <string name="playing_from_album">播放來源：專輯</string>
     <string name="playing_from_artist">播放來源：演出者</string>
+    <string name="playing_from_genre">播放來源：類型</string>
     <string name="playing_from_folder">播放來源：資料夾</string>
     <string name="playing_from_playlist">播放來源：播放清單</string>
     <string name="playing_from_search">播放來源：搜尋結果</string>
@@ -691,6 +697,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">標題</string>
     <string name="song_detail_artist">演出者</string>
+    <string name="song_detail_genre">類型</string>
     <string name="song_detail_album">專輯</string>
     <string name="song_detail_year">年份</string>
     <string name="song_detail_track">曲目</string>

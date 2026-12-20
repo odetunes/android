@@ -20,6 +20,7 @@ import com.example.audioplay.data.Crossfade
 import com.example.audioplay.data.FolderGroup
 import com.example.audioplay.data.FolderRule
 import com.example.audioplay.data.FolderTree
+import com.example.audioplay.data.GenreGroup
 import com.example.audioplay.data.LengthLimit
 import com.example.audioplay.data.LibraryFilters
 import com.example.audioplay.data.LockScreenButtons
@@ -41,6 +42,7 @@ import com.example.audioplay.data.groupAlbums
 import com.example.audioplay.data.groupArtists
 import com.example.audioplay.data.Folders
 import com.example.audioplay.data.groupFolders
+import com.example.audioplay.data.groupGenres
 import com.example.audioplay.data.sortedBy
 import com.example.audioplay.ui.navigation.Tab
 import kotlinx.coroutines.Dispatchers
@@ -281,6 +283,10 @@ class LibraryViewModel(
         groupFolders(list).sortedBy(order, SortKeysFor.folders)
     }.derived(null)
 
+    val genres: StateFlow<List<GenreGroup>?> = songs.combine(sorts.getValue(Tab.GENRES)) { list, order ->
+        groupGenres(list).sortedBy(order, SortKeysFor.genres)
+    }.derived(null)
+
     val searchIndex: StateFlow<SearchIndex?> = groups.map { g -> SearchIndex(g.songs, g.albums, g.artists) }.derived(null)
 
     /** An artist's songs, in the Library tab's sort. */
@@ -290,6 +296,10 @@ class LibraryViewModel(
     /** An album's songs, in disc and track order. */
     fun albumSongs(albumId: Long): Flow<List<Song>> =
         songs.map { list -> albumOrder(list.filter { it.albumId == albumId }) }.flowOn(Dispatchers.Default)
+
+    /** A genre's songs, in the Library tab's sort. */
+    fun genreSongs(name: String?): Flow<List<Song>> =
+        sortedSongs.filterNotNull().map { list -> list.filter { it.genre == name } }.flowOn(Dispatchers.Default)
 
     /** A folder's songs, in the Library tab's sort. */
     fun folderSongs(path: String): Flow<List<Song>> =

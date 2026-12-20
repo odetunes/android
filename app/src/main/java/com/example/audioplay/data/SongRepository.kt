@@ -258,6 +258,31 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
         null
     }
 
+    /**
+     * Each song's genre before Android 11, which keeps genres in a table of
+     * their own: one query for the genres, then one for each one's songs. A
+     * song in several gets the first.
+     */
+    private fun genresByAudioId(): Map<Long, String> {
+        val byId = HashMap<Long, String>()
+        val genres = resolver.query(
+            MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME),
+            null, null, null,
+        ) ?: return byId
+        genres.use { g ->
+            while (g.moveToNext()) {
+                val name = genreName(g.getString(1)) ?: continue
+                resolver.query(
+                    MediaStore.Audio.Genres.Members.getContentUri("external", g.getLong(0)),
+                    arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID),
+                    null, null, null,
+                )?.use { m -> while (m.moveToNext()) byId.putIfAbsent(m.getLong(0), name) }
+            }
+        }
+        return byId
+    }
+
     private fun scan(): List<ScannedFile>? {
         val q = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         val r = BITRATE_AVAILABLE
@@ -273,7 +298,10 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             add(MediaStore.Audio.Media.DATE_MODIFIED)
             add(MediaStore.Audio.Media.YEAR)
             add(MediaStore.Audio.Media.TRACK)
-            if (r) add(MediaStore.Audio.Media.BITRATE)
+            if (r) {
+                add(MediaStore.Audio.Media.BITRATE)
+                add(MediaStore.Audio.Media.GENRE)
+            }
             if (q) {
                 add(MediaStore.Audio.Media.VOLUME_NAME)
                 add(MediaStore.Audio.Media.RELATIVE_PATH)
@@ -302,6 +330,9 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
             val year = c.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
             val track = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val bitrate = if (r) c.getColumnIndex(MediaStore.Audio.Media.BITRATE) else -1
+            val genre = if (r) c.getColumnIndex(MediaStore.Audio.Media.GENRE) else -1
+            // Before Android 11 genres are a table of their own.
+            val genreOf = if (r) emptyMap() else genresByAudioId()
             val volume = c.getColumnIndex(MediaStore.Audio.Media.VOLUME_NAME)
             val relativePath = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
             val displayName = c.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
@@ -335,6 +366,7 @@ class SongRepository(context: Context, db: AppDatabase, private val paths: Stora
                     track = c.getInt(track).takeIf { it > 0 },
                     bitrate = if (bitrate >= 0) c.getInt(bitrate).takeIf { it > 0 } else null,
                     modifiedSec = c.getLong(dateModified),
+                    genre = if (genre >= 0) genreName(c.getString(genre)) else genreOf[c.getLong(id)],
                 )
             }
         }

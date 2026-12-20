@@ -34,6 +34,8 @@ data class ScannedFile(
     val cueUri: String? = null,
     /** For one track of an album kept as one file: the whole file's length; null for a whole file, or if unknown. */
     val fileDurationMs: Long? = null,
+    /** The genre tag (see genreName); null if untagged. */
+    val genre: String? = null,
 ) {
     /** Where the file is read from (see songUri). */
     val uri get() = songUri(mediaStoreId, documentUri)
@@ -156,5 +158,6 @@ object LibraryMatcher {
         endMs = endMs,
         cueUri = cueUri,
         fileDurationMs = fileDurationMs,
+        genre = genre,
     )
 }

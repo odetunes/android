@@ -30,6 +30,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Artiste inconnu</string>
+    <string name="unknown_genre">Genre inconnu</string>
     <string name="unknown_album">Album inconnu</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Artistes divers</string>
@@ -49,6 +50,11 @@
         <item quantity="one">%1$s artiste</item>
         <item quantity="many">%1$s artistes</item>
         <item quantity="other">%1$s artistes</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s genre</item>
+        <item quantity="many">%1$s genres</item>
+        <item quantity="other">%1$s genres</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s album</item>
@@ -72,6 +78,7 @@
     <string name="tab_artists">Artiste</string>
     <string name="tab_albums">Album</string>
     <string name="tab_folders">Dossier</string>
+    <string name="tab_genres">Genre</string>
     <string name="tab_favorites">Favoris</string>
     <string name="tab_queue">File d\'attente</string>
     <string name="tab_search">Rechercher</string>
@@ -85,6 +92,7 @@
     <string name="playing_from">Lecture depuis</string>
     <string name="playing_from_album">Lecture depuis l\'album</string>
     <string name="playing_from_artist">Lecture depuis l\'artiste</string>
+    <string name="playing_from_genre">Lecture depuis le genre</string>
     <string name="playing_from_folder">Lecture depuis le dossier</string>
     <string name="playing_from_playlist">Lecture depuis la playlist</string>
     <string name="playing_from_search">Lecture depuis la recherche</string>
@@ -648,6 +656,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Titre</string>
     <string name="song_detail_artist">Artiste</string>
+    <string name="song_detail_genre">Genre</string>
     <string name="song_detail_album">Album</string>
     <string name="song_detail_year">Année</string>
     <string name="song_detail_track">Piste</string>

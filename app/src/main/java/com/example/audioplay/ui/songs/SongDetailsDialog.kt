@@ -70,6 +70,7 @@ fun SongDetailsDialog(song: Song, library: LibraryViewModel, onDismiss: () -> Un
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Fact(stringResource(R.string.song_detail_title), song.title)
                 FactPair(stringResource(R.string.song_detail_artist) to song.artist, stringResource(R.string.song_detail_album) to song.album)
+                Fact(stringResource(R.string.song_detail_genre), song.genre)
                 FactPair(
                     stringResource(R.string.song_detail_year) to song.year?.toString(),
                     stringResource(R.string.song_detail_track) to song.track?.let { trackLabel(it).resolve() },

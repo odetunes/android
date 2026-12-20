@@ -42,6 +42,7 @@
 
     <!-- Shown for a missing tag, the same everywhere -->
     <string name="unknown_artist">Unbekannter Künstler</string>
+    <string name="unknown_genre">Unbekanntes Genre</string>
     <string name="unknown_album">Unbekanntes Album</string>
     <!-- An album whose songs have different artists -->
     <string name="various_artists">Verschiedene Künstler</string>
@@ -58,6 +59,10 @@
     <plurals name="count_artists">
         <item quantity="one">%1$s Künstler</item>
         <item quantity="other">%1$s Künstler</item>
+    </plurals>
+    <plurals name="count_genres">
+        <item quantity="one">%1$s Genre</item>
+        <item quantity="other">%1$s Genres</item>
     </plurals>
     <plurals name="count_albums">
         <item quantity="one">%1$s Album</item>
@@ -78,6 +83,7 @@
     <string name="tab_artists">Künstler</string>
     <string name="tab_albums">Alben</string>
     <string name="tab_folders">Ordner</string>
+    <string name="tab_genres">Genre</string>
     <string name="tab_favorites">Favoriten</string>
     <string name="tab_queue">Warteschlange</string>
     <string name="tab_search">Suche</string>
@@ -91,6 +97,7 @@
     <string name="playing_from">Wiedergabe aus</string>
     <string name="playing_from_album">Wiedergabe aus Album</string>
     <string name="playing_from_artist">Wiedergabe von Künstler</string>
+    <string name="playing_from_genre">Wiedergabe von Genre</string>
     <string name="playing_from_folder">Wiedergabe aus Ordner</string>
     <string name="playing_from_playlist">Wiedergabe aus Playlist</string>
     <string name="playing_from_search">Wiedergabe aus Suche</string>
@@ -719,6 +726,7 @@
     <!-- Song details dialog: the facts' labels -->
     <string name="song_detail_title">Titel</string>
     <string name="song_detail_artist">Künstler</string>
+    <string name="song_detail_genre">Genre</string>
     <string name="song_detail_album">Album</string>
     <string name="song_detail_year">Jahr</string>
     <string name="song_detail_track">Titelnummer</string>

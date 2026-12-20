@@ -88,6 +88,11 @@ sealed interface Pick {
         override val key = if (name == null) "artist" else "artist:$name"
     }
 
+    /** null: the songs with no genre tag. */
+    data class Genre(val name: String?) : Pick {
+        override val key = if (name == null) "genre" else "genre:$name"
+    }
+
     data class Folder(val path: String, val name: String) : Pick {
         override val key = "folder:$path"
     }
