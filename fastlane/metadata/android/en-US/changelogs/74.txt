@@ -1,0 +1,5 @@
+- Seeking and resuming land exactly where you choose in MP3, AAC, AC-3, AMR, WebM and MKA files
+- These files show their exact length (read once after updating)
+- Tracks of an album kept as one file with a cue sheet play to their end
+- WebM audio files in your folders are found
+- About links to the user guide
