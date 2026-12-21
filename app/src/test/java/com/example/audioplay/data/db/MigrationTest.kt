@@ -146,6 +146,22 @@ class MigrationTest {
         assertEquals(1, db.count("file_cues"))
     }
 
+    @Test fun `19 to 20 empties file details only, so lengths and bitrates are read again exactly`() = step(19, emptied = setOf("file_details")) { db ->
+        assertEquals(0, db.count("file_details"))
+        assertEquals(1, db.count("file_tags"))
+        assertEquals(1, db.count("file_cues"))
+    }
+
+    @Test fun `20 to 21 adds the file's exact length, unknown for existing songs`() = step(20) { db ->
+        assertEquals(listOf(listOf(null)), db.rows("SELECT DISTINCT fileDurationMs FROM songs"))
+    }
+
+    @Test fun `21 to 22 adds genres, filled by the next scan, and empties file tags so they're read again`() = step(21, emptied = setOf("file_tags")) { db ->
+        assertEquals(listOf(listOf(null)), db.rows("SELECT DISTINCT genre FROM songs"))
+        assertEquals(0, db.count("file_tags"))
+        assertEquals(1, db.count("file_cues"))
+    }
+
     @Test fun `a version 1 database upgrades all the way, and the app opens and reads it`() = runTest {
         helper.createDatabase(DB, 1).use { seed(it, 1) }
         helper.runMigrationsAndValidate(DB, VERSION, true, *MIGRATIONS).use { db ->
@@ -210,6 +226,7 @@ class MigrationTest {
             )
             if (v >= 2) cols += mapOf("year" to 2001L, "track" to 1003L)
             if (v >= 11) cols["bitrate"] = 320_000L
+            if (v >= 21) cols["fileDurationMs"] = 200_250L
             db.insert("songs", cols)
         }
         song("a", removedAtMs = null)
@@ -302,6 +319,6 @@ class MigrationTest {
 
     private companion object {
         const val DB = "migration-test"
-        const val VERSION = 19
+        const val VERSION = 22
     }
 }

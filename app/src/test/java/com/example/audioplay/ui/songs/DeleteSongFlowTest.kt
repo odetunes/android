@@ -23,7 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.example.audioplay.data.AUDIO_PERMISSION
+import com.example.audioplay.AUDIO_PERMISSION
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.db.testDatabase
 import com.example.audioplay.ui.FileScreens

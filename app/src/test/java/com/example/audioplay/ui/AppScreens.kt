@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.example.audioplay.R
 import androidx.test.core.app.ActivityScenario
 import com.example.audioplay.MainActivity
-import com.example.audioplay.data.AUDIO_PERMISSION
+import com.example.audioplay.AUDIO_PERMISSION
 import com.example.audioplay.data.Song
 import com.example.audioplay.data.clearSettings
 import com.example.audioplay.playback.ServiceHarness

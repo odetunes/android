@@ -133,7 +133,7 @@ class SettingsFlowTest {
 
     @Test fun `song privacy's choice is saved`() = screens {
         openSettings()
-        row(R.string.settings_song_privacy_title)
+        row(R.string.settings_song_details_title)
         choose(string(R.string.song_privacy_always))
         until("saved") { saved(h.app.settings.songPrivacy) == SongPrivacy.ALWAYS_HIDE }
     }

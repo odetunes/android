@@ -186,10 +186,10 @@ class SongDaoTest {
 
     // Single-song reads
 
-    @Test fun `present keys include hidden songs but not ones whose file is gone`() = runTest {
+    @Test fun `present addresses include hidden songs but not ones whose file is gone`() = runTest {
         db.putSongs(song("a"), song("b"), song("c", removedAtMs = 1))
         db.hidden().hide(listOf(HiddenSongEntity("b", 1)))
-        assertEquals(setOf("a", "b"), dao.observePresentKeys().first().toSet())
+        assertEquals(setOf("a", "b"), dao.observePresentAddresses().first().map { it.key }.toSet())
     }
 
     @Test fun `present paths list every present song with its path, track and tags`() = runTest {
@@ -273,7 +273,7 @@ class SongDaoTest {
     @Test fun `a removal allowed marks the song gone, keeping its row`() = runTest {
         dao.applyScan(listOf(scanned("v/a.mp3"), scanned("v/b.mp3", id = 2)), 0, allowRemovals = false, keys())
         assertEquals(1, dao.applyScan(listOf(scanned("v/a.mp3")), 5, allowRemovals = true, keys()))
-        assertEquals(listOf("k0"), dao.observePresentKeys().first())
+        assertEquals(listOf("k0"), dao.observePresentAddresses().first().map { it.key })
         assertEquals(listOf("k0", "k1"), allSongs())
         val removedAt = db.openHelper.readableDatabase.query("SELECT removedAtMs FROM songs WHERE key = 'k1'").use { it.moveToFirst(); it.getLong(0) }
         assertEquals(5L, removedAt)
@@ -284,9 +284,9 @@ class SongDaoTest {
         db.playlists().create(PlaylistEntity(name = "P", createdAtMs = 0), listOf("k0"))
         db.favorites().toggle("k0", 1)
         dao.applyScan(emptyList(), 5, allowRemovals = true, keys())
-        assertEquals(emptyList<String>(), dao.observePresentKeys().first())
+        assertEquals(emptyList<String>(), dao.observePresentAddresses().first().map { it.key })
         dao.applyScan(listOf(scanned("v/a.mp3", id = 99)), 9, allowRemovals = false, keys())
-        assertEquals(listOf("k0"), dao.observePresentKeys().first())
+        assertEquals(listOf("k0"), dao.observePresentAddresses().first().map { it.key })
         assertEquals(listOf("k0"), db.playlists().songs(1).map { it.song.key })
         assertEquals(listOf("k0"), db.favorites().observeSongs().first().map { it.key })
     }

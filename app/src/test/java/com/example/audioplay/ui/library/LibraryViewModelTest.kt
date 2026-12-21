@@ -313,10 +313,11 @@ class LibraryViewModelTest {
         assertEquals(ViewMode.LIST, vm.views.getValue(Tab.ALBUMS).first { it == ViewMode.LIST })
     }
 
-    @Test fun `only artists and albums have a list or grid choice, each with its default`() = runTest {
+    @Test fun `only artists, albums and genres have a list or grid choice, each with its default`() = runTest {
         val vm = library()
-        assertEquals(setOf(Tab.ARTISTS, Tab.ALBUMS), vm.views.keys)
+        assertEquals(setOf(Tab.ARTISTS, Tab.ALBUMS, Tab.GENRES), vm.views.keys)
         assertEquals(ViewMode.LIST, vm.views.getValue(Tab.ARTISTS).value)
         assertEquals(ViewMode.GRID, vm.views.getValue(Tab.ALBUMS).value)
+        assertEquals(ViewMode.LIST, vm.views.getValue(Tab.GENRES).value)
     }
 }

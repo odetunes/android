@@ -62,7 +62,7 @@ class SelectionActionsTest {
     }
 
     private fun TestScope.actions() = SelectionActions(
-        selection, backgroundScope, snackbar, app.context.resources, library, playlists,
+        selection, backgroundScope, snackbar, app.context.resources, app.context, library, playlists,
         connection = { null }, stage, deleting,
     )
 

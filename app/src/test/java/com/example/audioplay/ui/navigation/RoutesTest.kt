@@ -18,15 +18,16 @@ class RoutesTest {
         }
     }
 
-    @Test fun `only artists and albums offer list or grid, each with its own default`() {
+    @Test fun `only artists, albums and genres offer list or grid, each with its own default`() {
         assertEquals(ViewMode.LIST, Tab.ARTISTS.defaultView)
         assertEquals(ViewMode.GRID, Tab.ALBUMS.defaultView)
-        Tab.entries.filter { it != Tab.ARTISTS && it != Tab.ALBUMS }.forEach { assertNull(it.name, it.defaultView) }
+        assertEquals(ViewMode.LIST, Tab.GENRES.defaultView)
+        Tab.entries.filter { it != Tab.ARTISTS && it != Tab.ALBUMS && it != Tab.GENRES }.forEach { assertNull(it.name, it.defaultView) }
     }
 
     @Test fun `the pages keep their order and names (saved in layouts and backups)`() {
         assertEquals(
-            listOf("LIBRARY", "PLAYLISTS", "ARTISTS", "ALBUMS", "FOLDERS", "FAVORITES", "QUEUE", "SEARCH"),
+            listOf("LIBRARY", "PLAYLISTS", "ARTISTS", "ALBUMS", "FOLDERS", "GENRES", "FAVORITES", "QUEUE", "SEARCH"),
             Tab.entries.map { it.name },
         )
     }

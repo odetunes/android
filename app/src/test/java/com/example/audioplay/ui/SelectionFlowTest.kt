@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -61,9 +62,15 @@ class SelectionFlowTest {
 
     private fun AppScreens.selected(n: Int) = hasText(compose.res(R.plurals.selection_selected, n))
 
-    /** The selection bar's action [label]. */
+    /**
+     * The selection bar's action [label]. The bar scrolls sideways when its
+     * actions don't fit: one out of view is scrolled to first, as a person
+     * would (only then, as scrolling runs the clock: see scrollTo).
+     */
     private fun AppScreens.bar(label: Int) {
-        compose.onNode(hasContentDescription(string(label))).performClick()
+        val action = compose.onNode(hasContentDescription(string(label)))
+        if (!action.isDisplayed()) scrollTo(action)
+        action.performClick()
         step(600)
     }
 

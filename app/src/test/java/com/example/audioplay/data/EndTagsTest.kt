@@ -133,7 +133,7 @@ class EndTagsTest {
 
     @Test
     fun `an APEv1 tag, without a header, gives the song's tags`() {
-        assertEquals(FileTags("Old", "Band", null, null, 1), read(audio + apeV1Tag(text("Title", "Old"), text("Artist", "Band"), text("Track", "1"))))
+        assertEquals(EndTags("Old", "Band", null, null, 1), read(audio + apeV1Tag(text("Title", "Old"), text("Artist", "Band"), text("Track", "1"))))
     }
 
     @Test
@@ -151,14 +151,14 @@ class EndTagsTest {
         // ID3v1.0: the comment runs to its end, no zero before the last byte.
         val v10 = "TAG".toByteArray() + "Song".toByteArray().copyOf(30) + "Band".toByteArray().copyOf(30) +
             ByteArray(30) + "    ".toByteArray() + "comment comment comment commen".toByteArray() + 0xFF.toByte()
-        assertEquals(FileTags("Song", "Band", null, null, null), read(audio + v10))
+        assertEquals(EndTags("Song", "Band", null, null, null), read(audio + v10))
     }
 
     @Test
     fun `ID3v1 fields are Latin-1, trimmed of padding spaces`() {
         val tag = "TAG".toByteArray() + "Café      ".toByteArray(Charsets.ISO_8859_1).copyOf(30) +
-            "  Band  ".toByteArray().copyOf(30) + ByteArray(30) + "1999".toByteArray() + ByteArray(30) + 0.toByte()
-        assertEquals(FileTags("Café", "Band", null, 1999, null), read(audio + tag))
+            "  Band  ".toByteArray().copyOf(30) + ByteArray(30) + "1999".toByteArray() + ByteArray(30) + 0xFF.toByte() // no genre
+        assertEquals(EndTags("Café", "Band", null, 1999, null), read(audio + tag))
     }
 
     @Test
