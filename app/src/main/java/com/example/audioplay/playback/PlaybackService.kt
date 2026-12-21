@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -301,7 +302,7 @@ class PlaybackService : MediaLibraryService() {
         // can connect: connections are handled on this thread, after onCreate.
         startRestore()
         publishExtras()
-        serviceScope.launch { dropMissingSongs() }
+        serviceScope.launch { followLibrary() }
         // The system controls' two buttons, as chosen in Settings.
         serviceScope.launch {
             app.settings.lockScreenButtons.collect {
@@ -658,9 +659,18 @@ class PlaybackService : MediaLibraryService() {
     private fun skipUnplayable() {
         val player = exo
         if (player.playerError == null) return
+        val after = LibraryFollow.afterFailure(
+            playWhenReady = player.playWhenReady,
+            failedInARow = failedInARow + 1,
+            songCount = player.mediaItemCount,
+            canSkip = scoped.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM),
+        )
+        // Loaded paused (as when the app opens): it waits, quietly. If its
+        // file moved, followLibrary loads it again from the new address.
+        if (after == LibraryFollow.AfterFailure.WAIT) return
         val title = player.currentMediaItem?.mediaMetadata?.title?.toString()
         failedInARow++
-        val skip = failedInARow < player.mediaItemCount && scoped.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+        val skip = after == LibraryFollow.AfterFailure.SKIP
         val message = when {
             title.isNullOrBlank() -> getString(if (skip) R.string.playback_error_skipped else R.string.playback_error)
             else -> getString(if (skip) R.string.playback_error_named_skipped else R.string.playback_error_named, title)
@@ -1019,6 +1029,7 @@ class PlaybackService : MediaLibraryService() {
      * start-up, then does [then]. With nothing left to load (its songs were
      * deleted meanwhile), the app stops showing the closed song.
      */
+    @OptIn(UnstableApi::class) // Util.handlePlayButtonAction
     private fun resumeClosed(then: ResumeProtocol.Then) = serviceScope.future {
         // A start-up load still running brings the same playback.
         restoring?.join()
@@ -1036,7 +1047,8 @@ class PlaybackService : MediaLibraryService() {
         } else {
             when (then) {
                 ResumeProtocol.Then.NOTHING -> Unit
-                ResumeProtocol.Then.PLAY -> player.play()
+                // As the session's own Play: a song that failed to load while paused (see skipUnplayable) loads again.
+                ResumeProtocol.Then.PLAY -> Util.handlePlayButtonAction(player)
                 ResumeProtocol.Then.NEXT -> player.seekToNext()
                 ResumeProtocol.Then.PREVIOUS -> player.seekToPrevious()
             }
@@ -1379,41 +1391,65 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * Takes songs whose file is gone (deleted here or elsewhere, or on a
-     * removed SD card) out of the queue, so playback never stops on a missing
-     * file. Follows the library in the database; hidden songs stay.
+     * The player's songs follow the library in the database (see
+     * [LibraryFollow]), so playback never stops on a missing or moved file:
+     * a song whose file is gone (deleted here or elsewhere, or on a removed
+     * SD card) leaves the queue and the list behind it; one whose file moved
+     * (another SD card, another folder) plays from its new address. Hidden
+     * songs stay. The song on keeps its place; if it had failed to load (an
+     * old address), it loads again.
      */
-    private suspend fun dropMissingSongs() {
-        app.database.songs().observePresentKeys()
-            .map { keys -> keys.toHashSet() }
+    private suspend fun followLibrary() {
+        app.database.songs().observePresentAddresses()
+            .map { rows -> rows.associateTo(HashMap(rows.size * 2)) { it.key to it.uri.toString() } }
             .flowOn(Dispatchers.Default)
-            .collect { present ->
+            .collect { library ->
                 val player = exo
-                list?.let { context -> setList(context.filter { it.mediaId in present }) }
-                // Each run of missing songs goes in one removal: every removal
-                // rebuilds the player's queue, so one per song would be one
-                // full rebuild per song (an SD card's worth freezes the app).
-                // From the end, so earlier indices stay valid while removing.
-                // The song left over from a cleared queue keeps its mark,
-                // moved with the songs removed before it (or dropped with it).
-                var end = player.mediaItemCount
-                while (end > 0) {
-                    if (player.getMediaItemAt(end - 1).mediaId in present) {
-                        end--
-                        continue
-                    }
-                    var start = end - 1
-                    while (start > 0 && player.getMediaItemAt(start - 1).mediaId !in present) start--
-                    player.removeMediaItems(start, end)
-                    guestIndex = guestIndex?.let { guest ->
-                        when {
-                            guest >= end -> guest - (end - start)
-                            guest >= start -> null
-                            else -> guest
+                list?.let { context -> setList(context.filter { it.mediaId in library }) }
+                // Only addresses change: the same list (setList would forget its queue's start).
+                list?.let { context -> context.map { it.withAddressFrom(library) }.takeIf { it != context }?.let { list = it } }
+                // Read on the main thread, as the player must be (one lookup per song).
+                val songs = List(player.mediaItemCount) { player.getMediaItemAt(it).let { item -> LibraryFollow.Song(item.mediaId, item.address) } }
+                val current = player.currentMediaItemIndex
+                val changes = LibraryFollow.changes(songs, library, current)
+                if (changes.isEmpty()) return@collect
+                val currentKey = player.currentMediaItem?.mediaId
+                val positionMs = player.currentPosition
+                var currentMoved = false
+                for (change in changes) when (change) {
+                    is LibraryFollow.Change.Remove -> {
+                        player.removeMediaItems(change.start, change.end)
+                        // The song left over from a cleared queue keeps its
+                        // mark, moved with the songs removed before it (or
+                        // dropped with it).
+                        guestIndex = guestIndex?.let { guest ->
+                            when {
+                                guest >= change.end -> guest - (change.end - change.start)
+                                guest >= change.start -> null
+                                else -> guest
+                            }
                         }
                     }
-                    end = start
+
+                    is LibraryFollow.Change.Readdress -> {
+                        if (change.start == current) { // alone (see LibraryFollow.changes): it stays at its index
+                            currentMoved = true
+                            // Its A-B loop waits for it, as after a restore,
+                            // instead of ending with the old song (see loopOnSongChange).
+                            if (pendingLoop == null && loop?.songKey == currentKey) pendingLoop = loop
+                        }
+                        val moved = change.addresses.mapIndexed { i, address -> player.getMediaItemAt(change.start + i).withAddress(address) }
+                        player.replaceMediaItems(change.start, change.end, moved)
+                    }
                 }
+                if (currentMoved) {
+                    // A new address is a new source: the player starts it from 0.
+                    player.seekTo(player.currentMediaItemIndex, positionMs)
+                    armLoop() // B's jump back is placed in the new song
+                }
+                // A song that failed to load (see skipUnplayable) loads again:
+                // at its new address, or the next song if its file is gone.
+                if (player.playerError != null) player.prepare()
             }
     }
 
@@ -1922,3 +1958,21 @@ private val MediaItem.hasAddress: Boolean get() = requestMetadata.mediaUri != nu
 
 /** The item with the file address it carries put back as its own. */
 private fun MediaItem.withAddress(): MediaItem = buildUpon().setUri(requestMetadata.mediaUri).build()
+
+/** Where the item's file is read from; null before it has one. */
+private val MediaItem.address: String? get() = (localConfiguration?.uri ?: requestMetadata.mediaUri)?.toString()
+
+/** The item reading its file from [address] (both the player's address and the one it carries for the session). */
+private fun MediaItem.withAddress(address: String): MediaItem {
+    val uri = address.toUri()
+    return buildUpon()
+        .setUri(uri)
+        .setRequestMetadata(requestMetadata.buildUpon().setMediaUri(uri).build())
+        .build()
+}
+
+/** The item at the address [library] has for its song, if that changed. */
+private fun MediaItem.withAddressFrom(library: Map<String, String>): MediaItem {
+    val address = library[mediaId] ?: return this
+    return if (address == this.address) this else withAddress(address)
+}

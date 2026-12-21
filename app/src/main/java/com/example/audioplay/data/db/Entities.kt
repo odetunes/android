@@ -265,6 +265,11 @@ data class SongAddress(val mediaStoreId: Long?, val documentUri: String?) {
     val uri get() = songUri(mediaStoreId, documentUri)
 }
 
+/** A song, by key, and where its file is read from (see songUri). */
+data class KeyedSongAddress(val key: String, val mediaStoreId: Long?, val documentUri: String?) {
+    val uri get() = songUri(mediaStoreId, documentUri)
+}
+
 /** A song's file and where the song starts in it (past 0 only for one track of an album file). */
 data class SongSource(val mediaStoreId: Long?, val documentUri: String?, val startMs: Long) {
     val uri get() = songUri(mediaStoreId, documentUri)

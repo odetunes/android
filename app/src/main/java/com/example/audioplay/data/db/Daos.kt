@@ -93,9 +93,9 @@ abstract class SongDao {
     )
     abstract fun observeVisible(): Flow<List<SongEntity>>
 
-    /** Keys of every song whose file is on the device (hidden ones included). */
-    @Query("SELECT key FROM songs WHERE removedAtMs IS NULL")
-    abstract fun observePresentKeys(): Flow<List<String>>
+    /** Every song whose file is on the device (hidden ones included): its key and where it's read from. */
+    @Query("SELECT key, mediaStoreId, documentUri FROM songs WHERE removedAtMs IS NULL")
+    abstract fun observePresentAddresses(): Flow<List<KeyedSongAddress>>
 
     @Query("SELECT * FROM songs")
     protected abstract suspend fun all(): List<SongEntity>
