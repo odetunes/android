@@ -29,5 +29,5 @@ object ProjectLinks {
     val PAYPAL: String? = null
     val PATREON: String? = "https://www.patreon.com/jkrishna31"
     val LIBERAPAY: String? = "https://liberapay.com/jkrishna31"
-    val GITHUB_SPONSORS: String? = null
+    val GITHUB_SPONSORS: String? = "https://github.com/sponsors/jkrishna31"
 }
