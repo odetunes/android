@@ -1,0 +1,7 @@
+- Genre tab: your songs grouped by genre
+- Go to album and Go to artist in a song's options
+- Share songs' files from the song menu, a selection or the player
+- Equalizer: Bass boost slider; arrow keys move a slider by half a dB
+- Settings grouped under headings, with Background play and a switch for pausing when headphones disconnect
+- After an SD card swap, the queue and your place in the song are kept
+- New slider handles, clearer bars, GitHub Sponsors in Support
