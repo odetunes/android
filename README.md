@@ -28,7 +28,7 @@ Play the music on your phone. No internet, no ads, no tracking.
 ## Features
 
 - Songs, albums, artists, folders and playlists, with sort and search
-- Music from folders you pick, for files Android doesn't list
+- Music from folders you pick, for files Android doesn't list, or from those folders alone, without music access
 - Select several at once to play, queue, add to a playlist, favourite or delete them together
 - Hide songs, and protect hidden songs with your screen lock
 - Keep what you're playing private: the lock screen and notification can show just "Ode Tunes" while the phone is locked, or always
