@@ -54,8 +54,8 @@ android {
         applicationId = "io.github.odetunes.android"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 37
-        versionCode = 8
-        versionName = "1.1.6"
+        versionCode = 9
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The name Android shows (home screen, app settings, widget list).

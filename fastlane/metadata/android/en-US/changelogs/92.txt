@@ -1,0 +1,4 @@
+- Choose folders instead: skip music access and build your library from folders you pick
+- Settings → Folders shows which way your library is built, and how to switch
+- Picked folders: a folder with two albums shows two, cover art inside the files shows, and a large first scan fills in as it goes
+- Lyrics files in picked folders are found on Android 7–9 without music access
